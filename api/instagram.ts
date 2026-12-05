@@ -5,11 +5,11 @@
  * - Dono: resolvido por entry.id (conta do Instagram) na tabela elite_wh_ig_accounts. Sem vínculo, o evento é descartado.
  *   O vínculo conta -> usuário deve ser criado por fluxo OAuth da Meta ou pelo administrador.
  */
-import { cors, corpoBruto, header, param, type Req, type Res } from "../../lib/server/http";
-import { assinaturaMetaValida } from "../../lib/server/auth";
-import { getStore } from "../../lib/server/store";
-import { notificarGestor } from "../../lib/server/notify";
-import { analisarLead } from "../../lib/governance-engine";
+import { cors, corpoBruto, header, param, type Req, type Res } from "../lib/server/http";
+import { assinaturaMetaValida } from "../lib/server/auth";
+import { getStore } from "../lib/server/store";
+import { notificarGestor } from "../lib/server/notify";
+import { analisarLead } from "../lib/governance-engine";
 
 export const config = { api: { bodyParser: false } };
 

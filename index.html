@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.11.18.1300">
+<meta name="app-version" content="2026.12.05.0100">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -499,6 +499,17 @@ const parseValor = (v) => { const n = parseFloat(String(v).replace(/[^0-9,.-]/g,
 const STATUS = ["Fechada", "Perdida", "Em Follow-up"];
 const stCls = { "Fechada": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", "Perdida": "bg-red-500/15 text-red-300 border-red-500/40", "Em Follow-up": "bg-[#D4AF37]/15 text-[#EAB308] border-[#D4AF37]/40" };
 
+// Conversão do painel: uma única fórmula em todo o sistema — vendas fechadas ÷ vendas decididas (fechadas + perdidas).
+// Com menos de 3 vendas decididas a base é pequena demais para medir: devolve null e a tela mostra "base insuficiente".
+function taxaConversao(fechadas, decididas) {
+  if (!decididas || decididas < 3) return null;
+  return (fechadas / decididas) * 100;
+}
+function fmtConversao(fechadas, decididas) {
+  const v = taxaConversao(fechadas, decididas);
+  return v === null ? "base insuficiente" : v.toFixed(1).replace(".", ",") + "%";
+}
+
 function Crm({ rows, setRows, onFechada }) {
     const [data, setData] = useState("");
   const [, setTick] = useState(0);
@@ -517,8 +528,8 @@ function Crm({ rows, setRows, onFechada }) {
   const perd = lista.filter(r => r.status === "Perdida");
   const fat = fech.reduce((s, r) => s + r.valor, 0);
   const decididas = fech.length + perd.length;
-  const conv = decididas ? (fech.length / decididas) * 100 : 0;
-  const perda = decididas ? (perd.length / decididas) * 100 : 0;
+  const conv = taxaConversao(fech.length, decididas);
+  const perda = decididas >= 3 ? (perd.length / decididas) * 100 : null;
   const acumulado = rows.filter(r => r.status === "Fechada").reduce((s, r) => s + r.valor, 0);
   const add = () => {
     if (!nome.trim()) { setErr("Informe o nome do cliente ou lead."); return; }
@@ -526,6 +537,7 @@ function Crm({ rows, setRows, onFechada }) {
     setErr("");
     setRows([...rows, { id: Date.now(), data: dataEf, nome: nome.trim(), valor: parseValor(valor), status }]);
     if (status === "Fechada" && onFechada) onFechada();
+    if (status === "Fechada") registrarNotificacao("Nova venda registrada", nome.trim() + " · " + brl(parseValor(valor)));
     setNome(""); setValor(""); setData("");
     if (mes !== "todos") setMes(dataEf.slice(0, 7) === atual ? "atual" : dataEf.slice(0, 7));
   };
@@ -551,8 +563,8 @@ function Crm({ rows, setRows, onFechada }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {kpi(mesSel === "todos" ? "Faturamento Total" : "Faturamento do Mês", brl(fat), mesSel === "todos" ? "Soma das vendas fechadas" : nomeMes(mesSel), true)}
         {kpi("Negócios Registrados", String(lista.length), fech.length + " fechadas, " + perd.length + " perdidas")}
-        {kpi("Taxa de Conversão", conv.toFixed(1).replace(".", ",") + "%", "Fechadas vs. perdidas")}
-        {kpi("Taxa de Perda", perda.toFixed(1).replace(".", ",") + "%", "Acumulado geral: " + brl(acumulado))}
+        {kpi("Taxa de Conversão", conv === null ? "base insuficiente" : conv.toFixed(1).replace(".", ",") + "%", decididas < 3 ? "Menos de 3 vendas decididas no período" : "Fechadas vs. perdidas")}
+        {kpi("Taxa de Perda", perda === null ? "base insuficiente" : perda.toFixed(1).replace(".", ",") + "%", "Acumulado geral: " + brl(acumulado))}
       </div>
       <div className="mt-5 w-full max-w-full min-w-0 box-border rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className={lbl}>Registrar Nova Venda</p>
@@ -1368,7 +1380,7 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
           <p className="sm:col-span-2 text-xs text-gray-500">O Lucro Operacional Real desconta margem dos serviços, despesas fixas e folha.</p>
         </div>)}
 
-      <label className="mt-4 flex items-center gap-2 text-sm text-gray-300 cursor-pointer"><input type="checkbox" className="accent-[#39FF14] w-4 h-4" checked={perfil.som !== false} onChange={e => onSave({ som: e.target.checked })} />Som de venda (tlim) ao registrar venda</label>
+      <label className="mt-4 flex items-center gap-2 text-sm text-gray-300 cursor-pointer"><input type="checkbox" className="accent-[#39FF14] w-4 h-4" checked={perfil.som !== false} onChange={e => onSave({ som: e.target.checked })} />Som de venda (caixa registradora) ao registrar venda</label>
       {onTour && <button onClick={onTour} className="mt-3 block text-xs text-[#D4AF37] underline">Rever tour de boas-vindas</button>}
       {typeof window !== "undefined" && window.__eliteSW && <button onClick={() => { try { window.__eliteSW.update(); } catch (e) {} setErr("Verificação enviada. Se houver versão nova, o aviso aparece no topo."); }} className="mt-3 block text-xs text-[#D4AF37] underline">Verificar atualização do app</button>}
       {err && ed === null && <p className="mt-2 text-xs text-gray-400">{err}</p>}
@@ -1425,7 +1437,8 @@ function Notas({ notas, setNotas }) {
 const NOVIDADES = [
   { id: 20, t: "Contas e dados protegidos na nuvem", x: "Seu cadastro e todos os seus registros agora ficam salvos na nuvem, ligados ao seu e-mail, e voltam automaticamente quando você entra de novo, em qualquer aparelho. E-mail já cadastrado não cria conta nova: o sistema leva você ao login ou à recuperação de senha por e-mail." },
   { id: 19, t: "Nuvem (Supabase), governança em destaque e Sugestões", x: "Conexão com a nuvem para sincronizar e recuperar seus dados entre aparelhos, com histórico de versões. Reputação, Recorrência (ou Estoque) e Indicadores agora ficam em destaque no painel principal. Letreiro LED corrigido, com as 4 frases em fluxo contínuo. Nova aba Sugestões para enviar avaliações e ideias à equipe. Seus dados continuam intactos." },
-  { id: 18, t: "Elite 360 System AI: nova identidade e módulos de governança", x: "Nova marca e tema Dark Premium, letreiro LED contínuo, Indicador de Saúde do Dia ao lado do Break-even e som de venda tlim. Módulos novos: Estoque preditivo (para produto físico), Recorrência e Retornos (para serviços), Reputação e Indicadores Pessoais da equipe. Seus dados continuam intactos." },
+  { id: 19, t: "Respostas inteligentes, planejador de conteúdo e som de caixa registradora", x: "Nova seção Respostas inteligentes com respostas prontas de neurovendas para as objeções mais comuns, sempre para revisar antes de enviar. O Planejador de Conteúdo monta a legenda e o texto da arte e agenda os posts do dia. O som de venda agora é o da caixa registradora, com botão para ligar e desligar. Também chegam lembretes de lead sem retorno, de backup e de conteúdo do dia, e a central de avisos dentro do painel. Nada disso envia nada sozinho e seus dados continuam intactos." },
+  { id: 18, t: "Elite 360 System AI: nova identidade e módulos de governança", x: "Nova marca e tema Dark Premium, letreiro LED contínuo, Indicador de Saúde do Dia ao lado do Break-even e som de venda (caixa registradora). Módulos novos: Estoque preditivo (para produto físico), Recorrência e Retornos (para serviços), Reputação e Indicadores Pessoais da equipe. Seus dados continuam intactos." },
   { id: 17, t: "Guia & Tour com narração", x: "A nova aba Guia & Tour apresenta o sistema e ensina a extrair o máximo de cada módulo. O botão Ouvir Explicação lê o guia em voz alta, com Play, Pausar e Parar. O texto é vivo: ele lê as abas ativas do seu menu e as novidades, então atualiza sozinho a cada versão." },
   { id: 16, t: "Inteligência de Mercado, Conquistas e recursos avançados", x: "Nova aba Mercado com análise estratégica de diferenciais, brechas e posicionamento para o seu nicho em 1 clique, também dentro de Análise de Concorrentes. Nova aba Conquistas com a trilha de R$ 100 mil, R$ 250 mil e R$ 1 milhão e a solicitação da Placa de Faturamento. Em Integrações, atalhos para Disparo em Massa e Follow-up Autônomo 24/7. O menu agora rola de lado no celular." },
   { id: 15, t: "Alerta de leads sem resposta e resgate com IA", x: "Um aviso discreto no topo do painel mostra quando um lead Quente, Morno ou Aguardando Pix fica tempo demais sem contato. Com 1 toque a IA gera a mensagem de resgate. Cada lead agora tem a etapa e o botão Registrei contato. Seus leads e registros continuam intactos." },
@@ -1440,7 +1453,7 @@ const NOVIDADES = [
   { id: 6, t: "Senha de governança e gestão financeira", x: "Defina uma senha de governança para proteger caixa, lucro, custos e relatórios, escolhendo quais áreas ficam protegidas. O lucro agora desconta despesas fixas e folha. Todos os dados do perfil têm Editar / Ajustar." },
   { id: 5, t: "Cliente ideal, backup em texto e novo som", x: "O perfil pede quem é o seu Cliente Ideal e a Central de Conteúdo usa isso nos ganchos. Backup e relatório saem em texto limpo, sem código. O som de caixa registradora foi refeito, mais alto e metálico." },
   { id: 4, t: "Recuperação de senha mais simples", x: "Agora você cria uma pergunta secreta (ou um PIN de 4 números) e usa para redefinir a senha em segundos, sem perder seus dados. Quem já tinha conta pode cadastrar em Segurança." },
-  { id: 3, t: "Som de venda (tlim)", x: "Ao registrar uma venda, o painel toca o som de venda (tlim). Dá para desligar em Perfil / Configurações." },
+  { id: 3, t: "Som de venda (caixa registradora)", x: "Ao registrar uma venda, o painel toca o som de caixa registradora. Dá para desligar em Perfil / Configurações." },
   { id: 2, t: "Central de Conteúdo, tour e relatório", x: "Novo plano diário de postagens por nicho, tour de boas-vindas e Relatório Mensal no cockpit." },
   { id: 1, t: "Perfil, cockpit financeiro e notas", x: "Cadastre serviços com margem e horário de expediente, acompanhe meta e lucro e use o bloco de notas." },
 ];
@@ -1465,19 +1478,20 @@ function tocarCaixa() {
       [0.28, 0.33, 0.37, 0.42, 0.46, 0.5, 0.55].forEach((at, i) => { const f = 3000 + ((i * 631) % 2200); tom(at, f, 0.14, 0.45, "square"); tom(at, f * 1.51, 0.1, 0.3, "sine"); });
       tom(0.2, 2093, 1.2, 0.7, "sine"); tom(0.2, 3136, 0.9, 0.45, "sine"); tom(0.2, 4186, 0.6, 0.25, "sine");
       setTimeout(() => { try { c.close(); } catch (e) {} }, 2200);
+      return true;
     }
-  } catch (e) {}
+  } catch (e) { return false; }
+  return false;
 }
 
-// Som de venda: toca o elemento <audio id="som-venda"> (tlim). Se o navegador bloquear, usa o som sintetizado.
+// Som de venda: caixa registradora sintetizada (WebAudio). Se falhar, usa o áudio embutido.
 function celebrar(som) {
   if (som === false) return;
-  let ok = false;
+  try { if (tocarCaixa()) return; } catch (e) {}
   try {
     const a = document.getElementById("som-venda");
-    if (a) { a.pause(); a.currentTime = 0; a.volume = 1; const pr = a.play(); if (pr && pr.catch) pr.catch(() => tocarCaixa()); ok = true; }
+    if (a) { a.pause(); a.currentTime = 0; a.volume = 1; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }
   } catch (e) {}
-  if (!ok) tocarCaixa();
 }
 
 function SegModal({ email, onClose }) {
@@ -1515,7 +1529,7 @@ function SegModal({ email, onClose }) {
 const TOUR = [
   { t: "Bem-vindo ao Elite 360 System AI", x: "Este painel junta respostas prontas para WhatsApp, CRM de leads, financeiro e conteúdo. Em 5 passos você aprende o essencial." },
   { t: "Cockpit financeiro", x: "No topo você vê meta do mês, faturamento, faturado hoje e lucro. A barra verde mostra o quanto da meta já foi batido. Defina sua meta e seus serviços em Perfil / Configurações." },
-  { t: "Registrar vendas", x: "Toque em + Registrar Venda, escolha o serviço, o valor, a origem do lead e a forma de pagamento. O painel toca o som de venda (tlim)." },
+  { t: "Registrar vendas", x: "Toque em + Registrar Venda, escolha o serviço, o valor, a origem do lead e a forma de pagamento. O painel toca o som de caixa registradora." },
   { t: "Respostas e leads", x: "Em Respostas, cole a mensagem do cliente e copie a melhor abordagem. Em CRM de Leads, acompanhe quem está quente, frio ou aguardando e converta em venda com um toque." },
   { t: "Conteúdo, notas e app", x: "A aba Conteúdo cruza seu nicho com o seu cliente ideal e mostra o plano de postagens do dia, com gancho, tom e formato. Use Notas para anotações e Instalar App para fixar o painel na tela inicial." },
 ];
@@ -1629,6 +1643,94 @@ function Conteudo({ perfil, onPerfil, rec }) {
 }
 
 const CK_SITE = [["oferta", "Clareza da oferta", "Em poucos segundos dá para entender o que você faz e para quem."], ["cta", "Chamada para ação visível", "Há um botão claro para falar, agendar ou pedir orçamento."], ["autoridade", "Credibilidade e autoridade", "Depoimentos, resultados, certificações ou casos reais à vista."], ["mobile", "Experiência no celular", "Abre rápido e lê bem na tela pequena."], ["filtro", "Filtro e direcionamento claro", "Perguntas ou formulário curto separam quem tem o perfil do cliente."], ["bio", "Link na bio do Instagram", "A bio leva direto à página ou ao site com o caminho certo."]];
+const SITUACOES_RESPOSTA = [
+  { id: "preco", rotulo: "Pediu o preço", tecnica: "Clareza + qualificação: responda sem enrolar e devolva uma pergunta que qualifica o cliente.", msg: (n) => "Oi, " + n + "! Tudo bem? Sobre o valor, ele depende do que você precisa resolver. Me conta rapidinho: o que você está buscando? Com isso eu te passo a condição certa e já te mostro como começar." },
+  { id: "pensar", rotulo: "Disse “vou pensar”", tecnica: "Respeito + pergunta aberta: descubra a dúvida que trava a decisão, sem pressionar.", msg: (n) => "Sem problema, " + n + "! Só para eu te ajudar melhor: o que ainda ficou em aberto para você decidir? Se for alguma dúvida sobre como funciona, eu explico agora e você decide com calma." },
+  { id: "tempo", rotulo: "“Não tenho tempo”", tecnica: "Redução de esforço: mostre que o próximo passo cabe em 2 minutos.", msg: (n) => "Entendo, " + n + ", sei como a rotina é corrida. O próximo passo leva só 2 minutinhos: me diz o melhor horário e eu já deixo tudo encaminhado para você, sem enrolação. Pode ser?" },
+  { id: "caro", rotulo: "“Está caro”", tecnica: "Reenquadramento: tire o foco do preço e leve para o resultado e para o custo de não resolver.", msg: (n) => "Entendo, " + n + ". Posso te perguntar uma coisa? O que você comparou para chegar nesse valor? Assim eu te mostro o que está incluso e a gente vê juntos se faz sentido para o que você precisa resolver." },
+  { id: "desconto", rotulo: "Pediu desconto", tecnica: "Reciprocidade com condição: condição especial só existe com contrapartida, nunca solta.", msg: (n) => "Oi, " + n + "! Consigo avaliar uma condição especial para você. Em troca, eu precisaria fechar hoje e deixar o pagamento combinado agora. Se fizer sentido, me confirma e eu já preparo tudo." },
+  { id: "sumiu", rotulo: "Sumiu depois do orçamento", tecnica: "Retomada leve + pergunta fechada: reabra a conversa sem soar como cobrança.", msg: (n) => "Oi, " + n + "! Passando para saber se ficou alguma dúvida sobre o orçamento que te enviei. Quer que eu reenvie ou te explique algum ponto? Sem compromisso, só para você decidir com clareza." },
+];
+function RespostasInteligentes({ perfil }) {
+  const [sit, setSit] = useState("preco");
+  const [nome, setNome] = useState("");
+  const atual = SITUACOES_RESPOSTA.find(x => x.id === sit) || SITUACOES_RESPOSTA[0];
+  const n = (nome || "").trim().split(/\s+/)[0] || "tudo bem";
+  const texto = atual.msg(n);
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Respostas Inteligentes · Neurovendas</h2>
+      <p className="text-xs text-gray-500 mb-3">Escolha a situação do cliente e copie a resposta pronta. São sugestões para revisar antes de enviar: nada é enviado automaticamente pelo sistema.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Situação do cliente</label><select className={field} value={sit} onChange={e => setSit(e.target.value)}>{SITUACOES_RESPOSTA.map(x => <option key={x.id} value={x.id}>{x.rotulo}</option>)}</select></div>
+          <div><label className={lbl}>Nome do cliente (opcional)</label><input className={field} placeholder="Ex.: Maria" value={nome} onChange={e => setNome(e.target.value)} /></div>
+        </div>
+        <p className="mt-4 text-xs text-gray-400"><b className="text-[#EAB308]">Técnica: </b>{atual.tecnica}</p>
+        <p className="mt-3 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{texto}</p>
+        <div className="mt-3"><CopyBtn texto={texto} label="Copiar resposta" /></div>
+        <p className="mt-3 text-[11px] text-gray-500">Revise o texto antes de enviar e ajuste para o seu jeito de falar. O sistema não envia mensagens sozinho.</p>
+      </div>
+    </section>
+  );
+}
+
+function PlanejadorConteudo({ perfil }) {
+  const temas = temasDe(perfil);
+  const L = leituraCliente(perfil.cliente);
+  const [tema, setTema] = useState("");
+  const [objetivo, setObjetivo] = useState("atrair");
+  const [dia, setDia] = useState(hojeISO());
+  const [hora, setHora] = useState("19:00");
+  const [gerado, setGerado] = useState(null);
+  const [agenda, setAgenda] = useState(() => lerAgendaConteudo());
+  const OBJETIVOS = [["atrair", "Atrair novos seguidores"], ["educar", "Educar o público"], ["converter", "Converter em conversa"], ["reativar", "Reativar antigos seguidores"]];
+  const HORAS = ["09:00", "12:00", "18:00", "19:00", "20:00", "21:00"];
+  const gerar = () => {
+    const t = (tema || "").trim();
+    if (!t) return;
+    const base = {
+      atrair: { leg: "Você sabia? " + t + ".\n\n" + L.pub + " costuma ter essa dúvida, e a resposta é mais simples do que parece.\n\nMe conta aqui nos comentários: você já passou por isso?", art: t },
+      educar: { leg: "Hoje o assunto é: " + t + ".\n\nO detalhe faz toda a diferença, e é isso que quase ninguém te conta.\n\nSalva este post para rever depois e me conta: qual parte você quer que eu aprofunde?", art: "Você sabia? " + t },
+      converter: { leg: t + ".\n\nSe isso faz sentido para você, o próximo passo é simples: me chama no direct e eu te explico como funciona, sem compromisso.", art: "Comece hoje: " + t },
+      reativar: { leg: "Faz tempo que a gente não conversa por aqui! " + t + " continua sendo um dos assuntos que mais me pedem.\n\nMe conta: como você está?", art: "Sentimos sua falta!" },
+    };
+    const g = base[objetivo] || base.atrair;
+    setGerado({ ...g, dia, hora, tema: t, objetivo });
+  };
+  const salvar = () => {
+    if (!gerado) return;
+    const item = { id: Date.now(), data: gerado.dia, hora: gerado.hora, tema: gerado.tema, objetivo: gerado.objetivo, legenda: gerado.leg, arte: gerado.art, publicado: false };
+    const n = [item, ...agenda].sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+    setAgenda(n); salvarAgendaConteudo(n);
+  };
+  const alternar = (id) => { const n = agenda.map(a => a.id === id ? { ...a, publicado: !a.publicado } : a); setAgenda(n); salvarAgendaConteudo(n); };
+  const remover = (id) => { const n = agenda.filter(a => a.id !== id); setAgenda(n); salvarAgendaConteudo(n); };
+  if (!temas) return (<section className="mt-8"><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2><p className="mt-3 text-sm text-gray-400">Escolha o nicho no perfil para liberar o planejador de posts.</p></section>);
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2>
+      <p className="text-xs text-gray-500 mb-3">Monte a legenda e o texto da arte, escolha o dia e a hora e salve na agenda. Tom: {L.tom}.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Tema</label><select className={field} value={tema} onChange={e => setTema(e.target.value)}><option value="">Escolha um tema…</option>{temas.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
+          <div><label className={lbl}>Objetivo</label><select className={field} value={objetivo} onChange={e => setObjetivo(e.target.value)}>{OBJETIVOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
+          <div><label className={lbl}>Dia</label><input type="date" className={field} value={dia} onChange={e => setDia(e.target.value)} /></div>
+          <div><label className={lbl}>Hora sugerida</label><select className={field} value={hora} onChange={e => setHora(e.target.value)}>{HORAS.map(h => <option key={h} value={h}>{h}</option>)}</select></div>
+        </div>
+        <button onClick={gerar} className="mt-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Gerar plano do post</button>
+        {gerado && <div className="mt-4 grid gap-3">
+          <div><p className={lbl}>Legenda</p><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.leg}</p><div className="mt-2"><CopyBtn texto={gerado.leg} label="Copiar legenda" /></div></div>
+          <div><p className={lbl}>Texto da arte</p><p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.art}</p><div className="mt-2"><CopyBtn texto={gerado.art} label="Copiar texto da arte" /></div></div>
+          <div><button onClick={salvar} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Salvar na agenda ({gerado.dia} às {gerado.hora})</button></div>
+        </div>}
+        <p className="mt-4 text-[11px] text-gray-500">A postagem é manual: o sistema prepara o texto e a arte, você publica no Instagram ou no WhatsApp. A publicação automática exige conexão e aprovação das plataformas, ainda não configuradas.</p>
+      </div>
+      {agenda.length > 0 && <div className="mt-4"><p className={lbl}>Agenda de posts</p><div className="grid gap-2">{agenda.map(a => (<div key={a.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm text-gray-200"><b>{a.tema}</b> <span className="text-gray-500">· {fmtData(a.data)} às {a.hora}</span></p><p className="mt-1 text-xs text-gray-400">{a.publicado ? "Publicado" : "Agendado"}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => alternar(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">{a.publicado ? "Marcar como não publicado" : "Marcar como publicado"}</button><button onClick={() => remover(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300 hover:border-red-500/60">Remover</button></div></div>))}</div></div>}
+    </section>
+  );
+}
+
 function GuiaCrescimento({ perfil, irPara }) {
   const [ck, setCk] = useState(() => { try { const a = JSON.parse(localStorage.getItem("elite_ck_site") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } });
   const marca = (k) => setCk(a => { const n = a.includes(k) ? a.filter(x => x !== k) : [...a, k]; try { localStorage.setItem("elite_ck_site", JSON.stringify(n)); } catch (e) {} return n; });
@@ -1868,7 +1970,7 @@ function Relatorio({ d, onClose }) {
   const lucro = margemV - custos;
   const meta = d.perfil.meta || 0, pct = meta > 0 ? Math.min(100, fat / meta * 100) : 0;
   const ticket = fech.length ? fat / fech.length : 0;
-  const dec = fech.length + perd.length, conv = dec ? fech.length / dec * 100 : 0;
+  const dec = fech.length + perd.length, conv = taxaConversao(fech.length, dec);
   const agrupa = (campo, lista) => { const m = {}; fech.forEach(v => { const k = v[campo] || "Não informado"; m[k] = (m[k] || 0) + (v.valor || 0); }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, lista); };
   const pg = agrupa("pagamento", 5), og = agrupa("origem", 5), sv = agrupa("servico", 5);
   const nome = [d.perfil.trat, d.perfil.nome].filter(Boolean).join(" ");
@@ -1881,7 +1983,7 @@ function Relatorio({ d, onClose }) {
     "• Custos fixos (despesas + folha): " + brl(custos),
     "• Lucro operacional real: " + brl(lucro),
     "• Vendas fechadas: " + fech.length + " | Ticket médio: " + brl(ticket),
-    "• Taxa de conversão: " + conv.toFixed(1).replace(".", ",") + "%", "",
+    "• Taxa de conversão: " + fmtConversao(fech.length, dec), "",
     ...bloco("FORMAS DE PAGAMENTO", pg), ...bloco("ORIGEM DOS LEADS", og), ...bloco((ROT[d.perfil.nichoTipo] || ROT.outros).servicos.toUpperCase(), sv),
     ...(fech.length ? ["VENDAS FECHADAS", ...[...fech].sort((a, b) => a.data.localeCompare(b.data)).slice(0, 40).map(v => "• " + fmtData(v.data).slice(0, 5) + " | " + v.nome + " | " + brl(v.valor))] : ["Nenhuma venda fechada neste mês."]),
   ].join("\n")).replace(/\u00a0/g, " ");
@@ -1908,7 +2010,7 @@ function Relatorio({ d, onClose }) {
           <div className="text-right"><p className="text-sm font-bold text-white">{nomeMes(mes)}</p><p className="text-xs text-gray-500">{d.perfil.empresa || nome}</p></div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          {[["Faturamento", brl(fat), NEON], ["Lucro operacional real", brl(lucro), lucro < 0 ? "#f87171" : NEON], ["Custos fixos (despesas + folha)", brl(custos)], ["Vendas fechadas", String(fech.length)], ["Ticket médio", brl(ticket)], ["Taxa de conversão", conv.toFixed(1).replace(".", ",") + "%"], ["Meta do mês", meta > 0 ? brl(meta) : "Não definida"]].map(([t, v, c]) => (
+          {[["Faturamento", brl(fat), NEON], ["Lucro operacional real", brl(lucro), lucro < 0 ? "#f87171" : NEON], ["Custos fixos (despesas + folha)", brl(custos)], ["Vendas fechadas", String(fech.length)], ["Ticket médio", brl(ticket)], ["Taxa de conversão", fmtConversao(fech.length, dec)], ["Meta do mês", meta > 0 ? brl(meta) : "Não definida"]].map(([t, v, c]) => (
             <div key={t} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="text-base font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>))}
         </div>
         {meta > 0 && <div className="mt-4"><div className="flex justify-between text-xs text-gray-400 mb-1"><span>Progresso da meta</span><span style={{ color: NEON }} className="font-bold">{pct.toFixed(0)}%</span></div><div className="h-3 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: pct + "%", background: NEON }} /></div></div>}
@@ -1927,7 +2029,7 @@ function Relatorio({ d, onClose }) {
         <table className="avoid" style={{ width: "100%", borderCollapse: "separate", borderSpacing: "6px", marginTop: "8px" }}><tbody>
           <tr>{kp("Faturamento", brl(fat))}{kp("Margem das vendas", brl(margemV))}{kp("Custos fixos", brl(custos))}</tr>
           <tr>{kp("Lucro operacional real", brl(lucro))}{kp("Vendas fechadas", String(fech.length))}{kp("Ticket médio", brl(ticket))}</tr>
-          <tr>{kp("Meta do mês", meta > 0 ? brl(meta) : "Não definida")}{kp("Meta atingida", meta > 0 ? pct.toFixed(0) + "%" : "Não definida")}{kp("Taxa de conversão", conv.toFixed(1).replace(".", ",") + "%")}</tr>
+          <tr>{kp("Meta do mês", meta > 0 ? brl(meta) : "Não definida")}{kp("Meta atingida", meta > 0 ? pct.toFixed(0) + "%" : "Não definida")}{kp("Taxa de conversão", fmtConversao(fech.length, dec))}</tr>
         </tbody></table>
         {tab("Formas de pagamento", pg)}
         {tab("Origem dos leads", og)}
@@ -2386,7 +2488,7 @@ function GargaloPrincipal({ d, rec, irPara }) {
   else if (fup >= 2) r = ["Follow-ups pendentes", fup + " leads pediram para pensar há 3 dias ou mais.", "Faça o follow-up hoje, perguntando se ficou alguma dúvida.", "leads", "Abrir CRM de Leads"];
   else if (topM) r = ["Objeção recorrente: " + topM[0], topM[2] + " leads abertos registraram esse motivo.", topM[1], "leads", "Abrir CRM de Leads"];
   else if (ag30.length >= 4 && faltas / ag30.length >= 0.3) r = ["Faltas na agenda", faltas + " faltas em " + ag30.length + " atendimentos nos últimos 30 dias.", "Confirme o atendimento no dia anterior e reforce o combinado na mensagem.", "agenda", "Abrir Agenda"];
-  else if (total >= 8 && taxaConv < 0.15) r = ["Conversão comercial", conv + " de " + total + " leads viraram venda.", "Revise a triagem e a proposta, e use o Playbook do nicho na aba Conteúdo.", "conteudo", "Abrir Conteúdo"];
+  else if (total >= 8 && taxaConv < 0.15) r = ["Aproveitamento de leads", conv + " de " + total + " leads viraram venda (aproveitamento de " + Math.round(taxaConv * 100) + "%: convertidos ÷ total de leads).", "Revise a triagem e a proposta, e use o Playbook do nicho na aba Conteúdo.", "conteudo", "Abrir Conteúdo"];
   else if (!rec && meta > 0 && nw.getDate() >= 7 && proj < meta * 0.8) r = ["Ritmo da meta", "No ritmo atual, a meta do mês pode ficar abaixo do planejado.", "Priorize os leads quentes e os follow-ups, e registre cada venda no dia.", "leads", "Abrir CRM de Leads"];
   else r = ["Rotina em equilíbrio", "Nenhum gargalo evidente nos registros atuais.", "Mantenha o ritmo diário e peça indicações aos clientes que já compraram.", "leads", "Abrir CRM de Leads"];
   return (
@@ -2438,7 +2540,7 @@ function PainelMetricas({ d, rec }) {
   // Velocidade de conversão
   const leadsHoje = d.leads.filter(l => l.data === hoje).length, ult7 = d.leads.filter(l => l.data >= diaIso(6) && l.data <= hoje).length;
   const l30 = d.leads.filter(l => l.data >= diaIso(29) && l.data <= hoje).length, v30 = d.vendas.filter(v => v.status === "Fechada" && v.data >= diaIso(29) && v.data <= hoje).length;
-  const conv30 = l30 > 0 ? Math.round(Math.min(100, v30 / l30 * 100)) : 0;
+  const conv30 = l30 >= 3 ? Math.round(Math.min(100, v30 / l30 * 100)) : null;
   // Funil: etapa que mais retém contatos
   const abertos = d.leads.filter(l => !l.convertido);
   const etapas = [
@@ -2453,7 +2555,7 @@ function PainelMetricas({ d, rec }) {
   const meta = d.perfil.meta || 0, mes = hoje.slice(0, 7);
   const dia = new Array(diasMes + 1).fill(0); d.vendas.filter(v => v.status === "Fechada" && (v.data || "").slice(0, 7) === mes).forEach(v => { const n = Number(v.data.slice(8, 10)); if (n >= 1 && n <= diasMes) dia[n] += v.valor || 0; });
   const acum = []; let c = 0; for (let i = 1; i <= diasMes; i++) { c += dia[i]; acum[i] = c; }
-  const fat = acum[Math.min(diaH, diasMes)] || 0, previsao = diaH > 0 ? fat / diaH * diasMes : 0, pct = meta > 0 ? Math.min(100, Math.round(fat / meta * 100)) : 0;
+  const fat = acum[Math.min(diaH, diasMes)] || 0, vendasMes = d.vendas.filter(v => v.status === "Fechada" && (v.data || "").slice(0, 7) === mes).length, podeProjetar = diaH >= 3 && vendasMes >= 3, previsao = podeProjetar ? fat / diaH * diasMes : 0, pct = meta > 0 ? Math.min(100, Math.round(fat / meta * 100)) : 0;
   const maxY = Math.max(1, meta, previsao, fat), X = (i) => 10 + (i - 1) / Math.max(1, diasMes - 1) * 280, Y = (v) => 90 - v / maxY * 80;
   const real = []; for (let i = 1; i <= Math.min(diaH, diasMes); i++) real.push(X(i).toFixed(1) + "," + Y(acum[i]).toFixed(1));
   const card = "rounded-xl border border-[#27272a] bg-[#09090b] p-3";
@@ -2462,7 +2564,7 @@ function PainelMetricas({ d, rec }) {
       <p className="text-sm font-extrabold text-[#D4AF37]">Painel de Métricas</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className={card}><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Dias de Governança</p><p className="mt-1 text-3xl font-extrabold text-gray-100">{sequencia}<span className="ml-1 text-sm font-semibold text-gray-400">{sequencia === 1 ? "dia seguido" : "dias seguidos"}</span></p><p className="mt-1 text-xs text-gray-400">{ativos30} de 30 dias com registros no painel. Conta cada dia em que você registrou lead, contato, venda ou atendimento.</p></div>
-        <div className={card}><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Velocidade de Conversão</p><p className="mt-1 text-3xl font-extrabold text-gray-100">{leadsHoje}<span className="ml-1 text-sm font-semibold text-gray-400">{leadsHoje === 1 ? "lead entrou hoje" : "leads entraram hoje"}</span></p><p className="mt-1 text-xs text-gray-400">Média de {(ult7 / 7).toFixed(1).replace(".", ",")} por dia na última semana. Conversão em 30 dias: {conv30}% ({v30} {v30 === 1 ? "venda" : "vendas"} para {l30} {l30 === 1 ? "lead" : "leads"}).</p></div>
+        <div className={card}><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Velocidade de Conversão</p><p className="mt-1 text-3xl font-extrabold text-gray-100">{leadsHoje}<span className="ml-1 text-sm font-semibold text-gray-400">{leadsHoje === 1 ? "lead entrou hoje" : "leads entraram hoje"}</span></p><p className="mt-1 text-xs text-gray-400">Média de {(ult7 / 7).toFixed(1).replace(".", ",")} por dia na última semana. {conv30 === null ? "Conversão em 30 dias: base insuficiente (menos de 3 leads em 30 dias)." : "Conversão em 30 dias: " + conv30 + "% (" + v30 + (v30 === 1 ? " venda" : " vendas") + " para " + l30 + (l30 === 1 ? " lead" : " leads") + ")."}</p></div>
       </div>
       <div className={card + " mt-3"}>
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Alerta de Gargalo no funil</p>
@@ -2477,12 +2579,12 @@ function PainelMetricas({ d, rec }) {
           <svg viewBox="0 0 300 100" className="mt-2 w-full" role="img" aria-label="Gráfico de faturamento acumulado e previsão">
             <line x1="10" y1="90" x2="290" y2="90" stroke="#27272a" />
             {meta > 0 && <line x1="10" y1={Y(meta)} x2="290" y2={Y(meta)} stroke="#39FF14" strokeDasharray="3 3" opacity="0.6" />}
-            {diaH < diasMes && <line x1={X(diaH)} y1={Y(fat)} x2={X(diasMes)} y2={Y(previsao)} stroke="#D4AF37" strokeDasharray="4 3" />}
+            {podeProjetar && diaH < diasMes && <line x1={X(diaH)} y1={Y(fat)} x2={X(diasMes)} y2={Y(previsao)} stroke="#D4AF37" strokeDasharray="4 3" />}
             <polyline points={real.join(" ")} fill="none" stroke="#EAB308" strokeWidth="2" />
           </svg>
-          <p className="text-xs text-gray-300">No ritmo atual, a previsão para o fim do mês é de <b className="text-[#EAB308]">{brl(previsao)}</b>{meta > 0 ? (previsao >= meta ? ", acima da meta." : ", abaixo da meta.") : "."} Linha tracejada: projeção linear. {meta > 0 ? "Linha verde: meta." : ""}</p>
+          {podeProjetar ? <p className="text-xs text-gray-300">No ritmo atual, a previsão para o fim do mês é de <b className="text-[#EAB308]">{brl(previsao)}</b>{meta > 0 ? (previsao >= meta ? ", acima da meta." : ", abaixo da meta.") : "."} Linha tracejada: projeção linear. {meta > 0 ? "Linha verde: meta." : ""}</p> : <p className="text-xs text-gray-300">Base pequena demais para projetar: são necessárias pelo menos 3 vendas fechadas e 3 dias decorridos no mês.</p>}
         </> : <p className="mt-2 text-xs text-gray-500">Registre vendas fechadas no mês para ver a previsão de faturamento pelo ritmo atual.</p>}
-        <p className="mt-1 text-[11px] text-gray-500">Projeção simples com base no ritmo do mês, sem garantia de resultado.</p>
+        <p className="mt-1 text-[11px] text-gray-500">Extrapolação linear do ritmo do mês, não é garantia de resultado.</p>
       </div>}
     </div>
   );
@@ -2499,6 +2601,7 @@ function AvisoGovernanca() {
 }
 function PainelGovernanca({ d, rec, setTab }) {
   const produto = d.perfil.nichoTipo === "produto";
+  const ultBk = lerUltimoBackup();
   const rp = d.reputacao, nota = rp.length ? rp.reduce((x, r) => x + r.nota, 0) / rp.length : 0;
   const pend = rp.filter(r => !r.respondida).length, neg = rp.filter(r => r.nota <= 2 && !r.respondida).length;
   const cartao = (chave, titulo, icone, principal, sub, alerta, cor) => (
@@ -2529,6 +2632,11 @@ function PainelGovernanca({ d, rec, setTab }) {
       <p className="text-sm font-extrabold text-[#D4AF37]">Governança em destaque</p>
       <p className="mt-0.5 text-xs text-gray-500">Sistema de governança empresarial: mostra gargalos, ritmo de execução e pontos de decisão do seu negócio.</p>
       <div className={"mt-3 grid gap-3 " + (cards.length > 1 ? "sm:grid-cols-3" : "")}>{cards}</div>
+      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#050505] p-4">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]"><Icon d={I.lock} size={15} />Backup dos dados</p>
+        <p className="mt-2 text-sm text-gray-200">{ultBk ? "Último backup copiado em " + new Date(ultBk).toLocaleDateString("pt-BR") + "." : "Nenhum backup copiado ainda."}</p>
+        <p className="mt-1 text-xs text-gray-400">Copie o backup no fim desta página para guardar seus dados fora do navegador. Seus dados continuam intactos.</p>
+      </div>
     </div>
   );
 }
@@ -3399,6 +3507,22 @@ function Agenda({ agenda, setAgenda, perfil }) {
   );
 }
 
+// ---- Central de avisos, backup e agenda de conteúdo (só estrutura; nada aqui altera dados existentes) ----
+function lerUltimoBackup() { try { return localStorage.getItem("elite_ultimo_backup") || ""; } catch (e) { return ""; } }
+const CHAVE_NOTIF = "elite_notificacoes";
+function lerNotificacoes() { try { const a = JSON.parse(localStorage.getItem(CHAVE_NOTIF) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function registrarNotificacao(titulo, texto) {
+  try {
+    const lista = lerNotificacoes();
+    lista.unshift({ id: Date.now() + "-" + Math.floor(Math.random() * 1000), titulo, texto, data: new Date().toISOString(), lida: false });
+    localStorage.setItem(CHAVE_NOTIF, JSON.stringify(lista.slice(0, 30)));
+  } catch (e) {}
+}
+function marcarNotificacoesLidas() { try { localStorage.setItem(CHAVE_NOTIF, JSON.stringify(lerNotificacoes().map(n => ({ ...n, lida: true })))); } catch (e) {} }
+const CHAVE_AGENDA_CONTEUDO = "elite_planejador_conteudo";
+function lerAgendaConteudo() { try { const a = JSON.parse(localStorage.getItem(CHAVE_AGENDA_CONTEUDO) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function salvarAgendaConteudo(a) { try { localStorage.setItem(CHAVE_AGENDA_CONTEUDO, JSON.stringify(a)); } catch (e) {} }
+
 function calcAlertas(d) {
   const out = []; const hoje = hojeISO(); const ag = new Date(); const min = ag.getHours() * 60 + ag.getMinutes();
   d.agenda.forEach(a => {
@@ -3412,6 +3536,11 @@ function calcAlertas(d) {
     if (l.convertido || !l.pensarEm) return;
     const dd = diasDesde(l.pensarEm);
     if (dd >= 3) out.push({ key: "fu-" + l.id + "-" + hoje, tipo: "lead", texto: l.nome + " pediu para pensar há " + dd + " dias. Hora do follow-up." });
+  });
+  d.leads.forEach(l => {
+    if (l.convertido || l.pensarEm) return;
+    const dd = diasDesde(l.data);
+    if (dd >= 4) out.push({ key: "frio-" + l.id + "-" + hoje, tipo: "lead", texto: l.nome + " está sem retorno há " + dd + " dias. Vale uma retomada." });
   });
   return out;
 }
@@ -3444,6 +3573,12 @@ function Lembretes({ d, onPerfil }) {
   React.useEffect(() => { const f = () => setT(x => x + 1); const t = setInterval(f, 30000); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, []);
   const p = d.perfil; const exp = dentroExpediente(p);
   const al = exp ? calcAlertas(d) : [];
+  const extras = [];
+  const ultBk = lerUltimoBackup();
+  if (!ultBk) extras.push({ key: "bk-nunca", texto: "Backup ainda não feito: copie o backup no fim da página para guardar seus dados fora do navegador." });
+  else if (diasDesde(ultBk.slice(0, 10)) >= 30) extras.push({ key: "bk-antigo", texto: "Último backup há " + diasDesde(ultBk.slice(0, 10)) + " dias. Faça um backup novo no fim da página." });
+  const agendaHoje = lerAgendaConteudo().filter(a => a.data === hojeISO() && !a.publicado);
+  if (agendaHoje.length) extras.push({ key: "ct-hoje", texto: "Conteúdo de hoje agendado e ainda não publicado: " + agendaHoje.length + (agendaHoje.length === 1 ? " post" : " posts") + " na fila do Planejador de Conteúdo." });
   const ativos = p.avisos !== false;
   const pedir = async () => { try { setPerm(await Notification.requestPermission()); } catch (e) {} };
   return (
@@ -3456,8 +3591,9 @@ function Lembretes({ d, onPerfil }) {
         {perm === "default" && <button onClick={pedir} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Ativar notificações do aparelho</button>}
       </div>
       {!exp && <p className="mt-2 text-xs text-gray-500">Lembretes pausados: fora do expediente configurado.</p>}
-      {exp && al.length === 0 && <p className="mt-2 text-xs text-gray-500">Nenhum lembrete agora. Atendimentos próximos e follow-ups vencidos aparecem aqui.</p>}
+      {exp && al.length === 0 && extras.length === 0 && <p className="mt-2 text-xs text-gray-500">Nenhum lembrete agora. Atendimentos próximos e follow-ups vencidos aparecem aqui.</p>}
       {al.length > 0 && <div className="mt-2 grid gap-2">{al.map(a => <p key={a.key} className={"rounded-xl border px-3 py-2 text-sm break-words " + (a.tipo === "atraso" ? "border-red-500/40 bg-red-500/10 text-red-300" : a.tipo === "lead" ? "border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#EAB308]" : "border-[#39FF14]/40 bg-[#39FF14]/5 text-[#39FF14]")}>{a.texto}</p>)}</div>}
+      {extras.length > 0 && <div className="mt-2 grid gap-2">{extras.map(a => <p key={a.key} className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-2 text-sm break-words text-[#EAB308]">{a.texto}</p>)}</div>}
       <div className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3">
         <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">🗓️ Rotina de revisão · domingo à noite</p>
         <p className="mt-1 text-xs text-gray-300">Revise a agenda da semana, reative os leads frios e defina as 3 prioridades de segunda.</p>
@@ -3770,7 +3906,7 @@ function relatorioAuditoria(d) {
   const fat = soma(fech), margemV = fech.reduce((x, v) => x + (v.lucro || 0), 0);
   const eq = p.equipe || {}, folha = eq.tem ? (eq.folha || 0) : 0, desp = p.despesas || 0, custos = desp + folha;
   const lucro = margemV - custos, meta = p.meta || 0, pct = meta > 0 ? fat / meta * 100 : 0;
-  const ticket = fech.length ? fat / fech.length : 0, dec = fech.length + perd.length, conv = dec ? fech.length / dec * 100 : 0;
+  const ticket = fech.length ? fat / fech.length : 0, dec = fech.length + perd.length, conv = taxaConversao(fech.length, dec);
   const margemPct = fat > 0 ? margemV / fat * 100 : 0;
   const abertos = d.leads.filter(l => !l.convertido);
   const quentes = abertos.filter(l => diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length;
@@ -3808,7 +3944,7 @@ function relatorioAuditoria(d) {
     "• Vendas fechadas: " + fech.length + " | Ticket médio: " + brl(ticket), "",
     ...bloco("FORMAS DE PAGAMENTO", agrupa("pagamento")), ...bloco("ORIGEM DOS LEADS", agrupa("origem")), ...bloco(rt.servicos.toUpperCase() + " MAIS VENDIDOS", agrupa("servico")),
     "SAÚDE OPERACIONAL",
-    "• Taxa de conversão (fechadas vs. perdidas): " + conv.toFixed(1).replace(".", ",") + "% | Perdidas: " + perd.length,
+    "• Taxa de conversão (fechadas vs. perdidas): " + fmtConversao(fech.length, dec) + " | Perdidas: " + perd.length,
     "• Leads em aberto: " + abertos.length + " (quentes: " + quentes + " | aguardando: " + aguard + " | frios: " + frios + ")",
     "• Leads convertidos no total: " + d.leads.filter(l => l.convertido).length,
     "• Agenda: " + agH + " atendimento(s) hoje | " + agS + " na semana | Concluídos no total: " + d.agenda.filter(a => a.status === "Concluído").length, "",
@@ -3845,7 +3981,7 @@ function gerarBackupTexto(d) {
   const p = d.perfil, ex = p.expediente, eq = p.equipe || {};
   const agora = new Date();
   const L = [
-    "ELITE AI | BACKUP COMPLETO", "Gerado em " + agora.toLocaleDateString("pt-BR") + " às " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), "",
+    "ELITE 360 SYSTEM AI | BACKUP COMPLETO", "Gerado em " + agora.toLocaleDateString("pt-BR") + " às " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), "",
     "RESUMO",
     "• Vendas fechadas: " + f.length + " | Faturamento total: " + brl(fat).replace(/\u00a0/g, " ") + " | Margem das vendas: " + brl(luc).replace(/\u00a0/g, " "),
     "• Leads: " + d.leads.length + " | Notas: " + d.notas.length + " | Agendamentos: " + d.agenda.length + " | Serviços: " + p.servicos.length, "",
@@ -3957,7 +4093,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     const run = () => {
       const pr = d.perfil; if (pr.avisos === false || !dentroExpediente(pr)) return;
       const hojeS = hojeISO(); let mudou = false;
-      calcAlertas(d).forEach(a => { if (avisados.current.has(a.key)) return; avisados.current.add(a.key); mudou = true; tocarAviso(pr.somAviso || "sino"); notificarLocal("Elite 360 System AI", a.texto, a.key); });
+      calcAlertas(d).forEach(a => { if (avisados.current.has(a.key)) return; avisados.current.add(a.key); mudou = true; tocarAviso(pr.somAviso || "sino"); notificarLocal("Elite 360 System AI", a.texto, a.key); registrarNotificacao("Lembrete", a.texto); });
       if (mudou) { try { localStorage.setItem("elite_avisados_" + email, JSON.stringify([...avisados.current].filter(k => k.endsWith(hojeS)))); } catch (e) {} }
     };
     run(); const t = setInterval(run, 30000); return () => clearInterval(t);
@@ -3973,7 +4109,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
       const n = normDados(o);
       setD(x => ({ ...n, ...Object.fromEntries(["inbox", "integ", "estoque", "recorrencia", "reputacao", "time", "feedback"].filter(k => o[k] === undefined).map(k => [k, x[k]])), perfil: o.perfil ? { ...x.perfil, ...n.perfil, equipe: { ...x.perfil.equipe, ...n.perfil.equipe } } : x.perfil, notas: Array.isArray(o.notas) ? n.notas : x.notas, agenda: Array.isArray(o.agenda) ? n.agenda : x.agenda, pf: Array.isArray(o.pf) ? n.pf : x.pf, tour: x.tour || n.tour }));
       setTxt(""); setBk(false); setMsg("Backup restaurado: " + n.vendas.length + " vendas, " + n.leads.length + " leads, " + n.notas.length + " notas e " + n.agenda.length + " agendamentos.");
-    } catch (e) { setMsg("Não consegui ler esse backup. Cole o texto inteiro, de \"ELITE AI | BACKUP COMPLETO\" até [FIM]."); }
+    } catch (e) { setMsg("Não consegui ler esse backup. Cole o texto inteiro, de \"ELITE 360 SYSTEM AI | BACKUP COMPLETO\" até [FIM]."); }
   };
   const som = d.perfil.som !== false;
   const rot = ROT[d.perfil.nichoTipo] || ROT.outros;
@@ -4011,19 +4147,19 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "notas" && <Notas notas={d.notas} setNotas={setNotas} />}
     {tab === "agenda" && <Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><PlanejadorConteudo perfil={d.perfil} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /></>}
     {!rec && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37] mr-auto">Backup dos dados</p>
-        <CopyBtn texto={gerarBackupTexto(d)} label="Copiar backup" />
+        <CopyBtn texto={gerarBackupTexto(d)} label="Copiar backup" onCopiar={() => { try { localStorage.setItem("elite_ultimo_backup", new Date().toISOString()); } catch (e) {} setMsg("Backup copiado. Guarde esse texto fora do navegador."); }} />
         <button onClick={() => { setBk(!bk); setMsg(""); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Restaurar backup</button>
       </div>
       {bk && <div className="mt-3"><textarea rows={3} className={field} placeholder="Cole aqui o backup copiado" value={txt} onChange={e => setTxt(e.target.value)} /><button onClick={restaurar} className="mt-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Restaurar (substitui vendas e leads atuais)</button></div>}
       {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
     </div>}
-    {vm && <VendaModal rec={rec} perfil={d.perfil} onClose={() => setVm(false)} onSave={(v, sv) => { setD(x => ({ ...x, vendas: [...x.vendas, v], perfil: sv ? { ...x.perfil, servicos: [...x.perfil.servicos, sv] } : x.perfil })); setVm(false); celebrar(som); }} />}
+    {vm && <VendaModal rec={rec} perfil={d.perfil} onClose={() => setVm(false)} onSave={(v, sv) => { setD(x => ({ ...x, vendas: [...x.vendas, v], perfil: sv ? { ...x.perfil, servicos: [...x.perfil.servicos, sv] } : x.perfil })); setVm(false); registrarNotificacao("Nova venda registrada", v.nome + " · " + brl(v.valor)); celebrar(som); }} />}
     {nichoOpen && !rec && <NichoModal perfil={d.perfil} onClose={() => setNichoOpen(false)} onSave={(pf) => { setD(x => ({ ...x, perfil: { ...x.perfil, ...pf } })); setNichoOpen(false); }} />}
     {perfilOpen && !rec && <PerfilModal perfil={d.perfil} onClose={() => setPerfilOpen(false)} onTour={() => { setPerfilOpen(false); setTourOn(true); }} onSave={(pf) => setD(x => ({ ...x, perfil: { ...x.perfil, ...pf } }))} />}
     {rel && !rec && <Relatorio d={d} onClose={() => setRel(false)} />}
@@ -4203,12 +4339,12 @@ function gerarNotas(seg, obj, tom, produto, cliente, qtd) {
   return sel;
 }
 
-function CopyBtn({ texto, label = "Copiar Texto" }) {
+function CopyBtn({ texto, label = "Copiar Texto", onCopiar }) {
   const [ok, setOk] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(texto); }
     catch (e) { const t = document.createElement("textarea"); t.value = texto; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} document.body.removeChild(t); }
-    setOk(true); setTimeout(() => setOk(false), 2000);
+    setOk(true); if (onCopiar) { try { onCopiar(); } catch (e) {} } setTimeout(() => setOk(false), 2000);
   };
   return (
     <button onClick={copy} className={"shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition " + (ok ? "bg-emerald-500 text-black" : "bg-[#D4AF37] text-black hover:bg-[#EAB308]")}>
@@ -4377,6 +4513,11 @@ function App({ email, onLogout }) {
   const [visto, setVisto] = useState(() => { try { return +localStorage.getItem("elite_novi_visto") || 0; } catch (e) { return 0; } });
   const naoLidas = NOVIDADES.filter(n => n.id > visto).length;
   const abrirNovi = () => { setNoviOpen(true); const m = Math.max(...NOVIDADES.map(n => n.id)); setVisto(m); try { localStorage.setItem("elite_novi_visto", String(m)); } catch (e) {} };
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifs, setNotifs] = useState(() => lerNotificacoes());
+  const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
+  const abrirNotif = () => { setNotifs(lerNotificacoes()); setNotifOpen(true); };
+  const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
   const [perfilOpen, setPerfilOpen] = useState(false);
   const [temGov, setTemGov] = useState(() => { try { return !!lerUsers()[email].gov; } catch (e) { return false; } });
   const [gerente, setGerente] = useState(false);
@@ -4455,6 +4596,7 @@ function App({ email, onLogout }) {
             <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1 text-xs font-semibold text-[#D4AF37] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Core de IA Ativo - V4.0</span>
             {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>📱 Instalar App</button>}
             <button onClick={abrirNovi} aria-label="Novidades" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60"><Icon d={I.bell} size={16} className={naoLidas > 0 ? "text-[#39FF14] animate-pulse" : ""} />{naoLidas > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidas}</span>}</button>
+            <button onClick={abrirNotif} aria-label="Notificações" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60">Avisos{naoLidasNotif > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidasNotif}</span>}</button>
             <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]">Segurança</button>
             <button onClick={() => setGovOpen(true)} className={"rounded-full border px-3 py-1 text-xs font-semibold flex items-center gap-1.5 " + (rec || !temGov ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#39FF14]/60 text-[#39FF14]")}><Icon d={I.lock} size={13} />{rec || !temGov ? "Governança" : "Governança ativa"}</button>
             {!rec && <button onClick={() => setPerfilOpen(true)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs text-[#D4AF37] hover:bg-[#D4AF37]/10">Perfil / Configurações</button>}
@@ -4476,6 +4618,14 @@ function App({ email, onLogout }) {
           <p className="text-sm font-bold text-[#D4AF37]">Novidades e atualizações</p>
           <div className="mt-3 grid gap-3">{NOVIDADES.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
           <button onClick={() => setNoviOpen(false)} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
+        </Modal>
+      )}
+      {notifOpen && (
+        <Modal onClose={() => setNotifOpen(false)}>
+          <p className="text-sm font-bold text-[#D4AF37]">Avisos</p>
+          <p className="mt-1 text-xs text-gray-500">Vendas registradas, lembretes e alertas do painel. As notificações no celular dependem de permissão e de configuração externa (veja o README da API).</p>
+          {notifs.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-3 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: NEON }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
+          <div className="mt-4 flex gap-2"><button onClick={lerTodasNotif} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Marcar todas como lidas</button><button onClick={() => setNotifOpen(false)} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button></div>
         </Modal>
       )}
       <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
