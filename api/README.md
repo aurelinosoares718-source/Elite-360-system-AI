@@ -11,7 +11,18 @@ motor de governança de leads, alertas ao gestor e ações autenticadas
 - `api/[action].ts` — ações autenticadas do WhatsApp (`status`, `connect`, `disconnect`, `events`).
 - `api/notify.ts` — alertas ao gestor (`set_manager`, `test`, `scan`) e varredura
   agendada (`scan_all`, com `CRON_SECRET`).
+- `api/subscription.ts` — consulta a assinatura da própria conta (sessão JWT):
+  responde se o acesso está liberado ou bloqueado. Sem registro, a resposta é
+  "liberado" — ninguém perde acesso por falta de registro.
+- `api/cakto-webhook.ts` — recebe eventos de assinatura da Cakto e atualiza a
+  tabela `elite_subscriptions`. Verificação por segredo compartilhado
+  (`CAKTO_WEBHOOK_SECRET`, no cabeçalho `x-cakto-secret` ou na query `?secret=`).
+- `api/ad-library.ts` — busca na Biblioteca de Anúncios (Meta Ad Library API)
+  pela sessão do usuário, com o token da conta Meta dele (guardado só no
+  navegador dele). Sem token, a busca ao vivo não funciona.
 - `api/elite_webhooks.sql` — tabelas do Supabase usadas pela API.
+- `api/subscriptions.sql` — tabela `elite_subscriptions` (assinaturas) e a
+  migração única comentada (quem já tem conta fica vitalício).
 - `lib/server/` — módulos compartilhados (`http`, `auth`, `store`, `wa`, `notify`).
 - `lib/governance-engine.ts` — motor de governança de leads (regras locais;
   refinamento por LLM é opcional).
@@ -27,6 +38,7 @@ As rotas de `api/` importam de `../lib/...`. Não existe mais import de
 | `SUPABASE_KEY` | Chave de serviço do Supabase (só no servidor, nunca no front) |
 | `SUPABASE_ANON_KEY` | Chave anônima (validação de sessão) |
 | `WEBHOOK_SECRET` | Segredo HMAC dos webhooks (mínimo 16 caracteres) |
+| `CAKTO_WEBHOOK_SECRET` | Segredo do webhook de assinatura da Cakto (configure o mesmo valor na URL do webhook dentro da Cakto) |
 | `META_APP_SECRET` | Segredo do app Meta (assinatura do webhook do Instagram) |
 | `IG_VERIFY_TOKEN` | Token de verificação do webhook do Instagram |
 | `WA_API_URL` | URL base da Evolution API (WhatsApp) |
@@ -46,6 +58,37 @@ As rotas de `api/` importam de `../lib/...`. Não existe mais import de
 
 Execute `api/elite_webhooks.sql` no SQL Editor do Supabase antes de usar a
 API. Sem as tabelas, o `store` falha explicitamente em produção.
+
+Execute também `api/subscriptions.sql` para criar a tabela `elite_subscriptions`
+(assinaturas). A migração única (quem já tem conta fica vitalício) está
+comentada dentro do arquivo: rode uma só vez, depois que a tabela existir,
+e só quando for ligar a trava de acesso.
+
+## Acesso por assinatura (trava)
+
+- A Cakto avisa cada evento de assinatura no webhook (`/api/cakto-webhook`,
+  com o segredo `CAKTO_WEBHOOK_SECRET`): criada/paga renova o período por
+  30 dias, cancelada mantém o acesso até o fim do período pago, pagamento
+  com falha marca inadimplente.
+- Ao entrar, o painel consulta `/api/subscription` com a sessão do usuário.
+  Sem registro na tabela, o acesso continua liberado: a trava só bloqueia
+  quando existe um registro explícito de cancelamento/expiração com o
+  período pago já encerrado. Quem tem plano vitalício entra sempre.
+- A tela de bloqueio mostra o link de renovação (checkout da assinatura).
+  Nada aqui mexe em logins, contas ou vendas: só a tabela de assinaturas.
+
+## Biblioteca de Anúncios
+
+A busca ao vivo usa a API oficial da Meta (`ads_archive`) e precisa do
+token da conta Meta do usuário, com a permissão `ads_read` (gratuita):
+1. Em developers.facebook.com, crie um aplicativo e ative a API da
+   Biblioteca de Anúncios (Ad Library API).
+2. Gere o token de acesso com a permissão `ads_read` e cole no campo
+   dentro da seção Biblioteca de Anúncios. O token fica só no navegador.
+3. Sem o token, vale o modo manual: cole os dados do anúncio e o sistema
+   classifica com a mesma regra (cópias ao longo do tempo).
+A busca direta em facebook.com/ads/library é bloqueada pelo servidor da
+Meta, por isso o caminho é a API oficial.
 
 ## Notificações push (preparação)
 

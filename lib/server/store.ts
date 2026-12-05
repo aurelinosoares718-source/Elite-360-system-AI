@@ -9,6 +9,7 @@ import path from "node:path";
 
 export interface EventoIn { owner: string; canal: "whatsapp" | "instagram"; tipo: string; direcao: "in" | "out"; nome: string; contato: string; texto: string; ts: string; extId?: string; temperatura?: string }
 export interface EventoOut { seq: number; canal: string; tipo: string; direcao: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string }
+export interface Assinatura { email: string; plano: "vitalicio" | "mensal"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null }
 export interface Instancia { owner: string; instance: string; status: string; qr: string | null; updated_at?: string }
 
 export interface Store {
@@ -24,6 +25,8 @@ export interface Store {
   marcarAlerta(owner: string, chave: string): Promise<void>;
   donoInstagram(igId: string): Promise<string | null>;
   donosConectados(): Promise<string[]>;
+  obterAssinatura(email: string): Promise<Assinatura | null>;
+  salvarAssinatura(a: Assinatura): Promise<void>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -57,12 +60,14 @@ const supabaseStore: Store = {
   async marcarAlerta(owner, chave) { await sb("elite_wh_alerts?on_conflict=owner,chave", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ owner, chave }] }); },
   async donoInstagram(igId) { const r = await sb(`elite_wh_ig_accounts?ig_id=eq.${enc(igId)}&select=owner`); return r && r[0] ? r[0].owner : null; },
   async donosConectados() { const r = await sb("elite_wh_instances?status=eq.conectado&select=owner"); return (r || []).map((x: any) => x.owner); },
+  async obterAssinatura(email) { const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem`); return r && r[0] ? r[0] : null; },
+  async salvarAssinatura(a) { await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: a.email.toLowerCase(), plano: a.plano, status: a.status, expira_em: a.expira_em || null, origem: a.origem || "cakto", updated_at: new Date().toISOString() }] }); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true> }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura> }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
-const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {} }; } };
+const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
 const pub = (e: Dev["events"][number]): EventoOut => ({ seq: e.seq, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura });
 
@@ -79,6 +84,8 @@ const jsonStore: Store = {
   async marcarAlerta(owner, chave) { const d = ler(); d.alerts[owner + "|" + chave] = true; gravar(d); },
   async donoInstagram(igId) { return ler().ig[igId] || null; },
   async donosConectados() { return Object.values(ler().inst).filter((i) => i.status === "conectado").map((i) => i.owner); },
+  async obterAssinatura(email) { return ler().subs[email.toLowerCase()] || null; },
+  async salvarAssinatura(a) { const d = ler(); d.subs[a.email.toLowerCase()] = { ...a, email: a.email.toLowerCase() }; gravar(d); },
 };
 
 export function getStore(): Store {
