@@ -1,0 +1,22 @@
+-- Elite 360: tabela de assinaturas (pagamento), isolada por e-mail.
+-- Aditivo e retrocompatível: não altera nenhuma tabela existente. Execute uma vez no SQL Editor do Supabase.
+-- RLS ativado sem políticas: somente a chave de serviço (servidor) acessa. O navegador nunca lê esta tabela diretamente;
+-- a consulta de assinatura passa pelo endpoint /api/subscription, com a sessão do usuário.
+
+create table if not exists elite_subscriptions (
+  email text primary key,
+  plano text not null default 'mensal', -- 'vitalicio' ou 'mensal'
+  status text not null default 'ativa', -- 'ativa', 'cancelada', 'expirada', 'inadimplente'
+  expira_em timestamptz, -- fim do período pago (só vale para plano mensal)
+  origem text, -- 'cakto' ou 'manual'
+  updated_at timestamptz default now()
+);
+create index if not exists elite_subscriptions_status on elite_subscriptions (status, expira_em);
+
+alter table elite_subscriptions enable row level security;
+
+-- MIGRAÇÃO ÚNICA (rode uma só vez, depois que a tabela existir, e só quando for ligar a trava):
+-- quem já tem conta no sistema fica com plano vitalício e ninguém perde acesso.
+-- insert into elite_subscriptions (email, plano, status, origem)
+-- select email, 'vitalicio', 'ativa', 'migracao' from auth.users
+-- on conflict (email) do nothing;
