@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.05.0800">
+<meta name="app-version" content="2026.12.05.0900">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1501,6 +1501,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 29, t: "Ferramentas externas ligadas: transcrição, arte por IA, fotos grátis, Canva e o cérebro", x: "Chegou a integração das ferramentas externas: Transcrição de reuniões transcreve o áudio e sugere as tarefas, com o texto para copiar. O Planejador agora gera a imagem da arte por IA de verdade, busca foto e vídeo de banco de imagem gratuito para o fundo e cria o design no Canva, que volta editável. Briefing, Coach de objeção e Legendas ganharam a escrita com IA: com a chave do cérebro ligada, o texto sai escrito de verdade; sem ela, continua o modelo guiado, marcado como modelo. Vídeos que viralizaram já usa a chave do YouTube do servidor. O Em breve ganhou voz com IA, agendamento de posts, automações, enriquecimento de prospecto, assinatura de contrato e edição de vídeo no computador. Nada é enviado, publicado, agendado ou assinado sem a sua aprovação, um item por vez. Tudo separado por login e travado no seu nicho." },
   { id: 28, t: "Vendas com método: briefing, proposta, contrato, retomada e coach de objeção", x: "Chegaram os módulos de vendas: Briefing pré-reunião monta o resumo de uma página da empresa antes da ligação, com o que ela vende, o que foi observado no site e as perguntas certas, sempre com a fonte. Proposta comercial transforma a conversa numa proposta com 2 ou 3 opções de preço, nas suas palavras, com uma recomendada e validade de 14 dias. Contrato de prestação de serviço monta o contrato com as seções padrão e confere o valor com o que foi combinado, sem corrigir em silêncio, e o contrato é um modelo que um advogado deve ler uma vez. Retomar negociação traz a negociação que esfriou, uma tentativa na hora certa, nunca para quem disse não, cancelou ou pediu para não contatar. Coach de objeção: cole o que o cliente disse e receba a resposta na hora, e a revisão da ligação mostra quanto você falou e o próximo passo. O CRM ganhou o histórico do contato em cada lead, os lembretes seguem as regras de follow-up (para no primeiro não, quando a reunião é marcada, depois de 3 follow-ups ou de 30 dias) e a Agenda transforma a resposta do cliente em compromisso. A Conta de anúncios lê o que funciona, o que está cansando e onde a verba está presa, sugere no máximo 3 movimentos de verba e gera 3 anúncios novos, só sugerindo, sem mudar nada na sua conta. Vídeos que viralizaram busca os vídeos fora da curva do YouTube e escreve 3 títulos em português para o seu nicho. Busca por dor procura quem está reclamando do problema que o seu negócio resolve e pontua cada sinal de 0 a 100. E as chamadas dos posts agora seguem a intenção da peça: saudação e festa não levam chamada de venda, só a oferta leva. Também chegou o diagnóstico do servidor: quando uma função da nuvem falha, o sistema diz se o problema é a configuração do servidor, a sua conta ou a chave que falta, em vez de um erro genérico. Tudo separado por login e travado no seu nicho." },
   { id: 27, t: "Modelagem de ofertas por nicho e roteiros de abordagem por nicho", x: "A Biblioteca de Anúncios agora mostra a estrutura de cada oferta validada: gancho, promessa, ângulo, CTA e destino, e o botão Modelar essa oferta gera a sua versão, com o nome da sua empresa e o seu nicho, pronta para copiar. A versão gerada é um modelo para revisar: a geração personalizada chega depois, com a chave de IA. A Prospecção Ativa ganhou um roteiro de abordagem para cada nicho: estética, harmonização, dentista, advocacia, imobiliária, restaurante, pet shop e os demais falam a língua do mercado deles, e você pode ver o roteiro de outro nicho antes de usar. Tudo continua separado por login e travado no seu nicho. O campo de chave da Biblioteca saiu da tela: o usuário só digita o que quer buscar e o sistema traz os anúncios, com o token centralizado do servidor. E a Prospecção ganhou busca automática: digite o tipo de cliente e a região e o sistema entrega a lista de empresas com a mensagem pronta para aprovar e mandar." },
   { id: 26, t: "Avaliações do Google no painel, teste de 30 dias e agenda conectada", x: "A seção de Avaliações virou um painel de reputação: nota média, total de avaliações, lista com estrelas e texto, e as que já foram respondidas. Avaliação nova entra como pendente e o sistema gera 3 opções de resposta para você escolher e aprovar antes de publicar, nada é publicado sozinho. Para buscar as avaliações direto do Google, agora é só tocar em Conectar Google e entrar com a conta que administra o perfil da empresa, sem colar chave nenhuma. A leitura e a resposta ao vivo só funcionam depois que o Google aprovar o acesso da API do aplicativo e depois que cada empresa conectar a própria conta Google, até lá o modo de colar a avaliação continua funcionando. A Biblioteca de Anúncios e a Prospecção Ativa agora seguem o nicho do seu Perfil: mostram só o seu nicho, e a busca na Biblioteca usa a chave centralizada do servidor, sem você precisar colar nada. Chegou também o teste de 30 dias para convidados, com aviso antes de vencer e renovação no fim do teste. A Agenda agora conecta com o Google Agenda, e o Backup ganhou exportação em CSV de vendas e clientes e JSON completo. Tudo separado por login: cada empresa só vê os próprios dados." },
@@ -1787,17 +1788,20 @@ const MODELOS_ARTE = {
   outros: { cor: "#D4AF37", fundo: "#09090b", chamada: "Fale com a gente e saiba mais." },
 };
 const ITENS_EM_BREVE = [
-  { id: "sdr", t: "Atendimento e qualificação no WhatsApp", x: "Responde dúvidas, qualifica o lead e agenda, sem operador. Falta: conectar a API oficial do WhatsApp ou Evolution/Z-API, com número e chave de IA." },
-  { id: "voz", t: "Atendente de voz e ligação com IA", x: "Liga e atende por voz, qualifica e agenda. Falta: provedor de telefonia e voz e chave de IA." },
-  { id: "trafego", t: "Gestor de tráfego com IA", x: "Monta e gerencia anúncios prontos para aprovar. Falta: acesso à API de anúncios da Meta e aprovação, com a conta de anúncios de cada cliente." },
-  { id: "cobranca", t: "Cobrança automática", x: "Lembra e cobra clientes inadimplentes sozinha. Falta: gateway de pagamento configurado." },
-  { id: "transcricao", t: "Transcrição de reuniões", x: "Transcreve a reunião e gera as tarefas. Falta: provedor de transcrição de áudio." },
-  { id: "avaliacoes-auto", t: "Respostas automáticas para avaliações", x: "Lê as avaliações novas do Google e escreve a resposta sozinha, para você só aprovar. Falta: conexão com a API do Google Business." },
+  { id: "sdr", t: "Atendimento e qualificação no WhatsApp", x: "Responde dúvidas, qualifica o lead e agenda, sem operador." },
+  { id: "voz", t: "Atendente de voz e ligação com IA", x: "Liga e atende por voz, qualifica e agenda." },
+  { id: "trafego", t: "Gestor de tráfego com IA", x: "Monta e gerencia anúncios prontos para aprovar." },
+  { id: "cobranca", t: "Cobrança automática", x: "Lembra e cobra clientes inadimplentes sozinha." },
+  { id: "avaliacoes-auto", t: "Respostas automáticas para avaliações", x: "Lê as avaliações novas do Google e escreve a resposta sozinha, para você só aprovar." },
   { id: "email", t: "Envio de proposta por e-mail", x: "Mande a proposta e o contrato por e-mail direto do sistema, com o envio aprovado por você." },
-  { id: "img-ads", t: "Imagem pronta do anúncio", x: "A imagem do anúncio novo sai pronta no formato do feed e dos stories, com as cores da sua empresa." },
-  { id: "arte-ia", t: "Geração de arte por IA", x: "Cria a foto ou ilustração da arte a partir do seu pedido. Falta: chave de API de geração de imagem." },
-  { id: "analista", t: "Analista de IA com os dados da empresa", x: "Responde perguntas sobre vendas, leads e metas usando os dados reais da conta. Falta: banco e servidor na nuvem (Oracle) com os dados sincronizados." },
-  { id: "auto", t: "Postagem automática no Instagram", x: "Publica os posts agendados sozinha. Falta: conexão e aprovação da API da Meta." },
+  { id: "analista", t: "Analista de IA com os dados da empresa", x: "Responde perguntas sobre vendas, leads e metas usando os dados reais da conta." },
+  { id: "auto", t: "Postagem automática no Instagram", x: "Publica os posts agendados sozinha." },
+  { id: "voz-ia", t: "Voz com IA para o mascote e a VSL", x: "Narração com voz própria clonada, para o mascote falar e a VSL narrar." },
+  { id: "agendamento", t: "Agendamento de posts", x: "Agenda os posts prontos para sair na hora certa, sem publicar na mão." },
+  { id: "automacoes", t: "Automações entre as ferramentas", x: "Quando sai uma venda, chega uma avaliação ou marca uma reunião, o sistema avisa e cria a tarefa sozinho." },
+  { id: "enriquecimento", t: "E-mail do prospecto na Prospecção", x: "Na Prospecção Ativa, além do perfil, o sistema entrega o e-mail da empresa com a mensagem pronta." },
+  { id: "assinatura", t: "Assinatura eletrônica do contrato", x: "A proposta aprovada vira contrato e o cliente assina sem sair do sistema." },
+  { id: "edicao-mac", t: "Edição de vídeo no computador", x: "Monta o corte bruto do reel no computador, para você revisar e publicar." },
 ];
 // ===== Biblioteca de Anúncios: ranking por cópias ao longo do tempo =====
 // Um anúncio sozinho no ar por muito tempo pode ser só um post turbinado.
@@ -1981,7 +1985,7 @@ async function diagnosticoServidor() {
   try {
     const r = await fetch("/api/health");
     const j = await r.json().catch(() => ({}));
-    cacheDiagServidor = r.ok ? { supabase: !!j.supabase, metaToken: !!j.metaToken, youtube: !!j.youtube, metaAds: !!j.metaAds, googleOAuth: !!j.googleOAuth } : null;
+    cacheDiagServidor = r.ok ? { supabase: !!j.supabase, metaToken: !!j.metaToken, youtube: !!j.youtube, metaAds: !!j.metaAds, googleOAuth: !!j.googleOAuth, llm: !!j.llm, transcricao: !!j.transcricao, fal: !!j.fal, stock: !!j.stock, canva: !!j.canva } : null;
   } catch (e) { cacheDiagServidor = null; }
   return cacheDiagServidor;
 }
@@ -1999,6 +2003,57 @@ function mensagemErroNuvemSync(status, erro, diag, prefixo) {
 }
 async function mensagemErroNuvem(status, erro, prefixo) {
   return mensagemErroNuvemSync(status, erro, await diagnosticoServidor(), prefixo);
+}
+// ===== PR 9: escrita com IA (o cérebro) =====
+// Com a chave de LLM ligada no servidor, o pedido vai para o LLM e volta
+// escrito de verdade (origem "ia"). Sem ela, vale o modelo guiado (origem
+// "guiado"), sempre marcado como modelo. A resposta é sempre para revisar
+// antes de usar. Nada é enviado ou publicado aqui.
+async function gerarTextoIA({ sistema, usuario, fallback }) {
+  const fb = String(fallback || "");
+  try {
+    const diag = await diagnosticoServidor();
+    if (diag && diag.llm === false) return { texto: fb, origem: "guiado", aviso: "A escrita com IA ainda não foi configurada no servidor: vale o modelo guiado." };
+    const tok = await tokenSessao();
+    if (!tok) return { texto: fb, origem: "guiado", aviso: "Entre com a sua conta da nuvem para escrever com IA." };
+    const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistema, usuario }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.texto) return { texto: fb, origem: "guiado", aviso: j.error || "Não foi possível escrever com IA agora: vale o modelo guiado." };
+    return { texto: String(j.texto), origem: "ia", aviso: "" };
+  } catch (e) { return { texto: fb, origem: "guiado", aviso: "Não foi possível falar com o servidor agora: vale o modelo guiado." }; }
+}
+function seloIA(origem) { return origem === "ia" ? "Gerado com IA · revise antes de usar" : "Modelo guiado · revise antes de usar"; }
+// ===== PR 9: PKCE para o OAuth do Canva =====
+// O verificador fica no navegador até o callback; o desafio (S256) vai na
+// URL de autorização. Nada de segredo no código do cliente.
+function base64urlPKCE(bytes) {
+  let s = "";
+  bytes.forEach(b => { s += String.fromCharCode(b); });
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function gerarVerificadorPKCE() {
+  const bytes = new Uint8Array(48);
+  crypto.getRandomValues(bytes);
+  return base64urlPKCE(bytes);
+}
+async function desafioPKCE(verificador) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verificador));
+  return base64urlPKCE(new Uint8Array(buf));
+}
+// ===== PR 9: tarefas sugeridas a partir da transcrição =====
+// Frases com verbo de ação viram sugestão de tarefa. Só sugestão, marcada
+// como tal: nada é criado sem a sua revisão.
+const VERBOS_TAREFA = ["agendar", "ligar", "enviar", "mandar", "cobrar", "marcar", "fazer", "revisar", "chamar", "pagar", "preparar", "confirmar", "responder", "organizar"];
+function sugerirTarefasTranscricao(texto) {
+  const t = String(texto || "");
+  if (!t.trim()) return [];
+  const frases = t.split(/(?<=[.!?])\s+/).map(f => f.trim()).filter(Boolean);
+  const achadas = [];
+  frases.forEach(f => {
+    const baixo = f.toLowerCase();
+    if (VERBOS_TAREFA.some(v => baixo.includes(v)) && f.length <= 200 && !achadas.includes(f)) achadas.push(f);
+  });
+  return achadas.slice(0, 10);
 }
 function BibliotecaAnuncios({ perfil, email }) {
   const [q, setQ] = useState("");
@@ -2653,13 +2708,81 @@ function RespostasAvaliacoes({ perfil, email }) {
     </section>
   );
 }
+// ===== PR 9: Transcrição de reuniões (Deepgram) =====
+// O áudio vai para o Deepgram e volta o texto, com as tarefas sugeridas.
+// Nada é publicado ou enviado sozinho.
+function TranscricaoReunioes({ perfil, email }) {
+  const [arquivo, setArquivo] = useState(null);
+  const [nomeArquivo, setNomeArquivo] = useState("");
+  const [transcrevendo, setTranscrevendo] = useState(false);
+  const [erro, setErro] = useState("");
+  const [texto, setTexto] = useState("");
+  const [tarefas, setTarefas] = useState([]);
+  const [salvas, setSalvas] = useState(() => lerLSJsonComMigracao(chaveTranscricoes(email), "elite_transcricoes", []));
+  const guardar = (a) => { setSalvas(a); try { localStorage.setItem(chaveTranscricoes(email), JSON.stringify(a)); } catch (e) {} };
+  const escolher = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|ogg|webm|mp4)$/i.test(f.name)) { setErro("Envie um arquivo de áudio (mp3, wav, m4a, ogg ou webm)."); return; }
+    if (f.size > 4000000) { setErro("Áudio grande demais: o limite é 4 MB por envio."); return; }
+    setArquivo(f); setNomeArquivo(f.name); setErro(""); setTexto(""); setTarefas([]);
+  };
+  const transcrever = async () => {
+    if (!arquivo) { setErro("Escolha um arquivo de áudio primeiro."); return; }
+    setTranscrevendo(true); setErro(""); setTexto(""); setTarefas([]);
+    try {
+      const base64 = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => { const s = String(r.result || ""); resolve(s.includes(",") ? s.split(",")[1] : s); };
+        r.onerror = () => reject(new Error("leitura"));
+        r.readAsDataURL(arquivo);
+      });
+      const tok = await tokenSessao();
+      if (!tok) { setErro("Entre com a sua conta da nuvem para transcrever."); setTranscrevendo(false); return; }
+      const diag = await diagnosticoServidor();
+      if (diag && diag.transcricao === false) { setErro("A transcrição ainda não foi configurada no servidor: o dono do sistema precisa criar a chave gratuita do Deepgram e configurar no servidor."); setTranscrevendo(false); return; }
+      const r = await fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "transcribe", audioBase64: base64, mime: arquivo.type || "audio/mpeg" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); setTranscrevendo(false); return; }
+      const t = String(j.transcricao || "");
+      setTexto(t);
+      setTarefas(sugerirTarefasTranscricao(t));
+      if (!t) setErro("Não consegui ouvir nada nesse áudio. Confira o arquivo e tente de novo.");
+    } catch (e) { setErro("Não foi possível ler o áudio. Tente de novo."); }
+    setTranscrevendo(false);
+  };
+  return (
+    <section id="sec-transcricao" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Transcrição de reuniões</h2>
+      <p className="text-xs text-gray-500 mb-3">Suba o áudio da reunião ou do atendimento e receba o texto em português, com as tarefas sugeridas. Áudio de até 4 MB. Nada é publicado ou enviado sozinho.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="cursor-pointer rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200 hover:border-[#D4AF37]/60">Escolher áudio<input type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm" className="hidden" onChange={escolher} /></label>
+          {nomeArquivo && <span className="text-xs text-gray-300">{nomeArquivo}</span>}
+          <button onClick={transcrever} disabled={transcrevendo || !arquivo} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{transcrevendo ? "Transcrevendo..." : "Transcrever"}</button>
+        </div>
+        {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
+        {texto && <div className="mt-4">
+          <p className={lbl}>Transcrição</p>
+          <p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{texto}</p>
+          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={texto} label="Copiar transcrição" /><button onClick={() => { if (!salvas.some(s => s.texto === texto)) guardar([{ id: Date.now(), arquivo: nomeArquivo, texto, tarefas, data: hojeISO() }, ...salvas].slice(0, 20)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar transcrição</button></div>
+        </div>}
+        {tarefas.length > 0 && <div className="mt-4">
+          <p className={lbl}>Tarefas sugeridas (só sugestão · revise antes de usar)</p>
+          <div className="grid gap-2">{tarefas.map((t, i) => <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{t}</p><CopyBtn texto={t} label="Copiar" /></div>)}</div>
+        </div>}
+        {salvas.length > 0 && <div className="mt-4"><p className={lbl}>Transcrições salvas ({salvas.length})</p><div className="grid gap-2">{salvas.map((s, i) => <div key={s.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{s.arquivo || "Áudio"}{s.data ? <span className="ml-2 text-xs text-gray-500">{s.data}</span> : null}</p><div className="flex gap-2"><CopyBtn texto={s.texto} label="Copiar" /><button onClick={() => guardar(salvas.filter(x => x !== s))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+      </div>
+    </section>
+  );
+}
 function EmBreve() {
   const [interesse, setInteresse] = useState(() => { try { const a = JSON.parse(localStorage.getItem("elite_embreve_interesse") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } });
   const marcar = (id) => setInteresse(a => { const n = a.includes(id) ? a.filter(x => x !== id) : [...a, id]; try { localStorage.setItem("elite_embreve_interesse", JSON.stringify(n)); } catch (e) {} return n; });
   return (
     <section id="sec-embreve" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Em breve</h2>
-      <p className="text-xs text-gray-500 mb-3">Próximas funções do sistema, em preparação. Nada aqui já funciona: cada item mostra o que falta para ligar.</p>
+      <p className="text-xs text-gray-500 mb-3">Próximas funções do sistema, em preparação.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {ITENS_EM_BREVE.map(it => <div key={it.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
           <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-100">{it.t}<span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></p>
@@ -3009,6 +3132,7 @@ const chaveWinbacks = (email) => "elite_winbacks_" + String(email || "").toLower
 const chaveOutliersSalvos = (email) => "elite_outliers_" + String(email || "").toLowerCase();
 const chaveSinaisDor = (email) => "elite_sinais_dor_" + String(email || "").toLowerCase();
 const chaveContaAnuncios = (email) => "elite_conta_anuncios_" + String(email || "").toLowerCase();
+const chaveTranscricoes = (email) => "elite_transcricoes_" + String(email || "").toLowerCase();
 
 // ===== Seções novas do PR 8 =====
 function BriefingPreReuniao({ perfil, email }) {
@@ -3019,6 +3143,10 @@ function BriefingPreReuniao({ perfil, email }) {
   const [anos, setAnos] = useState("");
   const [gap, setGap] = useState("");
   const [brief, setBrief] = useState(null);
+  const [textoIA, setTextoIA] = useState("");
+  const [origemIA, setOrigemIA] = useState("");
+  const [avisoIA, setAvisoIA] = useState("");
+  const [ocupadoIA, setOcupadoIA] = useState(false);
   const [salvos, setSalvos] = useState(() => lerLSJsonComMigracao(chaveBriefings(email), "elite_briefings", []));
   const guardar = (a) => { setSalvos(a); try { localStorage.setItem(chaveBriefings(email), JSON.stringify(a)); } catch (e) {} };
   const montar = () => {
@@ -3027,6 +3155,15 @@ function BriefingPreReuniao({ perfil, email }) {
     setBrief(b);
   };
   const textoBrief = (b) => "Briefing: " + b.empresa + "\n" + (b.site ? "Site: " + b.site + "\n" : "") + (b.sobre ? b.sobre + "\n" : "") + b.pontos.map(p => "- " + p).join("\n") + "\nPerguntas:\n" + b.perguntas.map(p => "- " + p).join("\n") + (b.fontes.length ? "\nFontes: " + b.fontes.join(", ") : "");
+  const escreverComIA = async () => {
+    if (empresa.trim().length < 2) return;
+    setOcupadoIA(true);
+    const b = montarBriefing({ empresa, site, descricao, servicos: servicos.split(",").map(s => s.trim()).filter(Boolean), anos, gap, nicho: perfil.nicho });
+    const sistema = "Você escreve o resumo de uma página de uma empresa antes de uma ligação de vendas, em português, direto e profissional. Use só os fatos informados. Nunca invente número, resultado, cliente, avaliação ou preço. Termine com perguntas para a ligação.";
+    const usuario = "Empresa: " + empresa + (site ? "\nSite: " + site : "") + (descricao ? "\nO que faz: " + descricao : "") + (servicos ? "\nServiços: " + servicos : "") + (anos ? "\nTempo de mercado: " + anos : "") + (gap ? "\nObservado no site: " + gap : "") + "\nNicho: " + (perfil.nicho || "");
+    const r = await gerarTextoIA({ sistema, usuario, fallback: textoBrief(b) });
+    setTextoIA(r.texto); setOrigemIA(r.origem); setAvisoIA(r.aviso); setOcupadoIA(false);
+  };
   return (
     <section id="sec-briefing" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Briefing pré-reunião</h2>
@@ -3040,7 +3177,13 @@ function BriefingPreReuniao({ perfil, email }) {
           <div><label className={lbl}>Tempo de mercado (opcional)</label><input className={field} placeholder="Ex.: 5 anos" value={anos} onChange={e => setAnos(e.target.value)} /></div>
           <div className="sm:col-span-2"><label className={lbl}>O que você observou no site (perguntar, não afirmar)</label><input className={field} placeholder="Ex.: não vi agendamento online no site" value={gap} onChange={e => setGap(e.target.value)} /></div>
         </div>
-        <div className="mt-3"><button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar briefing</button></div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar briefing</button><button onClick={escreverComIA} disabled={ocupadoIA} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{ocupadoIA ? "Escrevendo..." : "Escrever com IA"}</button></div>
+        {textoIA && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(origemIA)}</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{textoIA}</p>
+          {avisoIA && <p className="mt-2 text-[11px] text-[#EAB308]">{avisoIA}</p>}
+          <div className="mt-2"><CopyBtn texto={textoIA} label="Copiar briefing com IA" /></div>
+        </div>}
         {brief && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
           <p className="text-sm font-bold text-gray-100">{brief.empresa}</p>
           {brief.sobre && <p className="mt-1 text-xs text-gray-300">{brief.sobre}</p>}
@@ -3188,6 +3331,10 @@ function CoachObjecao({ perfil }) {
   const [planoB, setPlanoB] = useState("");
   const [prova, setProva] = useState("");
   const [resposta, setResposta] = useState(null);
+  const [respostaIA, setRespostaIA] = useState("");
+  const [origemIA, setOrigemIA] = useState("");
+  const [avisoIA, setAvisoIA] = useState("");
+  const [ocupadoIA, setOcupadoIA] = useState(false);
   const [falouMin, setFalouMin] = useState("");
   const [clienteMin, setClienteMin] = useState("");
   const [perguntas, setPerguntas] = useState("");
@@ -3197,6 +3344,17 @@ function CoachObjecao({ perfil }) {
     const chave = detectarObjecaoVenda(fala);
     if (!chave) { setResposta({ objecao: "Não identificada", dizer: "Não reconheci uma objeção conhecida nessa frase. Cole a frase exata do cliente ou escolha a objeção abaixo.", porQue: "", falta: "" }); return; }
     setResposta(respostaObjecao(chave, { linhaValor, planoB, prova }));
+  };
+  const reescreverComIA = async () => {
+    const chave = detectarObjecaoVenda(fala);
+    if (!chave) return;
+    const guiada = respostaObjecao(chave, { linhaValor, planoB, prova });
+    if (!guiada) return;
+    setOcupadoIA(true);
+    const sistema = "Você escreve a resposta de um vendedor para a objeção de um cliente, em português, direta e educada, em no máximo 3 frases. Use só os fatos informados. Nunca invente preço, prazo, garantia ou resultado.";
+    const usuario = "O cliente disse: \"" + fala + "\". Objeção: " + guiada.objecao + "." + (linhaValor ? "\nLinha de valor: " + linhaValor : "") + (planoB ? "\nPlano B: " + planoB : "") + (prova ? "\nProva: " + prova : "");
+    const r = await gerarTextoIA({ sistema, usuario, fallback: guiada.dizer });
+    setRespostaIA(r.texto); setOrigemIA(r.origem); setAvisoIA(r.aviso); setOcupadoIA(false);
   };
   const revisar = () => setRevisao(revisarChamada({ falouMin: parseInt(falouMin, 10) || 0, clienteMin: parseInt(clienteMin, 10) || 0, perguntas: parseInt(perguntas, 10) || 0, proximoPasso }));
   return (
@@ -3210,7 +3368,13 @@ function CoachObjecao({ perfil }) {
           <div><label className={lbl}>Plano B (opção mais leve)</label><input className={field} placeholder="Ex.: plano mensal, sem taxa de entrada" value={planoB} onChange={e => setPlanoB(e.target.value)} /></div>
           <div className="sm:col-span-2"><label className={lbl}>Prova (um fato verdadeiro, sem prometer resultado)</label><input className={field} placeholder="Ex.: clínicas parecidas com a sua usam o mesmo fluxo" value={prova} onChange={e => setProva(e.target.value)} /></div>
         </div>
-        <div className="mt-3"><button onClick={responder} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">O que eu digo agora?</button></div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={responder} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">O que eu digo agora?</button><button onClick={reescreverComIA} disabled={ocupadoIA} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{ocupadoIA ? "Escrevendo..." : "Reescrever com IA"}</button></div>
+        {respostaIA && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(origemIA)}</p>
+          <p className="mt-2 text-sm text-gray-100">{respostaIA}</p>
+          {avisoIA && <p className="mt-2 text-[11px] text-[#EAB308]">{avisoIA}</p>}
+          <div className="mt-2"><CopyBtn texto={respostaIA} label="Copiar resposta com IA" /></div>
+        </div>}
         {resposta && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
           <p className="text-xs font-extrabold uppercase tracking-wide text-[#D4AF37]">Objeção: {resposta.objecao}</p>
           <p className="mt-2 text-sm text-gray-100">Diga: {resposta.dizer}</p>
@@ -3679,7 +3843,7 @@ function CalendarioConteudo({ perfil, temas, onUsar }) {
     </div>
   );
 }
-function PlanejadorConteudo({ perfil, onPerfil }) {
+function PlanejadorConteudo({ perfil, onPerfil, email }) {
   const temas = temasDe(perfil);
   const L = leituraCliente(perfil.cliente);
   const [tema, setTema] = useState("");
@@ -3698,11 +3862,28 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
   const [legObj, setLegObj] = useState("atrair");
   const [legTema, setLegTema] = useState("");
   const [legGeradas, setLegGeradas] = useState(null);
+  const [legOrigem, setLegOrigem] = useState("");
+  const [legAviso, setLegAviso] = useState("");
+  const [legOcupado, setLegOcupado] = useState(false);
   const arteRef = React.useRef(null);
   const [agenda, setAgenda] = useState(() => lerAgendaConteudo());
   const [camadas, setCamadas] = useState([]);
   const [camadaSel, setCamadaSel] = useState(null);
   const [imgFundo, setImgFundo] = useState(null);
+  const [imgErro, setImgErro] = useState("");
+  const [falPrompt, setFalPrompt] = useState("");
+  const [falGerando, setFalGerando] = useState(false);
+  const [falErro, setFalErro] = useState("");
+  const [falImagem, setFalImagem] = useState("");
+  const [stockQ, setStockQ] = useState("");
+  const [stockFonte, setStockFonte] = useState("auto");
+  const [stockBuscando, setStockBuscando] = useState(false);
+  const [stockErro, setStockErro] = useState("");
+  const [stockAviso, setStockAviso] = useState("");
+  const [stockFotos, setStockFotos] = useState([]);
+  const [canvaConectado, setCanvaConectado] = useState(false);
+  const [canvaMsg, setCanvaMsg] = useState("");
+  const [canvaCriando, setCanvaCriando] = useState(false);
   const imgObj = React.useRef(null);
   const arrastar = React.useRef(null);
   const OBJETIVOS = [["atrair", "Atrair novos seguidores"], ["educar", "Educar o público"], ["converter", "Converter em conversa"], ["reativar", "Reativar antigos seguidores"]];
@@ -3749,6 +3930,22 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
     const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
     const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: modelo.chamada };
     setLegGeradas((LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c, legObj)));
+    setLegOrigem(""); setLegAviso("");
+  };
+  const gerarLegendasIA = async () => {
+    const t = (legTema || "").trim() || (tema || "").trim() || (temas && temas[0]) || "";
+    if (!t) return;
+    setLegOcupado(true);
+    const rt = ROT[perfil.nichoTipo] || ROT.outros;
+    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
+    const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: modelo.chamada };
+    const guiadas = (LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c, legObj));
+    const sistema = "Você escreve 3 legendas para Instagram, em português, para o nicho do negócio, com o objetivo " + legObj + ". Separe as 3 legendas com ---. Tom direto, sem prometer resultado. Nunca invente preço, prazo, garantia ou resultado. A chamada de venda só entra se o objetivo for converter.";
+    const usuario = "Tema: " + t + ". Público: " + L.pub + ". Negócio: " + rt.servico + ". Nicho: " + (perfil.nicho || "") + ".";
+    const r = await gerarTextoIA({ sistema, usuario, fallback: guiadas.join("\n---\n") });
+    const partes = r.texto.split(/\n?---\n?/).map(s => s.trim()).filter(Boolean);
+    setLegGeradas(partes.length >= 1 ? partes.slice(0, 3) : guiadas);
+    setLegOrigem(r.origem); setLegAviso(r.aviso); setLegOcupado(false);
   };
   const usarDiaCalendario = (sug) => {
     if (!sug) return;
@@ -3808,9 +4005,113 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
   React.useEffect(() => {
     if (!imgFundo) { imgObj.current = null; desenharArte(); return; }
     const im = new Image();
-    im.onload = () => { imgObj.current = im; desenharArte(); };
+    im.crossOrigin = "anonymous";
+    im.onload = () => { imgObj.current = im; setImgErro(""); desenharArte(); };
+    im.onerror = () => { imgObj.current = null; setImgErro("Essa foto não permite uso no editor (o servidor dela bloqueia). Escolha outra foto ou suba uma do seu aparelho."); desenharArte(); };
     im.src = imgFundo;
   }, [imgFundo]);
+  // ===== PR 9: arte por IA (fal.ai), fotos de stock e Canva =====
+  const gerarImagemIA = async () => {
+    const p = (falPrompt || "").trim() || (gerado && gerado.art) || (prompt || "").trim();
+    if (p.length < 3) { setFalErro("Descreva a imagem que você quer gerar."); return; }
+    setFalGerando(true); setFalErro(""); setFalImagem("");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setFalErro("Entre com a sua conta da nuvem para gerar a imagem."); setFalGerando(false); return; }
+      const diag = await diagnosticoServidor();
+      if (diag && diag.fal === false) { setFalErro("A geração de arte por IA ainda não foi configurada no servidor: o dono do sistema precisa criar a chave do fal.ai e configurar no servidor. Enquanto isso, vale a arte em canvas."); setFalGerando(false); return; }
+      const r = await fetch("/api/fal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "generate", prompt: p, formato: formatoArte, nicho: perfil.nicho, empresa: perfil.empresa }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setFalErro(await mensagemErroNuvem(r.status, j.error, "")); setFalGerando(false); return; }
+      setFalImagem(j.url || "");
+    } catch (e) { setFalErro("Não foi possível falar com o servidor agora. Tente novamente."); }
+    setFalGerando(false);
+  };
+  const buscarFotosStock = async () => {
+    if (stockQ.trim().length < 2) { setStockErro("Digite o que você quer buscar."); return; }
+    setStockBuscando(true); setStockErro(""); setStockAviso(""); setStockFotos([]);
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setStockErro("Entre com a sua conta da nuvem para buscar fotos."); setStockBuscando(false); return; }
+      const r = await fetch("/api/stock", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: stockQ.trim(), tipo: "foto", fonte: stockFonte }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setStockErro(await mensagemErroNuvem(r.status, j.error, "")); setStockBuscando(false); return; }
+      setStockFotos(j.fotos || []);
+      setStockAviso(j.aviso || "");
+      if (!(j.fotos || []).length) setStockErro("Nenhuma foto para essa busca. Tente outra palavra.");
+    } catch (e) { setStockErro("Não foi possível falar com o servidor agora. Tente novamente."); }
+    setStockBuscando(false);
+  };
+  const usarFotoFundo = (url) => { setImgErro(""); setImgFundo(url); };
+  const verificarCanva = async () => {
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setCanvaMsg("Entre com a sua conta da nuvem para conectar o Canva."); return; }
+      const r = await fetch("/api/canva-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "status" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setCanvaMsg(await mensagemErroNuvem(r.status, j.error, "")); return; }
+      setCanvaConectado(!!j.conectado);
+      setCanvaMsg(j.conectado ? "Canva conectado." : "Canva não conectado.");
+    } catch (e) { setCanvaMsg("Não foi possível falar com o servidor. Tente de novo."); }
+  };
+  const conectarCanva = async () => {
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setCanvaMsg("Entre com a sua conta da nuvem para conectar o Canva."); return; }
+      const diag = await diagnosticoServidor();
+      if (diag && diag.canva === false) { setCanvaMsg("A conexão com o Canva ainda não foi configurada no servidor: o dono do sistema precisa criar o aplicativo no Canva Developer Portal e configurar as chaves no servidor."); return; }
+      const verifier = gerarVerificadorPKCE();
+      const challenge = await desafioPKCE(verifier);
+      const redirectUri = window.location.origin + window.location.pathname;
+      const r = await fetch("/api/canva-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "auth-url", redirectUri, state: "canva", codeChallenge: challenge }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setCanvaMsg(await mensagemErroNuvem(r.status, j.error, "")); return; }
+      try { localStorage.setItem("elite_canva_pkce_" + String(email || "").toLowerCase(), verifier); } catch (e) {}
+      window.open(j.url, "_blank");
+      setCanvaMsg("Autorize na janela que abriu. Depois volte aqui e toque em Verificar conexão.");
+    } catch (e) { setCanvaMsg("Não foi possível falar com o servidor. Tente de novo."); }
+  };
+  const criarDesignCanva = async () => {
+    setCanvaCriando(true);
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setCanvaMsg("Entre com a sua conta da nuvem para criar o design."); setCanvaCriando(false); return; }
+      const titulo = ((gerado && gerado.art) || prompt || "Arte").trim().slice(0, 120);
+      const r = await fetch("/api/canva-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "create-design", titulo, formato: formatoArte }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setCanvaMsg(await mensagemErroNuvem(r.status, j.error, "")); setCanvaCriando(false); return; }
+      if (j.url) window.open(j.url, "_blank");
+      setCanvaMsg("Design criado no Canva: finalize a arte na janela que abriu. O texto pronto está no planejador para copiar.");
+    } catch (e) { setCanvaMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setCanvaCriando(false);
+  };
+  // Volta da autorização do Canva: a URL traz ?code=...&state=canva.
+  React.useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const code = q.get("code") || "";
+      const st = q.get("state") || "";
+      if (code && st === "canva") {
+        (async () => {
+          const tok = await tokenSessao();
+          if (!tok) { setCanvaMsg("A autorização do Canva chegou, mas entre com a sua conta da nuvem para concluir a conexão."); return; }
+          let verifier = "";
+          try { verifier = localStorage.getItem("elite_canva_pkce_" + String(email || "").toLowerCase()) || ""; } catch (e) {}
+          if (!verifier) { setCanvaMsg("Não achei o código de segurança do Canva: conecte de novo."); return; }
+          const redirectUri = window.location.origin + window.location.pathname;
+          const r = await fetch("/api/canva-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "callback", code, redirectUri, codeVerifier: verifier }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) { setCanvaMsg(await mensagemErroNuvem(r.status, j.error, "")); return; }
+          setCanvaConectado(true);
+          setCanvaMsg("Canva conectado. Toque em Criar design no Canva para abrir a arte.");
+          try { localStorage.removeItem("elite_canva_pkce_" + String(email || "").toLowerCase()); } catch (e) {}
+          window.history.replaceState({}, "", window.location.pathname);
+        })();
+      } else {
+        verificarCanva();
+      }
+    } catch (e) {}
+  }, []);
   const subirImagem = (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -3944,7 +4245,37 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
         </div>}
         <p className="mt-4 text-[11px] text-gray-500">A postagem é manual: o sistema prepara o texto e a arte, você publica no Instagram ou no WhatsApp. A publicação automática exige conexão e aprovação das plataformas, ainda não configuradas.</p>
         <p className="mt-2 text-[11px] text-gray-500">O editor de arte é todo local: você sobe uma foto, move os textos e baixa o PNG, sem chave e sem enviar nada para lugar nenhum. A marca da arte é sempre o nome da sua empresa.</p>
-        <p className="mt-2 text-[11px] text-gray-500">Arte por IA de verdade (foto ou ilustração gerada a partir do seu pedido) exige uma chave de API de geração de imagem, ainda não configurada. A arte em canvas acima funciona sem chave, com a marca da sua empresa e o modelo do seu nicho.</p>
+        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className={lbl}>Arte por IA, fotos e Canva</p>
+          <p className="text-[11px] text-gray-500">Gere a imagem da arte por IA, busque uma foto de fundo gratuita ou crie o design no Canva. A marca da arte é sempre o nome da sua empresa, nunca a do sistema.</p>
+          <div className="mt-3 grid gap-2">
+            <div><label className={lbl}>Descreva a imagem (ou deixe o texto da arte mandar)</label><input className={field} placeholder="Ex.: pote de creme facial em fundo dourado, luz suave" value={falPrompt} onChange={e => setFalPrompt(e.target.value)} /></div>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={gerarImagemIA} disabled={falGerando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{falGerando ? "Gerando imagem..." : "Gerar imagem com IA"}</button>
+              {falImagem && <button onClick={() => usarFotoFundo(falImagem)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Usar como fundo da arte</button>}
+              {falImagem && <a href={falImagem} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Abrir imagem</a>}
+            </div>
+            {falImagem && <div><img src={falImagem} alt="Imagem gerada por IA" className="w-full max-w-[300px] rounded-xl border border-[#27272a]" /><p className="mt-1 text-[11px] text-gray-500">O rodapé com o nome da sua empresa entra quando você baixar a arte.</p></div>}
+            {falErro && <p className="text-xs font-semibold text-red-400">{falErro}</p>}
+          </div>
+          <div className="mt-4 grid gap-2 border-t border-[#27272a] pt-3">
+            <div><label className={lbl}>Buscar foto de fundo gratuita</label><div className="flex flex-wrap gap-2"><input className={field + " !w-auto flex-1"} placeholder="Ex.: massagem relaxante" value={stockQ} onChange={e => setStockQ(e.target.value)} /><select className={field + " !w-auto"} value={stockFonte} onChange={e => setStockFonte(e.target.value)}><option value="auto">Todas as fontes</option><option value="unsplash">Unsplash</option><option value="pixabay">Pixabay</option><option value="openverse">Openverse</option></select><button onClick={buscarFotosStock} disabled={stockBuscando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{stockBuscando ? "Buscando..." : "Buscar fotos"}</button></div></div>
+            {stockErro && <p className="text-xs font-semibold text-red-400">{stockErro}</p>}
+            {stockAviso && <p className="text-[11px] text-[#EAB308]">{stockAviso}</p>}
+            {stockFotos.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{stockFotos.map((f, i) => <button key={i} onClick={() => usarFotoFundo(f.url)} className="overflow-hidden rounded-xl border border-[#27272a] text-left hover:border-[#D4AF37]/60"><img src={f.thumb} alt={f.autor || "Foto de banco de imagem"} className="h-24 w-full object-cover" /><span className="block px-2 py-1 text-[10px] text-gray-400">{f.fonte} · {f.autor || "sem autor"}</span></button>)}</div>}
+            {imgErro && <p className="text-xs font-semibold text-red-400">{imgErro}</p>}
+          </div>
+          <div className="mt-4 grid gap-2 border-t border-[#27272a] pt-3">
+            <p className={lbl}>Canva</p>
+            <p className="text-[11px] text-gray-500">Crie o design no Canva e finalize a arte lá, editável. O texto pronto está no planejador para copiar.</p>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={verificarCanva} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Verificar conexão</button>
+              {!canvaConectado && <button onClick={conectarCanva} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Conectar Canva</button>}
+              {canvaConectado && <button onClick={criarDesignCanva} disabled={canvaCriando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{canvaCriando ? "Criando..." : "Criar design no Canva"}</button>}
+            </div>
+            {canvaMsg && <p className="text-xs text-gray-300">{canvaMsg}</p>}
+          </div>
+        </div>
       </div>
       {agenda.length > 0 && <div className="mt-4"><p className={lbl}>Agenda de posts</p><div className="grid gap-2">{agenda.map(a => (<div key={a.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm text-gray-200"><b>{a.tema}</b> <span className="text-gray-500">· {fmtData(a.data)} às {a.hora}</span></p><p className="mt-1 text-xs text-gray-400">{a.publicado ? "Publicado" : "Agendado"}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => alternar(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">{a.publicado ? "Marcar como não publicado" : "Marcar como publicado"}</button><button onClick={() => remover(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300 hover:border-red-500/60">Remover</button></div></div>))}</div></div>}
       <div id="sec-legendas" className="mt-8 scroll-mt-24">
@@ -3955,7 +4286,9 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
             <div><label className={lbl}>Objetivo da legenda</label><select className={field} value={legObj} onChange={e => setLegObj(e.target.value)}>{OBJETIVOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
             <div><label className={lbl}>Tema (ou deixe vazio para usar o tema do planejador)</label><input className={field} placeholder="Ex.: cuidados no inverno" value={legTema} onChange={e => setLegTema(e.target.value)} /></div>
           </div>
-          <button onClick={gerarLegendas} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Gerar 3 legendas</button>
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerarLegendas} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Gerar 3 legendas</button><button onClick={gerarLegendasIA} disabled={legOcupado} className="rounded-xl border border-[#D4AF37]/50 px-5 py-2.5 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{legOcupado ? "Escrevendo..." : "Gerar com IA"}</button></div>
+          {legOrigem && <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(legOrigem)}</p>}
+          {legAviso && <p className="mt-1 text-[11px] text-[#EAB308]">{legAviso}</p>}
           {legGeradas && <div className="mt-3 grid gap-2">{legGeradas.map((lg, i) => (<div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="whitespace-pre-wrap text-sm text-gray-200">{lg}</p><div className="mt-2"><CopyBtn texto={lg} label="Copiar legenda" /></div></div>))}</div>}
         </div>
       </div>
@@ -6462,7 +6795,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "notas" && <Notas notas={d.notas} setNotas={setNotas} />}
     {tab === "agenda" && <Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><EmBreve /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
@@ -6843,7 +7176,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }
