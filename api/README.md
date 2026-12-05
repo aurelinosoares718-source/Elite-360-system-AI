@@ -57,6 +57,30 @@ os avisos aparecem com o painel aberto (central "Avisos" no topo) e, com
 permissão concedida, como notificação local do navegador. Nada é enviado
 sozinho e o push não está prometido como funcionando nesta versão.
 
+Para ligar o push de verdade, falta:
+1. Um backend (pode ser hospedado no Oracle Cloud, sempre ligado) com um
+   par de chaves VAPID, guardando a inscrição de cada aparelho.
+2. O usuário permitir notificações no navegador e instalar o sistema na
+   tela inicial (PWA).
+3. O backend enviar o push (título, corpo e URL) para a inscrição do
+   aparelho quando houver um aviso novo.
+
+O Oracle (banco + servidor gratuito) hospeda esse backend, mas NÃO substitui
+as integrações: Facebook e Instagram precisam da API da Meta e de aprovação
+da Meta, e o WhatsApp precisa da API oficial do WhatsApp ou da Evolution /
+Z-API, com número conectado. Por isso essas integrações entram na seção
+"Em breve" do painel, cada uma com o que falta para ligar, sem prometer que
+já funcionam.
+
+## Geração de imagem (arte por IA)
+
+A arte do Planejador de Conteúdo é gerada localmente em canvas, sem chave:
+fundo e cores do modelo do nicho e rodapé com o nome da empresa do usuário.
+A arte por IA de verdade (foto ou ilustração gerada a partir do pedido do
+usuário) exige uma chave de API de geração de imagem (ex.: OpenAI Images),
+ainda não configurada. Sem a chave, vale a arte em canvas. A chave, quando
+houver, vai nas variáveis de ambiente do projeto Vercel, nunca no front.
+
 ## Deploy
 
 1. Conecte este repositório ao projeto Vercel (a página principal é

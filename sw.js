@@ -13,6 +13,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: corpo,
+      icon: "/icon.svg",
+      badge: "/icon.svg",
       tag: dados.tag || "elite-360",
       data: { url: (dados.url || "/") },
     })

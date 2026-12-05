@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.05.0200">
+<meta name="app-version" content="2026.12.05.0300">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1435,6 +1435,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 23, t: "Menu Funcionalidades, seção Em breve e arte com a marca da sua empresa", x: "Novo botão Funcionalidades no topo do painel, listando tudo que o sistema faz com atalho direto para cada parte, e um cartão de atalhos no painel inicial. Nova seção Em breve com as próximas funções que estão por vir. A arte do Planejador agora sai com o nome da sua empresa, no modelo do seu nicho, e você escreve o que quer postar como um pedido. Nada disso envia nada sozinho e seus dados continuam intactos." },
   { id: 22, t: "Som de caixa registradora corrigido, aviso de novidades e gerador de arte", x: "O som de venda agora é o clássico de caixa registradora, igual ao das plataformas de venda. Ao abrir o sistema depois de uma atualização, aparece sozinho o quadro com o que há de novo. O Planejador de Conteúdo agora gera a imagem da arte em PNG para feed e stories, para baixar e publicar. A apresentação do sistema também foi atualizada com tudo que ele faz." },
   { id: 20, t: "Contas e dados protegidos na nuvem", x: "Seu cadastro e todos os seus registros agora ficam salvos na nuvem, ligados ao seu e-mail, e voltam automaticamente quando você entra de novo, em qualquer aparelho. E-mail já cadastrado não cria conta nova: o sistema leva você ao login ou à recuperação de senha por e-mail." },
   { id: 19, t: "Nuvem (Supabase), governança em destaque e Sugestões", x: "Conexão com a nuvem para sincronizar e recuperar seus dados entre aparelhos, com histórico de versões. Reputação, Recorrência (ou Estoque) e Indicadores agora ficam em destaque no painel principal. Letreiro LED corrigido, com as 4 frases em fluxo contínuo. Nova aba Sugestões para enviar avaliações e ideias à equipe. Seus dados continuam intactos." },
@@ -1661,7 +1662,7 @@ function RespostasInteligentes({ perfil }) {
   const n = (nome || "").trim().split(/\s+/)[0] || "tudo bem";
   const texto = atual.msg(n);
   return (
-    <section className="mt-8">
+    <section id="sec-respostas" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Respostas Inteligentes · Neurovendas</h2>
       <p className="text-xs text-gray-500 mb-3">Escolha a situação do cliente e copie a resposta pronta. São sugestões para revisar antes de enviar: nada é enviado automaticamente pelo sistema.</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
@@ -1678,10 +1679,61 @@ function RespostasInteligentes({ perfil }) {
   );
 }
 
-function PlanejadorConteudo({ perfil }) {
+const MODELOS_ARTE = {
+  saude: { cor: "#D4AF37", fundo: "#09090b", chamada: "Agende sua avaliação e comece hoje." },
+  imob: { cor: "#2DD4BF", fundo: "#06231f", chamada: "Fale com a gente e agende sua visita." },
+  info: { cor: "#A78BFA", fundo: "#150f2e", chamada: "Garanta sua vaga e comece agora." },
+  servicos: { cor: "#38BDF8", fundo: "#081826", chamada: "Chama no direct e vamos conversar." },
+  produto: { cor: "#34D399", fundo: "#06231a", chamada: "Peça o seu hoje mesmo." },
+  outros: { cor: "#D4AF37", fundo: "#09090b", chamada: "Fale com a gente e saiba mais." },
+};
+const ITENS_EM_BREVE = [
+  { id: "sdr", t: "Atendimento e qualificação no WhatsApp", x: "Responde dúvidas, qualifica o lead e agenda, sem operador. Falta: conectar a API oficial do WhatsApp ou Evolution/Z-API, com número e chave de IA." },
+  { id: "voz", t: "Atendente de voz e ligação com IA", x: "Liga e atende por voz, qualifica e agenda. Falta: provedor de telefonia e voz e chave de IA." },
+  { id: "trafego", t: "Gestor de tráfego com IA", x: "Monta e gerencia anúncios prontos para aprovar. Falta: acesso à API de anúncios da Meta e aprovação, com a conta de anúncios de cada cliente." },
+  { id: "cobranca", t: "Cobrança automática", x: "Lembra e cobra clientes inadimplentes sozinha. Falta: gateway de pagamento configurado." },
+  { id: "busca", t: "Busca de clientes com lista", x: "Entrega listas com nome, telefone e e-mail para prospectar. Falta: base de dados de empresas contratada." },
+  { id: "transcricao", t: "Transcrição de reuniões", x: "Transcreve a reunião e gera as tarefas. Falta: provedor de transcrição de áudio." },
+  { id: "analista", t: "Analista de IA com os dados da empresa", x: "Responde perguntas sobre vendas, leads e metas usando os dados reais da conta. Falta: banco e servidor na nuvem (Oracle) com os dados sincronizados." },
+  { id: "auto", t: "Postagem automática no Instagram", x: "Publica os posts agendados sozinha. Falta: conexão e aprovação da API da Meta." },
+];
+function EmBreve() {
+  const [interesse, setInteresse] = useState(() => { try { const a = JSON.parse(localStorage.getItem("elite_embreve_interesse") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } });
+  const marcar = (id) => setInteresse(a => { const n = a.includes(id) ? a.filter(x => x !== id) : [...a, id]; try { localStorage.setItem("elite_embreve_interesse", JSON.stringify(n)); } catch (e) {} return n; });
+  return (
+    <section id="sec-embreve" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Em breve</h2>
+      <p className="text-xs text-gray-500 mb-3">Próximas funções do sistema, em preparação. Nada aqui já funciona: cada item mostra o que falta para ligar.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {ITENS_EM_BREVE.map(it => <div key={it.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-100">{it.t}<span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></p>
+          <p className="mt-1 text-xs text-gray-400">{it.x}</p>
+          <button onClick={() => marcar(it.id)} className="mt-3 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">{interesse.includes(it.id) ? "✓ Quero quando lançar" : "Avise-me quando lançar"}</button>
+        </div>)}
+      </div>
+    </section>
+  );
+}
+function CartaoFuncionalidades({ irPara }) {
+  const novas = NOVIDADES.filter(n => n.id >= 21);
+  const irSecao = (sec) => { irPara("conteudo"); setTimeout(() => { const el = document.getElementById(sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); };
+  return (
+    <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">✨ O que tem de novo · Funcionalidades</p>
+      <p className="mt-1.5 text-xs text-gray-300">{novas.length ? novas[0].t + "." : "Veja tudo que o sistema faz."} Atalhos diretos para as funções novas:</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button onClick={() => irSecao("sec-respostas")} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">Respostas Inteligentes</button>
+        <button onClick={() => irSecao("sec-planejador")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Planejador de Conteúdo e arte</button>
+        <button onClick={() => irSecao("sec-embreve")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300 hover:border-[#D4AF37]/60">Ver o que vem por aí</button>
+      </div>
+    </div>
+  );
+}
+function PlanejadorConteudo({ perfil, onPerfil }) {
   const temas = temasDe(perfil);
   const L = leituraCliente(perfil.cliente);
   const [tema, setTema] = useState("");
+  const [prompt, setPrompt] = useState("");
   const [objetivo, setObjetivo] = useState("atrair");
   const [dia, setDia] = useState(hojeISO());
   const [hora, setHora] = useState("19:00");
@@ -1692,8 +1744,9 @@ function PlanejadorConteudo({ perfil }) {
   const OBJETIVOS = [["atrair", "Atrair novos seguidores"], ["educar", "Educar o público"], ["converter", "Converter em conversa"], ["reativar", "Reativar antigos seguidores"]];
   const HORAS = ["09:00", "12:00", "18:00", "19:00", "20:00", "21:00"];
   const gerar = () => {
-    const t = (tema || "").trim();
+    const t = (prompt || "").trim() || (tema || "").trim();
     if (!t) return;
+    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
     const base = {
       atrair: { leg: "Você sabia? " + t + ".\n\n" + L.pub + " costuma ter essa dúvida, e a resposta é mais simples do que parece.\n\nMe conta aqui nos comentários: você já passou por isso?", art: t },
       educar: { leg: "Hoje o assunto é: " + t + ".\n\nO detalhe faz toda a diferença, e é isso que quase ninguém te conta.\n\nSalva este post para rever depois e me conta: qual parte você quer que eu aprofunde?", art: "Você sabia? " + t },
@@ -1701,16 +1754,18 @@ function PlanejadorConteudo({ perfil }) {
       reativar: { leg: "Faz tempo que a gente não conversa por aqui! " + t + " continua sendo um dos assuntos que mais me pedem.\n\nMe conta: como você está?", art: "Sentimos sua falta!" },
     };
     const g = base[objetivo] || base.atrair;
-    setGerado({ ...g, dia, hora, tema: t, objetivo });
+    setGerado({ ...g, leg: g.leg + "\n\n" + modelo.chamada, dia, hora, tema: t, objetivo, prompt: (prompt || "").trim() });
   };
   const desenharArte = () => {
     const cv = arteRef.current; if (!cv || !gerado) return;
+    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
+    const marca = (perfil.empresa || "").trim();
     const W = 1080, H = formatoArte === "stories" ? 1920 : 1080;
     cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d");
-    ctx.fillStyle = "#09090b"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#D4AF37"; ctx.fillRect(0, H * 0.10, W, 10);
-    ctx.fillStyle = "#D4AF37"; ctx.fillRect(0, H * 0.10 + 26, W, 3);
+    ctx.fillStyle = modelo.fundo; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = modelo.cor; ctx.fillRect(0, H * 0.10, W, 10);
+    ctx.fillStyle = modelo.cor; ctx.fillRect(0, H * 0.10 + 26, W, 3);
     ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
     const palavras = String(gerado.art || "").split(/\s+/).filter(Boolean);
     const linhas = []; let linha = "";
@@ -1721,15 +1776,21 @@ function PlanejadorConteudo({ perfil }) {
     const lh = 102; const y0 = H / 2 - (linhas.length - 1) * lh / 2;
     linhas.forEach((l, i) => ctx.fillText(l, W / 2, y0 + i * lh));
     const yDiv = y0 + (linhas.length - 1) * lh + 70;
-    ctx.fillStyle = "#D4AF37"; ctx.fillRect(W / 2 - 120, yDiv, 240, 6);
-    ctx.font = "bold 38px Inter, Arial, sans-serif"; ctx.fillStyle = "#D4AF37";
-    ctx.fillText("ELITE 360 SYSTEM AI", W / 2, H - 90);
+    ctx.fillStyle = modelo.cor; ctx.fillRect(W / 2 - 120, yDiv, 240, 6);
+    const rodape = marca ? marca.toUpperCase() : "COMPLETE O NOME DA EMPRESA NO PERFIL";
+    let fs = 38; ctx.font = "bold " + fs + "px Inter, Arial, sans-serif";
+    while (ctx.measureText(rodape).width > maxW && fs > 20) { fs -= 2; ctx.font = "bold " + fs + "px Inter, Arial, sans-serif"; }
+    ctx.fillStyle = modelo.cor;
+    ctx.fillText(rodape, W / 2, H - 90);
+    let fs2 = 30; ctx.font = fs2 + "px Inter, Arial, sans-serif";
+    while (ctx.measureText(modelo.chamada).width > maxW && fs2 > 18) { fs2 -= 2; ctx.font = fs2 + "px Inter, Arial, sans-serif"; }
+    ctx.fillStyle = "#D1D5DB"; ctx.fillText(modelo.chamada, W / 2, H - 150);
   };
   React.useEffect(() => { desenharArte(); }, [gerado, formatoArte]);
   const baixarArte = () => {
     const cv = arteRef.current; if (!cv) return;
     desenharArte();
-    cv.toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "arte-elite360-" + formatoArte + ".png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png");
+    cv.toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); const slug = ((perfil.empresa || "minha-empresa").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) || "minha-empresa"; a.download = "arte-" + slug + "-" + formatoArte + ".png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png");
   };
   const salvar = () => {
     if (!gerado) return;
@@ -1740,13 +1801,16 @@ function PlanejadorConteudo({ perfil }) {
   const alternar = (id) => { const n = agenda.map(a => a.id === id ? { ...a, publicado: !a.publicado } : a); setAgenda(n); salvarAgendaConteudo(n); };
   const remover = (id) => { const n = agenda.filter(a => a.id !== id); setAgenda(n); salvarAgendaConteudo(n); };
   if (!temas) return (<section className="mt-8"><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2><p className="mt-3 text-sm text-gray-400">Escolha o nicho no perfil para liberar o planejador de posts.</p></section>);
+  const marcaEmpresa = (perfil.empresa || "").trim();
   return (
-    <section className="mt-8">
+    <section id="sec-planejador" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2>
-      <p className="text-xs text-gray-500 mb-3">Monte a legenda e o texto da arte, gere a imagem em PNG, escolha o dia e a hora e salve na agenda. Tom: {L.tom}.</p>
+      <p className="text-xs text-gray-500 mb-3">Escreva o que você quer postar, escolha o dia e a hora e gere a legenda e a arte com a marca da sua empresa, no modelo do seu nicho ({perfil.nicho || "nicho não definido"}). Tom: {L.tom}.</p>
+      {!marcaEmpresa && <p className="mb-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3 text-xs text-gray-300">Para a arte sair com a marca da sua empresa, complete o nome da empresa no Perfil. {onPerfil && <button onClick={onPerfil} className="font-bold text-[#D4AF37] underline">Abrir Perfil</button>}</p>}
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div><label className={lbl}>Tema</label><select className={field} value={tema} onChange={e => setTema(e.target.value)}><option value="">Escolha um tema…</option>{temas.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
+          <div className="sm:col-span-2"><label className={lbl}>O que você quer postar? Escreva como um pedido</label><input className={field} placeholder="Ex.: promoção de limpeza de pele com 20% off nesta semana" value={prompt} onChange={e => setPrompt(e.target.value)} /></div>
+          <div><label className={lbl}>Tema (ou deixe o pedido acima mandar)</label><select className={field} value={tema} onChange={e => setTema(e.target.value)}><option value="">Escolha um tema…</option>{temas.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
           <div><label className={lbl}>Objetivo</label><select className={field} value={objetivo} onChange={e => setObjetivo(e.target.value)}>{OBJETIVOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
           <div><label className={lbl}>Dia</label><input type="date" className={field} value={dia} onChange={e => setDia(e.target.value)} /></div>
           <div><label className={lbl}>Hora sugerida</label><select className={field} value={hora} onChange={e => setHora(e.target.value)}>{HORAS.map(h => <option key={h} value={h}>{h}</option>)}</select></div>
@@ -1766,6 +1830,7 @@ function PlanejadorConteudo({ perfil }) {
           <div><button onClick={salvar} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Salvar na agenda ({gerado.dia} às {gerado.hora})</button></div>
         </div>}
         <p className="mt-4 text-[11px] text-gray-500">A postagem é manual: o sistema prepara o texto e a arte, você publica no Instagram ou no WhatsApp. A publicação automática exige conexão e aprovação das plataformas, ainda não configuradas.</p>
+        <p className="mt-2 text-[11px] text-gray-500">Arte por IA de verdade (foto ou ilustração gerada a partir do seu pedido) exige uma chave de API de geração de imagem, ainda não configurada. A arte em canvas acima funciona sem chave, com a marca da sua empresa e o modelo do seu nicho.</p>
       </div>
       {agenda.length > 0 && <div className="mt-4"><p className={lbl}>Agenda de posts</p><div className="grid gap-2">{agenda.map(a => (<div key={a.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm text-gray-200"><b>{a.tema}</b> <span className="text-gray-500">· {fmtData(a.data)} às {a.hora}</span></p><p className="mt-1 text-xs text-gray-400">{a.publicado ? "Publicado" : "Agendado"}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => alternar(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">{a.publicado ? "Marcar como não publicado" : "Marcar como publicado"}</button><button onClick={() => remover(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300 hover:border-red-500/60">Remover</button></div></div>))}</div></div>}
     </section>
@@ -2413,7 +2478,7 @@ function ProgressoInicial({ d, irPara }) {
   const pf = d.perfil;
   const passos = [["Perfil e nicho definidos", !!((pf.nome || "").trim() && pf.nicho)], ["Meta do mês definida", (pf.meta || 0) > 0], ["Serviços com margem cadastrados", (pf.servicos || []).length > 0], ["Primeiro lead cadastrado", d.leads.length > 0], ["Primeira venda registrada", d.vendas.length > 0], ["Primeiro atendimento na agenda", d.agenda.length > 0]];
   const feitos = passos.filter(x => x[1]).length, pct = Math.round(feitos / passos.length * 100);
-  const DICAS = [["Caixa Perdido: veja quanto o follow-up falho custa e simule a viabilidade dos seus anúncios.", "calc", "Abrir Caixa Perdido"], ["CRM de Leads: cada lead mostra a temperatura e a próxima ação sugerida.", "leads", "Abrir CRM"], ["Agenda: organize os atendimentos da semana e acompanhe o que está marcado para hoje.", "agenda", "Abrir Agenda"], ["Reputação: registre avaliações e gere a resposta pronta para copiar.", "reputacao", "Abrir Reputação"], ["Integrações: centralize mensagens e envie cada contato ao CRM com a origem.", "integ", "Abrir Integrações"], ["Mercado: veja diferenciais e brechas do seu nicho.", "mercado", "Abrir Mercado"], ["Guia & Tour: reveja o passo a passo do painel quando quiser.", "guia", "Abrir Guia"], ["Conteúdo: guias de site, triagem de leads, Google Meu Negócio e anúncios para organizar o caminho do cliente.", "conteudo", "Abrir Conteúdo"]];
+  const DICAS = [["Caixa Perdido: veja quanto o follow-up falho custa e simule a viabilidade dos seus anúncios.", "calc", "Abrir Caixa Perdido"], ["CRM de Leads: cada lead mostra a temperatura e a próxima ação sugerida.", "leads", "Abrir CRM"], ["Agenda: organize os atendimentos da semana e acompanhe o que está marcado para hoje.", "agenda", "Abrir Agenda"], ["Reputação: registre avaliações e gere a resposta pronta para copiar.", "reputacao", "Abrir Reputação"], ["Integrações: centralize mensagens e envie cada contato ao CRM com a origem.", "integ", "Abrir Integrações"], ["Mercado: veja diferenciais e brechas do seu nicho.", "mercado", "Abrir Mercado"], ["Guia & Tour: reveja o passo a passo do painel quando quiser.", "guia", "Abrir Guia"], ["Conteúdo: guias de site, triagem de leads, Google Meu Negócio e anúncios para organizar o caminho do cliente.", "conteudo", "Abrir Conteúdo"], ["Respostas Inteligentes: respostas prontas de neurovendas para as objeções mais comuns, sempre para revisar antes de enviar.", "conteudo", "Abrir Respostas"], ["Planejador de Conteúdo: escreva o que quer postar, gere a arte com a marca da sua empresa e agende o post.", "conteudo", "Abrir Planejador"]];
   const dica = DICAS[(Math.floor(Date.now() / 86400000) + off) % DICAS.length];
   return (
     <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
@@ -4167,6 +4232,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     <AvisoGovernanca />
     <PainelGovernanca d={d} rec={rec} setTab={irPara} />
     <ProgressoInicial d={d} irPara={irPara} />
+    <CartaoFuncionalidades irPara={irPara} />
     {!rec && <AvisoConquistas d={d} irPara={irPara} />}
     <FechamentoDia d={d} rec={rec} irPara={irPara} />
     <ReativacaoIndicacoes d={d} />
@@ -4188,7 +4254,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "notas" && <Notas notas={d.notas} setNotas={setNotas} />}
     {tab === "agenda" && <Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><PlanejadorConteudo perfil={d.perfil} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><PlanejadorConteudo perfil={d.perfil} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><EmBreve /></>}
     {!rec && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
@@ -4552,6 +4618,7 @@ function App({ email, onLogout }) {
   const [segOpen, setSegOpen] = useState(false);
   const [noviOpen, setNoviOpen] = useState(false);
   const [noviDestaque, setNoviDestaque] = useState(null);
+  const [funcOpen, setFuncOpen] = useState(false);
   const [visto, setVisto] = useState(() => { try { return +localStorage.getItem("elite_novi_visto") || 0; } catch (e) { return 0; } });
   const naoLidas = NOVIDADES.filter(n => n.id > visto).length;
   const abrirNovi = () => { setNoviOpen(true); const m = Math.max(...NOVIDADES.map(n => n.id)); setVisto(m); try { localStorage.setItem("elite_novi_visto", String(m)); } catch (e) {} };
@@ -4561,6 +4628,14 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const irParaSecao = (tabK, secId, acao) => {
+    setFuncOpen(false);
+    if (acao === "novi") { abrirNovi(); return; }
+    if (acao === "notif") { abrirNotif(); return; }
+    if (tabK) setTab(tabK);
+    if (secId) setTimeout(() => { const el = document.getElementById(secId); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
+  };
   const [perfilOpen, setPerfilOpen] = useState(false);
   const [temGov, setTemGov] = useState(() => { try { return !!lerUsers()[email].gov; } catch (e) { return false; } });
   const [gerente, setGerente] = useState(false);
@@ -4640,6 +4715,7 @@ function App({ email, onLogout }) {
             {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>📱 Instalar App</button>}
             <button onClick={abrirNovi} aria-label="Novidades" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60"><Icon d={I.bell} size={16} className={naoLidas > 0 ? "text-[#39FF14] animate-pulse" : ""} />{naoLidas > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidas}</span>}</button>
             <button onClick={abrirNotif} aria-label="Notificações" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60">Avisos{naoLidasNotif > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidasNotif}</span>}</button>
+            <button onClick={() => setFuncOpen(true)} aria-label="Funcionalidades" className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">Funcionalidades</button>
             <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]">Segurança</button>
             <button onClick={() => setGovOpen(true)} className={"rounded-full border px-3 py-1 text-xs font-semibold flex items-center gap-1.5 " + (rec || !temGov ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#39FF14]/60 text-[#39FF14]")}><Icon d={I.lock} size={13} />{rec || !temGov ? "Governança" : "Governança ativa"}</button>
             {!rec && <button onClick={() => setPerfilOpen(true)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs text-[#D4AF37] hover:bg-[#D4AF37]/10">Perfil / Configurações</button>}
@@ -4669,6 +4745,14 @@ function App({ email, onLogout }) {
           <p className="mt-1 text-xs text-gray-500">Vendas registradas, lembretes e alertas do painel. As notificações no celular dependem de permissão e de configuração externa (veja o README da API).</p>
           {notifs.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-3 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: NEON }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
           <div className="mt-4 flex gap-2"><button onClick={lerTodasNotif} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Marcar todas como lidas</button><button onClick={() => setNotifOpen(false)} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button></div>
+        </Modal>
+      )}
+      {funcOpen && (
+        <Modal onClose={() => setFuncOpen(false)}>
+          <p className="text-sm font-bold text-[#D4AF37]">Funcionalidades</p>
+          <p className="mt-1 text-xs text-gray-500">Tudo que o sistema faz, com atalho direto para cada parte. Toque para ir.</p>
+          <div className="mt-3 grid gap-2">{ITENS_FUNC.map(([t, k, sec, acao]) => <button key={t} onClick={() => irParaSecao(k, sec, acao)} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3 text-left text-sm font-semibold text-gray-100 hover:border-[#D4AF37]/60">{t}<span className="float-right text-[#D4AF37]">→</span></button>)}</div>
+          <button onClick={() => setFuncOpen(false)} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
         </Modal>
       )}
       <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
