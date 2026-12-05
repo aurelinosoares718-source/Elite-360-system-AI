@@ -71,7 +71,12 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
 export function segmentosRota(req: Req): string[] {
   const r = (req.query as any)?.rota;
   const lista = Array.isArray(r) ? r : r ? [r] : [];
-  return lista.map((s: any) => String(s || "").trim()).filter(Boolean);
+  const porQuery = lista.map((s: any) => String(s || "").trim()).filter(Boolean);
+  if (porQuery.length) return porQuery;
+  // Fallback (PR 12): em produção o Vercel não popula req.query.rota a partir
+  // do caminho; parsear req.url (sem query string, sem o prefixo /api/).
+  const caminho = String((req as any).url || "").split("?")[0].replace(/^\/api\/?/, "");
+  return caminho.split("/").map((s) => s.trim()).filter(Boolean);
 }
 
 /** Lê o corpo bruto e interpreta como JSON (o bodyParser está desativado). */
