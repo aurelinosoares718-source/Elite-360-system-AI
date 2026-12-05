@@ -10,7 +10,7 @@ import path from "node:path";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(raiz, "index.html"), "utf8");
-const adLibraryTs = readFileSync(path.join(raiz, "api", "ad-library.ts"), "utf8");
+const adLibraryTs = readFileSync(path.join(raiz, "lib", "server", "handlers", "ad-library.ts"), "utf8");
 
 // ---- shim de localStorage para os testes de isolamento/migração ----
 const mem = new Map();
@@ -91,7 +91,7 @@ const F = await import(tmpFront);
 function compilar(entrada, saida) {
   execSync("npx esbuild " + entrada + " --bundle --platform=node --format=esm --outfile=" + saida + " --log-level=error", { cwd: raiz, stdio: "pipe" });
 }
-compilar("api/ad-library.ts", "/tmp/pr7-ad-library.mjs");
+compilar("lib/server/handlers/ad-library.ts", "/tmp/pr7-ad-library.mjs");
 const { resolverTokenBiblioteca } = await import("/tmp/pr7-ad-library.mjs");
 
 // ---- harness ----

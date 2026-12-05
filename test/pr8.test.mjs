@@ -92,10 +92,10 @@ const F = await import(tmpFront);
 function compilar(entrada, saida) {
   execSync("npx esbuild " + entrada + " --bundle --platform=node --format=esm --outfile=" + saida + " --log-level=error", { cwd: raiz, stdio: "pipe" });
 }
-compilar("api/health.ts", "/tmp/pr8-health.mjs");
-compilar("api/outliers.ts", "/tmp/pr8-outliers.mjs");
-compilar("api/finder.ts", "/tmp/pr8-finder.mjs");
-compilar("api/ads-account.ts", "/tmp/pr8-ads-account.mjs");
+compilar("lib/server/handlers/health.ts", "/tmp/pr8-health.mjs");
+compilar("lib/server/handlers/outliers.ts", "/tmp/pr8-outliers.mjs");
+compilar("lib/server/handlers/finder.ts", "/tmp/pr8-finder.mjs");
+compilar("lib/server/handlers/ads-account.ts", "/tmp/pr8-ads-account.mjs");
 const saude = await import("/tmp/pr8-health.mjs");
 const outliers = await import("/tmp/pr8-outliers.mjs");
 const finder = await import("/tmp/pr8-finder.mjs");
@@ -424,10 +424,10 @@ const CIFRAO = "R" + "$";
   ok(!bloco.includes("Viver de IA"), "regras: zero Viver de IA no bloco do PR 8");
   ok(!bloco.includes(CIFRAO), "regras: zero preço no bloco do PR 8");
   ok(!html.includes("Viver de IA"), "regras: zero Viver de IA no index.html inteiro");
-  const apiHealth = readFileSync(path.join(raiz, "api", "health.ts"), "utf8");
-  const apiOutliers = readFileSync(path.join(raiz, "api", "outliers.ts"), "utf8");
-  const apiFinder = readFileSync(path.join(raiz, "api", "finder.ts"), "utf8");
-  const apiAds = readFileSync(path.join(raiz, "api", "ads-account.ts"), "utf8");
+  const apiHealth = readFileSync(path.join(raiz, "lib/server/handlers/health.ts"), "utf8");
+  const apiOutliers = readFileSync(path.join(raiz, "lib/server/handlers/outliers.ts"), "utf8");
+  const apiFinder = readFileSync(path.join(raiz, "lib/server/handlers/finder.ts"), "utf8");
+  const apiAds = readFileSync(path.join(raiz, "lib/server/handlers/ads-account.ts"), "utf8");
   for (const [nome, txt] of [["health", apiHealth], ["outliers", apiOutliers], ["finder", apiFinder], ["ads-account", apiAds]]) {
     ok(!txt.includes("Viver de IA"), "regras: zero Viver de IA em api/" + nome);
     ok(!txt.includes(CIFRAO), "regras: zero preço em api/" + nome);

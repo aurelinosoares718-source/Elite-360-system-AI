@@ -1,0 +1,35 @@
+/**
+ * GET /api/health — diagnóstico de configuração do servidor.
+ * Responde SÓ com booleans (o que está configurado), nunca revela valores:
+ * nenhum segredo, token ou chave aparece na resposta, nem parcial.
+ * Sem autenticação: saber que uma variável existe não dá acesso a nada.
+ * O front consulta antes de chamar a busca ao vivo (e as outras funções da
+ * nuvem) para mostrar a mensagem certa quando algo falha: servidor sem
+ * configuração, conta sem confirmar, ou chave que falta.
+ */
+import { cors, type Req, type Res } from "../http";
+
+/** Pura, testável: só booleans a partir das variáveis de ambiente. */
+export function diagnosticoServidor(env: Record<string, string | undefined>): {
+  supabase: boolean; metaToken: boolean; youtube: boolean; metaAds: boolean; googleOAuth: boolean;
+  llm: boolean; transcricao: boolean; fal: boolean; stock: boolean; canva: boolean;
+} {
+  return {
+    supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    metaToken: !!env.META_AD_LIBRARY_TOKEN,
+    youtube: !!env.YOUTUBE_API_KEY,
+    metaAds: !!(env.META_ADS_APP_ID && env.META_ADS_APP_SECRET),
+    googleOAuth: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
+    llm: !!env.OPENAI_API_KEY,
+    transcricao: !!env.DEEPGRAM_API_KEY,
+    fal: !!env.FAL_KEY,
+    stock: !!(env.UNSPLASH_ACCESS_KEY || env.PIXABAY_API_KEY),
+    canva: !!(env.CANVA_CLIENT_ID && env.CANVA_CLIENT_SECRET),
+  };
+}
+
+export default async function handler(req: Req, res: Res) {
+  if (cors(req, res)) return;
+  if (req.method !== "GET") return res.status(405).json({ error: "método não permitido" });
+  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env) });
+}

@@ -4,40 +4,39 @@ Funções serverless (Vercel) do Elite 360: webhooks de WhatsApp e Instagram,
 motor de governança de leads, alertas ao gestor e ações autenticadas
 (status/conexão do WhatsApp, eventos e notificações).
 
-## Layout
+## Layout (PR 11 — consolidação para o limite do plano Hobby)
 
-- `api/whatsapp.ts` — webhook do WhatsApp (Evolution API / Z-API).
+O plano gratuito do Vercel só permite 12 funções serverless por deployment.
+Por isso `api/` tem só 2 arquivos `.ts` (2 funções); os handlers moram em
+`lib/server/handlers/` (um módulo por endpoint, com o mesmo código e o mesmo
+comportamento) e o roteador distribui cada URL para o seu handler. As URLs
+não mudam: o front continua chamando `/api/health`, `/api/llm` etc.
+
+- `api/[...rota].ts` — roteador único de `/api/*` (catch-all): distribui o
+  primeiro segmento do caminho para o handler (`health`, `llm`,
+  `transcribe`, `fal`, `stock`, `canva-oauth`, `outliers`, `ad-library`,
+  `google-oauth`, `google-reviews`, `google-calendar`, `ads-account`,
+  `finder`, `subscription`, `trial`, `notify`, `cakto-webhook`), o webhook
+  do WhatsApp (`/api/whatsapp` e `/api/webhooks/whatsapp`) e o painel do
+  WhatsApp (`/api/whatsapp/status|connect|disconnect|events`). Lê o corpo
+  JSON à mão (bodyParser desativado, limite 6 MB) e NÃO lê o corpo na rota
+  do webhook do Instagram, para não quebrar a validação da assinatura.
 - `api/instagram.ts` — webhook do Instagram (Meta): verificação + directs e comentários.
-- `api/[action].ts` — ações autenticadas do WhatsApp (`status`, `connect`, `disconnect`, `events`).
-- `api/notify.ts` — alertas ao gestor (`set_manager`, `test`, `scan`) e varredura
-  agendada (`scan_all`, com `CRON_SECRET`).
-- `api/subscription.ts` — consulta a assinatura da própria conta (sessão JWT):
-  responde se o acesso está liberado ou bloqueado. Sem registro, a resposta é
-  "liberado" — ninguém perde acesso por falta de registro. O teste de 30 dias
-  bloqueia quando vence (ver `avaliarAssinatura`).
-- `api/trial.ts` — ativa o teste de 30 dias para a própria conta (sessão JWT):
-  nunca sobrescreve um registro existente (vitalício, mensal ou outro trial).
-- `api/google-reviews.ts` — avaliações do Google pela sessão do usuário: lista e
-  responde via Business Profile API v4 (só depois que o Google aprovar o acesso
-  da API do aplicativo), lista os perfis da conta conectada (`discover`) e
-  leitura rápida de até 5 avaliações pelo Places API. A conexão é por OAuth
-  (botão "Conectar Google", sem colar chave): o servidor guarda só o token de
-  renovação, por e-mail de login. A resposta só é publicada depois de aprovada
-  no sistema. Sem raspagem.
-- `api/google-oauth.ts` — conexão da conta Google por OAuth: gera a URL de
-  autorização (`auth-url`), troca o código pelo token de renovação (`callback`),
-  informa se a conta segue conectada (`status`) e desconecta (`disconnect`).
-- `api/google-calendar.ts` — agenda do Google pela sessão do usuário: lista e
-  cria compromissos via Calendar API (OAuth, grátis), usando a mesma conexão
-  do Google das avaliações.
+- `lib/server/handlers/` — um módulo por endpoint: `health.ts` (diagnóstico
+  do servidor, só booleans), `llm.ts` (escrita com IA), `transcribe.ts`
+  (transcrição Deepgram), `fal.ts` (arte por IA), `stock.ts` (fotos
+  gratuitas), `canva-oauth.ts` (Canva por OAuth + criar design),
+  `outliers.ts` (vídeos que viralizaram), `ad-library.ts` (Biblioteca de
+  Anúncios), `google-oauth.ts` (conexão da conta Google por OAuth),
+  `google-reviews.ts` (avaliações do Google), `google-calendar.ts` (agenda
+  do Google), `ads-account.ts` (conta de anúncios, só leitura),
+  `finder.ts` (verificação de fonte da Busca por dor), `subscription.ts`
+  (consulta a assinatura da própria conta), `trial.ts` (ativa o teste de
+  30 dias), `notify.ts` (alertas ao gestor e varredura agendada),
+  `cakto-webhook.ts` (eventos de assinatura da Cakto),
+  `whatsapp.ts` (webhook do WhatsApp) e `whatsapp-painel.ts` (ações
+  autenticadas do WhatsApp: `status`, `connect`, `disconnect`, `events`).
 - `api/google-tokens.sql` — tabela `elite_google_tokens` (token de renovação por login).
-- `api/cakto-webhook.ts` — recebe eventos de assinatura da Cakto e atualiza a
-  tabela `elite_subscriptions`. Verificação por segredo compartilhado
-  (`CAKTO_WEBHOOK_SECRET`, no cabeçalho `x-cakto-secret` ou na query `?secret=`).
-- `api/ad-library.ts` — busca na Biblioteca de Anúncios (Meta Ad Library API)
-  pela sessão do usuário, com a chave centralizada do servidor
-  (`META_AD_LIBRARY_TOKEN`): o usuário nunca vê campo de chave nem cola nada.
-  Sem a chave centralizada, a busca ao vivo não funciona.
 - `api/elite_webhooks.sql` — tabelas do Supabase usadas pela API.
 - `api/subscriptions.sql` — tabela `elite_subscriptions` (assinaturas) e a
   migração única comentada (quem já tem conta fica vitalício).
@@ -46,8 +45,9 @@ motor de governança de leads, alertas ao gestor e ações autenticadas
 - `lib/governance-engine.ts` — motor de governança de leads (regras locais;
   refinamento por LLM é opcional).
 
-As rotas de `api/` importam de `../lib/...`. Não existe mais import de
-`../../lib/...`: a pasta `lib/` fica na raiz do repositório.
+O roteador (`api/[...rota].ts`) e o webhook do Instagram importam de
+`../lib/...`. Os handlers (`lib/server/handlers/`) importam de `../...` e
+de `../../governance-engine`. A pasta `lib/` fica na raiz do repositório.
 
 ## Variáveis de ambiente (sem valores — configure no projeto Vercel)
 
@@ -381,7 +381,7 @@ Enquanto o aviso por Pub/Sub não estiver ligado, o botão "Buscar
 avaliações do Google" dentro do sistema faz a checagem manual (polling):
 é só tocar nele para conferir as novas.
 
-## Diagnóstico do servidor (`api/health.ts`)
+## Diagnóstico do servidor (`lib/server/handlers/health.ts`)
 
 - `GET /api/health` — sem autenticação: responde SÓ com booleans (o que está
   configurado no servidor: `supabase`, `metaToken`, `youtube`, `metaAds`,
@@ -392,25 +392,25 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
 
 ## Módulos de vendas (Closer) e conteúdo (Outliers, Finder, ads)
 
-- `api/outliers.ts` — vídeos que viralizaram no YouTube: busca os vídeos
+- `lib/server/handlers/outliers.ts` — vídeos que viralizaram no YouTube: busca os vídeos
   recentes do assunto (só em inglês, nos EUA), com views e a mediana do
   canal. Chave centralizada `YOUTUBE_API_KEY` (grátis, Google Cloud).
-- `api/transcribe.ts` — transcrição de reuniões (Deepgram Nova-3, pt-BR):
+- `lib/server/handlers/transcribe.ts` — transcrição de reuniões (Deepgram Nova-3, pt-BR):
   recebe áudio em base64 (até 4 MB) e devolve o texto. Chave centralizada
   `DEEPGRAM_API_KEY` (crédito grátis de US$ 200, sem cartão e sem expiração).
-- `api/fal.ts` — geração de imagem por IA (fal.ai, FLUX schnell): recebe o
+- `lib/server/handlers/fal.ts` — geração de imagem por IA (fal.ai, FLUX schnell): recebe o
   pedido do usuário e devolve a URL da imagem gerada. Chave centralizada
   `FAL_KEY`. A arte gerada leva o nome da empresa do cliente no rodapé,
   nunca a marca do sistema.
-- `api/stock.ts` — busca de fotos e vídeos gratuitos (Unsplash, Pixabay,
+- `lib/server/handlers/stock.ts` — busca de fotos e vídeos gratuitos (Unsplash, Pixabay,
   Openverse): chaves centralizadas `UNSPLASH_ACCESS_KEY` e
   `PIXABAY_API_KEY`; Openverse não precisa de chave. Devolve foto, autor,
   fonte e link da fonte.
-- `api/llm.ts` — camada de execução do cérebro (OpenAI): com a chave
+- `lib/server/handlers/llm.ts` — camada de execução do cérebro (OpenAI): com a chave
   centralizada `OPENAI_API_KEY`, os módulos de modelo guiado (brief,
   proposta, coach, legendas) geram de verdade; sem a chave, o front usa
   os modelos guiados com o selo "Modelo guiado".
-- `api/canva-oauth.ts` — conexão do Canva por OAuth por usuário (gera a
+- `lib/server/handlers/canva-oauth.ts` — conexão do Canva por OAuth por usuário (gera a
   URL de autorização com PKCE, troca o código pelo token, informa se a
   conta segue conectada, desconecta) e criação de design editável a
   partir do gerador de arte. Chaves do aplicativo do dono do sistema:
@@ -420,9 +420,9 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
 - `lib/server/llm.ts` — camada de execução do cérebro (OpenAI):
   disponibilidade, validação do pedido, montagem do corpo e extração do
   texto da resposta, com modelo padrão e limite de tempo.
-- `api/finder.ts` — verifica se o link do post original da Busca por dor
+- `lib/server/handlers/finder.ts` — verifica se o link do post original da Busca por dor
   existe e está no ar (só URL pública). A busca em si roda no navegador.
-- `api/ads-account.ts` — conexão da conta de anúncios por OAuth (Meta Ads,
+- `lib/server/handlers/ads-account.ts` — conexão da conta de anúncios por OAuth (Meta Ads,
   escopo `ads_read`: só leitura) e leitura dos anúncios dos últimos 30 dias.
   Aplicativo da Meta `META_ADS_APP_ID` / `META_ADS_APP_SECRET` (grátis).
 - `api/meta-ads-tokens.sql` — tabela `elite_meta_ads_tokens` (token de acesso
