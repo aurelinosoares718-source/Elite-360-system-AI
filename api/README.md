@@ -89,3 +89,49 @@ houver, vai nas variáveis de ambiente do projeto Vercel, nunca no front.
 3. Execute `api/elite_webhooks.sql` no Supabase.
 4. Configure os webhooks no provedor (Evolution API / Meta) apontando para
    as URLs geradas pela API.
+
+## Som de venda gravado
+
+O som de venda é uma gravação real de caixa registradora, embutida em
+base64 no `index.html` (elemento `<audio id="som-venda">`) e tocada
+primeiro ao registrar uma venda. Se o áudio gravado falhar, entra a
+síntese WebAudio (`tocarCaixa`) como reserva. O liga/desliga em
+Perfil/Configurações continua valendo.
+
+Fonte da gravação: National Cash Register modelo 642 (1912), gravada no
+museu Wolkoff, Lappeenranta, por Work With Sounds / Werstas, licença
+CC BY, via Wikimedia Commons (trecho de 8,4 a 11,4 s do arquivo
+original de 16 s):
+https://commons.wikimedia.org/wiki/File:WWS_CashregisteratWolkoffHouseMuseum.ogg
+O arquivo binário não vai ao repositório porque o push por snapshot só
+aceita texto; a gravação está embutida em base64 no `index.html`.
+
+## Editor de arte (Planejador de Conteúdo)
+
+O editor é todo local, sem API paga e sem enviar nada: o usuário sobe
+uma foto de fundo (fica só no navegador), adiciona textos, arrasta cada
+texto na prévia, muda fonte, tamanho, cor e negrito, e baixa o PNG em
+feed (1080x1080) ou stories (1080x1920). A marca da arte continua sendo
+o nome da empresa do cadastro, e os modelos seguem travados pelo nicho
+escolhido no perfil. A arte por IA de verdade (foto gerada a partir do
+pedido) continua exigindo a chave de API de geração de imagem, ainda
+não configurada (veja a seção acima).
+
+## Novidades por e-mail
+
+No sino de Novidades do painel há a opção "Receber novidades por
+e-mail", que grava só a preferência localmente (localStorage
+`elite_novi_email`) e usa o e-mail do cadastro. O modelo do e-mail já
+está pronto no código (`modeloEmailNovidades` no `index.html`: assunto,
+texto e HTML com as 5 novidades mais recentes).
+
+O envio de verdade ainda NÃO existe: precisa de um backend com o
+serviço de e-mail configurado. No Oracle Cloud Always Free, o serviço
+é o Oracle Email Delivery (SMTP), gratuito no nível gratuito. Falta:
+1. Criar o Oracle Email Delivery e um usuário SMTP com as credenciais.
+2. Configurar no backend as variáveis `OCI_SMTP_HOST`,
+   `OCI_SMTP_USER`, `OCI_SMTP_PASS` e `EMAIL_FROM`.
+3. O backend ler a preferência de cada conta e enviar o modelo
+   (`modeloEmailNovidades`) quando uma novidade nova for publicada.
+Sem isso, o aviso dentro do sistema (sino) continua sendo o canal que
+funciona. Nenhum e-mail é enviado por esta versão.
