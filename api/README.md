@@ -13,17 +13,36 @@ motor de governança de leads, alertas ao gestor e ações autenticadas
   agendada (`scan_all`, com `CRON_SECRET`).
 - `api/subscription.ts` — consulta a assinatura da própria conta (sessão JWT):
   responde se o acesso está liberado ou bloqueado. Sem registro, a resposta é
-  "liberado" — ninguém perde acesso por falta de registro.
+  "liberado" — ninguém perde acesso por falta de registro. O teste de 30 dias
+  bloqueia quando vence (ver `avaliarAssinatura`).
+- `api/trial.ts` — ativa o teste de 30 dias para a própria conta (sessão JWT):
+  nunca sobrescreve um registro existente (vitalício, mensal ou outro trial).
+- `api/google-reviews.ts` — avaliações do Google pela sessão do usuário: lista e
+  responde via Business Profile API v4 (só depois que o Google aprovar o acesso
+  da API do aplicativo), lista os perfis da conta conectada (`discover`) e
+  leitura rápida de até 5 avaliações pelo Places API. A conexão é por OAuth
+  (botão "Conectar Google", sem colar chave): o servidor guarda só o token de
+  renovação, por e-mail de login. A resposta só é publicada depois de aprovada
+  no sistema. Sem raspagem.
+- `api/google-oauth.ts` — conexão da conta Google por OAuth: gera a URL de
+  autorização (`auth-url`), troca o código pelo token de renovação (`callback`),
+  informa se a conta segue conectada (`status`) e desconecta (`disconnect`).
+- `api/google-calendar.ts` — agenda do Google pela sessão do usuário: lista e
+  cria compromissos via Calendar API (OAuth, grátis), usando a mesma conexão
+  do Google das avaliações.
+- `api/google-tokens.sql` — tabela `elite_google_tokens` (token de renovação por login).
 - `api/cakto-webhook.ts` — recebe eventos de assinatura da Cakto e atualiza a
   tabela `elite_subscriptions`. Verificação por segredo compartilhado
   (`CAKTO_WEBHOOK_SECRET`, no cabeçalho `x-cakto-secret` ou na query `?secret=`).
 - `api/ad-library.ts` — busca na Biblioteca de Anúncios (Meta Ad Library API)
-  pela sessão do usuário, com o token da conta Meta dele (guardado só no
-  navegador dele). Sem token, a busca ao vivo não funciona.
+  pela sessão do usuário, com a chave centralizada do servidor por padrão
+  (`META_AD_LIBRARY_TOKEN`). A chave própria do usuário é só opção avançada.
+  Sem nenhuma chave, a busca ao vivo não funciona.
 - `api/elite_webhooks.sql` — tabelas do Supabase usadas pela API.
 - `api/subscriptions.sql` — tabela `elite_subscriptions` (assinaturas) e a
   migração única comentada (quem já tem conta fica vitalício).
-- `lib/server/` — módulos compartilhados (`http`, `auth`, `store`, `wa`, `notify`).
+- `lib/server/` — módulos compartilhados (`http`, `auth`, `store`, `wa`,
+  `notify`, `google` — token OAuth do Google por login).
 - `lib/governance-engine.ts` — motor de governança de leads (regras locais;
   refinamento por LLM é opcional).
 
@@ -40,6 +59,10 @@ As rotas de `api/` importam de `../lib/...`. Não existe mais import de
 | `WEBHOOK_SECRET` | Segredo HMAC dos webhooks (mínimo 16 caracteres) |
 | `CAKTO_WEBHOOK_SECRET` | Segredo do webhook de assinatura da Cakto (configure o mesmo valor na URL do webhook dentro da Cakto) |
 | `META_APP_SECRET` | Segredo do app Meta (assinatura do webhook do Instagram) |
+| `META_AD_LIBRARY_TOKEN` | Chave centralizada da Biblioteca de Anúncios (uma só, serve todos os usuários; o usuário não precisa colar nada) |
+| `GOOGLE_OAUTH_CLIENT_ID` | ID do cliente OAuth do Google (conexão da conta Google, avaliações + agenda) |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | Segredo do cliente OAuth do Google (só no servidor, nunca no front) |
+| `GOOGLE_PLACES_API_KEY` | Chave centralizada do Places (leitura rápida de até 5 avaliações; a chave do usuário é só opção avançada) |
 | `IG_VERIFY_TOKEN` | Token de verificação do webhook do Instagram |
 | `WA_API_URL` | URL base da Evolution API (WhatsApp) |
 | `WA_API_KEY` | Chave da Evolution API |
@@ -64,6 +87,69 @@ Execute também `api/subscriptions.sql` para criar a tabela `elite_subscriptions
 comentada dentro do arquivo: rode uma só vez, depois que a tabela existir,
 e só quando for ligar a trava de acesso.
 
+Execute também `api/google-tokens.sql` para criar a tabela
+`elite_google_tokens` (token de renovação do Google por login, usado pela
+conexão OAuth das avaliações e da agenda). Sem ela, a conexão do Google não
+grava: o botão "Conectar Google" falha ao salvar e o sistema avisa.
+
+## Conexão do Google por OAuth (avaliações + agenda)
+
+O usuário não cola chave nenhuma: toca em "Conectar Google", entra com a
+conta Google que administra o perfil da empresa e autoriza. O e-mail
+identifica a conta, mas é o login no Google que autoriza (não dá para
+puxar avaliações só com o e-mail digitado). O servidor guarda só o token
+de renovação, por e-mail de login, e renova o acesso a cada chamada.
+Cada login conecta só a própria conta: as avaliações e a agenda de uma
+empresa nunca aparecem no sistema de outra.
+
+Configuração única do dono do sistema (uma vez, grátis):
+1. Crie um projeto no Google Cloud (ou use o mesmo da Biblioteca de Anúncios, se houver).
+2. Ative as APIs: Google Business Profile API (My Business), Google Calendar API e My Business Notifications API (para o aviso de avaliação nova, depois).
+3. Em APIs e Serviços, Credenciais, crie um cliente OAuth (tipo "Aplicativo da Web"), com a URL do sistema (ex.: https://elite-ai-comercial.vercel.app/) como URI de redirecionamento autorizado.
+4. Preencha o formulário de acesso da Business Profile API (Application for Basic API Access): precisa de um perfil verificado há mais de 60 dias com site; a aprovação leva semanas e a cota é zero até aprovar. Sem essa aprovação, a leitura e a resposta ao vivo não funcionam, e o modo de colar a avaliação continua valendo.
+5. Configure no Vercel: `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET` (o segredo nunca vai para o front).
+6. Execute `api/google-tokens.sql` no Supabase.
+
+Fluxo do usuário: Conectar Google, entrar com a conta que administra o
+perfil, autorizar, voltar ao sistema, tocar em "Procurar meus perfis" e
+escolher o perfil da empresa. Para desconectar, o botão Desconectar apaga
+o token guardado; revogar em Conta Google, Segurança, Acesso de terceiros
+também invalida.
+
+A agenda usa a mesma conexão (escopo calendar incluído na autorização):
+depois de conectar, o botão "Buscar compromissos do Google" traz os
+compromissos e "Enviar p/ Google" manda os agendamentos daqui para lá.
+
+## Biblioteca de Anúncios
+
+A busca ao vivo usa a API oficial da Meta (`ads_archive`) com UMA chave
+centralizada do servidor, que serve todos os usuários. O usuário não
+precisa colar nada: a chave própria dele é só opção avançada.
+1. Uma única vez, o dono do sistema cria o aplicativo no Meta for
+   Developers (grátis): em developers.facebook.com, crie um aplicativo,
+   ative a API da Biblioteca de Anúncios (Ad Library API) e gere o token
+   de acesso com a permissão `ads_read`. A Meta precisa aprovar o aplicativo.
+2. Configure o token como variável de ambiente `META_AD_LIBRARY_TOKEN`
+   no Vercel. O token fica no servidor e nunca aparece para o usuário.
+   Nunca embuta o valor do token no código.
+3. Sem a chave centralizada (e sem chave própria colada), vale o modo
+   manual: cole os dados do anúncio e o sistema classifica com a mesma
+   regra (cópias ao longo do tempo).
+A busca direta em facebook.com/ads/library é bloqueada pelo servidor da
+Meta, por isso o caminho é a API oficial.
+
+## Trava de nicho (Biblioteca e Prospecção)
+
+A Biblioteca de Anúncios e a Prospecção Ativa seguem o nicho escolhido
+no Perfil (onboarding): por padrão mostram só anúncios e prospectos
+daquele nicho, nada misturado. A busca ao vivo sempre inclui o termo do
+nicho; os modelos salvos e os prospectos são filtrados pelo nicho do
+login (o tipo do nicho, com sub-nichos reconhecidos, e a comparação de
+texto). O usuário pode trocar o nicho nas configurações do Perfil: a
+biblioteca e a prospecção passam a seguir o nicho novo, e o que era de
+outro nicho fica oculto (não apagado). Os dados da biblioteca e da
+prospecção ficam guardados por login: cada conta só vê os seus.
+
 ## Acesso por assinatura (trava)
 
 - A Cakto avisa cada evento de assinatura no webhook (`/api/cakto-webhook`,
@@ -76,19 +162,6 @@ e só quando for ligar a trava de acesso.
   período pago já encerrado. Quem tem plano vitalício entra sempre.
 - A tela de bloqueio mostra o link de renovação (checkout da assinatura).
   Nada aqui mexe em logins, contas ou vendas: só a tabela de assinaturas.
-
-## Biblioteca de Anúncios
-
-A busca ao vivo usa a API oficial da Meta (`ads_archive`) e precisa do
-token da conta Meta do usuário, com a permissão `ads_read` (gratuita):
-1. Em developers.facebook.com, crie um aplicativo e ative a API da
-   Biblioteca de Anúncios (Ad Library API).
-2. Gere o token de acesso com a permissão `ads_read` e cole no campo
-   dentro da seção Biblioteca de Anúncios. O token fica só no navegador.
-3. Sem o token, vale o modo manual: cole os dados do anúncio e o sistema
-   classifica com a mesma regra (cópias ao longo do tempo).
-A busca direta em facebook.com/ads/library é bloqueada pelo servidor da
-Meta, por isso o caminho é a API oficial.
 
 ## Notificações push (preparação)
 
@@ -196,3 +269,23 @@ serviço de e-mail configurado. No Oracle Cloud Always Free, o serviço
    (`modeloEmailNovidades`) quando uma novidade nova for publicada.
 Sem isso, o aviso dentro do sistema (sino) continua sendo o canal que
 funciona. Nenhum e-mail é enviado por esta versão.
+
+## Aviso de avaliação nova (Google Business Notifications API)
+
+O Google avisa quando chega avaliação nova por Pub/Sub, em vez de o
+sistema ficar perguntando de tempos em tempos. Passos, no mesmo projeto
+do Google Cloud da conexão de avaliações (depois que o acesso da API do
+Business Profile for aprovado):
+1. Ative a API My Business Notifications e crie um tópico no Pub/Sub
+   (ex.: `elite360-reviews`).
+2. Dê permissão de publicação no tópico para
+   `mybusiness-api-pubsub@system.gserviceaccount.com`.
+3. Ligue o tópico à conta com a Notifications API (recurso
+   `accounts/{accountId}/notifications`, tipos `NEW_REVIEW` e
+   `UPDATED_REVIEW`).
+4. Um endpoint no servidor recebe a mensagem do Pub/Sub, busca a
+   avaliação nova pela API de avaliações e grava como pendente na conta
+   dona (sempre filtrada pelo e-mail da sessão, nunca global).
+Enquanto o aviso por Pub/Sub não estiver ligado, o botão "Buscar
+avaliações do Google" dentro do sistema faz a checagem manual (polling):
+é só tocar nele para conferir as novas.

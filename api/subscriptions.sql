@@ -5,7 +5,7 @@
 
 create table if not exists elite_subscriptions (
   email text primary key,
-  plano text not null default 'mensal', -- 'vitalicio' ou 'mensal'
+  plano text not null default 'mensal', -- 'vitalicio', 'mensal' ou 'trial'
   status text not null default 'ativa', -- 'ativa', 'cancelada', 'expirada', 'inadimplente'
   expira_em timestamptz, -- fim do período pago (só vale para plano mensal)
   origem text, -- 'cakto' ou 'manual'
@@ -20,3 +20,10 @@ alter table elite_subscriptions enable row level security;
 -- insert into elite_subscriptions (email, plano, status, origem)
 -- select email, 'vitalicio', 'ativa', 'migracao' from auth.users
 -- on conflict (email) do nothing;
+
+-- CONVITE DE TESTE (rode para cada convidado, trocando o e-mail):
+-- insert into elite_subscriptions (email, plano, status, expira_em, origem)
+-- values ('convidado@empresa.com', 'trial', 'ativa', now() + interval '30 days', 'convite')
+-- on conflict (email) do nothing;
+-- Nunca sobrescreve quem já tem plano: o teste só existe quando não há registro.
+-- Ao vencer os 30 dias, o login trava e mostra o link de renovação.
