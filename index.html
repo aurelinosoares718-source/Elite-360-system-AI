@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.05.0100">
+<meta name="app-version" content="2026.12.05.0200">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1435,9 +1435,10 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 22, t: "Som de caixa registradora corrigido, aviso de novidades e gerador de arte", x: "O som de venda agora é o clássico de caixa registradora, igual ao das plataformas de venda. Ao abrir o sistema depois de uma atualização, aparece sozinho o quadro com o que há de novo. O Planejador de Conteúdo agora gera a imagem da arte em PNG para feed e stories, para baixar e publicar. A apresentação do sistema também foi atualizada com tudo que ele faz." },
   { id: 20, t: "Contas e dados protegidos na nuvem", x: "Seu cadastro e todos os seus registros agora ficam salvos na nuvem, ligados ao seu e-mail, e voltam automaticamente quando você entra de novo, em qualquer aparelho. E-mail já cadastrado não cria conta nova: o sistema leva você ao login ou à recuperação de senha por e-mail." },
   { id: 19, t: "Nuvem (Supabase), governança em destaque e Sugestões", x: "Conexão com a nuvem para sincronizar e recuperar seus dados entre aparelhos, com histórico de versões. Reputação, Recorrência (ou Estoque) e Indicadores agora ficam em destaque no painel principal. Letreiro LED corrigido, com as 4 frases em fluxo contínuo. Nova aba Sugestões para enviar avaliações e ideias à equipe. Seus dados continuam intactos." },
-  { id: 19, t: "Respostas inteligentes, planejador de conteúdo e som de caixa registradora", x: "Nova seção Respostas inteligentes com respostas prontas de neurovendas para as objeções mais comuns, sempre para revisar antes de enviar. O Planejador de Conteúdo monta a legenda e o texto da arte e agenda os posts do dia. O som de venda agora é o da caixa registradora, com botão para ligar e desligar. Também chegam lembretes de lead sem retorno, de backup e de conteúdo do dia, e a central de avisos dentro do painel. Nada disso envia nada sozinho e seus dados continuam intactos." },
+  { id: 21, t: "Respostas inteligentes, planejador de conteúdo e som de caixa registradora", x: "Nova seção Respostas inteligentes com respostas prontas de neurovendas para as objeções mais comuns, sempre para revisar antes de enviar. O Planejador de Conteúdo monta a legenda e o texto da arte e agenda os posts do dia. O som de venda agora é o da caixa registradora, com botão para ligar e desligar. Também chegam lembretes de lead sem retorno, de backup e de conteúdo do dia, e a central de avisos dentro do painel. Nada disso envia nada sozinho e seus dados continuam intactos." },
   { id: 18, t: "Elite 360 System AI: nova identidade e módulos de governança", x: "Nova marca e tema Dark Premium, letreiro LED contínuo, Indicador de Saúde do Dia ao lado do Break-even e som de venda (caixa registradora). Módulos novos: Estoque preditivo (para produto físico), Recorrência e Retornos (para serviços), Reputação e Indicadores Pessoais da equipe. Seus dados continuam intactos." },
   { id: 17, t: "Guia & Tour com narração", x: "A nova aba Guia & Tour apresenta o sistema e ensina a extrair o máximo de cada módulo. O botão Ouvir Explicação lê o guia em voz alta, com Play, Pausar e Parar. O texto é vivo: ele lê as abas ativas do seu menu e as novidades, então atualiza sozinho a cada versão." },
   { id: 16, t: "Inteligência de Mercado, Conquistas e recursos avançados", x: "Nova aba Mercado com análise estratégica de diferenciais, brechas e posicionamento para o seu nicho em 1 clique, também dentro de Análise de Concorrentes. Nova aba Conquistas com a trilha de R$ 100 mil, R$ 250 mil e R$ 1 milhão e a solicitação da Placa de Faturamento. Em Integrações, atalhos para Disparo em Massa e Follow-up Autônomo 24/7. O menu agora rola de lado no celular." },
@@ -1464,19 +1465,21 @@ function tocarCaixa() {
     if (AC) {
       const c = new AC(); const t = c.currentTime;
       if (c.state === "suspended") c.resume();
-      const master = c.createGain(); master.gain.value = 1.0;
+      const master = c.createGain(); master.gain.value = 0.9;
       const comp = c.createDynamicsCompressor();
       comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
       master.connect(comp); comp.connect(c.destination);
       const ruido = (dur) => { const n = Math.floor(c.sampleRate * dur); const b = c.createBuffer(1, n, c.sampleRate); const x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); return b; };
       const rajada = (at, dur, tipo, freq, q, ganho) => { const sr = c.createBufferSource(); sr.buffer = ruido(dur); const f = c.createBiquadFilter(); f.type = tipo; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = ganho; sr.connect(f); f.connect(g); g.connect(master); sr.start(t + at); };
-      const tom = (at, freq, dur, ganho, tipo) => { const o = c.createOscillator(), g = c.createGain(); o.type = tipo || "sine"; o.frequency.setValueAtTime(freq, t + at); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(ganho, t + at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(g); g.connect(master); o.start(t + at); o.stop(t + at + dur + 0.05); };
-      rajada(0, 0.07, "bandpass", 1800, 1.2, 1.0);
-      tom(0, 160, 0.16, 1.0, "sine");
-      rajada(0.07, 0.28, "bandpass", 900, 0.8, 0.6);
-      tom(0.08, 90, 0.2, 0.8, "sine");
-      [0.28, 0.33, 0.37, 0.42, 0.46, 0.5, 0.55].forEach((at, i) => { const f = 3000 + ((i * 631) % 2200); tom(at, f, 0.14, 0.45, "square"); tom(at, f * 1.51, 0.1, 0.3, "sine"); });
-      tom(0.2, 2093, 1.2, 0.7, "sine"); tom(0.2, 3136, 0.9, 0.45, "sine"); tom(0.2, 4186, 0.6, 0.25, "sine");
+      const tom = (at, freq, dur, ganho, tipo) => { const o = c.createOscillator(), g = c.createGain(); o.type = tipo || "sine"; o.frequency.setValueAtTime(freq, t + at); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(ganho, t + at + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(g); g.connect(master); o.start(t + at); o.stop(t + at + dur + 0.05); };
+      // Gaveta da caixa: grave com queda de pitch + ruido lowpass
+      const gv = c.createOscillator(), gg = c.createGain(); gv.type = "sine"; gv.frequency.setValueAtTime(160, t); gv.frequency.exponentialRampToValueAtTime(70, t + 0.12); gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(1.0, t + 0.01); gg.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); gv.connect(gg); gg.connect(master); gv.start(t); gv.stop(t + 0.2);
+      rajada(0, 0.12, "lowpass", 500, 0.7, 0.9);
+      // Sino metalico: parciais inarmonicos sobre 2093 Hz (o "ding" do ka-ching)
+      tom(0.14, 2093, 1.4, 0.7, "sine"); tom(0.14, 5777, 0.9, 0.45, "sine"); tom(0.14, 11302, 0.5, 0.25, "sine");
+      // Cascata de moedas: 8 pings curtos em triangulo (nunca quadrado)
+      [0.16, 0.21, 0.26, 0.31, 0.37, 0.43, 0.5, 0.58].forEach((at, i) => { const f = 6200 + ((i * 397) % 2600); tom(at, f, 0.07, 0.35, "triangle"); });
+      rajada(0.16, 0.5, "highpass", 6000, 0.7, 0.25);
       setTimeout(() => { try { c.close(); } catch (e) {} }, 2200);
       return true;
     }
@@ -1530,8 +1533,8 @@ const TOUR = [
   { t: "Bem-vindo ao Elite 360 System AI", x: "Este painel junta respostas prontas para WhatsApp, CRM de leads, financeiro e conteúdo. Em 5 passos você aprende o essencial." },
   { t: "Cockpit financeiro", x: "No topo você vê meta do mês, faturamento, faturado hoje e lucro. A barra verde mostra o quanto da meta já foi batido. Defina sua meta e seus serviços em Perfil / Configurações." },
   { t: "Registrar vendas", x: "Toque em + Registrar Venda, escolha o serviço, o valor, a origem do lead e a forma de pagamento. O painel toca o som de caixa registradora." },
-  { t: "Respostas e leads", x: "Em Respostas, cole a mensagem do cliente e copie a melhor abordagem. Em CRM de Leads, acompanhe quem está quente, frio ou aguardando e converta em venda com um toque." },
-  { t: "Conteúdo, notas e app", x: "A aba Conteúdo cruza seu nicho com o seu cliente ideal e mostra o plano de postagens do dia, com gancho, tom e formato. Use Notas para anotações e Instalar App para fixar o painel na tela inicial." },
+  { t: "Respostas e leads", x: "Em Respostas, cole a mensagem do cliente e copie a melhor abordagem. Na aba Conteúdo, as Respostas Inteligentes quebram objeções com neurovendas e o Planejador de Conteúdo monta legenda, arte e agenda. Em CRM de Leads, acompanhe quem está quente, frio ou aguardando e converta em venda com um toque." },
+  { t: "Conteúdo, notas e app", x: "A aba Conteúdo cruza seu nicho com o seu cliente ideal e mostra o plano de postagens do dia, com gancho, tom e formato. Fique de olho nos Avisos e Lembretes e faça o backup dos dados com regularidade. Use Notas para anotações e Instalar App para fixar o painel na tela inicial." },
 ];
 function Tour({ onFim }) {
   const [i, setI] = useState(0);
@@ -1683,6 +1686,8 @@ function PlanejadorConteudo({ perfil }) {
   const [dia, setDia] = useState(hojeISO());
   const [hora, setHora] = useState("19:00");
   const [gerado, setGerado] = useState(null);
+  const [formatoArte, setFormatoArte] = useState("feed");
+  const arteRef = React.useRef(null);
   const [agenda, setAgenda] = useState(() => lerAgendaConteudo());
   const OBJETIVOS = [["atrair", "Atrair novos seguidores"], ["educar", "Educar o público"], ["converter", "Converter em conversa"], ["reativar", "Reativar antigos seguidores"]];
   const HORAS = ["09:00", "12:00", "18:00", "19:00", "20:00", "21:00"];
@@ -1698,9 +1703,37 @@ function PlanejadorConteudo({ perfil }) {
     const g = base[objetivo] || base.atrair;
     setGerado({ ...g, dia, hora, tema: t, objetivo });
   };
+  const desenharArte = () => {
+    const cv = arteRef.current; if (!cv || !gerado) return;
+    const W = 1080, H = formatoArte === "stories" ? 1920 : 1080;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#09090b"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#D4AF37"; ctx.fillRect(0, H * 0.10, W, 10);
+    ctx.fillStyle = "#D4AF37"; ctx.fillRect(0, H * 0.10 + 26, W, 3);
+    ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
+    const palavras = String(gerado.art || "").split(/\s+/).filter(Boolean);
+    const linhas = []; let linha = "";
+    ctx.font = "bold 82px Inter, Arial, sans-serif";
+    const maxW = W - 160;
+    palavras.forEach(p => { const tt = linha ? linha + " " + p : p; if (ctx.measureText(tt).width > maxW && linha) { linhas.push(linha); linha = p; } else linha = tt; });
+    if (linha) linhas.push(linha);
+    const lh = 102; const y0 = H / 2 - (linhas.length - 1) * lh / 2;
+    linhas.forEach((l, i) => ctx.fillText(l, W / 2, y0 + i * lh));
+    const yDiv = y0 + (linhas.length - 1) * lh + 70;
+    ctx.fillStyle = "#D4AF37"; ctx.fillRect(W / 2 - 120, yDiv, 240, 6);
+    ctx.font = "bold 38px Inter, Arial, sans-serif"; ctx.fillStyle = "#D4AF37";
+    ctx.fillText("ELITE 360 SYSTEM AI", W / 2, H - 90);
+  };
+  React.useEffect(() => { desenharArte(); }, [gerado, formatoArte]);
+  const baixarArte = () => {
+    const cv = arteRef.current; if (!cv) return;
+    desenharArte();
+    cv.toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "arte-elite360-" + formatoArte + ".png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png");
+  };
   const salvar = () => {
     if (!gerado) return;
-    const item = { id: Date.now(), data: gerado.dia, hora: gerado.hora, tema: gerado.tema, objetivo: gerado.objetivo, legenda: gerado.leg, arte: gerado.art, publicado: false };
+    const item = { id: Date.now(), data: gerado.dia, hora: gerado.hora, tema: gerado.tema, objetivo: gerado.objetivo, legenda: gerado.leg, arte: gerado.art, formatoArte, publicado: false };
     const n = [item, ...agenda].sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
     setAgenda(n); salvarAgendaConteudo(n);
   };
@@ -1710,7 +1743,7 @@ function PlanejadorConteudo({ perfil }) {
   return (
     <section className="mt-8">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2>
-      <p className="text-xs text-gray-500 mb-3">Monte a legenda e o texto da arte, escolha o dia e a hora e salve na agenda. Tom: {L.tom}.</p>
+      <p className="text-xs text-gray-500 mb-3">Monte a legenda e o texto da arte, gere a imagem em PNG, escolha o dia e a hora e salve na agenda. Tom: {L.tom}.</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Tema</label><select className={field} value={tema} onChange={e => setTema(e.target.value)}><option value="">Escolha um tema…</option>{temas.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
@@ -1722,6 +1755,14 @@ function PlanejadorConteudo({ perfil }) {
         {gerado && <div className="mt-4 grid gap-3">
           <div><p className={lbl}>Legenda</p><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.leg}</p><div className="mt-2"><CopyBtn texto={gerado.leg} label="Copiar legenda" /></div></div>
           <div><p className={lbl}>Texto da arte</p><p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.art}</p><div className="mt-2"><CopyBtn texto={gerado.art} label="Copiar texto da arte" /></div></div>
+          <div><p className={lbl}>Arte do post</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button onClick={() => setFormatoArte("feed")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "feed" ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Feed · quadrado (1080×1080)</button>
+              <button onClick={() => setFormatoArte("stories")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "stories" ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Stories · vertical (1080×1920)</button>
+            </div>
+            <canvas ref={arteRef} className="mt-3 w-full max-w-[300px] rounded-xl border border-[#27272a]" />
+            <div className="mt-2"><button onClick={baixarArte} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Baixar arte (PNG)</button></div>
+          </div>
           <div><button onClick={salvar} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Salvar na agenda ({gerado.dia} às {gerado.hora})</button></div>
         </div>}
         <p className="mt-4 text-[11px] text-gray-500">A postagem é manual: o sistema prepara o texto e a arte, você publica no Instagram ou no WhatsApp. A publicação automática exige conexão e aprovação das plataformas, ainda não configuradas.</p>
@@ -2938,7 +2979,7 @@ const GUIA_TEXTO = {
   criativos: { desc: "Monta campanhas para anúncios e posts, a partir do seu produto, do objetivo, do formato e do tom.", dica: "Defina o cliente ideal no perfil antes de gerar, para o texto sair alinhado ao seu público." },
   notas: { desc: "Bloco de notas do seu negócio, salvo junto com os demais dados.", dica: "Use para registrar ideias, combinados com clientes e as metas da semana." },
   pf: { desc: "Área de pró-labore e finanças pessoais, protegida pela governança.", dica: "Consulte junto com o lucro operacional do painel para decidir quanto retirar." },
-  conteudo: { desc: "Plano diário de postagens para o seu nicho, cruzado com o seu cliente ideal.", dica: "Siga o gancho, o formato e o horário sugeridos e ajuste pelos insights do seu Instagram." },
+  conteudo: { desc: "Plano diário de postagens para o seu nicho, cruzado com o seu cliente ideal, mais Respostas Inteligentes com neurovendas, Planejador de Conteúdo com legenda, arte e agenda, Avisos, Lembretes e backup dos dados.", dica: "Siga o gancho, o formato e o horário sugeridos e ajuste pelos insights do seu Instagram. Use o Planejador para gerar a legenda, a arte e agendar o post." },
   mercado: { apelido: "Inteligência de Mercado", desc: "Gera a análise estratégica do seu nicho: posicionamento, diferenciais e brechas de mercado.", dica: "Gere a análise, escolha um diferencial para comunicar nesta semana e use as buscas para conferir os concorrentes reais." },
   feedback: { apelido: "Avaliações e Sugestões", desc: "Canal direto com a equipe Elite: envie uma avaliação, uma ideia de melhoria, um elogio ou o relato de um problema.", dica: "Conte o que travou ou o que faria o sistema valer mais para você. Mensagens objetivas, com exemplos, são as mais fáceis de atender." },
   estoque: { apelido: "Inteligência Preditiva de Estoque", desc: "Prevê a ruptura de cada produto com base nas saídas recentes e sugere quanto repor.", dica: "Registre cada saída no dia. Quanto mais histórico, mais precisa é a previsão. Ajuste o prazo de reposição de cada item." },
@@ -4510,9 +4551,11 @@ function App({ email, onLogout }) {
   const [avisoUp, setAvisoUp] = useState(null);
   const [segOpen, setSegOpen] = useState(false);
   const [noviOpen, setNoviOpen] = useState(false);
+  const [noviDestaque, setNoviDestaque] = useState(null);
   const [visto, setVisto] = useState(() => { try { return +localStorage.getItem("elite_novi_visto") || 0; } catch (e) { return 0; } });
   const naoLidas = NOVIDADES.filter(n => n.id > visto).length;
   const abrirNovi = () => { setNoviOpen(true); const m = Math.max(...NOVIDADES.map(n => n.id)); setVisto(m); try { localStorage.setItem("elite_novi_visto", String(m)); } catch (e) {} };
+  const fecharNovi = () => { setNoviOpen(false); setNoviDestaque(null); const m = Math.max(...NOVIDADES.map(n => n.id)); setVisto(m); try { localStorage.setItem("elite_novi_visto", String(m)); } catch (e) {} };
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifs, setNotifs] = useState(() => lerNotificacoes());
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
@@ -4545,7 +4588,7 @@ function App({ email, onLogout }) {
   React.useEffect(() => {
     try {
       const vista = localStorage.getItem("elite_app_versao");
-      if (vista && vista !== APP_VERSAO) { setAvisoUp("atualizado"); if (!somAvisoOff()) tocarPim(); }
+      if (vista && vista !== APP_VERSAO) { setAvisoUp("atualizado"); const vistoAnt = +localStorage.getItem("elite_novi_visto") || 0; const novas = NOVIDADES.filter(n => n.id > vistoAnt); if (novas.length) { setNoviDestaque(novas); setNoviOpen(true); } if (!somAvisoOff()) tocarPim(); }
       localStorage.setItem("elite_app_versao", APP_VERSAO);
     } catch (e) {}
   }, []);
@@ -4614,10 +4657,10 @@ function App({ email, onLogout }) {
       {instOpen && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
       {segOpen && <SegModal email={email} onClose={() => setSegOpen(false)} />}
       {noviOpen && (
-        <Modal onClose={() => setNoviOpen(false)}>
-          <p className="text-sm font-bold text-[#D4AF37]">Novidades e atualizações</p>
-          <div className="mt-3 grid gap-3">{NOVIDADES.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
-          <button onClick={() => setNoviOpen(false)} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
+        <Modal onClose={() => fecharNovi()}>
+          <p className="text-sm font-bold text-[#D4AF37]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
+          <div className="mt-3 grid gap-3">{(noviDestaque || NOVIDADES).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
+          {noviDestaque ? <div className="mt-4 flex gap-2"><button onClick={() => setNoviDestaque(null)} className="flex-1 rounded-xl px-3 py-2 text-sm font-bold text-black" style={{ background: NEON }}>Ver todas as novidades</button><button onClick={() => fecharNovi()} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Entendi</button></div> : <button onClick={() => fecharNovi()} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>}
         </Modal>
       )}
       {notifOpen && (
