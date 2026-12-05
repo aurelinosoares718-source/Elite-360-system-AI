@@ -12,6 +12,7 @@ export interface EventoOut { seq: number; canal: string; tipo: string; direcao: 
 export interface Assinatura { email: string; plano: "vitalicio" | "mensal" | "trial"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null }
 export interface Instancia { owner: string; instance: string; status: string; qr: string | null; updated_at?: string }
 export interface GoogleToken { email: string; refresh_token: string; escopos?: string | null; updated_at?: string }
+export interface MetaAdsToken { email: string; access_token: string; ad_account_id: string; ad_account_name?: string | null; updated_at?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -31,6 +32,9 @@ export interface Store {
   obterGoogleToken(email: string): Promise<GoogleToken | null>;
   salvarGoogleToken(t: GoogleToken): Promise<void>;
   removerGoogleToken(email: string): Promise<void>;
+  obterMetaAdsToken(email: string): Promise<MetaAdsToken | null>;
+  salvarMetaAdsToken(t: MetaAdsToken): Promise<void>;
+  removerMetaAdsToken(email: string): Promise<void>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -69,12 +73,15 @@ const supabaseStore: Store = {
   async obterGoogleToken(email) { const r = await sb(`elite_google_tokens?email=eq.${enc(email.toLowerCase())}&select=email,refresh_token,escopos,updated_at`); return r && r[0] ? r[0] : null; },
   async salvarGoogleToken(t) { await sb("elite_google_tokens?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: t.email.toLowerCase(), refresh_token: t.refresh_token, escopos: t.escopos || null, updated_at: new Date().toISOString() }] }); },
   async removerGoogleToken(email) { await sb(`elite_google_tokens?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
+  async obterMetaAdsToken(email) { const r = await sb(`elite_meta_ads_tokens?email=eq.${enc(email.toLowerCase())}&select=email,access_token,ad_account_id,ad_account_name,updated_at`); return r && r[0] ? r[0] : null; },
+  async salvarMetaAdsToken(t) { await sb("elite_meta_ads_tokens?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: t.email.toLowerCase(), access_token: t.access_token, ad_account_id: t.ad_account_id, ad_account_name: t.ad_account_name || null, updated_at: new Date().toISOString() }] }); },
+  async removerMetaAdsToken(email) { await sb(`elite_meta_ads_tokens?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken> }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken> }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
-const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {} }; } };
+const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
 const pub = (e: Dev["events"][number]): EventoOut => ({ seq: e.seq, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura });
 
@@ -96,6 +103,9 @@ const jsonStore: Store = {
   async obterGoogleToken(email) { const d = ler(); return (d.gtokens || {})[email.toLowerCase()] || null; },
   async salvarGoogleToken(t) { const d = ler(); d.gtokens = d.gtokens || {}; d.gtokens[t.email.toLowerCase()] = { ...t, email: t.email.toLowerCase() }; gravar(d); },
   async removerGoogleToken(email) { const d = ler(); if (d.gtokens) delete d.gtokens[email.toLowerCase()]; gravar(d); },
+  async obterMetaAdsToken(email) { const d = ler(); return (d.matokens || {})[email.toLowerCase()] || null; },
+  async salvarMetaAdsToken(t) { const d = ler(); d.matokens = d.matokens || {}; d.matokens[t.email.toLowerCase()] = { ...t, email: t.email.toLowerCase() }; gravar(d); },
+  async removerMetaAdsToken(email) { const d = ler(); if (d.matokens) delete d.matokens[email.toLowerCase()]; gravar(d); },
 };
 
 export function getStore(): Store {

@@ -289,3 +289,25 @@ Business Profile for aprovado):
 Enquanto o aviso por Pub/Sub não estiver ligado, o botão "Buscar
 avaliações do Google" dentro do sistema faz a checagem manual (polling):
 é só tocar nele para conferir as novas.
+
+## Diagnóstico do servidor (`api/health.ts`)
+
+- `GET /api/health` — sem autenticação: responde SÓ com booleans (o que está
+  configurado no servidor: `supabase`, `metaToken`, `youtube`, `metaAds`,
+  `googleOAuth`). Nenhum valor de chave, token ou segredo aparece na
+  resposta, nem parcial. O front consulta antes da busca ao vivo (e das
+  outras funções da nuvem) para mostrar a mensagem certa quando algo falha:
+  servidor sem configuração, conta sem confirmar, ou chave que falta.
+
+## Módulos de vendas (Closer) e conteúdo (Outliers, Finder, ads)
+
+- `api/outliers.ts` — vídeos que viralizaram no YouTube: busca os vídeos
+  recentes do assunto (só em inglês, nos EUA), com views e a mediana do
+  canal. Chave centralizada `YOUTUBE_API_KEY` (grátis, Google Cloud).
+- `api/finder.ts` — verifica se o link do post original da Busca por dor
+  existe e está no ar (só URL pública). A busca em si roda no navegador.
+- `api/ads-account.ts` — conexão da conta de anúncios por OAuth (Meta Ads,
+  escopo `ads_read`: só leitura) e leitura dos anúncios dos últimos 30 dias.
+  Aplicativo da Meta `META_ADS_APP_ID` / `META_ADS_APP_SECRET` (grátis).
+- `api/meta-ads-tokens.sql` — tabela `elite_meta_ads_tokens` (token de acesso
+  de longa duração por login + conta de anúncios). Rodar uma vez no Supabase.
