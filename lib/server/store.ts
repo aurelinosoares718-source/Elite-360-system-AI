@@ -9,8 +9,9 @@ import path from "node:path";
 
 export interface EventoIn { owner: string; canal: "whatsapp" | "instagram"; tipo: string; direcao: "in" | "out"; nome: string; contato: string; texto: string; ts: string; extId?: string; temperatura?: string }
 export interface EventoOut { seq: number; canal: string; tipo: string; direcao: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string }
-export interface Assinatura { email: string; plano: "vitalicio" | "mensal"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null }
+export interface Assinatura { email: string; plano: "vitalicio" | "mensal" | "trial"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null }
 export interface Instancia { owner: string; instance: string; status: string; qr: string | null; updated_at?: string }
+export interface GoogleToken { email: string; refresh_token: string; escopos?: string | null; updated_at?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -27,6 +28,9 @@ export interface Store {
   donosConectados(): Promise<string[]>;
   obterAssinatura(email: string): Promise<Assinatura | null>;
   salvarAssinatura(a: Assinatura): Promise<void>;
+  obterGoogleToken(email: string): Promise<GoogleToken | null>;
+  salvarGoogleToken(t: GoogleToken): Promise<void>;
+  removerGoogleToken(email: string): Promise<void>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -62,12 +66,15 @@ const supabaseStore: Store = {
   async donosConectados() { const r = await sb("elite_wh_instances?status=eq.conectado&select=owner"); return (r || []).map((x: any) => x.owner); },
   async obterAssinatura(email) { const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem`); return r && r[0] ? r[0] : null; },
   async salvarAssinatura(a) { await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: a.email.toLowerCase(), plano: a.plano, status: a.status, expira_em: a.expira_em || null, origem: a.origem || "cakto", updated_at: new Date().toISOString() }] }); },
+  async obterGoogleToken(email) { const r = await sb(`elite_google_tokens?email=eq.${enc(email.toLowerCase())}&select=email,refresh_token,escopos,updated_at`); return r && r[0] ? r[0] : null; },
+  async salvarGoogleToken(t) { await sb("elite_google_tokens?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: t.email.toLowerCase(), refresh_token: t.refresh_token, escopos: t.escopos || null, updated_at: new Date().toISOString() }] }); },
+  async removerGoogleToken(email) { await sb(`elite_google_tokens?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura> }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken> }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
-const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {} }; } };
+const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
 const pub = (e: Dev["events"][number]): EventoOut => ({ seq: e.seq, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura });
 
@@ -86,6 +93,9 @@ const jsonStore: Store = {
   async donosConectados() { return Object.values(ler().inst).filter((i) => i.status === "conectado").map((i) => i.owner); },
   async obterAssinatura(email) { return ler().subs[email.toLowerCase()] || null; },
   async salvarAssinatura(a) { const d = ler(); d.subs[a.email.toLowerCase()] = { ...a, email: a.email.toLowerCase() }; gravar(d); },
+  async obterGoogleToken(email) { const d = ler(); return (d.gtokens || {})[email.toLowerCase()] || null; },
+  async salvarGoogleToken(t) { const d = ler(); d.gtokens = d.gtokens || {}; d.gtokens[t.email.toLowerCase()] = { ...t, email: t.email.toLowerCase() }; gravar(d); },
+  async removerGoogleToken(email) { const d = ler(); if (d.gtokens) delete d.gtokens[email.toLowerCase()]; gravar(d); },
 };
 
 export function getStore(): Store {

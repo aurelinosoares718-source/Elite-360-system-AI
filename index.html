@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.05.0500">
+<meta name="app-version" content="2026.12.05.0600">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -729,6 +729,7 @@ function Auth({ onLogin }) {
   const [nichoU, setNichoU] = useState("");
   const [tipoU, setTipoU] = useState("");
   const [clienteU, setClienteU] = useState("");
+  const [trialQ, setTrialQ] = useState(true);
   const [falhas, setFalhas] = useState({ n: 0, ate: 0 });
   const [recLocal, setRecLocal] = useState(false);
   const [exNuv, setExNuv] = useState(false);
@@ -837,6 +838,16 @@ function Auth({ onLogin }) {
           } catch (e) {}
         }
         try { const base = lerDados(em); base.perfil = { ...base.perfil, nome: nomeU.trim(), trat: tratU, nicho: nichoU.trim(), nichoTipo: tipoU, cliente: clienteU.trim() }; localStorage.setItem(chaveDados(em), JSON.stringify(base)); } catch (e) {}
+        if (trialQ) {
+          try {
+            const expira = new Date(Date.now() + 30 * 86400000).toISOString();
+            salvarTrialLocal(em, { inicio: new Date().toISOString(), expira_em: expira, empresa: "" });
+            if (cloud) {
+              const sb = await nuvemClient(); const ses = (await sb.auth.getSession()).data.session;
+              if (ses && ses.access_token) { try { await fetch("/api/trial", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + ses.access_token }, body: JSON.stringify({ empresa: "" }) }); } catch (e) {} }
+            }
+          } catch (e) {}
+        }
         fim(em); setBusy(false); return;
       }
       const u = users[em];
@@ -888,6 +899,7 @@ function Auth({ onLogin }) {
           </>}
           {modo === "criar" && <PerguntaCampos sel={sel} setSel={setSel} custom={custom} setCustom={setCustom} resp={resp} setResp={setResp} />}
           {modo === "criar" && <p className="text-xs text-gray-500">Se você esquecer a senha, é só responder essa pergunta para criar outra, sem perder seus dados.</p>}
+          {modo === "criar" && <label className="flex items-start gap-2 cursor-pointer text-sm text-gray-200"><input type="checkbox" checked={trialQ} onChange={e => setTrialQ(e.target.checked)} className="accent-[#D4AF37] w-4 h-4 mt-0.5" /><span><b>Quero testar 30 dias grátis</b><br /><span className="text-xs text-gray-500">Acesso completo por 30 dias. Quando vencer, o sistema trava e mostra como renovar. Sem cartão, sem cobrança automática.</span></span></label>}
           <div className="grid gap-2 text-sm text-gray-300">
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrarEmail} onChange={e => setLembrarEmail(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Lembrar e-mail</label>
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrar} onChange={e => setLembrar(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Manter sessão 100% conectada neste aparelho</label>
@@ -1060,13 +1072,65 @@ const NICHOS_NOVOS = [["saude", "Clínica Médica / Saúde & Estética"], ["imob
 const TIPOS = NICHOS_NOVOS.map(x => x[0]);
 const tipoDeNicho = (t) => {
   const x = (t || "").toLowerCase();
-  if (/cl[ií]nic|odont|est[eé]tic|sa[uú]de|hol[ií]stic|bem-estar|m[eé]dic|sal[aã]o|barbearia|beleza|fisio|nutri|psic/.test(x)) return "saude";
-  if (/imob|constru|incorpor|arquitet/.test(x)) return "imob";
-  if (/infoprod|online|digital|curso|mentoria de|e-?commerce/.test(x)) return "info";
-  if (/loja|varejo|com[eé]rcio|produto f[ií]sico|estoque|atacado|boutique|mercadinho/.test(x)) return "produto";
-  if (/servi[cç]o|consult|ag[eê]ncia|b2b|mentor|assessoria|contab|advoc/.test(x)) return "servicos";
+  // Inclui os sub-nichos mais comuns (harmonização, dentista, depilação...)
+  // para a trava de nicho reconhecer o nicho certo mesmo quando o texto é
+  // o sub-nicho e não o nome do segmento.
+  if (/cl[ií]nic|odont|est[eé]tic|sa[uú]de|hol[ií]stic|bem-estar|m[eé]dic|sal[aã]o|barbearia|beleza|fisio|nutri|psic|harmoniz|botox|preenchimento|depila|sobrancelha|c[ií]lio|massagem|podolog|manicure|pedicure|dentist|ortodont|clareamento|acupunt|quiroprax|academia|pilates|crossfit|personal|\btreino\b|\bspa\b/.test(x)) return "saude";
+  if (/imob|constru|incorpor|arquitet|corret|im[oó]ve|aluguel/.test(x)) return "imob";
+  if (/infoprod|online|digital|curso|mentoria de|e-?commerce|coach/.test(x)) return "info";
+  if (/loja|varejo|com[eé]rcio|produto f[ií]sico|estoque|atacado|boutique|mercadinho|\bpet\b|tosa|veterin|padaria|confeit|restaurante|lanchonete|pizzaria|cafeteria|floricultura|papelaria|farm[aá]cia|[oó]tica/.test(x)) return "produto";
+  if (/servi[cç]o|consult|ag[eê]ncia|b2b|mentor|assessoria|contab|advoc|direito|jur[ií]dic|tr[aá]fego|marketing|design|fotograf|cont[aá]bil/.test(x)) return "servicos";
   return "outros";
 };
+// Trava de nicho: Biblioteca de Anúncios e Prospecção Ativa mostram só o nicho
+// do login. O nicho vem do Perfil (onboarding); trocar o nicho nas configurações
+// faz a biblioteca e a prospecção passarem a seguir o nicho novo. Item sem
+// nicho (legado, da própria conta) continua visível; sem nicho configurado, não há trava.
+function nichoNormalizado(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+function nichoDoUsuario(perfil) { return tipoDeNicho(((perfil || {}).nicho || "") + " " + ((perfil || {}).nichoTipo || "")); }
+function nichoPertence(nichoItem, perfil) {
+  const p = perfil || {};
+  if (!p.nicho && !p.nichoTipo) return true;
+  const ni = String(nichoItem || "").trim();
+  if (!ni) return true;
+  if (tipoDeNicho(ni) === nichoDoUsuario(p)) return true;
+  const a = nichoNormalizado(ni), b = nichoNormalizado(p.nicho || "");
+  if (b && (a.indexOf(b) !== -1 || b.indexOf(a) !== -1)) return true;
+  return false;
+}
+// Termo de busca da Biblioteca para o nicho do usuário: a busca ao vivo sempre
+// inclui o nicho, então nunca mistura anúncio de outro mercado.
+const TERMO_BUSCA_NICHO = { saude: "estética", imob: "imóveis", info: "curso online", servicos: "consultoria", produto: "loja" };
+function termoBuscaNicho(perfil) {
+  const t = String((perfil || {}).nichoTipo || "").toLowerCase();
+  if (t === "outros") return String((perfil || {}).nicho || "").trim();
+  return TERMO_BUSCA_NICHO[t] || String((perfil || {}).nicho || "").trim();
+}
+// Migração de chave local antiga (global, sem login) para a chave por login:
+// move o valor uma única vez e apaga a chave global, para outro login não ver.
+function migrarLS(chaveNova, chaveAntiga) {
+  try {
+    const novo = localStorage.getItem(chaveNova);
+    if (novo != null) return novo;
+    const antigo = localStorage.getItem(chaveAntiga);
+    if (antigo != null) { localStorage.setItem(chaveNova, antigo); localStorage.removeItem(chaveAntiga); return antigo; }
+  } catch (e) {}
+  return null;
+}
+function lerLSJsonComMigracao(chaveNova, chaveAntiga, padrao) {
+  try {
+    const raw = migrarLS(chaveNova, chaveAntiga);
+    const a = raw ? JSON.parse(raw) : padrao;
+    return Array.isArray(a) ? a : padrao;
+  } catch (e) { return padrao; }
+}
+const chaveBibliotecaSalvos = (email) => "elite_biblioteca_salvos_" + String(email || "").toLowerCase();
+const chaveMetaToken = (email) => "elite_meta_token_" + String(email || "").toLowerCase();
+const chaveProspectos = (email) => "elite_prospectos_" + String(email || "").toLowerCase();
+// Token da sessão da nuvem, para chamar as APIs do servidor com a sessão do usuário.
+async function tokenSessao() {
+  try { const sb = await nuvemClient(); const ses = (await sb.auth.getSession()).data.session; return (ses && ses.access_token) || ""; } catch (e) { return ""; }
+}
 const ROT = {
   saude: { seg: "estetica", cliente: "Paciente", clientes: "Pacientes", servico: "Tratamento", servicos: "Tratamentos/Sessões", sessao: "Sessão", sessoes: "Sessões", novo: "Nova sessão" },
   imob: { seg: "imob", cliente: "Cliente", clientes: "Clientes", servico: "Imóvel", servicos: "Imóveis/Visitas", sessao: "Visita", sessoes: "Visitas", novo: "Nova visita" },
@@ -1436,6 +1500,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 26, t: "Avaliações do Google no painel, teste de 30 dias e agenda conectada", x: "A seção de Avaliações virou um painel de reputação: nota média, total de avaliações, lista com estrelas e texto, e as que já foram respondidas. Avaliação nova entra como pendente e o sistema gera 3 opções de resposta para você escolher e aprovar antes de publicar, nada é publicado sozinho. Para buscar as avaliações direto do Google, agora é só tocar em Conectar Google e entrar com a conta que administra o perfil da empresa, sem colar chave nenhuma. A leitura e a resposta ao vivo só funcionam depois que o Google aprovar o acesso da API do aplicativo e depois que cada empresa conectar a própria conta Google, até lá o modo de colar a avaliação continua funcionando. A Biblioteca de Anúncios e a Prospecção Ativa agora seguem o nicho do seu Perfil: mostram só o seu nicho, e a busca na Biblioteca usa a chave centralizada do servidor, sem você precisar colar nada. Chegou também o teste de 30 dias para convidados, com aviso antes de vencer e renovação no fim do teste. A Agenda agora conecta com o Google Agenda, e o Backup ganhou exportação em CSV de vendas e clientes e JSON completo. Tudo separado por login: cada empresa só vê os próprios dados." },
   { id: 25, t: "Biblioteca de Anúncios, Prospecção Ativa e respostas para avaliações", x: "Chegaram três funções novas no painel. A Biblioteca de Anúncios busca anúncios validados por nicho, mostra quantas cópias estão no ar há quanto tempo, para onde mandam e se o funil qualifica, para você modelar o que funciona. A Prospecção Ativa guarda sua lista de empresas, audita o funil de cada uma e escreve a mensagem personalizada para cada perfil. E Respostas para Avaliações escreve a resposta certa para cada avaliação do Google, é só colar e copiar. A busca ao vivo na Biblioteca precisa da chave gratuita da Meta, o resto funciona sem chave. A base para o acesso por assinatura também foi preparada no servidor, para ligar quando o pagamento estiver conectado. Quem já tem conta continua como está. Tudo local, sem enviar nada sozinho." },
   { id: 24, t: "Arte inteligente, cores livres, legendas, hashtags, calendário e banco de frases", x: "O Planejador de Conteúdo agora sugere artes prontas: escolha uma ocasião, como final de ano ou promoção, e receba 3 sugestões com legenda, tudo no modelo do seu nicho e com a marca da sua empresa. No editor de arte você escolhe a cor do texto e a cor do fundo, com fundo sólido ou degradê. Chegaram também o Gerador de Legendas por objetivo, as hashtags do seu nicho, o Calendário de Conteúdo com datas comemorativas e sugestão do que postar em cada dia, e o Banco de Frases prontas para nunca ficar sem ideia. O som de venda agora é pré-carregado para não engasgar na primeira venda. Tudo local, sem chave e sem enviar nada sozinho." },
   { id: 23, t: "Menu Funcionalidades, seção Em breve e arte com a marca da sua empresa", x: "Novo botão Funcionalidades no topo do painel, listando tudo que o sistema faz com atalho direto para cada parte, e um cartão de atalhos no painel inicial. Nova seção Em breve com as próximas funções que estão por vir. A arte do Planejador agora sai com o nome da sua empresa, no modelo do seu nicho, e você escreve o que quer postar como um pedido. O som de venda agora é uma gravação real de caixa registradora. O Planejador ganhou um editor de arte de verdade: suba uma foto, mova os textos e baixe o PNG. E você pode ativar o aviso de novidades por e-mail no sino. Nada disso envia nada sozinho e seus dados continuam intactos." },
@@ -1764,36 +1829,39 @@ function notaFunil(link) {
   return "Destino não identificado: abra o anúncio e confira para onde ele manda.";
 }
 const COR_ROTULO = { forte: "#39FF14", "médio": "#EAB308", fraco: "#f87171" };
-function BibliotecaAnuncios({ perfil }) {
+function BibliotecaAnuncios({ perfil, email }) {
   const [q, setQ] = useState("");
   const [pais, setPais] = useState("BR");
-  const [token, setToken] = useState(() => { try { return localStorage.getItem("elite_meta_token") || ""; } catch (e) { return ""; } });
+  // Chave própria é só opção avançada: por padrão o servidor usa a chave centralizada.
+  const [token, setToken] = useState(() => { try { return migrarLS(chaveMetaToken(email), "elite_meta_token") || ""; } catch (e) { return ""; } });
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState("");
   const [resultados, setResultados] = useState(null);
-  const [salvos, setSalvos] = useState(() => { try { const a = JSON.parse(localStorage.getItem("elite_biblioteca_salvos") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } });
+  const [salvos, setSalvos] = useState(() => lerLSJsonComMigracao(chaveBibliotecaSalvos(email), "elite_biblioteca_salvos", []));
   const [manAnunciante, setManAnunciante] = useState("");
   const [manCopias, setManCopias] = useState("");
   const [manPrimeira, setManPrimeira] = useState("");
   const [manUltima, setManUltima] = useState("");
   const [manDestino, setManDestino] = useState("");
   const [manResultado, setManResultado] = useState(null);
-  const guardarToken = (v) => { setToken(v); try { localStorage.setItem("elite_meta_token", v); } catch (e) {} };
-  const guardarSalvos = (a) => { setSalvos(a); try { localStorage.setItem("elite_biblioteca_salvos", JSON.stringify(a)); } catch (e) {} };
-  const salvarModelo = (g) => { if (salvos.some(s => s.pagina === g.pagina && s.texto === g.texto)) return; guardarSalvos([{ pagina: g.pagina, texto: g.texto, titulo: g.titulo || "", link: g.link || "", copias: g.copias, primeira: g.primeira, ultima: g.ultima, rotulo: g.rotulo, motivo: g.motivo, dias: g.dias }, ...salvos].slice(0, 50)); };
-  const removerSalvo = (i) => guardarSalvos(salvos.filter((_, j) => j !== i));
+  const guardarToken = (v) => { setToken(v); try { localStorage.setItem(chaveMetaToken(email), v); } catch (e) {} };
+  const guardarSalvos = (a) => { setSalvos(a); try { localStorage.setItem(chaveBibliotecaSalvos(email), JSON.stringify(a)); } catch (e) {} };
+  const salvarModelo = (g) => { if (salvos.some(s => s.pagina === g.pagina && s.texto === g.texto)) return; guardarSalvos([{ pagina: g.pagina, texto: g.texto, titulo: g.titulo || "", link: g.link || "", copias: g.copias, primeira: g.primeira, ultima: g.ultima, rotulo: g.rotulo, motivo: g.motivo, dias: g.dias, nicho: (perfil.nicho || "").trim() }, ...salvos].slice(0, 50)); };
+  const removerSalvo = (g) => guardarSalvos(salvos.filter(s => !(s.pagina === g.pagina && s.texto === g.texto)));
+  // Trava de nicho: a busca ao vivo sempre inclui o nicho do usuário, então
+  // nunca mistura anúncio de outro mercado. Sem nicho configurado, busca livre.
   const buscar = async () => {
     setErro(""); setResultados(null);
-    if (q.trim().length < 2) { setErro("Informe o nicho ou a palavra-chave para buscar."); return; }
-    if (!token.trim()) { setErro("A busca ao vivo precisa da chave da Meta. Cole a chave no campo abaixo ou use o modo manual."); return; }
+    const termoNicho = termoBuscaNicho(perfil);
+    const qFinal = (q.trim() ? (termoNicho ? termoNicho + " " : "") + q.trim() : termoNicho).trim();
+    if (qFinal.length < 2) { setErro("Escolha o seu nicho no Perfil ou informe uma palavra-chave."); return; }
     setBuscando(true);
     try {
-      const sb = await nuvemClient();
-      const ses = (await sb.auth.getSession()).data.session;
-      if (!ses || !ses.access_token) { setErro("Entre com a sua conta da nuvem para usar a busca ao vivo."); setBuscando(false); return; }
-      const r = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + ses.access_token }, body: JSON.stringify({ action: "search", token: token.trim(), q: q.trim(), country: pais }) });
+      const tok = await tokenSessao();
+      if (!tok) { setErro("Entre com a sua conta da nuvem para usar a busca ao vivo."); setBuscando(false); return; }
+      const r = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", token: token.trim(), q: qFinal, country: pais }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setErro(j.error || "A busca falhou. Confira a chave e tente de novo."); setBuscando(false); return; }
+      if (!r.ok) { setErro(j.error || "A busca falhou. Tente de novo."); setBuscando(false); return; }
       setResultados(agruparAnuncios(j.ads || []));
     } catch (e) { setErro("Não foi possível falar com o servidor agora. Tente novamente."); }
     setBuscando(false);
@@ -1801,7 +1869,7 @@ function BibliotecaAnuncios({ perfil }) {
   const classificarManual = () => {
     if (!manAnunciante.trim()) { setErro("Informe o anunciante no modo manual."); return; }
     const c = parseInt(manCopias, 10) || 0;
-    const g = { pagina: manAnunciante.trim(), texto: "", titulo: "", link: manDestino.trim(), copias: c, primeira: manPrimeira || null, ultima: manUltima || null, ...classificarModelo(c, manPrimeira || null, manUltima || null) };
+    const g = { pagina: manAnunciante.trim(), texto: "", titulo: "", link: manDestino.trim(), copias: c, primeira: manPrimeira || null, ultima: manUltima || null, ...classificarModelo(c, manPrimeira || null, manUltima || null), nicho: (perfil.nicho || "").trim() };
     setManResultado(g); setErro("");
   };
   const cartaoModelo = (g, i, salvo) => (
@@ -1812,28 +1880,32 @@ function BibliotecaAnuncios({ perfil }) {
       <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Destino: </b>{notaFunil(g.link)}</p>
       <div className="mt-3 flex gap-2">
         {salvo
-          ? <button onClick={() => removerSalvo(i)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover dos salvos</button>
+          ? <button onClick={() => removerSalvo(g)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover dos salvos</button>
           : <button onClick={() => salvarModelo(g)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar modelo</button>}
       </div>
     </div>
   );
+  // Modelos salvos: só os do nicho atual aparecem; os de outro nicho ficam
+  // guardados e voltam se o usuário trocar o nicho no Perfil.
+  const salvosVisiveis = salvos.filter(g => nichoPertence(g.nicho, perfil));
+  const salvosOcultos = salvos.length - salvosVisiveis.length;
   return (
     <section id="sec-biblioteca" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Biblioteca de Anúncios</h2>
-      <p className="text-xs text-gray-500 mb-3">Busque anúncios validados por nicho e modele o que já funciona. A prova forte é o mesmo modelo com várias cópias no ar por muito tempo: um anúncio sozinho por muito tempo pode ser só um post turbinado. Um anúncio no ar prova só que ele rodou, nunca que deu lucro.</p>
+      <p className="text-xs text-gray-500 mb-3">Busque anúncios validados do seu nicho e modele o que já funciona. A prova forte é o mesmo modelo com várias cópias no ar por muito tempo: um anúncio sozinho por muito tempo pode ser só um post turbinado. Um anúncio no ar prova só que ele rodou, nunca que deu lucro. {perfil.nicho ? "Mostrando só o seu nicho: " + perfil.nicho + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a biblioteca no seu mercado."}</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="sm:col-span-2"><label className={lbl}>Nicho ou palavra-chave</label><input className={field} placeholder="Ex.: estética, harmonização, advocacia" value={q} onChange={e => setQ(e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>Palavra-chave dentro do seu nicho (opcional)</label><input className={field} placeholder="Ex.: harmonização, botox, limpeza de pele" value={q} onChange={e => setQ(e.target.value)} /></div>
           <div><label className={lbl}>País</label><select className={field} value={pais} onChange={e => setPais(e.target.value)}><option value="BR">Brasil</option><option value="US">Estados Unidos</option><option value="PT">Portugal</option></select></div>
         </div>
-        <div className="mt-3"><label className={lbl}>Chave da Meta (API da Biblioteca, gratuita)</label><input className={field} type="password" placeholder="Cole aqui o token com a permissão ads_read" value={token} onChange={e => guardarToken(e.target.value)} /><p className="mt-1 text-[11px] text-gray-500">A chave fica só neste navegador. Sem ela, a busca ao vivo não funciona: use o modo manual abaixo.</p></div>
+        <div className="mt-3"><label className={lbl}>Chave própria da Meta (opção avançada, opcional)</label><input className={field} type="password" placeholder="Só se quiser usar a sua própria chave" value={token} onChange={e => guardarToken(e.target.value)} /><p className="mt-1 text-[11px] text-gray-500">Por padrão o sistema usa a chave centralizada do servidor: você não precisa colar nada. Cole a sua aqui só se quiser usar a sua própria chave. A chave fica só neste navegador.</p></div>
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar anúncios"}</button>
         </div>
         {erro ? <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p> : null}
         {resultados && resultados.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum anúncio ativo encontrado para essa busca. Tente outra palavra-chave.</p> : null}
         {resultados && resultados.length > 0 ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{resultados.map((g, i) => cartaoModelo(g, i, false))}</div> : null}
-        <p className="mt-4 text-[11px] text-gray-500">Como criar a chave: em developers.facebook.com, crie um aplicativo, ative a API da Biblioteca de Anúncios e gere o token de acesso com a permissão ads_read. É gratuito, mas a Meta precisa aprovar o aplicativo.</p>
+        <p className="mt-4 text-[11px] text-gray-500">Para o dono do sistema: crie o aplicativo e o token uma única vez no Meta for Developers (grátis, permissão ads_read) e configure como variável de ambiente META_AD_LIBRARY_TOKEN no Vercel. O token fica no servidor e nunca aparece para o usuário. O passo a passo está no README da API.</p>
       </div>
       <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Modo manual (sem chave)</p>
@@ -1848,7 +1920,7 @@ function BibliotecaAnuncios({ perfil }) {
         <div className="mt-3"><button onClick={classificarManual} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Classificar anúncio</button></div>
         {manResultado ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{cartaoModelo(manResultado, 0, false)}</div> : null}
       </div>
-      {salvos.length > 0 ? <div className="mt-4"><p className={lbl}>Modelos salvos ({salvos.length})</p><div className="grid gap-3 sm:grid-cols-2">{salvos.map((g, i) => cartaoModelo(g, i, true))}</div></div> : null}
+      {salvos.length > 0 ? <div className="mt-4"><p className={lbl}>Modelos salvos do seu nicho ({salvosVisiveis.length}{salvosOcultos > 0 ? " · " + salvosOcultos + " de outro nicho ocultos" : ""})</p><div className="grid gap-3 sm:grid-cols-2">{salvosVisiveis.map((g, i) => cartaoModelo(g, i, true))}</div>{salvosVisiveis.length === 0 ? <p className="mt-2 text-xs text-gray-500">Você tem modelos salvos, mas nenhum do seu nicho atual. Troque o nicho no Perfil para vê-los.</p> : null}</div> : null}
     </section>
   );
 }
@@ -1877,8 +1949,8 @@ function gerarDMProspeccao(p) {
   const crm = p.temEquipe ? " Com CRM integrado e área de atendimento, garantimos leads mais qualificados." : "";
   return saudacao + " " + viu + " e tomei a liberdade de analisar o " + (empresa ? "funil de vocês" : "seu funil") + ". Parabéns pelo posicionamento e pela trajetória" + destaque + ". " + falha + " Para otimizar o investimento em anúncio e ter um retorno mais qualificado, " + sug + "." + crm + " Se fizer sentido, podemos colocar isso em prática ainda essa semana. Vamos conversar?";
 }
-function ProspeccaoAtiva({ perfil }) {
-  const [lista, setLista] = useState(() => { try { const a = JSON.parse(localStorage.getItem("elite_prospectos") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } });
+function ProspeccaoAtiva({ perfil, email }) {
+  const [lista, setLista] = useState(() => lerLSJsonComMigracao(chaveProspectos(email), "elite_prospectos", []));
   const [nome, setNome] = useState("");
   const [tipo, setTipo] = useState("pessoa");
   const [nicho, setNicho] = useState("");
@@ -1889,24 +1961,30 @@ function ProspeccaoAtiva({ perfil }) {
   const [temEquipe, setTemEquipe] = useState(false);
   const [destaque, setDestaque] = useState("");
   const [dmAberta, setDmAberta] = useState(null);
-  const guardar = (a) => { setLista(a); try { localStorage.setItem("elite_prospectos", JSON.stringify(a)); } catch (e) {} };
+  const guardar = (a) => { setLista(a); try { localStorage.setItem(chaveProspectos(email), JSON.stringify(a)); } catch (e) {} };
   const adicionar = () => {
     if (nome.trim().length < 2) return;
-    const p = { id: Date.now(), nome: nome.trim(), tipo, nicho: nicho.trim(), cidade: cidade.trim(), insta: insta.trim().replace(/^@/, ""), destino, leitura, temEquipe, destaque: destaque.trim(), status: "novo" };
+    // Sem nicho digitado, o prospecto entra com o nicho do usuário: a lista
+    // nunca mistura nicho, e trocar o nicho no Perfil muda o que aparece.
+    const p = { id: Date.now(), nome: nome.trim(), tipo, nicho: (nicho.trim() || (perfil.nicho || "").trim()), cidade: cidade.trim(), insta: insta.trim().replace(/^@/, ""), destino, leitura, temEquipe, destaque: destaque.trim(), status: "novo" };
     guardar([p, ...lista]);
     setNome(""); setNicho(""); setCidade(""); setInsta(""); setDestaque(""); setTemEquipe(false);
   };
   const mudarStatus = (id, st) => guardar(lista.map(p => p.id === id ? { ...p, status: st } : p));
   const remover = (id) => { guardar(lista.filter(p => p.id !== id)); if (dmAberta && dmAberta.id === id) setDmAberta(null); };
+  // Trava de nicho: a lista mostra só os prospectos do nicho do login.
+  const nichoAtual = (perfil.nicho || "").trim();
+  const visiveis = lista.filter(p => nichoPertence(p.nicho, perfil));
+  const ocultos = lista.length - visiveis.length;
   return (
     <section id="sec-prospeccao" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Prospecção Ativa</h2>
-      <p className="text-xs text-gray-500 mb-3">Monte sua lista de empresas com o funil auditado e gere a mensagem personalizada para cada uma. Nada é enviado sozinho: revise a mensagem e envie pelo seu Instagram. A abordagem é sempre consultiva: elogio ao posicionamento, falha do funil e sugestão na medida do que a empresa já usa.</p>
+      <p className="text-xs text-gray-500 mb-3">Monte sua lista de empresas com o funil auditado e gere a mensagem personalizada para cada uma. Nada é enviado sozinho: revise a mensagem e envie pelo seu Instagram. A abordagem é sempre consultiva: elogio ao posicionamento, falha do funil e sugestão na medida do que a empresa já usa. {nichoAtual ? "A lista mostra só o seu nicho: " + nichoAtual + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a prospecção no seu mercado."}</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Nome ou empresa</label><input className={field} placeholder="Ex.: Dra. Claudia" value={nome} onChange={e => setNome(e.target.value)} /></div>
           <div><label className={lbl}>Tipo</label><select className={field} value={tipo} onChange={e => setTipo(e.target.value)}><option value="pessoa">Pessoa</option><option value="empresa">Empresa / equipe</option></select></div>
-          <div><label className={lbl}>Nicho</label><input className={field} placeholder="Ex.: harmonização facial" value={nicho} onChange={e => setNicho(e.target.value)} /></div>
+          <div><label className={lbl}>Nicho</label><input className={field} placeholder={nichoAtual ? "Seu nicho: " + nichoAtual : "Ex.: harmonização facial"} value={nicho} onChange={e => setNicho(e.target.value)} /></div>
           <div><label className={lbl}>Cidade</label><input className={field} placeholder="Ex.: Indaiatuba" value={cidade} onChange={e => setCidade(e.target.value)} /></div>
           <div><label className={lbl}>Instagram (sem @)</label><input className={field} placeholder="Ex.: draclaudia.harmonizacao" value={insta} onChange={e => setInsta(e.target.value)} /></div>
           <div><label className={lbl}>Para onde o anúncio manda</label><select className={field} value={destino} onChange={e => setDestino(e.target.value)}>{DESTINOS_PROSP.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
@@ -1917,9 +1995,10 @@ function ProspeccaoAtiva({ perfil }) {
         <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button></div>
         <p className="mt-3 text-[11px] text-gray-500">Se a campanha for turbinada, a mensagem sugere migrar para o gerenciador. Se já for gerenciador, a mensagem não fala em migrar: fala só da página, dos filtros e do rastreamento. Se não der para saber de fora, a mensagem usa a versão neutra.</p>
       </div>
-      {lista.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum prospecto na lista ainda. Adicione o primeiro acima.</p> : (
+      {visiveis.length === 0 ? <p className="mt-3 text-sm text-gray-400">{lista.length === 0 ? "Nenhum prospecto na lista ainda. Adicione o primeiro acima." : "Você tem " + lista.length + " prospectos, mas nenhum do seu nicho atual (" + (nichoAtual || "sem nicho") + "). Troque o nicho no Perfil para vê-los."}</p> : (
         <div className="mt-4 grid gap-3">
-          {lista.map(p => (
+          {ocultos > 0 ? <p className="text-[11px] text-gray-500">{ocultos} prospecto(s) de outro nicho estão ocultos. Troque o nicho no Perfil para vê-los.</p> : null}
+          {visiveis.map(p => (
             <div key={p.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-gray-100">{p.nome}{p.insta ? <span className="ml-2 text-xs font-normal text-[#D4AF37]">@{p.insta}</span> : null}</p>
@@ -1948,25 +2027,309 @@ function gerarRespostaAvaliacao(av) {
   if (estrelas === 3) return saudacao + " Obrigado pela sua avaliação! Levamos o seu comentário a sério e vamos usar para melhorar. Se quiser contar mais sobre a sua experiência, chama a gente no WhatsApp. Será um prazer receber você de novo.";
   return saudacao + " Muito obrigado pela avaliação e pela confiança! Ficamos felizes em saber que a experiência foi boa. Conte sempre com a gente e, quando precisar, estamos por aqui.";
 }
-function RespostasAvaliacoes({ perfil }) {
+// Respostas para avaliações: 3 opções de modelo fixo por avaliação.
+// A geração personalizada chega depois, com a chave de LLM.
+// Cada opção é só uma sugestão: nada é publicado sem aprovação.
+function gerarOpcoesRespostaAvaliacao(av) {
+  const nome = (av.nome || "").trim();
+  const s = nome ? "Olá, " + nome + ", tudo bem?" : "Olá, tudo bem?";
+  const estrelas = av.estrelas | 0;
+  const ponto = (av.texto || "").trim();
+  if (estrelas <= 2) return [
+    { rotulo: "Curta e direta", texto: s + " Agradecemos o seu comentário e lamentamos a sua experiência. Levamos a sério o que você relatou e queremos resolver isso direto com você. Pode chamar a gente no WhatsApp ou vir até a loja para alinharmos o que ficou pendente?" },
+    { rotulo: "Acolhedora e completa", texto: s + " Muito obrigado por contar o que aconteceu. Lamentamos de verdade a sua experiência" + (ponto ? ", principalmente sobre " + ponto.slice(0, 80) + "." : ".") + " Queremos entender o caso e resolver com você. Pode chamar a gente no WhatsApp ou vir até a loja? Estamos à disposição para alinhar tudo." },
+    { rotulo: "Com convite para resolver", texto: s + " Agradecemos a sua avaliação. Levamos o seu relato a sério e já estamos olhando o que aconteceu. Para resolvermos direto, chama a gente no WhatsApp ou passa aqui na loja. Queremos você de volta, com uma experiência melhor." },
+  ];
+  if (estrelas === 3) return [
+    { rotulo: "Curta e direta", texto: s + " Obrigado pela sua avaliação! Levamos o seu comentário a sério e vamos usar para melhorar. Se quiser contar mais, chama a gente no WhatsApp. Será um prazer receber você de novo." },
+    { rotulo: "Acolhedora e completa", texto: s + " Obrigado por avaliar e por contar a sua experiência. O seu comentário ajuda a gente a melhorar onde precisa. Quando quiser, chama a gente no WhatsApp para contar mais, e volta sempre que precisar." },
+    { rotulo: "Com convite para voltar", texto: s + " Obrigado pela confiança e pela avaliação! Estamos sempre buscando melhorar. Na próxima visita, conta para a gente como foi, queremos ver você saindo daqui ainda mais satisfeito." },
+  ];
+  return [
+    { rotulo: "Curta e direta", texto: s + " Muito obrigado pela avaliação e pela confiança! Ficamos felizes em saber que a experiência foi boa. Conte sempre com a gente." },
+    { rotulo: "Acolhedora e completa", texto: s + " Muito obrigado pela avaliação e pela confiança!" + (ponto ? " Ficamos felizes em saber que " + ponto.slice(0, 80) + " fez diferença para você." : " Ficamos felizes em saber que a experiência foi boa.") + " Conte sempre com a gente e, quando precisar, estamos por aqui." },
+    { rotulo: "Com convite para voltar", texto: s + " Muito obrigado pela avaliação! Que bom saber que a experiência foi boa. Volte sempre que precisar, e se conhecer alguém que precisa do nosso trabalho, indica a gente. Será um prazer atender." },
+  ];
+}
+// Trial de 30 dias: matemática de expiração (pura, testável).
+// diasRestantes: 30 no dia da criação, 0 quando o prazo termina.
+function diasRestantesTrial(expiraISO, agoraMs) {
+  const fim = expiraISO ? new Date(expiraISO).getTime() : NaN;
+  if (Number.isNaN(fim)) return null;
+  const agora = typeof agoraMs === "number" ? agoraMs : Date.now();
+  return Math.max(0, Math.ceil((fim - agora) / 86400000));
+}
+function trialExpirado(expiraISO, agoraMs) {
+  const d = diasRestantesTrial(expiraISO, agoraMs);
+  return d !== null && d <= 0;
+}
+// Avaliações, conexão do Google e trial ficam guardados por login (e-mail):
+// cada conta só vê os seus dados. Nenhuma leitura global existe no sistema.
+const chaveAval = (email) => "elite_avaliacoes_" + String(email || "").toLowerCase();
+const lerAvaliacoesLS = (email) => { try { const a = JSON.parse(localStorage.getItem(chaveAval(email)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const salvarAvaliacoesLS = (email, lista) => { try { localStorage.setItem(chaveAval(email), JSON.stringify(lista)); } catch (e) {} };
+const chaveGoogleConn = (email) => "elite_google_conexao_" + String(email || "").toLowerCase();
+const lerGoogleConn = (email) => { try { const c = JSON.parse(localStorage.getItem(chaveGoogleConn(email)) || "{}"); return c && typeof c === "object" ? c : {}; } catch (e) { return {}; } };
+const salvarGoogleConn = (email, c) => { try { localStorage.setItem(chaveGoogleConn(email), JSON.stringify(c || {})); } catch (e) {} };
+const chaveTrial = (email) => "elite_trial_" + String(email || "").toLowerCase();
+const lerTrialLocal = (email) => { try { return JSON.parse(localStorage.getItem(chaveTrial(email)) || "null"); } catch (e) { return null; } };
+const salvarTrialLocal = (email, rec) => { try { if (rec) localStorage.setItem(chaveTrial(email), JSON.stringify(rec)); else localStorage.removeItem(chaveTrial(email)); } catch (e) {} };
+// Exportação CSV/JSON: só os dados da conta da sessão, download local, sem enviar nada.
+const csvEsc = (v) => { const s = String(v == null ? "" : v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function vendasParaCSV(d) {
+  const L = [["data", "cliente", "valor", "status", "serviço", "origem", "pagamento", "margem"].join(";")];
+  (d.vendas || []).forEach(v => L.push([v.data, v.nome, v.valor, v.status, v.servico, v.origem, v.pagamento, v.lucro].map(csvEsc).join(";")));
+  return L.join("\n");
+}
+function leadsParaCSV(d) {
+  const L = [["data", "nome", "telefone", "e-mail", "serviço", "mensagem", "convertido", "etapa"].join(";")];
+  (d.leads || []).forEach(l => L.push([l.data, l.nome, l.tel, l.email, l.serv, l.msg, l.convertido ? "sim" : "não", l.etapa].map(csvEsc).join(";")));
+  return L.join("\n");
+}
+function baixarArquivo(nome, texto, tipo) {
+  try {
+    const blob = new Blob([texto], { type: tipo || "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+  } catch (e) {}
+}
+// Google Agenda: conversão entre evento do Google e agendamento do sistema.
+function googleEventoParaAgenda(ev) {
+  const ini = (ev.start && (ev.start.dateTime || ev.start.date)) || "";
+  const m = String(ini).match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+  return { id: "g_" + String(ev.id || Date.now()), googleId: ev.id || "", nome: (ev.summary || "Compromisso").slice(0, 120), servico: "", data: m ? m[1] : "", hora: m ? m[2] : "09:00", status: "Agendado", obs: (ev.description || "").slice(0, 200), origem: "google" };
+}
+function agendaParaGoogleEvento(a) {
+  const h = parseInt(String(a.hora || "09:00").slice(0, 2), 10) || 9;
+  const min = String(a.hora || "09:00").slice(3, 5) || "00";
+  const fimH = String((h + 1) % 24).padStart(2, "0");
+  return { summary: a.nome + (a.servico ? " - " + a.servico : ""), description: a.obs || "", start: { dateTime: a.data + "T" + (a.hora || "09:00") + ":00" }, end: { dateTime: a.data + "T" + fimH + ":" + min + ":00" } };
+}
+function RespostasAvaliacoes({ perfil, email }) {
   const [nome, setNome] = useState("");
   const [estrelas, setEstrelas] = useState(5);
   const [texto, setTexto] = useState("");
   const [resposta, setResposta] = useState("");
+  const [lista, setLista] = useState(() => lerAvaliacoesLS(email));
+  const [escolhida, setEscolhida] = useState({});
+  const [editada, setEditada] = useState({});
+  const [msg, setMsg] = useState("");
+  const [conn, setConn] = useState(() => lerGoogleConn(email));
+  const [buscando, setBuscando] = useState(false);
+  const [locais, setLocais] = useState([]);
+  const [mostrarAvancado, setMostrarAvancado] = useState(false);
+  const guardarConn = (c) => { setConn(c); salvarGoogleConn(email, c); };
+  // Ao abrir a seção, confere no servidor se a conta Google segue conectada
+  // (o token de renovação fica no servidor, por login) e mostra o aviso de
+  // retorno da autorização, quando a pessoa acabou de conectar.
+  React.useEffect(() => {
+    (async () => {
+      try {
+        const ok = sessionStorage.getItem("elite_google_oauth_ok");
+        if (ok) { sessionStorage.removeItem("elite_google_oauth_ok"); setMsg("Conta Google conectada com sucesso. Toque em Procurar meus perfis para escolher o perfil da empresa."); }
+        const errOauth = sessionStorage.getItem("elite_google_oauth_erro");
+        if (errOauth) { sessionStorage.removeItem("elite_google_oauth_erro"); setMsg("A conexão com o Google foi cancelada. Toque em Conectar Google de novo quando quiser."); }
+        const tok = await tokenSessao();
+        if (!tok) return;
+        const r = await fetch("/api/google-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "status" }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) return;
+        if (j.conectado) { const c0 = lerGoogleConn(email); if (!c0.oauth || c0.oauthEmail !== j.email) guardarConn({ ...c0, oauth: true, oauthEmail: j.email || c0.oauthEmail || "" }); }
+        else { const c0 = lerGoogleConn(email); if (c0.oauth) guardarConn({ ...c0, oauth: false, oauthEmail: "" }); }
+      } catch (e) {}
+    })();
+  }, []);
+  // Conectar o Google por OAuth: sem chave para colar. A pessoa entra com a
+  // conta Google que administra o perfil da empresa e autoriza; o servidor
+  // guarda só o token de renovação, por login, e renova o acesso sozinho.
+  const conectarGoogle = async () => {
+    setBuscando(true); setMsg("Abrindo o Google para conectar a conta...");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para conectar o Google."); setBuscando(false); return; }
+      const redirectUri = window.location.origin + window.location.pathname;
+      const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try { sessionStorage.setItem("elite_google_oauth_state", state); sessionStorage.setItem("elite_google_oauth_redirect", redirectUri); } catch (e) {}
+      const r = await fetch("/api/google-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "auth-url", redirectUri, state }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg(j.error || "Não foi possível iniciar a conexão com o Google."); setBuscando(false); return; }
+      window.location.href = j.url;
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); setBuscando(false); }
+  };
+  const desconectarGoogle = async () => {
+    try {
+      const tok = await tokenSessao();
+      if (tok) await fetch("/api/google-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "disconnect" }) });
+    } catch (e) {}
+    guardarConn({ ...conn, oauth: false, oauthEmail: "", accountId: "", locationId: "", locationTitle: "" });
+    setLocais([]);
+    setMsg("Conta Google desconectada. Para revogar de vez, vá em Conta Google, Segurança, Acesso de terceiros, e remova o acesso do sistema.");
+  };
+  // Lista as contas e os perfis de empresa que a conta Google conectada administra.
+  const descobrirLocais = async () => {
+    if (!conn.oauth && !conn.token) { setMsg("Conecte a conta Google primeiro."); return; }
+    setBuscando(true); setMsg("Procurando os perfis dessa conta Google...");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para buscar os perfis."); setBuscando(false); return; }
+      const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "discover", token: conn.token || "" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a conexão.")); setBuscando(false); return; }
+      const todos = (j.locais || []);
+      setLocais(todos);
+      if (todos.length === 1) { guardarConn({ ...conn, accountId: todos[0].accountId, locationId: todos[0].locationId, locationTitle: todos[0].titulo }); setMsg("Perfil encontrado: " + todos[0].titulo + "."); }
+      else setMsg(todos.length ? todos.length + " perfis encontrados. Escolha o seu abaixo." : "Nenhum perfil de empresa encontrado nessa conta Google. Confira se a conta administra um perfil no Google Meu Negócio.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setBuscando(false);
+  };
+  const guardar = (l) => { setLista(l); salvarAvaliacoesLS(email, l); };
   const gerar = () => { if (texto.trim().length < 3) { setResposta(""); return; } setResposta(gerarRespostaAvaliacao({ nome, estrelas, texto })); };
+  const adicionar = () => {
+    if (texto.trim().length < 3) { setMsg("Cole o texto da avaliação primeiro."); return; }
+    const av = { id: Date.now(), nome: nome.trim(), estrelas, texto: texto.trim(), data: hojeISO(), fonte: "manual", status: "pendente", respondida: false, respostaPublicada: "" };
+    guardar([av, ...lista].slice(0, 200));
+    setNome(""); setTexto(""); setResposta("");
+    setMsg("Avaliação adicionada como pendente. Escolha uma das 3 opções de resposta abaixo e aprove antes de publicar.");
+  };
+  const textoEscolhido = (av) => {
+    if (editada[av.id] != null) return editada[av.id];
+    const ops = gerarOpcoesRespostaAvaliacao(av);
+    return (ops[escolhida[av.id] || 0] || ops[0]).texto;
+  };
+  const aprovar = async (av) => {
+    const t = textoEscolhido(av).trim();
+    if (t.length < 3) { setMsg("Escolha uma opção de resposta primeiro."); return; }
+    try { await navigator.clipboard.writeText(t); } catch (e) {}
+    guardar(lista.map(x => x.id === av.id ? { ...x, status: "aprovada", respondida: true, respostaPublicada: t } : x));
+    setMsg("Resposta aprovada e copiada. Cole no Google para publicar, ou publique direto pelo botão abaixo se a conta Google estiver conectada.");
+  };
+  const publicarGoogle = async (av) => {
+    if (!conn.locationId) { setMsg("Escolha o perfil da empresa para publicar direto no Google (conecte a conta Google e toque em Procurar meus perfis)."); return; }
+    const t = textoEscolhido(av).trim();
+    if (t.length < 3) { setMsg("Escolha uma opção de resposta primeiro."); return; }
+    setBuscando(true); setMsg("Publicando no Google...");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para publicar no Google."); setBuscando(false); return; }
+      const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "reply", token: conn.token || "", accountId: conn.accountId || "", locationId: conn.locationId, reviewId: av.idGoogle || av.id, texto: t }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a conexão e a aprovação da API.")); setBuscando(false); return; }
+      guardar(lista.map(x => x.id === av.id ? { ...x, status: "publicada", respondida: true, respostaPublicada: t } : x));
+      setMsg("Resposta publicada no Google.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setBuscando(false);
+  };
+  const buscarGoogle = async () => {
+    if (!conn.locationId) { setMsg("Escolha o perfil da empresa para buscar (conecte a conta Google e toque em Procurar meus perfis)."); return; }
+    setBuscando(true); setMsg("Buscando avaliações no Google...");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para buscar as avaliações."); setBuscando(false); return; }
+      const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "list", token: conn.token || "", accountId: conn.accountId || "", locationId: conn.locationId }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a conexão e a aprovação da API.")); setBuscando(false); return; }
+      const novas = (j.avaliacoes || []).filter(a => !lista.some(x => x.idGoogle === a.id));
+      const itens = novas.map(a => ({ id: Date.now() + Math.random(), idGoogle: a.id, nome: a.nome, estrelas: a.estrelas, texto: a.texto, data: String(a.data || "").slice(0, 10), fonte: "google", status: a.resposta ? "publicada" : "pendente", respondida: !!a.resposta, respostaPublicada: a.resposta || "" }));
+      guardar([...itens, ...lista].slice(0, 200));
+      setMsg(novas.length ? novas.length + " avaliações novas do Google." : "Nenhuma avaliação nova no Google.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setBuscando(false);
+  };
+  const buscarPlaces = async () => {
+    if (!conn.placeId) { setMsg("Informe o ID do local (Place ID) para buscar."); return; }
+    setBuscando(true); setMsg("Buscando as avaliações mais recentes no Places...");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para buscar as avaliações."); setBuscando(false); return; }
+      const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "places", key: conn.placesKey || "", placeId: conn.placeId }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a chave e o ID do local.")); setBuscando(false); return; }
+      const novas = (j.avaliacoes || []).filter(a => !lista.some(x => x.idGoogle === a.id));
+      const itens = novas.map(a => ({ id: Date.now() + Math.random(), idGoogle: a.id, nome: a.nome, estrelas: a.estrelas, texto: a.texto, data: String(a.data || "").slice(0, 10), fonte: "places", status: "pendente", respondida: false, respostaPublicada: "" }));
+      guardar([...itens, ...lista].slice(0, 200));
+      setMsg("Places: " + (j.total != null ? j.total + " avaliações no total, " : "") + novas.length + " novas por aqui. O Places só mostra as 5 mais recentes e não publica resposta.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setBuscando(false);
+  };
+  const media = lista.length ? (lista.reduce((x, a) => x + (a.estrelas | 0), 0) / lista.length) : 0;
+  const pendentes = lista.filter(a => a.status === "pendente").length;
+  const respondidas = lista.filter(a => a.respondida).length;
   return (
     <section id="sec-avaliacoes" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Respostas para Avaliações</h2>
-      <p className="text-xs text-gray-500 mb-3">Cole a avaliação que chegou no Google e o sistema escreve a resposta certa para cada caso. Revise antes de publicar: a resposta é uma sugestão, não é enviada sozinha. A leitura automática das avaliações novas chega depois, com a conexão do Google Business.</p>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Avaliações do Google · painel e respostas</h2>
+      <p className="text-xs text-gray-500 mb-3">Painel de reputação da sua empresa: nota média, total de avaliações e as que ainda precisam de resposta. Avaliação nova entra como pendente, você escolhe uma das 3 opções de resposta e aprova antes de publicar. Nada é publicado sozinho. Tudo aqui é só da sua conta: as avaliações de uma empresa nunca aparecem no sistema de outra.</p>
+      <div className="mb-3 grid grid-cols-3 gap-3">
+        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-3 text-center"><p className="text-xl font-extrabold text-[#D4AF37]">{lista.length ? media.toFixed(1).replace(".", ",") + " ★" : "—"}</p><p className="text-[11px] text-gray-500">Nota média</p></div>
+        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{lista.length}</p><p className="text-[11px] text-gray-500">Avaliações</p></div>
+        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-3 text-center"><p className="text-xl font-extrabold text-[#EAB308]">{pendentes}</p><p className="text-[11px] text-gray-500">Pendentes · {respondidas} respondidas</p></div>
+      </div>
+      <div className="mb-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <p className="text-sm font-bold text-gray-100">Conectar o Google (leitura e resposta ao vivo)</p>
+        <p className="mt-1 text-xs text-gray-400">Sem chave para colar: toque em Conectar Google, entre com a conta Google que administra o perfil da empresa e autorize. O e-mail identifica a conta, mas é o login no Google que autoriza. Depois toque em Procurar meus perfis e escolha o perfil da empresa. A leitura e a resposta ao vivo só funcionam depois que o Google aprovar o acesso da API do aplicativo (formulário de acesso, perfil verificado há mais de 60 dias com site, aprovação leva semanas, cota zero até aprovar). Enquanto isso, o modo de colar a avaliação continua funcionando. O aviso de avaliação nova chega pela API de notificações do Google (guia no README da API); por enquanto, toque em Buscar para conferir as novas.</p>
+        <p className="mt-3 text-xs font-semibold text-gray-200">{conn.oauth ? "Conta Google conectada" + (conn.oauthEmail ? ": " + conn.oauthEmail : "") + "." : "Conta Google não conectada."}{conn.locationTitle ? " Perfil escolhido: " + conn.locationTitle + "." : ""}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button onClick={conectarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{conn.oauth ? "Trocar conta Google" : "Conectar Google"}</button>
+          <button onClick={descobrirLocais} disabled={buscando || (!conn.oauth && !conn.token)} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Procurar meus perfis</button>
+          {conn.oauth ? <button onClick={desconectarGoogle} disabled={buscando} className="rounded-xl border border-[#27272a] px-4 py-2 text-sm font-bold text-gray-300 disabled:opacity-50">Desconectar</button> : null}
+        </div>
+        {locais.length > 0 ? <div className="mt-3"><label className={lbl}>Perfil da empresa</label><select className={field} value={conn.locationId || ""} onChange={e => { const l = locais.find(x => x.locationId === e.target.value); guardarConn({ ...conn, accountId: l ? l.accountId : "", locationId: e.target.value, locationTitle: l ? l.titulo : "" }); }}><option value="">Escolha o perfil</option>{locais.map(l => <option key={l.accountId + "/" + l.locationId} value={l.locationId}>{l.titulo}{l.conta ? " (" + l.conta + ")" : ""}</option>)}</select></div> : null}
+        <div className="mt-3"><button onClick={buscarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar avaliações do Google"}</button></div>
+        <p className="mt-3 text-[11px] text-gray-500">Passo a passo para você: 1. Toque em Conectar Google. 2. Entre com a conta Google que administra o perfil da empresa. 3. Autorize o acesso. 4. Toque em Procurar meus perfis e escolha o perfil. Para o dono do sistema: crie o cliente OAuth uma única vez no Google Cloud (grátis, escopos business.manage e calendar), ative as APIs do Google Business Profile e do Google Calendar, e configure GOOGLE_OAUTH_CLIENT_ID e GOOGLE_OAUTH_CLIENT_SECRET como variáveis de ambiente no Vercel, com a URL do sistema como URI de redirecionamento autorizado. O passo a passo completo está no README da API.</p>
+        <div className="mt-4 border-t border-[#27272a] pt-4">
+          <button onClick={() => setMostrarAvancado(!mostrarAvancado)} className="text-xs font-bold text-[#D4AF37]">{mostrarAvancado ? "Fechar opção avançada" : "Opção avançada: colar token manualmente"}</button>
+          {mostrarAvancado ? <div>
+            <p className="mt-2 text-[11px] text-gray-500">Só use se já tiver um token de acesso válido. O normal é conectar a conta pelo botão acima. O token fica só neste navegador, na sua conta.</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <div><label className={lbl}>Token de acesso do Google</label><input className={field} placeholder="Cole o token OAuth" value={conn.token || ""} onChange={e => guardarConn({ ...conn, token: e.target.value })} /></div>
+              <div><label className={lbl}>ID da conta</label><input className={field} placeholder="Ex.: 123456789" value={conn.accountId || ""} onChange={e => guardarConn({ ...conn, accountId: e.target.value })} /></div>
+              <div><label className={lbl}>ID do local</label><input className={field} placeholder="Ex.: 987654321" value={conn.locationId || ""} onChange={e => guardarConn({ ...conn, locationId: e.target.value })} /></div>
+            </div>
+          </div> : null}
+        </div>
+        <div className="mt-4 border-t border-[#27272a] pt-4">
+          <p className="text-sm font-bold text-gray-100">Leitura rápida pelo Places (só leitura)</p>
+          <p className="mt-1 text-xs text-gray-400">Mostra no máximo as 5 avaliações mais recentes e não publica resposta. Faixa grátis de 1.000 chamadas por mês, depois cerca de 25 dólares por mil, e precisa de projeto no Google Cloud com cobrança habilitada. Sem raspagem do Google Maps: viola os termos do Google.</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div><label className={lbl}>Chave do Places (opcional, avançado)</label><input className={field} placeholder="Só se quiser usar a sua própria chave" value={conn.placesKey || ""} onChange={e => guardarConn({ ...conn, placesKey: e.target.value })} /><p className="mt-1 text-[11px] text-gray-500">Por padrão o sistema usa a chave do servidor, se o dono tiver configurado. Cole a sua só se quiser usar a sua própria.</p></div>
+            <div><label className={lbl}>ID do local (Place ID)</label><input className={field} placeholder="Ex.: ChIJ..." value={conn.placeId || ""} onChange={e => guardarConn({ ...conn, placeId: e.target.value })} /></div>
+          </div>
+          <div className="mt-3"><button onClick={buscarPlaces} disabled={buscando} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar 5 mais recentes"}</button></div>
+        </div>
+      </div>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <p className="text-sm font-bold text-gray-100">Adicionar avaliação manualmente</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Quem avaliou (opcional)</label><input className={field} placeholder="Ex.: Maria" value={nome} onChange={e => setNome(e.target.value)} /></div>
           <div><label className={lbl}>Estrelas</label><select className={field} value={estrelas} onChange={e => setEstrelas(parseInt(e.target.value, 10))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} {n === 1 ? "estrela" : "estrelas"}</option>)}</select></div>
           <div className="sm:col-span-2"><label className={lbl}>Texto da avaliação</label><textarea className={field} rows={3} placeholder="Cole aqui o que a pessoa escreveu" value={texto} onChange={e => setTexto(e.target.value)} /></div>
         </div>
-        <div className="mt-3"><button onClick={gerar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Escrever resposta</button></div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Escrever resposta</button><button onClick={adicionar} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37]">Adicionar à lista como pendente</button></div>
         {resposta ? <div className="mt-4"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{resposta}</p><div className="mt-3"><CopyBtn texto={resposta} label="Copiar resposta" /></div><p className="mt-2 text-[11px] text-gray-500">Avaliação negativa: a resposta agradece, lamenta e chama para resolver no direto, sem discutir em público. Avaliação positiva: agradece e convida a voltar.</p></div> : null}
       </div>
+      {msg && <p className="mt-3 text-xs text-[#EAB308]">{msg}</p>}
+      {lista.length > 0 && <div className="mt-4 grid gap-3">
+        {lista.map(av => { const ops = gerarOpcoesRespostaAvaliacao(av); const idx = escolhida[av.id] || 0; return (
+          <div key={av.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0"><p className="text-sm font-bold text-gray-100 break-words">{av.nome || "Avaliação"} · {"★".repeat(av.estrelas | 0)}{"☆".repeat(5 - (av.estrelas | 0))}</p><p className="mt-1 text-sm text-gray-300 break-words">{av.texto}</p><p className="mt-1 text-[11px] text-gray-500">{av.data ? new Date(av.data + "T00:00:00").toLocaleDateString("pt-BR") : ""}{av.fonte && av.fonte !== "manual" ? " · via " + (av.fonte === "google" ? "Google Business" : "Places") : ""}</p></div>
+              <span className={"shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (av.status === "publicada" ? "bg-emerald-500/15 text-emerald-300" : av.status === "aprovada" ? "bg-[#D4AF37]/15 text-[#D4AF37]" : "bg-[#EAB308]/15 text-[#EAB308]")}>{av.status === "publicada" ? "Publicada" : av.status === "aprovada" ? "Aprovada" : "Pendente"}</span>
+            </div>
+            {av.status === "pendente" && <>
+              <p className="mt-3 text-xs font-bold text-gray-200">Escolha uma das 3 opções (modelo fixo por enquanto, a resposta personalizada chega com a chave de IA):</p>
+              <div className="mt-2 grid gap-2">
+                {ops.map((op, i) => <button key={i} onClick={() => { setEscolhida({ ...escolhida, [av.id]: i }); setEditada({ ...editada, [av.id]: op.texto }); }} className={"rounded-xl border p-3 text-left text-xs text-gray-200 " + (idx === i ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}><b className="text-[#D4AF37]">{op.rotulo}.</b> {op.texto}</button>)}
+              </div>
+              <textarea className={field + " mt-2"} rows={3} value={textoEscolhido(av)} onChange={e => setEditada({ ...editada, [av.id]: e.target.value })} />
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button onClick={() => aprovar(av)} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Aprovar e copiar resposta</button>
+                {av.fonte === "google" && av.idGoogle && <button onClick={() => publicarGoogle(av)} disabled={buscando} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Publicar no Google</button>}
+              </div>
+            </>}
+            {av.status !== "pendente" && av.respostaPublicada && <div className="mt-3"><p className="text-xs font-bold text-gray-200">Resposta {av.status === "publicada" ? "publicada" : "aprovada"}:</p><p className="mt-1 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{av.respostaPublicada}</p><div className="mt-2"><CopyBtn texto={av.respostaPublicada} label="Copiar resposta" /></div></div>}
+          </div>
+        ); })}
+      </div>}
     </section>
   );
 }
@@ -4134,7 +4497,7 @@ const semanaDe = () => { const h = new Date(); const dow = (h.getDay() + 6) % 7;
 const diaSemDe = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
 const agoraStr = () => { const n = new Date(); return isoDe(n) + " " + String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); };
 
-function Agenda({ agenda, setAgenda, perfil }) {
+function Agenda({ agenda, setAgenda, perfil, email }) {
   const rot = useRot();
   const [, setT] = useState(0);
   React.useEffect(() => { const f = () => setT(x => x + 1); const t = setInterval(f, 60000); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, []);
@@ -4145,6 +4508,41 @@ function Agenda({ agenda, setAgenda, perfil }) {
   const [err, setErr] = useState("");
   const [aviso, setAviso] = useState("");
   const [conf, setConf] = useState(null);
+  // Google Agenda: mesma conexão do Google da conta (token guardado só neste navegador, por login).
+  const [gConn, setGConn] = useState(() => lerGoogleConn(email));
+  const [gMsg, setGMsg] = useState("");
+  const [gBusy, setGBusy] = useState(false);
+  const guardarGConn = (c) => { setGConn(c); salvarGoogleConn(email, c); };
+  const buscarGoogleAgenda = async () => {
+    if (!gConn.oauth && !gConn.token) { setGMsg("Conecte a conta Google na seção Avaliações do Google (Conteúdo), com um clique e sem colar chave, ou cole o token abaixo (opção avançada)."); return; }
+    setGBusy(true); setGMsg("Buscando compromissos no Google Agenda...");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setGMsg("Entre com a sua conta da nuvem para sincronizar a agenda."); setGBusy(false); return; }
+      const r = await fetch("/api/google-calendar", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "list", token: gConn.token || "", calendarId: gConn.calendarId || "primary" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setGMsg("O Google recusou: " + (j.error || "confira a conexão.")); setGBusy(false); return; }
+      const novos = (j.eventos || []).map(googleEventoParaAgenda).filter(ev => ev.data && !agenda.some(a => a.googleId && a.googleId === ev.googleId));
+      if (novos.length) setAgenda([...agenda, ...novos]);
+      setGMsg(novos.length ? novos.length + " compromissos novos do Google Agenda." : "Nenhum compromisso novo no Google Agenda.");
+    } catch (e) { setGMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setGBusy(false);
+  };
+  const enviarGoogleAgenda = async (a) => {
+    if (!gConn.oauth && !gConn.token) { setGMsg("Conecte a conta Google na seção Avaliações do Google (Conteúdo), com um clique e sem colar chave, ou cole o token abaixo (opção avançada)."); return; }
+    if (!a.data || !a.nome) { setGMsg("Compromisso sem data ou nome."); return; }
+    setGBusy(true); setGMsg("Enviando para o Google Agenda...");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setGMsg("Entre com a sua conta da nuvem para sincronizar a agenda."); setGBusy(false); return; }
+      const r = await fetch("/api/google-calendar", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "create", token: gConn.token || "", calendarId: gConn.calendarId || "primary", evento: agendaParaGoogleEvento(a) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setGMsg("O Google recusou: " + (j.error || "confira a conexão.")); setGBusy(false); return; }
+      if (j.id) setAgenda(agenda.map(x => x.id === a.id ? { ...x, googleId: j.id } : x));
+      setGMsg("Compromisso enviado para o Google Agenda.");
+    } catch (e) { setGMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setGBusy(false);
+  };
   const hoje = hojeISO(); const [ini, fimS] = semanaDe(); const agora = agoraStr();
   const dataEf = f.data || hoje;
   const up = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -4177,6 +4575,17 @@ function Agenda({ agenda, setAgenda, perfil }) {
     <section>
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Agenda Comercial & {rot.clientes}</h2>
       <p className="text-xs text-gray-500 mb-4">Cadastre, edite e conclua agendamentos. Tudo é salvo na hora neste aparelho.</p>
+      <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <p className="text-sm font-bold text-gray-100">Google Agenda (sincronizar)</p>
+        <p className="mt-1 text-xs text-gray-400">Conecte a agenda Google da sua empresa para buscar os compromissos e enviar os agendamentos daqui para lá. A conexão é gratuita via OAuth e não precisa de aprovação como a do Google Business. Cada login conecta só a própria agenda. {gConn.oauth ? "Conta Google conectada" + (gConn.oauthEmail ? ": " + gConn.oauthEmail : "") + ". A sincronização usa essa conta." : "Conta Google não conectada aqui. Conecte na seção Avaliações do Google (Conteúdo), com um clique e sem colar chave."}</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Token de acesso do Google (opção avançada)</label><input className={field} placeholder="Só se quiser colar o token manualmente" value={gConn.token || ""} onChange={e => guardarGConn({ ...gConn, token: e.target.value })} /></div>
+          <div><label className={lbl}>ID do calendário</label><input className={field} placeholder="primary" value={gConn.calendarId || ""} onChange={e => guardarGConn({ ...gConn, calendarId: e.target.value })} /></div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={buscarGoogleAgenda} disabled={gBusy} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{gBusy ? "Buscando..." : "Buscar compromissos do Google"}</button></div>
+        <p className="mt-3 text-[11px] text-gray-500">Passo a passo: 1. Conecte a conta Google na seção Avaliações do Google. 2. Toque em Buscar compromissos do Google. Sem conexão, a agenda local continua funcionando. Para enviar um agendamento daqui para o Google, toque em "Enviar p/ Google" no cartão do compromisso.</p>
+        {gMsg && <p className="mt-2 text-xs text-[#EAB308]">{gMsg}</p>}
+      </div>
       <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className={lbl}>{editId ? "Editar " + rot.sessao.toLowerCase() : rot.novo}</p>
         <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
@@ -4213,6 +4622,8 @@ function Agenda({ agenda, setAgenda, perfil }) {
             <div className="mt-3 flex flex-wrap gap-2">
               {a.status === "Agendado" ? <button onClick={() => mudar(a.id, "Concluído")} className="rounded-lg px-3 py-1.5 text-xs font-bold text-black" style={{ background: NEON }}>Concluir</button> : <button onClick={() => mudar(a.id, "Agendado")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Reabrir</button>}
               <button onClick={() => editar(a)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Editar</button>
+              {a.status === "Agendado" && !a.googleId && <button onClick={() => enviarGoogleAgenda(a)} disabled={gBusy} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 disabled:opacity-50">Enviar p/ Google</button>}
+              {a.googleId && <span className="rounded-full border border-[#39FF14]/40 px-2.5 py-0.5 text-[11px] text-[#39FF14]">No Google</span>}
               {a.status === "Agendado" && <button onClick={() => mudar(a.id, "Cancelado")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400">Cancelar</button>}
               {a.status === "Agendado" && <button onClick={() => mudar(a.id, "Faltou")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400">Faltou</button>}
               {conf === a.id
@@ -4864,9 +5275,9 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} />}
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} />}
     {tab === "notas" && <Notas notas={d.notas} setNotas={setNotas} />}
-    {tab === "agenda" && <Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} />}
+    {tab === "agenda" && <Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} /><ProspeccaoAtiva perfil={d.perfil} /><RespostasAvaliacoes perfil={d.perfil} /><PlanejadorConteudo perfil={d.perfil} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><EmBreve /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><EmBreve /></>}
     {!rec && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
@@ -4874,6 +5285,9 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
         <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37] mr-auto">Backup dos dados</p>
         <CopyBtn texto={gerarBackupTexto(d)} label="Copiar backup" onCopiar={() => { try { localStorage.setItem("elite_ultimo_backup", new Date().toISOString()); } catch (e) {} setMsg("Backup copiado. Guarde esse texto fora do navegador."); }} />
         <button onClick={() => { setBk(!bk); setMsg(""); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Restaurar backup</button>
+        <button onClick={() => baixarArquivo("elite360-vendas.csv", vendasParaCSV(d), "text/csv;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar CSV de vendas</button>
+        <button onClick={() => baixarArquivo("elite360-clientes.csv", leadsParaCSV(d), "text/csv;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar CSV de clientes</button>
+        <button onClick={() => baixarArquivo("elite360-backup.json", JSON.stringify(d), "application/json;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar JSON completo</button>
       </div>
       {bk && <div className="mt-3"><textarea rows={3} className={field} placeholder="Cole aqui o backup copiado" value={txt} onChange={e => setTxt(e.target.value)} /><button onClick={restaurar} className="mt-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Restaurar (substitui vendas e leads atuais)</button></div>}
       {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
@@ -5244,7 +5658,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Respostas para Avaliações", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }
@@ -5260,6 +5674,7 @@ function App({ email, onLogout }) {
   const setAbasBloq = (a) => { setAbasBloqSt(a); try { localStorage.setItem(ABAS_KEY(email), JSON.stringify(a)); } catch (e) {} };
   const [novaVersao, setNovaVersao] = useState(null);
   const [assinBloq, setAssinBloq] = useState(null);
+  const [assinInfo, setAssinInfo] = useState(null);
   const swReg = React.useRef(null);
   const atualizando = React.useRef(false);
   React.useEffect(() => {
@@ -5291,21 +5706,69 @@ function App({ email, onLogout }) {
       localStorage.setItem("elite_app_versao", APP_VERSAO);
     } catch (e) {}
   }, []);
+  // Retorno da autorização do Google (OAuth): o Google devolve o navegador
+  // para a URL do sistema com ?code=...&state=... Troca o código pelo token
+  // de renovação no servidor e limpa a URL. Nada aqui toca em dados de conta.
+  React.useEffect(() => {
+    (async () => {
+      try {
+        const u = new URL(window.location.href);
+        const code = u.searchParams.get("code");
+        const state = u.searchParams.get("state");
+        const erro = u.searchParams.get("error");
+        if (!code && !erro) return;
+        u.searchParams.delete("code"); u.searchParams.delete("state"); u.searchParams.delete("error"); u.searchParams.delete("scope"); u.searchParams.delete("authuser"); u.searchParams.delete("prompt");
+        window.history.replaceState({}, "", u.toString());
+        if (erro) { try { sessionStorage.setItem("elite_google_oauth_erro", "1"); } catch (e) {} return; }
+        let salvo = "";
+        try { salvo = sessionStorage.getItem("elite_google_oauth_state") || ""; sessionStorage.removeItem("elite_google_oauth_state"); } catch (e) {}
+        if (!state || state !== salvo) { try { sessionStorage.setItem("elite_google_oauth_erro", "1"); } catch (e) {} return; }
+        let redirectUri = "";
+        try { redirectUri = sessionStorage.getItem("elite_google_oauth_redirect") || ""; sessionStorage.removeItem("elite_google_oauth_redirect"); } catch (e) {}
+        if (!redirectUri) redirectUri = window.location.origin + window.location.pathname;
+        const tok = await tokenSessao();
+        if (!tok) return;
+        const r = await fetch("/api/google-oauth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "callback", code, redirectUri }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { try { sessionStorage.setItem("elite_google_oauth_ok", "1"); } catch (e) {} }
+      } catch (e) {}
+    })();
+  }, []);
   // Trava de acesso por assinatura: consulta o servidor com a sessão da nuvem.
   // Sem registro, sem sessão ou com qualquer erro, o acesso continua liberado:
   // só bloqueia quando existe um registro explícito de cancelamento/expiração
-  // com o período pago já encerrado. Quem tem plano vitalício entra sempre.
+  // com o período pago já encerrado, ou quando o teste de 30 dias venceu.
+  // Quem tem plano vitalício entra sempre. Sem sessão na nuvem, vale o teste
+  // local guardado neste aparelho, se houver.
   React.useEffect(() => {
     let vivo = true;
     (async () => {
       try {
         const sb = await nuvemClient();
         const ses = (await sb.auth.getSession()).data.session;
-        if (!ses || !ses.access_token) return;
-        const r = await fetch("/api/subscription", { headers: { Authorization: "Bearer " + ses.access_token } });
-        if (!r.ok) return;
-        const j = await r.json();
-        if (vivo && j && j.bloqueado) setAssinBloq(j);
+        if (ses && ses.access_token) {
+          const r = await fetch("/api/subscription", { headers: { Authorization: "Bearer " + ses.access_token } });
+          if (r.ok) {
+            const j = await r.json();
+            if (!vivo) return;
+            setAssinInfo(j);
+            if (j && j.bloqueado) { setAssinBloq(j); return; }
+            if (j && j.sem_registro) {
+              const t = lerTrialLocal(email);
+              if (t && t.expira_em) {
+                if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
+                else setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
+              }
+            }
+            return;
+          }
+        }
+        const t = lerTrialLocal(email);
+        if (!vivo) return;
+        if (t && t.expira_em) {
+          setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
+          if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
+        }
       } catch (e) {}
     })();
     return () => { vivo = false; };
@@ -5327,6 +5790,7 @@ function App({ email, onLogout }) {
   }, []);
   React.useEffect(() => { if (novaVersao && !somAvisoOff()) tocarPim(); }, [novaVersao]);
   const rec = temGov && !gerente;
+  const trialDias = assinInfo && assinInfo.plano === "trial" && assinInfo.expira_em ? diasRestantesTrial(assinInfo.expira_em) : null;
   React.useEffect(() => {
     if (!gerente) return;
     let t; const reset = () => { clearTimeout(t); t = setTimeout(() => setGerente(false), 600000); };
@@ -5346,11 +5810,12 @@ function App({ email, onLogout }) {
     <button data-tab={k} onClick={() => setTab(k)} className={"shrink-0 whitespace-nowrap sm:flex-none flex items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold border transition " + (tab === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300 hover:border-[#D4AF37]/60")}><Icon d={ic} />{t}</button>
   );
   if (assinBloq) {
+    const eTrial = assinBloq.plano === "trial";
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="w-full max-w-md rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-6 text-center">
-          <p className="text-lg font-extrabold text-[#D4AF37]">Assinatura inativa</p>
-          <p className="mt-2 text-sm text-gray-300">Sua assinatura foi encerrada e o período pago já terminou. Para continuar usando o sistema, renove sua assinatura.</p>
+          <p className="text-lg font-extrabold text-[#D4AF37]">{eTrial ? "Seu teste terminou" : "Assinatura inativa"}</p>
+          <p className="mt-2 text-sm text-gray-300">{eTrial ? "Seu teste de 30 dias terminou. Para continuar usando o sistema e não perder seus dados, renove sua assinatura." : "Sua assinatura foi encerrada e o período pago já terminou. Para continuar usando o sistema, renove sua assinatura."}</p>
           <a href={LINK_RENOVACAO} className="mt-4 block rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-bold text-black hover:bg-[#EAB308]">Renovar assinatura</a>
           <button onClick={onLogout} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Sair</button>
           <p className="mt-3 text-[11px] text-gray-500">Se você já renovou, entre de novo: o acesso volta sozinho quando o pagamento é confirmado.</p>
@@ -5368,6 +5833,7 @@ function App({ email, onLogout }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1 text-xs font-semibold text-[#D4AF37] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Core de IA Ativo - V4.0</span>
+            {trialDias != null && trialDias > 0 && <span className="rounded-full border border-[#EAB308]/50 bg-[#EAB308]/10 px-3 py-1 text-xs font-semibold text-[#EAB308]">Teste: {trialDias} {trialDias === 1 ? "dia" : "dias"} restantes</span>}
             {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>📱 Instalar App</button>}
             <button onClick={abrirNovi} aria-label="Novidades" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60"><Icon d={I.bell} size={16} className={naoLidas > 0 ? "text-[#39FF14] animate-pulse" : ""} />{naoLidas > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidas}</span>}</button>
             <button onClick={abrirNotif} aria-label="Notificações" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60">Avisos{naoLidasNotif > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidasNotif}</span>}</button>
@@ -5380,6 +5846,7 @@ function App({ email, onLogout }) {
         </div>
       </header>
       <Banner />
+      {trialDias != null && trialDias > 0 && trialDias <= 5 && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#EAB308]/40 bg-[#EAB308]/5 px-4 py-2 text-xs text-gray-200"><span>Seu teste vence em {trialDias} {trialDias === 1 ? "dia" : "dias"}. Renove para não perder seus dados.</span><a href={LINK_RENOVACAO} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: NEON }}>Renovar</a></div>}
       {(novaVersao || avisoUp) && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#39FF14]/40 bg-[#39FF14]/5 px-4 py-2 text-xs text-gray-200">
         {avisoUp === "atualizado" && !novaVersao
           ? <><span>✨ O Elite 360 System AI foi atualizado com novas melhorias.</span><button onClick={() => { setAvisoUp(null); abrirNovi(); }} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: NEON }}>Ver novidades</button><button onClick={() => setAvisoUp(null)} className="rounded-lg border border-[#27272a] px-3 py-1 text-gray-300">Fechar</button></>
