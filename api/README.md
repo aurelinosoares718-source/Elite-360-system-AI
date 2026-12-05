@@ -106,6 +106,24 @@ https://commons.wikimedia.org/wiki/File:WWS_CashregisteratWolkoffHouseMuseum.ogg
 O arquivo binário não vai ao repositório porque o push por snapshot só
 aceita texto; a gravação está embutida em base64 no `index.html`.
 
+A gravação é pré-carregada ao abrir o painel e no primeiro toque ou
+tecla (`precarregarSom`, chamada por um `useEffect` no `App`), para
+não engasgar na primeira venda: sem o pré-carregamento, o navegador
+só busca o áudio na primeira interação e o primeiro toque pode sair
+cortado.
+
+## Arte inteligente, legendas, hashtags, calendário e banco de frases
+
+Tudo local, sem chave e sem enviar nada: sugestões de arte por ocasião
+(`OCASIOES_ARTE`), modelos de legenda por objetivo (`LEGENDAS_MODELO`),
+hashtags por nicho (`HASHTAGS_NICHO`), datas comemorativas
+(`DATAS_COMEMORATIVAS`) e frases prontas por nicho (`FRASES_NICHO`),
+tudo travado pelo nicho do cadastro e com a marca da empresa do usuário.
+O cliente escolhe uma sugestão, revisa e edita antes de publicar: nada
+é postado automaticamente. No editor de arte, a cor de fundo é livre
+(sólida ou degradê) e a cor do texto pode ser aplicada a todas as
+camadas de uma vez.
+
 ## Editor de arte (Planejador de Conteúdo)
 
 O editor é todo local, sem API paga e sem enviar nada: o usuário sobe

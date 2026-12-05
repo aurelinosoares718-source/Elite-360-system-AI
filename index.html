@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.05.0300">
+<meta name="app-version" content="2026.12.05.0400">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1436,6 +1436,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 24, t: "Arte inteligente, cores livres, legendas, hashtags, calendário e banco de frases", x: "O Planejador de Conteúdo agora sugere artes prontas: escolha uma ocasião, como final de ano ou promoção, e receba 3 sugestões com legenda, tudo no modelo do seu nicho e com a marca da sua empresa. No editor de arte você escolhe a cor do texto e a cor do fundo, com fundo sólido ou degradê. Chegaram também o Gerador de Legendas por objetivo, as hashtags do seu nicho, o Calendário de Conteúdo com datas comemorativas e sugestão do que postar em cada dia, e o Banco de Frases prontas para nunca ficar sem ideia. O som de venda agora é pré-carregado para não engasgar na primeira venda. Tudo local, sem chave e sem enviar nada sozinho." },
   { id: 23, t: "Menu Funcionalidades, seção Em breve e arte com a marca da sua empresa", x: "Novo botão Funcionalidades no topo do painel, listando tudo que o sistema faz com atalho direto para cada parte, e um cartão de atalhos no painel inicial. Nova seção Em breve com as próximas funções que estão por vir. A arte do Planejador agora sai com o nome da sua empresa, no modelo do seu nicho, e você escreve o que quer postar como um pedido. O som de venda agora é uma gravação real de caixa registradora. O Planejador ganhou um editor de arte de verdade: suba uma foto, mova os textos e baixe o PNG. E você pode ativar o aviso de novidades por e-mail no sino. Nada disso envia nada sozinho e seus dados continuam intactos." },
   { id: 22, t: "Som de caixa registradora corrigido, aviso de novidades e gerador de arte", x: "O som de venda agora é o clássico de caixa registradora, igual ao das plataformas de venda. Ao abrir o sistema depois de uma atualização, aparece sozinho o quadro com o que há de novo. O Planejador de Conteúdo agora gera a imagem da arte em PNG para feed e stories, para baixar e publicar. A apresentação do sistema também foi atualizada com tudo que ele faz." },
   { id: 20, t: "Contas e dados protegidos na nuvem", x: "Seu cadastro e todos os seus registros agora ficam salvos na nuvem, ligados ao seu e-mail, e voltam automaticamente quando você entra de novo, em qualquer aparelho. E-mail já cadastrado não cria conta nova: o sistema leva você ao login ou à recuperação de senha por e-mail." },
@@ -1515,6 +1516,12 @@ function tocarSomGravado() {
     return true;
   } catch (e) { return false; }
 }
+// Pre-carrega a gravacao de caixa registradora para nao engasgar na 1a venda:
+// o navegador so busca o audio depois de uma interacao do usuario, entao
+// disparamos o load() ao abrir o painel e no primeiro toque ou tecla.
+function precarregarSom() {
+  try { const a = document.getElementById("som-venda"); if (a && a.readyState < 3) a.load(); } catch (e) {}
+}
 function celebrar(som) {
   if (som === false) return;
   try { if (tocarSomGravado()) return; } catch (e) {}
@@ -1557,7 +1564,7 @@ const TOUR = [
   { t: "Bem-vindo ao Elite 360 System AI", x: "Este painel junta respostas prontas para WhatsApp, CRM de leads, financeiro e conteúdo. Em 5 passos você aprende o essencial." },
   { t: "Cockpit financeiro", x: "No topo você vê meta do mês, faturamento, faturado hoje e lucro. A barra verde mostra o quanto da meta já foi batido. Defina sua meta e seus serviços em Perfil / Configurações." },
   { t: "Registrar vendas", x: "Toque em + Registrar Venda, escolha o serviço, o valor, a origem do lead e a forma de pagamento. O painel toca o som de caixa registradora." },
-  { t: "Respostas e leads", x: "Em Respostas, cole a mensagem do cliente e copie a melhor abordagem. Na aba Conteúdo, as Respostas Inteligentes quebram objeções com neurovendas e o Planejador de Conteúdo monta legenda, arte e agenda. Em CRM de Leads, acompanhe quem está quente, frio ou aguardando e converta em venda com um toque." },
+  { t: "Respostas e leads", x: "Em Respostas, cole a mensagem do cliente e copie a melhor abordagem. Na aba Conteúdo, as Respostas Inteligentes quebram objeções com neurovendas e o Planejador de Conteúdo monta legenda, arte e agenda, com sugestões prontas por ocasião, gerador de legendas, hashtags, calendário e banco de frases. Em CRM de Leads, acompanhe quem está quente, frio ou aguardando e converta em venda com um toque." },
   { t: "Conteúdo, notas e app", x: "A aba Conteúdo cruza seu nicho com o seu cliente ideal e mostra o plano de postagens do dia, com gancho, tom e formato. Fique de olho nos Avisos e Lembretes e faça o backup dos dados com regularidade. Use Notas para anotações e Instalar App para fixar o painel na tela inicial." },
 ];
 function Tour({ onFim }) {
@@ -1761,6 +1768,146 @@ function quebrarTextoArte(ctx, texto, tam, fonte, peso, maxW) {
   if (linha) linhas.push(linha);
   return linhas.length ? linhas : [""];
 }
+// Arte inteligente: sugestoes prontas por ocasiao. Cada sugestao e uma funcao
+// que recebe o contexto do nicho (c.sv = palavra do servico, c.pub = cliente
+// ideal, c.chamada = chamada do modelo de arte) e devolve titulo, texto da
+// arte e legenda. Tudo local, sem API: o cliente escolhe, revisa e edita.
+const OCASIOES_ARTE = [
+  { id: "final-ano", rotulo: "Final de ano", sug: [
+    { tit: "Agradecimento de fim de ano", arte: (c) => "Obrigado por 2026!", leg: (c) => "Chegamos ao fim de mais um ano, e a gente só tem a agradecer a cada pessoa que confiou no nosso trabalho.\n\nEm 2027 queremos fazer ainda mais por você.\n\n" + c.chamada, obj: "reativar" },
+    { tit: "Retrospectiva do ano", arte: (c) => "2026 em resumo", leg: (c) => "Um ano de muito trabalho, aprendizado e histórias boas por aqui.\n\nObrigado a quem acompanhou cada passo. Em 2027 tem mais.\n\n" + c.chamada, obj: "reativar" },
+    { tit: "Convite para começar 2027", arte: (c) => "Comece 2027 com a gente", leg: (c) => "Ano novo, plano novo: que tal começar 2027 cuidando do que você vem adiando?\n\n" + c.pub + " merece esse primeiro passo.\n\n" + c.chamada, obj: "converter" },
+  ]},
+  { id: "promocao", rotulo: "Promoção / oferta", sug: [
+    { tit: "Condição por tempo limitado", arte: (c) => "Condição especial desta semana", leg: (c) => "Condição especial desta semana para quem quer começar agora.\n\nVagas limitadas e só enquanto durar.\n\n" + c.chamada, obj: "converter" },
+    { tit: "Oferta para quem já acompanha", arte: (c) => "Só para quem acompanha a gente", leg: (c) => "Você que acompanha a gente por aqui merece uma condição diferente.\n\nMe chama no direct e eu te explico como funciona.\n\n" + c.chamada, obj: "converter" },
+    { tit: "Últimas vagas", arte: (c) => "Últimas vagas da semana", leg: (c) => "As vagas desta semana estão acabando.\n\nSe você estava esperando o momento certo, ele é agora.\n\n" + c.chamada, obj: "converter" },
+  ]},
+  { id: "lancamento", rotulo: "Lançamento / novidade", sug: [
+    { tit: "Tem novidade chegando", arte: (c) => "Tem novidade por aqui!", leg: (c) => "Tem novidade chegando, e a gente não via a hora de contar para você.\n\nFica de olho, que nos próximos dias a gente mostra tudo.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Apresentação da novidade", arte: (c) => "Conheça a novidade", leg: (c) => "Chegou! A novidade que a gente preparou com tanto carinho já está disponível.\n\n" + c.pub + " vai gostar: me chama e eu te explico.\n\n" + c.chamada, obj: "converter" },
+    { tit: "Bastidores do lançamento", arte: (c) => "Por trás da novidade", leg: (c) => "Antes de lançar, teve muito teste, ajuste e cuidado.\n\nHoje a gente mostra um pouco dos bastidores dessa novidade.\n\n" + c.chamada, obj: "atrair" },
+  ]},
+  { id: "depoimento", rotulo: "Depoimento de cliente", sug: [
+    { tit: "Quem confiou, conta", arte: (c) => "Quem viveu, conta", leg: (c) => "Nada fala melhor do nosso trabalho do que quem viveu a experiência.\n\nDepoimento de cliente, com autorização, e sem prometer resultado: cada caso é um caso.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "História de cliente", arte: (c) => "Uma história real", leg: (c) => "Toda história de cliente começa com uma dúvida e termina com uma decisão.\n\nObrigado a quem confiou e deixou a gente fazer parte.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Convite com prova", arte: (c) => "Veja quem já passou por aqui", leg: (c) => "Antes de decidir, veja o que quem já passou por aqui tem a dizer.\n\nDepoimentos com autorização, sem exagero e sem promessa.\n\n" + c.chamada, obj: "converter" },
+  ]},
+  { id: "dica", rotulo: "Dica / educativo", sug: [
+    { tit: "Dica rápida da semana", arte: (c) => "Dica rápida para você", leg: (c) => "Dica rápida da semana: um detalhe simples que faz diferença na hora de escolher.\n\nSalva este post para rever depois.\n\n" + c.chamada, obj: "educar" },
+    { tit: "Mito ou verdade", arte: (c) => "Mito ou verdade?", leg: (c) => "Você já ouviu falar que " + c.sv + " é tudo igual? Não é.\n\nHoje a gente explica o que realmente muda na prática.\n\n" + c.chamada, obj: "educar" },
+    { tit: "Erro comum para evitar", arte: (c) => "Evite este erro", leg: (c) => "Um erro comum de quem procura " + c.sv + " é decidir só pelo preço.\n\nHoje a gente explica o que observar antes de fechar.\n\n" + c.chamada, obj: "educar" },
+  ]},
+  { id: "bastidores", rotulo: "Bastidores", sug: [
+    { tit: "Um dia por aqui", arte: (c) => "Um dia por aqui", leg: (c) => "Um pedacinho do nosso dia a dia, para você conhecer quem está por trás do trabalho.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Como a gente prepara", arte: (c) => "Como a gente prepara tudo", leg: (c) => "Antes de cada atendimento, tem preparo, cuidado e atenção aos detalhes.\n\nÉ assim que a gente trabalha todos os dias.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Quem faz acontecer", arte: (c) => "Quem faz acontecer", leg: (c) => "Por trás de cada atendimento tem gente que se importa de verdade.\n\nHoje a gente apresenta um pouco do nosso time.\n\n" + c.chamada, obj: "atrair" },
+  ]},
+  { id: "data", rotulo: "Data comemorativa", sug: [
+    { tit: "Celebração da data", arte: (c) => "Hoje é dia de celebrar!", leg: (c) => "Hoje é um dia especial, e a gente não podia deixar passar em branco.\n\nParabéns a todos que celebram esta data com a gente!\n\n" + c.chamada, obj: "reativar" },
+    { tit: "Homenagem com convite", arte: (c) => "Uma homenagem para você", leg: (c) => "Nesta data especial, a nossa homenagem vai para cada pessoa que faz parte da nossa história.\n\n" + c.chamada, obj: "reativar" },
+    { tit: "Data com condição", arte: (c) => "Presente para esta data", leg: (c) => "Para celebrar esta data, preparamos uma condição especial para você.\n\nMe chama no direct e eu te conto.\n\n" + c.chamada, obj: "converter" },
+  ]},
+  { id: "novidade", rotulo: "Novidade da semana", sug: [
+    { tit: "Novidade da semana", arte: (c) => "Novidade da semana", leg: (c) => "Chegou novidade por aqui esta semana.\n\nFica de olho nos stories, que a gente mostra tudo por lá.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Horários da semana", arte: (c) => "Horários desta semana", leg: (c) => "Os horários desta semana já estão abertos.\n\nGaranta o seu antes que feche.\n\n" + c.chamada, obj: "converter" },
+    { tit: "O que mudou por aqui", arte: (c) => "O que mudou por aqui", leg: (c) => "A gente mexeu em algumas coisas por aqui para te atender ainda melhor.\n\nPassa nos stories e confere.\n\n" + c.chamada, obj: "atrair" },
+  ]},
+];
+// Banco de frases prontas por nicho: o cliente copia e adapta. Nada promete
+// resultado nem inventa dado do cliente.
+const FRASES_NICHO = {
+  saude: ["Cuidar de você também é prioridade.", "Um passo de cada vez, com acompanhamento de verdade.", "Sua melhor versão começa com uma decisão.", "Pergunte, tire suas dúvidas e decida com calma.", "O cuidado certo faz toda a diferença.", "Você merece um atendimento feito para você."],
+  imob: ["O lugar certo muda a sua rotina.", "Antes de comprar, conheça cada detalhe.", "Seu próximo capítulo começa com a chave certa.", "A visita vale mais que mil fotos.", "Encontre o imóvel que combina com a sua vida.", "Decidir com informação é decidir melhor."],
+  info: ["Aprender é o primeiro passo para mudar.", "Um método claro vale mais que dicas soltas.", "Comece hoje, mesmo que devagar.", "Conhecimento aplicado vira resultado.", "Sua próxima fase começa com uma decisão.", "Estudar sozinho é difícil. Com direção, é diferente."],
+  servicos: ["Organização também é resultado.", "O diagnóstico certo economiza tempo e dinheiro.", "Um processo claro evita retrabalho.", "Quem planeja, decide melhor.", "Seu negócio merece um olhar profissional.", "Pequenos ajustes, grandes diferenças."],
+  produto: ["Qualidade que você vê de perto.", "O detalhe faz a diferença.", "Feito para durar, pensado para você.", "Novidade chegando por aqui.", "Escolha com calma, compre com confiança.", "Seu pedido, com o cuidado que ele merece."],
+  outros: ["Feito com cuidado, para você.", "Qualidade em cada detalhe.", "Seu próximo passo começa aqui.", "A gente faz com atenção, do início ao fim.", "Confiança se constrói todos os dias.", "O melhor atendimento é o que resolve."],
+};
+// Hashtags sugeridas por nicho: copie todas ou escolha as que combinam.
+const HASHTAGS_NICHO = {
+  saude: ["#estetica", "#autocuidado", "#bemestar", "#beleza", "#cuidadoscomapele", "#saudeebemestar", "#clinicaestetica", "#autoestima", "#rotinadeautocuidado", "#esteticaavancada", "#cuidados", "#vidasaudavel"],
+  imob: ["#imoveis", "#imovelavenda", "#mercadoimobiliario", "#casapropria", "#apartamento", "#investimentoimobiliario", "#corretordeimoveis", "#lar", "#morarbem", "#imoveisdeluxo", "#comprarimovel", "#seular"],
+  info: ["#infoproduto", "#empreendedorismo", "#marketingdigital", "#aprendizado", "#mentoria", "#conhecimento", "#cursonline", "#desenvolvimentopessoal", "#negociosonline", "#educacao", "#vendas", "#crescimento"],
+  servicos: ["#consultoria", "#negocios", "#gestao", "#empreendedorismo", "#resultados", "#estrategia", "#empresas", "#produtividade", "#planejamento", "#crescimento", "#lideranca", "#servicos"],
+  produto: ["#loja", "#produto", "#comprasonline", "#novidade", "#qualidade", "#oferta", "#comprelocal", "#varejo", "#presente", "#promocao", "#novidades", "#shopping"],
+  outros: ["#negocios", "#empreendedorismo", "#qualidade", "#atendimento", "#confianca", "#servicos", "#local", "#comunidade", "#dicas", "#novidade", "#paravoce", "#feitoamao"],
+};
+// Datas comemorativas fixas do Brasil, para o Calendario de Conteudo.
+// Dia das Maes (2o domingo de maio) e Dia dos Pais (2o domingo de agosto)
+// nao tem data fixa e aparecem como aviso abaixo do calendario.
+const DATAS_COMEMORATIVAS = [
+  { m: 1, d: 1, t: "Ano Novo" }, { m: 1, d: 6, t: "Dia de Reis" },
+  { m: 2, d: 14, t: "Dia de São Valentim" }, { m: 3, d: 8, t: "Dia Internacional da Mulher" },
+  { m: 3, d: 15, t: "Dia do Consumidor" }, { m: 3, d: 20, t: "Início do outono" },
+  { m: 4, d: 21, t: "Tiradentes" }, { m: 5, d: 1, t: "Dia do Trabalhador" },
+  { m: 6, d: 12, t: "Dia dos Namorados" }, { m: 6, d: 21, t: "Início do inverno" },
+  { m: 7, d: 20, t: "Dia do Amigo" }, { m: 8, d: 11, t: "Dia dos Pais (2o domingo de agosto)" },
+  { m: 9, d: 7, t: "Independência do Brasil" }, { m: 9, d: 15, t: "Dia do Cliente" },
+  { m: 9, d: 23, t: "Início da primavera" }, { m: 10, d: 12, t: "Dia das Crianças" },
+  { m: 10, d: 31, t: "Halloween" }, { m: 11, d: 15, t: "Proclamação da República" },
+  { m: 11, d: 20, t: "Dia da Consciência Negra" }, { m: 11, d: 29, t: "Black Friday (última sexta de novembro)" },
+  { m: 12, d: 21, t: "Início do verão" }, { m: 12, d: 25, t: "Natal" }, { m: 12, d: 31, t: "Réveillon" },
+];
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+// Modelos de legenda por objetivo: 3 variantes cada. c = {tema, pub, sv, chamada}.
+const LEGENDAS_MODELO = {
+  atrair: [
+    (c) => "Você sabia? " + c.tema + ".\n\n" + c.pub + " costuma ter essa dúvida, e a resposta é mais simples do que parece.\n\nMe conta aqui nos comentários: você já passou por isso?\n\n" + c.chamada,
+    (c) => "Se você busca " + c.tema + ", este post é para você.\n\nPouca gente fala sobre isso do jeito certo, e é por isso que a gente resolveu explicar.\n\nSalva para rever depois e compartilha com quem precisa.\n\n" + c.chamada,
+    (c) => "Parece simples, mas " + c.tema + " muda tudo quando é feito do jeito certo.\n\nA gente explica o porquê neste post. Me conta: o que você achou?\n\n" + c.chamada,
+  ],
+  educar: [
+    (c) => "Hoje o assunto é: " + c.tema + ".\n\nO detalhe faz toda a diferença, e é isso que quase ninguém te conta.\n\nSalva este post para rever depois e me conta: qual parte você quer que eu aprofunde?\n\n" + c.chamada,
+    (c) => "3 coisas que você precisa saber sobre " + c.tema + ":\n\n1. Não decida só pelo preço.\n2. Pergunte como funciona antes de fechar.\n3. Compare o acompanhamento, não só o valor.\n\nQual delas você já sabia?\n\n" + c.chamada,
+    (c) => "Muita gente erra em " + c.tema + " por um motivo simples: falta informação.\n\nNeste post a gente explica o básico, sem enrolação.\n\nComenta sua dúvida que a gente responde.\n\n" + c.chamada,
+  ],
+  converter: [
+    (c) => c.tema + ".\n\nSe isso faz sentido para você, o próximo passo é simples: me chama no direct e eu te explico como funciona, sem compromisso.\n\n" + c.chamada,
+    (c) => "Você já pensou em resolver " + c.tema + " de uma vez?\n\nA gente te acompanha do início ao fim, com clareza sobre cada etapa.\n\nMe chama no direct e vamos conversar.\n\n" + c.chamada,
+    (c) => "As vagas desta semana para " + c.tema + " já estão abertas.\n\nSe você estava esperando o momento certo, ele é agora.\n\n" + c.chamada,
+  ],
+  reativar: [
+    (c) => "Faz tempo que a gente não conversa por aqui! " + c.tema + " continua sendo um dos assuntos que mais me pedem.\n\nMe conta: como você está?\n\n" + c.chamada,
+    (c) => "Você lembra de " + c.tema + "? A gente voltou a falar disso porque muita gente pediu.\n\nComenta aqui o que você quer saber.\n\n" + c.chamada,
+    (c) => "Passando para lembrar: " + c.tema + " continua por aqui, e a gente quer te ver de volta.\n\nMe chama no direct e vamos retomar de onde paramos.\n\n" + c.chamada,
+  ],
+};
+function CalendarioConteudo({ perfil, temas, onUsar }) {
+  const hoje = new Date();
+  const ano = hoje.getFullYear(), mes = hoje.getMonth();
+  const dias = new Date(ano, mes + 1, 0).getDate();
+  const inicio = new Date(ano, mes, 1).getDay();
+  const celulas = [];
+  for (let i = 0; i < inicio; i++) celulas.push(null);
+  for (let d = 1; d <= dias; d++) celulas.push(d);
+  const dataDe = (d) => DATAS_COMEMORATIVAS.find(x => x.m === mes + 1 && x.d === d);
+  return (
+    <div id="sec-calendario" className="mt-8 scroll-mt-24">
+      <p className={lbl}>Calendário de Conteúdo · {MESES[mes]} de {ano}</p>
+      <p className="mb-3 text-xs text-gray-500">Cada dia já vem com uma sugestão de tema do seu nicho e as datas comemorativas do mês. Toque em Usar para levar o tema ao planejador.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wide text-gray-500">{["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(d => <div key={d} className="py-1">{d}</div>)}</div>
+        <div className="grid grid-cols-7 gap-1">
+          {celulas.map((d, i) => {
+            if (d === null) return <div key={"v" + i} />;
+            const dc = dataDe(d);
+            const sug = temas && temas.length ? temas[(d - 1) % temas.length] : "";
+            const ehHoje = d === hoje.getDate();
+            return (
+              <div key={d} className={"min-w-0 rounded-lg border p-1.5 text-left " + (ehHoje ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
+                <p className="text-xs font-bold text-gray-100">{d}{dc && <span className="ml-1 text-[9px] text-[#EAB308]">★</span>}</p>
+                {dc && <p className="mt-0.5 text-[9px] leading-tight text-[#EAB308]">{dc.t}</p>}
+                <p className="mt-0.5 hidden text-[9px] leading-tight text-gray-400 sm:block">{sug}</p>
+                <button onClick={() => onUsar(sug)} className="mt-1 rounded border border-[#D4AF37]/50 px-1.5 py-0.5 text-[9px] font-bold text-[#D4AF37]">Usar</button>
+              </div>);
+          })}
+        </div>
+        <p className="mt-3 text-[11px] text-gray-500">Dia das Mães cai no 2º domingo de maio e Dia dos Pais no 2º domingo de agosto. Black Friday é a última sexta-feira de novembro.</p>
+      </div>
+    </div>
+  );
+}
 function PlanejadorConteudo({ perfil, onPerfil }) {
   const temas = temasDe(perfil);
   const L = leituraCliente(perfil.cliente);
@@ -1771,6 +1918,15 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
   const [hora, setHora] = useState("19:00");
   const [gerado, setGerado] = useState(null);
   const [formatoArte, setFormatoArte] = useState("feed");
+  const modeloBase = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
+  const [ocasiao, setOcasiao] = useState("final-ano");
+  const [sugestoes, setSugestoes] = useState(null);
+  const [corFundo, setCorFundo] = useState(modeloBase.fundo);
+  const [corFundo2, setCorFundo2] = useState(modeloBase.cor);
+  const [fundoDegrade, setFundoDegrade] = useState(false);
+  const [legObj, setLegObj] = useState("atrair");
+  const [legTema, setLegTema] = useState("");
+  const [legGeradas, setLegGeradas] = useState(null);
   const arteRef = React.useRef(null);
   const [agenda, setAgenda] = useState(() => lerAgendaConteudo());
   const [camadas, setCamadas] = useState([]);
@@ -1780,21 +1936,53 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
   const arrastar = React.useRef(null);
   const OBJETIVOS = [["atrair", "Atrair novos seguidores"], ["educar", "Educar o público"], ["converter", "Converter em conversa"], ["reativar", "Reativar antigos seguidores"]];
   const HORAS = ["09:00", "12:00", "18:00", "19:00", "20:00", "21:00"];
-  const gerar = () => {
-    const t = (prompt || "").trim() || (tema || "").trim();
+  const gerar = (txtForcado, objForcado, legForcada, artForcado) => {
+    const t = String(txtForcado || prompt || "").trim() || (tema || "").trim();
     if (!t) return;
     const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
+    const objUsado = objForcado || objetivo;
     const base = {
       atrair: { leg: "Você sabia? " + t + ".\n\n" + L.pub + " costuma ter essa dúvida, e a resposta é mais simples do que parece.\n\nMe conta aqui nos comentários: você já passou por isso?", art: t },
       educar: { leg: "Hoje o assunto é: " + t + ".\n\nO detalhe faz toda a diferença, e é isso que quase ninguém te conta.\n\nSalva este post para rever depois e me conta: qual parte você quer que eu aprofunde?", art: "Você sabia? " + t },
       converter: { leg: t + ".\n\nSe isso faz sentido para você, o próximo passo é simples: me chama no direct e eu te explico como funciona, sem compromisso.", art: "Comece hoje: " + t },
       reativar: { leg: "Faz tempo que a gente não conversa por aqui! " + t + " continua sendo um dos assuntos que mais me pedem.\n\nMe conta: como você está?", art: "Sentimos sua falta!" },
     };
-    const g = base[objetivo] || base.atrair;
-    setGerado({ ...g, leg: g.leg + "\n\n" + modelo.chamada, dia, hora, tema: t, objetivo, prompt: (prompt || "").trim() });
+    const g = base[objUsado] || base.atrair;
+    const legFinal = legForcada || (g.leg + "\n\n" + modelo.chamada);
+    const artFinal = artForcado || g.art;
+    setGerado({ ...g, leg: legFinal, art: artFinal, dia, hora, tema: t, objetivo: objUsado, prompt: (txtForcado || prompt || "").trim() });
+    setCorFundo(modelo.fundo); setCorFundo2(modelo.cor); setFundoDegrade(false);
     const id0 = Date.now();
-    setCamadas([{ id: id0, texto: g.art, x: 0.5, y: 0.42, tam: 82, fonte: "Inter, Arial, sans-serif", cor: "#FFFFFF", peso: "bold" }]);
+    setCamadas([{ id: id0, texto: artFinal, x: 0.5, y: 0.42, tam: 82, fonte: "Inter, Arial, sans-serif", cor: "#FFFFFF", peso: "bold" }]);
     setCamadaSel(null);
+  };
+  const ctxArte = () => {
+    const rt = ROT[perfil.nichoTipo] || ROT.outros;
+    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
+    return { sv: rt.servico.toLowerCase(), pub: L.pub, chamada: modelo.chamada };
+  };
+  const sugerirArtes = () => {
+    const oc = OCASIOES_ARTE.find(x => x.id === ocasiao) || OCASIOES_ARTE[0];
+    const c = ctxArte();
+    setSugestoes(oc.sug.map(s => ({ tit: s.tit, arte: s.arte(c), leg: s.leg(c), obj: s.obj })));
+  };
+  const usarSugestao = (s) => {
+    setPrompt(s.arte); setTema(""); setObjetivo(s.obj);
+    gerar(s.arte, s.obj, s.leg, s.arte);
+    setTimeout(() => { const el = document.getElementById("sec-planejador"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 100);
+  };
+  const gerarLegendas = () => {
+    const t = (legTema || "").trim() || (tema || "").trim() || (temas && temas[0]) || "";
+    if (!t) return;
+    const rt = ROT[perfil.nichoTipo] || ROT.outros;
+    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
+    const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: modelo.chamada };
+    setLegGeradas((LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c)));
+  };
+  const usarDiaCalendario = (sug) => {
+    if (!sug) return;
+    setTema(sug); setPrompt(sug);
+    setTimeout(() => { const el = document.getElementById("sec-planejador"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 100);
   };
   const medirCamada = (ctx, c, W, H) => {
     const linhas = quebrarTextoArte(ctx, c.texto, c.tam, c.fonte, c.peso, W - 120);
@@ -1818,7 +2006,8 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
       ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(0, H - 210, W, 210);
     } else {
-      ctx.fillStyle = modelo.fundo; ctx.fillRect(0, 0, W, H);
+      if (fundoDegrade) { const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, corFundo); gr.addColorStop(1, corFundo2); ctx.fillStyle = gr; } else ctx.fillStyle = corFundo;
+      ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = modelo.cor; ctx.fillRect(0, H * 0.10, W, 10);
       ctx.fillStyle = modelo.cor; ctx.fillRect(0, H * 0.10 + 26, W, 3);
     }
@@ -1844,7 +2033,7 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
     while (ctx.measureText(modelo.chamada).width > maxW && fs2 > 18) { fs2 -= 2; ctx.font = fs2 + "px Inter, Arial, sans-serif"; }
     ctx.fillStyle = "#D1D5DB"; ctx.fillText(modelo.chamada, W / 2, H - 150);
   };
-  React.useEffect(() => { desenharArte(); }, [gerado, formatoArte, camadas, camadaSel, imgFundo]);
+  React.useEffect(() => { desenharArte(); }, [gerado, formatoArte, camadas, camadaSel, imgFundo, corFundo, corFundo2, fundoDegrade]);
   React.useEffect(() => {
     if (!imgFundo) { imgObj.current = null; desenharArte(); return; }
     const im = new Image();
@@ -1913,7 +2102,7 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
   return (
     <section id="sec-planejador" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2>
-      <p className="text-xs text-gray-500 mb-3">Escreva o que você quer postar, escolha o dia e a hora e gere a legenda e a arte com a marca da sua empresa, no modelo do seu nicho ({perfil.nicho || "nicho não definido"}). Tom: {L.tom}.</p>
+      <p className="text-xs text-gray-500 mb-3">Escreva o que você quer postar, escolha o dia e a hora e gere a legenda e a arte com a marca da sua empresa, no modelo do seu nicho ({perfil.nicho || "nicho não definido"}). Sem ideia? Escolha uma ocasião abaixo e receba 3 sugestões prontas. Tom: {L.tom}.</p>
       {!marcaEmpresa && <p className="mb-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3 text-xs text-gray-300">Para a arte sair com a marca da sua empresa, complete o nome da empresa no Perfil. {onPerfil && <button onClick={onPerfil} className="font-bold text-[#D4AF37] underline">Abrir Perfil</button>}</p>}
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -1923,7 +2112,22 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
           <div><label className={lbl}>Dia</label><input type="date" className={field} value={dia} onChange={e => setDia(e.target.value)} /></div>
           <div><label className={lbl}>Hora sugerida</label><select className={field} value={hora} onChange={e => setHora(e.target.value)}>{HORAS.map(h => <option key={h} value={h}>{h}</option>)}</select></div>
         </div>
-        <button onClick={gerar} className="mt-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Gerar plano do post</button>
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className={lbl}>Sem ideia do que postar? Escolha uma ocasião e receba sugestões prontas</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <select className={field + " !w-auto"} value={ocasiao} onChange={e => setOcasiao(e.target.value)}>{OCASIOES_ARTE.map(o => <option key={o.id} value={o.id}>{o.rotulo}</option>)}</select>
+            <button onClick={sugerirArtes} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Sugerir 3 artes</button>
+          </div>
+          <p className="mt-2 text-[11px] text-gray-500">As sugestões seguem o seu nicho ({perfil.nicho || "nicho não definido"}) e o seu cliente ideal. Você escolhe uma, revisa e edita antes de publicar.</p>
+          {sugestoes && <div className="mt-3 grid gap-2">{sugestoes.map((s, i) => (
+            <div key={i} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+              <p className="text-sm font-bold text-gray-100">{s.tit}</p>
+              <p className="mt-1 text-sm text-[#D4AF37]">Arte: {s.arte}</p>
+              <p className="mt-1 whitespace-pre-wrap text-xs text-gray-400">{s.leg}</p>
+              <button onClick={() => usarSugestao(s)} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Usar esta sugestão</button>
+            </div>))}</div>}
+        </div>
+        <button onClick={() => gerar()} className="mt-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Gerar plano do post</button>
         {gerado && <div className="mt-4 grid gap-3">
           <div><p className={lbl}>Legenda</p><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.leg}</p><div className="mt-2"><CopyBtn texto={gerado.leg} label="Copiar legenda" /></div></div>
           <div><p className={lbl}>Texto da arte</p><p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.art}</p><div className="mt-2"><CopyBtn texto={gerado.art} label="Copiar texto da arte" /></div></div>
@@ -1932,6 +2136,15 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
               <button onClick={() => setFormatoArte("feed")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "feed" ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Feed · quadrado (1080×1080)</button>
               <button onClick={() => setFormatoArte("stories")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "stories" ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Stories · vertical (1080×1920)</button>
             </div>
+            <div className="mt-3 grid gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3 sm:grid-cols-3">
+              <div><label className={lbl}>Cor de fundo da arte</label><input type="color" className={field} value={corFundo} onChange={e => setCorFundo(e.target.value)} /></div>
+              <div><label className={lbl}>Cor 2 (só com degradê)</label><input type="color" className={field} value={corFundo2} onChange={e => setCorFundo2(e.target.value)} /></div>
+              <div className="flex items-end gap-2">
+                <button onClick={() => setFundoDegrade(v => !v)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">Degradê {fundoDegrade ? "✓" : ""}</button>
+                <button onClick={() => { const m = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros; setCorFundo(m.fundo); setCorFundo2(m.cor); setFundoDegrade(false); }} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Cores do nicho</button>
+              </div>
+            </div>
+            <p className="mt-1 text-[11px] text-gray-500">A cor de fundo vale quando não há foto de fundo. A cor do texto é de cada camada: selecione um texto abaixo para mudar a cor dele.</p>
             <canvas ref={arteRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp} className="mt-3 w-full max-w-[300px] cursor-move rounded-xl border border-[#27272a]" style={{ touchAction: "none" }} />
             <p className="mt-1 text-[11px] text-gray-500">Arraste o texto na prévia para mover. Toque num texto para selecionar e editar abaixo.</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -1949,6 +2162,7 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
               <div><label className={lbl}>Tamanho: {camadaAtiva.tam}px</label><input type="range" min="40" max="160" step="2" className="w-full" value={camadaAtiva.tam} onChange={e => editarCamada({ tam: +e.target.value })} /></div>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => editarCamada({ peso: camadaAtiva.peso === "bold" ? "normal" : "bold" })} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Negrito {camadaAtiva.peso === "bold" ? "✓" : ""}</button>
+                <button onClick={() => { const cor = camadaAtiva.cor; setCamadas(cs => cs.map(c => ({ ...c, cor }))); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Aplicar esta cor a todos os textos</button>
                 <button onClick={() => editarCamada({ x: 0.5 })} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Centralizar</button>
                 <button onClick={removerCamada} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300">Excluir texto</button>
               </div>
@@ -1962,6 +2176,32 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
         <p className="mt-2 text-[11px] text-gray-500">Arte por IA de verdade (foto ou ilustração gerada a partir do seu pedido) exige uma chave de API de geração de imagem, ainda não configurada. A arte em canvas acima funciona sem chave, com a marca da sua empresa e o modelo do seu nicho.</p>
       </div>
       {agenda.length > 0 && <div className="mt-4"><p className={lbl}>Agenda de posts</p><div className="grid gap-2">{agenda.map(a => (<div key={a.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm text-gray-200"><b>{a.tema}</b> <span className="text-gray-500">· {fmtData(a.data)} às {a.hora}</span></p><p className="mt-1 text-xs text-gray-400">{a.publicado ? "Publicado" : "Agendado"}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => alternar(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">{a.publicado ? "Marcar como não publicado" : "Marcar como publicado"}</button><button onClick={() => remover(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300 hover:border-red-500/60">Remover</button></div></div>))}</div></div>}
+      <div id="sec-legendas" className="mt-8 scroll-mt-24">
+        <p className={lbl}>Gerador de Legendas</p>
+        <p className="mb-3 text-xs text-gray-500">Escolha o objetivo e o tema e receba 3 legendas prontas, no tom do seu nicho. Copie, revise e adapte.</p>
+        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div><label className={lbl}>Objetivo da legenda</label><select className={field} value={legObj} onChange={e => setLegObj(e.target.value)}>{OBJETIVOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
+            <div><label className={lbl}>Tema (ou deixe vazio para usar o tema do planejador)</label><input className={field} placeholder="Ex.: cuidados no inverno" value={legTema} onChange={e => setLegTema(e.target.value)} /></div>
+          </div>
+          <button onClick={gerarLegendas} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Gerar 3 legendas</button>
+          {legGeradas && <div className="mt-3 grid gap-2">{legGeradas.map((lg, i) => (<div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="whitespace-pre-wrap text-sm text-gray-200">{lg}</p><div className="mt-2"><CopyBtn texto={lg} label="Copiar legenda" /></div></div>))}</div>}
+        </div>
+      </div>
+      <div id="sec-hashtags" className="mt-8 scroll-mt-24">
+        <p className={lbl}>Hashtags do seu nicho</p>
+        <p className="mb-3 text-xs text-gray-500">Sugestões para o seu nicho ({perfil.nicho || "nicho não definido"}). Copie todas ou escolha as que combinam com o post.</p>
+        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div className="flex flex-wrap gap-2">{(HASHTAGS_NICHO[perfil.nichoTipo] || HASHTAGS_NICHO.outros).map(h => <span key={h} className="rounded-full border border-[#27272a] bg-[#09090b] px-3 py-1 text-xs text-gray-200">{h}</span>)}</div>
+          <div className="mt-3"><CopyBtn texto={(HASHTAGS_NICHO[perfil.nichoTipo] || HASHTAGS_NICHO.outros).join(" ")} label="Copiar todas as hashtags" /></div>
+        </div>
+      </div>
+      <CalendarioConteudo perfil={perfil} temas={temas} onUsar={usarDiaCalendario} />
+      <div id="sec-frases" className="mt-8 scroll-mt-24">
+        <p className={lbl}>Banco de Frases · {perfil.nicho || "seu nicho"}</p>
+        <p className="mb-3 text-xs text-gray-500">Frases prontas do seu nicho para usar na arte, na legenda ou nos stories. Copie e adapte para o seu jeito de falar.</p>
+        <div className="grid gap-2">{(FRASES_NICHO[perfil.nichoTipo] || FRASES_NICHO.outros).map((f, i) => (<div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm text-gray-200">{f}</p><CopyBtn texto={f} label="Copiar" /></div>))}</div>
+      </div>
     </section>
   );
 }
@@ -2607,7 +2847,7 @@ function ProgressoInicial({ d, irPara }) {
   const pf = d.perfil;
   const passos = [["Perfil e nicho definidos", !!((pf.nome || "").trim() && pf.nicho)], ["Meta do mês definida", (pf.meta || 0) > 0], ["Serviços com margem cadastrados", (pf.servicos || []).length > 0], ["Primeiro lead cadastrado", d.leads.length > 0], ["Primeira venda registrada", d.vendas.length > 0], ["Primeiro atendimento na agenda", d.agenda.length > 0]];
   const feitos = passos.filter(x => x[1]).length, pct = Math.round(feitos / passos.length * 100);
-  const DICAS = [["Caixa Perdido: veja quanto o follow-up falho custa e simule a viabilidade dos seus anúncios.", "calc", "Abrir Caixa Perdido"], ["CRM de Leads: cada lead mostra a temperatura e a próxima ação sugerida.", "leads", "Abrir CRM"], ["Agenda: organize os atendimentos da semana e acompanhe o que está marcado para hoje.", "agenda", "Abrir Agenda"], ["Reputação: registre avaliações e gere a resposta pronta para copiar.", "reputacao", "Abrir Reputação"], ["Integrações: centralize mensagens e envie cada contato ao CRM com a origem.", "integ", "Abrir Integrações"], ["Mercado: veja diferenciais e brechas do seu nicho.", "mercado", "Abrir Mercado"], ["Guia & Tour: reveja o passo a passo do painel quando quiser.", "guia", "Abrir Guia"], ["Conteúdo: guias de site, triagem de leads, Google Meu Negócio e anúncios para organizar o caminho do cliente.", "conteudo", "Abrir Conteúdo"], ["Respostas Inteligentes: respostas prontas de neurovendas para as objeções mais comuns, sempre para revisar antes de enviar.", "conteudo", "Abrir Respostas"], ["Planejador de Conteúdo: escreva o que quer postar, gere a arte com a marca da sua empresa e agende o post.", "conteudo", "Abrir Planejador"]];
+  const DICAS = [["Caixa Perdido: veja quanto o follow-up falho custa e simule a viabilidade dos seus anúncios.", "calc", "Abrir Caixa Perdido"], ["CRM de Leads: cada lead mostra a temperatura e a próxima ação sugerida.", "leads", "Abrir CRM"], ["Agenda: organize os atendimentos da semana e acompanhe o que está marcado para hoje.", "agenda", "Abrir Agenda"], ["Reputação: registre avaliações e gere a resposta pronta para copiar.", "reputacao", "Abrir Reputação"], ["Integrações: centralize mensagens e envie cada contato ao CRM com a origem.", "integ", "Abrir Integrações"], ["Mercado: veja diferenciais e brechas do seu nicho.", "mercado", "Abrir Mercado"], ["Guia & Tour: reveja o passo a passo do painel quando quiser.", "guia", "Abrir Guia"], ["Conteúdo: guias de site, triagem de leads, Google Meu Negócio e anúncios para organizar o caminho do cliente.", "conteudo", "Abrir Conteúdo"], ["Respostas Inteligentes: respostas prontas de neurovendas para as objeções mais comuns, sempre para revisar antes de enviar.", "conteudo", "Abrir Respostas"], ["Planejador de Conteúdo: escreva o que quer postar, gere a arte com a marca da sua empresa e agende o post.", "conteudo", "Abrir Planejador"], ["Arte inteligente: escolha uma ocasião e receba 3 sugestões de arte com legenda, no modelo do seu nicho.", "conteudo", "Abrir Arte Inteligente"], ["Calendário de Conteúdo: datas comemorativas e sugestão do que postar em cada dia, mais legendas, hashtags e banco de frases.", "conteudo", "Abrir Calendário"]];
   const dica = DICAS[(Math.floor(Date.now() / 86400000) + off) % DICAS.length];
   return (
     <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
@@ -3173,7 +3413,7 @@ const GUIA_TEXTO = {
   criativos: { desc: "Monta campanhas para anúncios e posts, a partir do seu produto, do objetivo, do formato e do tom.", dica: "Defina o cliente ideal no perfil antes de gerar, para o texto sair alinhado ao seu público." },
   notas: { desc: "Bloco de notas do seu negócio, salvo junto com os demais dados.", dica: "Use para registrar ideias, combinados com clientes e as metas da semana." },
   pf: { desc: "Área de pró-labore e finanças pessoais, protegida pela governança.", dica: "Consulte junto com o lucro operacional do painel para decidir quanto retirar." },
-  conteudo: { desc: "Plano diário de postagens para o seu nicho, cruzado com o seu cliente ideal, mais Respostas Inteligentes com neurovendas, Planejador de Conteúdo com legenda, arte e agenda, Avisos, Lembretes e backup dos dados.", dica: "Siga o gancho, o formato e o horário sugeridos e ajuste pelos insights do seu Instagram. Use o Planejador para gerar a legenda, a arte e agendar o post." },
+  conteudo: { desc: "Plano diário de postagens para o seu nicho, cruzado com o seu cliente ideal, mais Respostas Inteligentes com neurovendas, Planejador de Conteúdo com arte inteligente, legenda, arte e agenda, gerador de legendas, hashtags do nicho, calendário de conteúdo e banco de frases, Avisos, Lembretes e backup dos dados.", dica: "Siga o gancho, o formato e o horário sugeridos e ajuste pelos insights do seu Instagram. Use o Planejador para gerar a legenda, a arte e agendar o post. Sem ideia do que postar, use as sugestões por ocasião e o calendário do mês." },
   mercado: { apelido: "Inteligência de Mercado", desc: "Gera a análise estratégica do seu nicho: posicionamento, diferenciais e brechas de mercado.", dica: "Gere a análise, escolha um diferencial para comunicar nesta semana e use as buscas para conferir os concorrentes reais." },
   feedback: { apelido: "Avaliações e Sugestões", desc: "Canal direto com a equipe Elite: envie uma avaliação, uma ideia de melhoria, um elogio ou o relato de um problema.", dica: "Conte o que travou ou o que faria o sistema valer mais para você. Mensagens objetivas, com exemplos, são as mais fáceis de atender." },
   estoque: { apelido: "Inteligência Preditiva de Estoque", desc: "Prevê a ruptura de cada produto com base nas saídas recentes e sugere quanto repor.", dica: "Registre cada saída no dia. Quanto mais histórico, mais precisa é a previsão. Ajuste o prazo de reposição de cada item." },
@@ -4759,7 +4999,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }
@@ -4790,6 +5030,13 @@ function App({ email, onLogout }) {
     return () => { clearInterval(t); navigator.serviceWorker.removeEventListener("controllerchange", rl); };
   }, []);
   const aplicarAtualizacao = () => { atualizando.current = true; const w = novaVersao && novaVersao.waiting; if (w) w.postMessage({ type: "SKIP_WAITING" }); else window.location.reload(); };
+  React.useEffect(() => {
+    precarregarSom();
+    const f = () => precarregarSom();
+    document.addEventListener("pointerdown", f, { once: true });
+    document.addEventListener("keydown", f, { once: true });
+    return () => { document.removeEventListener("pointerdown", f); document.removeEventListener("keydown", f); };
+  }, []);
   const somAvisoOff = () => { try { return lerDados(email).perfil.somAviso === "off"; } catch (e) { return false; } };
   React.useEffect(() => {
     try {
