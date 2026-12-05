@@ -76,7 +76,7 @@ export default async function handler(req: Req, res: Res) {
     const videosBrutos = (j2.items || []).filter((v: any) => v?.id);
     if (!videosBrutos.length) return res.status(200).json({ ok: true, total: 0, videos: [] });
     // Passo 3: mediana dos últimos 30 vídeos de cada canal (1 chamada por canal).
-    const canais = [...new Set(videosBrutos.map((v: any) => String(v.snippet?.channelId || "")))].filter(Boolean);
+    const canais: string[] = [...new Set<string>(videosBrutos.map((v: any) => String(v.snippet?.channelId || "")))].filter(Boolean);
     const medianas: Record<string, number> = {};
     for (const canal of canais) {
       try {
@@ -96,7 +96,7 @@ export default async function handler(req: Req, res: Res) {
     }
     const videos = videosBrutos
       .map((v: any) => normalizarVideoOutliers(v, medianas[String(v.snippet?.channelId || "")] || 0))
-      .filter((v) => v.mediana > 1 && v.titulo);
+      .filter((v: any) => v.mediana > 1 && v.titulo);
     return res.status(200).json({ ok: true, total: videos.length, videos });
   } catch {
     return res.status(500).json({ error: "falha ao buscar os vídeos" });
