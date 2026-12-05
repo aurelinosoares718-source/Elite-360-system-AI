@@ -35,9 +35,9 @@ motor de governança de leads, alertas ao gestor e ações autenticadas
   tabela `elite_subscriptions`. Verificação por segredo compartilhado
   (`CAKTO_WEBHOOK_SECRET`, no cabeçalho `x-cakto-secret` ou na query `?secret=`).
 - `api/ad-library.ts` — busca na Biblioteca de Anúncios (Meta Ad Library API)
-  pela sessão do usuário, com a chave centralizada do servidor por padrão
-  (`META_AD_LIBRARY_TOKEN`). A chave própria do usuário é só opção avançada.
-  Sem nenhuma chave, a busca ao vivo não funciona.
+  pela sessão do usuário, com a chave centralizada do servidor
+  (`META_AD_LIBRARY_TOKEN`): o usuário nunca vê campo de chave nem cola nada.
+  Sem a chave centralizada, a busca ao vivo não funciona.
 - `api/elite_webhooks.sql` — tabelas do Supabase usadas pela API.
 - `api/subscriptions.sql` — tabela `elite_subscriptions` (assinaturas) e a
   migração única comentada (quem já tem conta fica vitalício).
@@ -123,8 +123,8 @@ compromissos e "Enviar p/ Google" manda os agendamentos daqui para lá.
 ## Biblioteca de Anúncios
 
 A busca ao vivo usa a API oficial da Meta (`ads_archive`) com UMA chave
-centralizada do servidor, que serve todos os usuários. O usuário não
-precisa colar nada: a chave própria dele é só opção avançada.
+centralizada do servidor, que serve todos os usuários. O usuário nunca vê
+campo de chave nem cola nada.
 1. Uma única vez, o dono do sistema cria o aplicativo no Meta for
    Developers (grátis): em developers.facebook.com, crie um aplicativo,
    ative a API da Biblioteca de Anúncios (Ad Library API) e gere o token
@@ -132,7 +132,7 @@ precisa colar nada: a chave própria dele é só opção avançada.
 2. Configure o token como variável de ambiente `META_AD_LIBRARY_TOKEN`
    no Vercel. O token fica no servidor e nunca aparece para o usuário.
    Nunca embuta o valor do token no código.
-3. Sem a chave centralizada (e sem chave própria colada), vale o modo
+3. Sem a chave centralizada, vale o modo
    manual: cole os dados do anúncio e o sistema classifica com a mesma
    regra (cópias ao longo do tempo).
 A busca direta em facebook.com/ads/library é bloqueada pelo servidor da

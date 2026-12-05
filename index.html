@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.05.0600">
+<meta name="app-version" content="2026.12.05.0700">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1125,8 +1125,8 @@ function lerLSJsonComMigracao(chaveNova, chaveAntiga, padrao) {
   } catch (e) { return padrao; }
 }
 const chaveBibliotecaSalvos = (email) => "elite_biblioteca_salvos_" + String(email || "").toLowerCase();
-const chaveMetaToken = (email) => "elite_meta_token_" + String(email || "").toLowerCase();
 const chaveProspectos = (email) => "elite_prospectos_" + String(email || "").toLowerCase();
+const chaveOfertasModeladas = (email) => "elite_ofertas_modeladas_" + String(email || "").toLowerCase();
 // Token da sessão da nuvem, para chamar as APIs do servidor com a sessão do usuário.
 async function tokenSessao() {
   try { const sb = await nuvemClient(); const ses = (await sb.auth.getSession()).data.session; return (ses && ses.access_token) || ""; } catch (e) { return ""; }
@@ -1500,6 +1500,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 27, t: "Modelagem de ofertas por nicho e roteiros de abordagem por nicho", x: "A Biblioteca de Anúncios agora mostra a estrutura de cada oferta validada: gancho, promessa, ângulo, CTA e destino, e o botão Modelar essa oferta gera a sua versão, com o nome da sua empresa e o seu nicho, pronta para copiar. A versão gerada é um modelo para revisar: a geração personalizada chega depois, com a chave de IA. A Prospecção Ativa ganhou um roteiro de abordagem para cada nicho: estética, harmonização, dentista, advocacia, imobiliária, restaurante, pet shop e os demais falam a língua do mercado deles, e você pode ver o roteiro de outro nicho antes de usar. Tudo continua separado por login e travado no seu nicho. O campo de chave da Biblioteca saiu da tela: o usuário só digita o que quer buscar e o sistema traz os anúncios, com o token centralizado do servidor. E a Prospecção ganhou busca automática: digite o tipo de cliente e a região e o sistema entrega a lista de empresas com a mensagem pronta para aprovar e mandar." },
   { id: 26, t: "Avaliações do Google no painel, teste de 30 dias e agenda conectada", x: "A seção de Avaliações virou um painel de reputação: nota média, total de avaliações, lista com estrelas e texto, e as que já foram respondidas. Avaliação nova entra como pendente e o sistema gera 3 opções de resposta para você escolher e aprovar antes de publicar, nada é publicado sozinho. Para buscar as avaliações direto do Google, agora é só tocar em Conectar Google e entrar com a conta que administra o perfil da empresa, sem colar chave nenhuma. A leitura e a resposta ao vivo só funcionam depois que o Google aprovar o acesso da API do aplicativo e depois que cada empresa conectar a própria conta Google, até lá o modo de colar a avaliação continua funcionando. A Biblioteca de Anúncios e a Prospecção Ativa agora seguem o nicho do seu Perfil: mostram só o seu nicho, e a busca na Biblioteca usa a chave centralizada do servidor, sem você precisar colar nada. Chegou também o teste de 30 dias para convidados, com aviso antes de vencer e renovação no fim do teste. A Agenda agora conecta com o Google Agenda, e o Backup ganhou exportação em CSV de vendas e clientes e JSON completo. Tudo separado por login: cada empresa só vê os próprios dados." },
   { id: 25, t: "Biblioteca de Anúncios, Prospecção Ativa e respostas para avaliações", x: "Chegaram três funções novas no painel. A Biblioteca de Anúncios busca anúncios validados por nicho, mostra quantas cópias estão no ar há quanto tempo, para onde mandam e se o funil qualifica, para você modelar o que funciona. A Prospecção Ativa guarda sua lista de empresas, audita o funil de cada uma e escreve a mensagem personalizada para cada perfil. E Respostas para Avaliações escreve a resposta certa para cada avaliação do Google, é só colar e copiar. A busca ao vivo na Biblioteca precisa da chave gratuita da Meta, o resto funciona sem chave. A base para o acesso por assinatura também foi preparada no servidor, para ligar quando o pagamento estiver conectado. Quem já tem conta continua como está. Tudo local, sem enviar nada sozinho." },
   { id: 24, t: "Arte inteligente, cores livres, legendas, hashtags, calendário e banco de frases", x: "O Planejador de Conteúdo agora sugere artes prontas: escolha uma ocasião, como final de ano ou promoção, e receba 3 sugestões com legenda, tudo no modelo do seu nicho e com a marca da sua empresa. No editor de arte você escolhe a cor do texto e a cor do fundo, com fundo sólido ou degradê. Chegaram também o Gerador de Legendas por objetivo, as hashtags do seu nicho, o Calendário de Conteúdo com datas comemorativas e sugestão do que postar em cada dia, e o Banco de Frases prontas para nunca ficar sem ideia. O som de venda agora é pré-carregado para não engasgar na primeira venda. Tudo local, sem chave e sem enviar nada sozinho." },
@@ -1828,12 +1829,150 @@ function notaFunil(link) {
   if (/^https?:\/\//.test(l)) return "Leva para uma página: confira se ela qualifica antes de abrir o contato e se tem rastreamento.";
   return "Destino não identificado: abra o anúncio e confira para onde ele manda.";
 }
+// ===== Modelagem de ofertas: estrutura da oferta e versão do usuário =====
+// A estrutura é extraída do texto do anúncio (gancho, promessa, ângulo, CTA,
+// destino) e guardada junto com o modelo salvo. A versão modelada é um
+// modelo por nicho, claramente marcado como modelo: a geração personalizada
+// chega depois, com a chave de LLM. O preço do anúncio original nunca é
+// copiado: a estrutura só marca se o anúncio mostra valor, é gratuito ou
+// não mostra valor, para nenhum preço ficar escrito dentro do sistema.
+function destinoTipo(link) {
+  const l = (link || "").toLowerCase();
+  if (/wa\.me|api\.whatsapp|whatsapp\.com/.test(l)) return "whatsapp";
+  if (/linktr\.ee|bit\.ly|tinyurl|link\.me/.test(l)) return "link-curto";
+  if (/^https?:\/\//.test(l)) return "pagina";
+  return "nao-identificado";
+}
+const ROTULO_DESTINO = { whatsapp: "WhatsApp direto", "link-curto": "Link curto", pagina: "Página", "nao-identificado": "Destino não identificado" };
+const ROTULO_ANGULO = { urgencia: "Urgência / escassez", "prova-social": "Prova social", dor: "Dor / problema", autoridade: "Autoridade", curiosidade: "Curiosidade", desejo: "Desejo / resultado", "oferta-direta": "Oferta direta" };
+const ROTULO_CTA = { agendar: "Agendar", whatsapp: "Chamar no WhatsApp", "saiba-mais": "Saiba mais", garantir: "Garantir a vaga", cadastrar: "Cadastrar" };
+function frasesDoTexto(t) {
+  const m = String(t || "").replace(/\s+/g, " ").match(/[^.!?]+[.!?]?/g);
+  return (m || []).map(s => s.trim()).filter(Boolean);
+}
+const PALAVRAS_PROMESSA = ["resultado", "garant", "transform", "aprenda", "descubra", "ganhe", "economize", "pare de", "nunca mais", "em até", "sem sair", "de uma vez", "definitivo", "na prática", "passo a passo"];
+const ANGULOS = [
+  { id: "urgencia", re: /vagas limitadas|só hoje|últim|promoção|desconto|corre|antes que|acaba/ },
+  { id: "prova-social", re: /clientes|casos reais|depoimento|anos de experiência|mais de \d+|referência/ },
+  { id: "dor", re: /dor|cansad|sofre|erro|problema|prejuízo|perdendo|não aguenta/ },
+  { id: "autoridade", re: /especialista|método|certificad|formação|anos de/ },
+  { id: "curiosidade", re: /descubra|segredo|ninguém te conta|você sabia|o que ninguém/ },
+  { id: "desejo", re: /resultado|conquiste|transforme|sonho|alcance|mude|evolua/ },
+];
+function anguloDoTexto(texto) {
+  const t = (texto || "").toLowerCase();
+  for (const a of ANGULOS) if (a.re.test(t)) return a.id;
+  return "oferta-direta";
+}
+function ctaDoTexto(texto, link) {
+  const t = (texto || "").toLowerCase();
+  if (/agende|marque|reserve/.test(t)) return "agendar";
+  if (/garanta|quero a minha|quero o meu/.test(t)) return "garantir";
+  if (/chama|fale|whats|me chama/.test(t)) return "whatsapp";
+  if (/clique|saiba mais|toque|acesse/.test(t)) return "saiba-mais";
+  if (/cadastre|inscreva|baixe|comece/.test(t)) return "cadastrar";
+  if (destinoTipo(link) === "whatsapp") return "whatsapp";
+  return "saiba-mais";
+}
+// O preço do anúncio original nunca é copiado: a estrutura mostra o gancho e
+// a promessa com o valor trocado por [valor], e o campo oferta só marca se o
+// anúncio mostra valor, é gratuito ou não mostra valor.
+function semPreco(s) { return String(s || "").replace(/R[$]\s*[\d.,]+/g, "[valor]").replace(/\s+/g, " ").trim(); }
+function extrairEstruturaOferta(g) {
+  const texto = (((g || {}).texto || (g || {}).titulo) || "").trim();
+  const frases = frasesDoTexto(texto);
+  const gancho = semPreco(frases[0] || ((g || {}).titulo || ""));
+  let promessa = "";
+  for (const f of frases) { const fl = f.toLowerCase(); if (PALAVRAS_PROMESSA.some(p => fl.indexOf(p) !== -1)) { promessa = semPreco(f); break; } }
+  if (!promessa) promessa = semPreco(frases[1] || gancho);
+  const angulo = anguloDoTexto(texto);
+  const tl = texto.toLowerCase();
+  const oferta = /R[$]/.test(texto) ? "com valor" : (/grátis|gratuito|de graça/.test(tl) ? "gratuita" : "sem valor no anúncio");
+  return { gancho, promessa, angulo, oferta, cta: ctaDoTexto(texto, (g || {}).link), destino: destinoTipo((g || {}).link) };
+}
+const DOR_NICHO = {
+  saude: "esperar semanas por uma resposta e perder o horário que queria",
+  imob: "visitar imóvel atrás de imóvel sem fechar negócio",
+  info: "comprar curso e não sair do lugar",
+  servicos: "pagar anúncio e não ver retorno",
+  produto: "ter estoque parado e cliente só pesquisando",
+  outros: "perder cliente por demora na resposta",
+};
+const PROMESSA_NICHO = {
+  saude: "resultado com acompanhamento profissional, do primeiro contato ao retorno",
+  imob: "o imóvel certo, com avaliação clara e segurança para decidir",
+  info: "aprender com método e aplicar na hora, sem enrolação",
+  servicos: "um funil que qualifica antes de vender, para só falar com quem tem perfil",
+  produto: "o produto certo, com a condição clara para decidir hoje",
+  outros: "resposta rápida e um próximo passo claro, sem enrolação",
+};
+const GANCHO_POR_ANGULO = {
+  dor: (c) => "Cansado de " + c.dor + "?",
+  desejo: (c) => "O resultado que você procura, " + c.promessa + ".",
+  "prova-social": (c) => "Quem já passou por aqui sabe: " + c.promessa + ".",
+  urgencia: (c) => "Vagas desta semana: " + c.promessa + ".",
+  autoridade: (c) => "Método testado, " + c.promessa + ".",
+  curiosidade: (c) => "O que quase ninguém te conta: " + c.promessa + ".",
+  "oferta-direta": (c) => c.promessa + ".",
+};
+const CTA_POR_TIPO = { agendar: "Agende sua avaliação", whatsapp: "Chama no WhatsApp", "saiba-mais": "Saiba mais", garantir: "Garanta a sua vaga", cadastrar: "Cadastre-se agora" };
+const DESTINO_SUGERIDO = { whatsapp: "WhatsApp direto", "link-curto": "Página de conversão", pagina: "Página de conversão", "nao-identificado": "Página de conversão" };
+function modelarOferta(estrutura, perfil) {
+  const p = perfil || {};
+  const empresa = (p.empresa || "").trim() || "sua empresa";
+  const nicho = (p.nicho || "").trim();
+  const tipo = tipoDeNicho(nicho + " " + (p.nichoTipo || ""));
+  const ctx = { dor: DOR_NICHO[tipo] || DOR_NICHO.outros, promessa: PROMESSA_NICHO[tipo] || PROMESSA_NICHO.outros };
+  const angulo = ((estrutura || {}).angulo) || "oferta-direta";
+  const ganchoFn = GANCHO_POR_ANGULO[angulo] || GANCHO_POR_ANGULO["oferta-direta"];
+  const gancho = ganchoFn(ctx);
+  const promessa = "Na " + empresa + ", " + ctx.promessa + ".";
+  const cta = CTA_POR_TIPO[((estrutura || {}).cta) || "saiba-mais"] || CTA_POR_TIPO["saiba-mais"];
+  const destino = DESTINO_SUGERIDO[((estrutura || {}).destino) || "nao-identificado"] || DESTINO_SUGERIDO["nao-identificado"];
+  const oferta = ((estrutura || {}).oferta === "gratuita") ? "Condição de entrada gratuita" : "Defina a condição da sua oferta (ex.: avaliação de entrada, condição desta semana)";
+  const texto = gancho + "\n\n" + promessa + "\n\n" + cta + ". " + (destino === "WhatsApp direto" ? "Fala direto com a gente no WhatsApp." : "Clica e vê como funciona.");
+  return { gancho, promessa, angulo, oferta, cta, destino, texto, empresa, nicho, modelo: "modelo" };
+}
+
+// ===== Busca automática de clientes: anúncio validado vira prospecto =====
+// Só entram empresas reais encontradas na busca ao vivo, com o anúncio
+// ativo confirmado quando a última cópia vista é recente. Sem anúncio na
+// busca, não há empresa na lista: o sistema nunca inventa prospecto.
+function destinoParaProspecto(destino) {
+  if (destino === "whatsapp") return "whatsapp";
+  if (destino === "link-curto") return "link-bio";
+  if (destino === "pagina") return "pagina";
+  return "perfil";
+}
+// Ativo confirmado: a última cópia vista é de até 90 dias atrás. Sem data
+// recente, a atividade não está confirmada: o sistema marca e não inventa.
+function anuncioAtivoConfirmado(g, agoraMs) {
+  const fim = (g && g.ultima) ? new Date(g.ultima).getTime() : NaN;
+  if (Number.isNaN(fim)) return false;
+  const agora = typeof agoraMs === "number" ? agoraMs : Date.now();
+  return (agora - fim) >= 0 && (agora - fim) <= 90 * 86400000;
+}
+function anuncioParaProspecto(g, nicho, regiao, agoraMs) {
+  const nome = (((g || {}).pagina) || "").trim();
+  return { nome, tipo: "empresa", nicho: (nicho || "").trim(), cidade: (regiao || "").trim(), insta: "", destino: destinoParaProspecto(destinoTipo((g || {}).link)), leitura: "indefinido", temEquipe: false, destaque: "", status: "novo", copias: ((g || {}).copias || 0), primeira: ((g || {}).primeira || null), ultima: ((g || {}).ultima || null), rotulo: ((g || {}).rotulo || "fraco"), ativoConfirmado: anuncioAtivoConfirmado(g, agoraMs), link: ((g || {}).link || "") };
+}
+function dedupProspectosAuto(lista, existentes) {
+  const vistos = new Set(((existentes || []).map(p => String(p.nome || "").toLowerCase().trim()).filter(Boolean)));
+  const fora = [];
+  (lista || []).forEach(p => {
+    const n = String(p.nome || "").toLowerCase().trim();
+    if (!n || vistos.has(n)) return;
+    vistos.add(n);
+    fora.push(p);
+  });
+  return fora;
+}
 const COR_ROTULO = { forte: "#39FF14", "médio": "#EAB308", fraco: "#f87171" };
 function BibliotecaAnuncios({ perfil, email }) {
   const [q, setQ] = useState("");
   const [pais, setPais] = useState("BR");
-  // Chave própria é só opção avançada: por padrão o servidor usa a chave centralizada.
-  const [token, setToken] = useState(() => { try { return migrarLS(chaveMetaToken(email), "elite_meta_token") || ""; } catch (e) { return ""; } });
+  // A busca usa só a chave centralizada do servidor: o usuário nunca vê
+  // campo de chave nem cola nada.
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState("");
   const [resultados, setResultados] = useState(null);
@@ -1844,10 +1983,19 @@ function BibliotecaAnuncios({ perfil, email }) {
   const [manUltima, setManUltima] = useState("");
   const [manDestino, setManDestino] = useState("");
   const [manResultado, setManResultado] = useState(null);
-  const guardarToken = (v) => { setToken(v); try { localStorage.setItem(chaveMetaToken(email), v); } catch (e) {} };
+  const [modelando, setModelando] = useState(null);
+  const [modeladas, setModeladas] = useState(() => lerLSJsonComMigracao(chaveOfertasModeladas(email), "elite_ofertas_modeladas", []));
   const guardarSalvos = (a) => { setSalvos(a); try { localStorage.setItem(chaveBibliotecaSalvos(email), JSON.stringify(a)); } catch (e) {} };
-  const salvarModelo = (g) => { if (salvos.some(s => s.pagina === g.pagina && s.texto === g.texto)) return; guardarSalvos([{ pagina: g.pagina, texto: g.texto, titulo: g.titulo || "", link: g.link || "", copias: g.copias, primeira: g.primeira, ultima: g.ultima, rotulo: g.rotulo, motivo: g.motivo, dias: g.dias, nicho: (perfil.nicho || "").trim() }, ...salvos].slice(0, 50)); };
+  const salvarModelo = (g) => { if (salvos.some(s => s.pagina === g.pagina && s.texto === g.texto)) return; guardarSalvos([{ pagina: g.pagina, texto: g.texto, titulo: g.titulo || "", link: g.link || "", copias: g.copias, primeira: g.primeira, ultima: g.ultima, rotulo: g.rotulo, motivo: g.motivo, dias: g.dias, estrutura: g.estrutura || extrairEstruturaOferta(g), nicho: (perfil.nicho || "").trim() }, ...salvos].slice(0, 50)); };
   const removerSalvo = (g) => guardarSalvos(salvos.filter(s => !(s.pagina === g.pagina && s.texto === g.texto)));
+  const guardarModeladas = (a) => { setModeladas(a); try { localStorage.setItem(chaveOfertasModeladas(email), JSON.stringify(a)); } catch (e) {} };
+  // Modelar essa oferta: gera a versão do usuário a partir da estrutura do
+  // anúncio validado, com o nome da empresa e o nicho do login. É um modelo
+  // para revisar, não uma geração personalizada: a personalizada chega
+  // depois, com a chave de LLM.
+  const modelar = (g) => { const est = g.estrutura || extrairEstruturaOferta(g); setModelando({ fonte: g, oferta: modelarOferta(est, perfil) }); };
+  const salvarModelada = () => { if (!modelando) return; const o = modelando.oferta; if (modeladas.some(m => m.texto === o.texto)) return; guardarModeladas([{ ...o, fonte: modelando.fonte.pagina || "Anunciante", nicho: (perfil.nicho || "").trim() }, ...modeladas].slice(0, 50)); };
+  const removerModelada = (t) => guardarModeladas(modeladas.filter(m => m.texto !== t));
   // Trava de nicho: a busca ao vivo sempre inclui o nicho do usuário, então
   // nunca mistura anúncio de outro mercado. Sem nicho configurado, busca livre.
   const buscar = async () => {
@@ -1859,7 +2007,7 @@ function BibliotecaAnuncios({ perfil, email }) {
     try {
       const tok = await tokenSessao();
       if (!tok) { setErro("Entre com a sua conta da nuvem para usar a busca ao vivo."); setBuscando(false); return; }
-      const r = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", token: token.trim(), q: qFinal, country: pais }) });
+      const r = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: qFinal, country: pais }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErro(j.error || "A busca falhou. Tente de novo."); setBuscando(false); return; }
       setResultados(agruparAnuncios(j.ads || []));
@@ -1872,13 +2020,29 @@ function BibliotecaAnuncios({ perfil, email }) {
     const g = { pagina: manAnunciante.trim(), texto: "", titulo: "", link: manDestino.trim(), copias: c, primeira: manPrimeira || null, ultima: manUltima || null, ...classificarModelo(c, manPrimeira || null, manUltima || null), nicho: (perfil.nicho || "").trim() };
     setManResultado(g); setErro("");
   };
+  // Estrutura da oferta do modelo: gancho, promessa, ângulo, CTA, destino e
+  // se o anúncio mostra valor. Modelos salvos antigos (sem estrutura
+  // guardada) ganham a estrutura calculada na hora, sem reescrever nada.
+  const blocoEstrutura = (g) => {
+    const est = g.estrutura || extrairEstruturaOferta(g);
+    return (
+      <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Estrutura da oferta</p>
+        <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Gancho:</b> {est.gancho || "não identificado"}</p>
+        <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Promessa:</b> {est.promessa || "não identificada"}</p>
+        <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Ângulo:</b> {ROTULO_ANGULO[est.angulo] || est.angulo}{" · "}<b className="text-gray-100">CTA:</b> {ROTULO_CTA[est.cta] || est.cta}{" · "}<b className="text-gray-100">Destino:</b> {ROTULO_DESTINO[est.destino] || est.destino}{" · "}<b className="text-gray-100">Oferta:</b> {est.oferta === "com valor" ? "com valor no anúncio" : est.oferta === "gratuita" ? "gratuita" : "sem valor no anúncio"}</p>
+      </div>
+    );
+  };
   const cartaoModelo = (g, i, salvo) => (
     <div key={i} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
       <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-100">{g.pagina || "Anunciante"}<span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: COR_ROTULO[g.rotulo] + "22", color: COR_ROTULO[g.rotulo] }}>{g.rotulo}</span></p>
       <p className="mt-1 text-xs text-gray-400">{g.motivo}. {g.primeira ? "Primeira cópia em " + new Date(g.primeira).toLocaleDateString("pt-BR") + ". " : ""}{g.ultima ? "Última cópia em " + new Date(g.ultima).toLocaleDateString("pt-BR") + "." : ""}</p>
       {g.texto ? <p className="mt-2 text-xs text-gray-300 line-clamp-3">{g.texto}</p> : null}
       <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Destino: </b>{notaFunil(g.link)}</p>
-      <div className="mt-3 flex gap-2">
+      {blocoEstrutura(g)}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button onClick={() => modelar(g)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Modelar essa oferta</button>
         {salvo
           ? <button onClick={() => removerSalvo(g)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover dos salvos</button>
           : <button onClick={() => salvarModelo(g)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar modelo</button>}
@@ -1898,14 +2062,12 @@ function BibliotecaAnuncios({ perfil, email }) {
           <div className="sm:col-span-2"><label className={lbl}>Palavra-chave dentro do seu nicho (opcional)</label><input className={field} placeholder="Ex.: harmonização, botox, limpeza de pele" value={q} onChange={e => setQ(e.target.value)} /></div>
           <div><label className={lbl}>País</label><select className={field} value={pais} onChange={e => setPais(e.target.value)}><option value="BR">Brasil</option><option value="US">Estados Unidos</option><option value="PT">Portugal</option></select></div>
         </div>
-        <div className="mt-3"><label className={lbl}>Chave própria da Meta (opção avançada, opcional)</label><input className={field} type="password" placeholder="Só se quiser usar a sua própria chave" value={token} onChange={e => guardarToken(e.target.value)} /><p className="mt-1 text-[11px] text-gray-500">Por padrão o sistema usa a chave centralizada do servidor: você não precisa colar nada. Cole a sua aqui só se quiser usar a sua própria chave. A chave fica só neste navegador.</p></div>
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar anúncios"}</button>
         </div>
         {erro ? <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p> : null}
         {resultados && resultados.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum anúncio ativo encontrado para essa busca. Tente outra palavra-chave.</p> : null}
         {resultados && resultados.length > 0 ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{resultados.map((g, i) => cartaoModelo(g, i, false))}</div> : null}
-        <p className="mt-4 text-[11px] text-gray-500">Para o dono do sistema: crie o aplicativo e o token uma única vez no Meta for Developers (grátis, permissão ads_read) e configure como variável de ambiente META_AD_LIBRARY_TOKEN no Vercel. O token fica no servidor e nunca aparece para o usuário. O passo a passo está no README da API.</p>
       </div>
       <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Modo manual (sem chave)</p>
@@ -1921,6 +2083,23 @@ function BibliotecaAnuncios({ perfil, email }) {
         {manResultado ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{cartaoModelo(manResultado, 0, false)}</div> : null}
       </div>
       {salvos.length > 0 ? <div className="mt-4"><p className={lbl}>Modelos salvos do seu nicho ({salvosVisiveis.length}{salvosOcultos > 0 ? " · " + salvosOcultos + " de outro nicho ocultos" : ""})</p><div className="grid gap-3 sm:grid-cols-2">{salvosVisiveis.map((g, i) => cartaoModelo(g, i, true))}</div>{salvosVisiveis.length === 0 ? <p className="mt-2 text-xs text-gray-500">Você tem modelos salvos, mas nenhum do seu nicho atual. Troque o nicho no Perfil para vê-los.</p> : null}</div> : null}
+      {modelando ? <div className="mt-4 rounded-2xl border border-[#D4AF37]/50 bg-[#18181b] p-4 sm:p-5">
+        <p className="text-sm font-bold text-gray-100">Sua versão modelada <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Modelo · revise antes de usar</span></p>
+        <p className="mt-1 text-xs text-gray-500">Modelada a partir do anúncio de {modelando.fonte.pagina || "Anunciante"} ({ROTULO_ANGULO[modelando.oferta.angulo] || modelando.oferta.angulo}), para {modelando.oferta.empresa}{modelando.oferta.nicho ? " · " + modelando.oferta.nicho : ""}. É um modelo por nicho: a versão personalizada, com as palavras do anúncio original, chega depois, com a chave de IA.</p>
+        <div className="mt-3 grid gap-2 text-xs text-gray-300">
+          <p><b className="text-gray-100">Gancho:</b> {modelando.oferta.gancho}</p>
+          <p><b className="text-gray-100">Promessa:</b> {modelando.oferta.promessa}</p>
+          <p><b className="text-gray-100">Ângulo:</b> {ROTULO_ANGULO[modelando.oferta.angulo] || modelando.oferta.angulo}{" · "}<b className="text-gray-100">CTA:</b> {modelando.oferta.cta}{" · "}<b className="text-gray-100">Destino sugerido:</b> {modelando.oferta.destino}</p>
+          <p><b className="text-gray-100">Oferta:</b> {modelando.oferta.oferta}</p>
+        </div>
+        <p className="mt-3 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{modelando.oferta.texto}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <CopyBtn texto={modelando.oferta.texto} label="Copiar oferta modelada" />
+          <button onClick={salvarModelada} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar oferta modelada</button>
+          <button onClick={() => setModelando(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Fechar</button>
+        </div>
+      </div> : null}
+      {modeladas.length > 0 ? <div className="mt-4"><p className={lbl}>Ofertas modeladas ({modeladas.filter(m => nichoPertence(m.nicho, perfil)).length})</p><div className="grid gap-3 sm:grid-cols-2">{modeladas.filter(m => nichoPertence(m.nicho, perfil)).map((m, i) => <div key={i} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4"><p className="text-xs font-bold text-gray-100">{m.empresa}{m.fonte ? <span className="ml-2 text-xs font-normal text-gray-500">a partir de {m.fonte}</span> : null}</p><p className="mt-2 whitespace-pre-wrap text-xs text-gray-300">{m.texto}</p><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={m.texto} label="Copiar oferta" /><button onClick={() => removerModelada(m.texto)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover</button></div></div>)}</div></div> : null}
     </section>
   );
 }
@@ -1936,18 +2115,56 @@ const FALHA_DESTINO = {
   pagina: "Hoje quem clica chega na página sem filtro antes, então a equipe gasta tempo com quem só está pesquisando.",
   perfil: "Hoje o anúncio manda para o perfil, sem caminho claro para o próximo passo, então muito clique se perde no meio do caminho.",
 };
-function gerarDMProspeccao(p) {
+// ===== Roteiros de abordagem por nicho =====
+// Cada nicho aborda com a sua língua: a dor do mercado e o detalhe da
+// sugestão mudam, a estrutura da mensagem é sempre a mesma (saudação, o que
+// viu, elogio, falha do funil, sugestão na medida, convite). O roteiro do
+// sub-nicho vale mais que o do tipo: advocacia trabalhista aborda diferente
+// de advocacia previdenciária, dentista diferente de harmonização.
+const ROTEIROS_TIPO = {
+  saude: { dor: "No seu mercado, quem procura um tratamento quer agendar rápido e saber o valor, sem ficar esperando resposta no direct.", detalhe: ", com agendamento online e avaliação de entrada para filtrar quem já está pronto" },
+  imob: { dor: "No seu mercado, quem procura imóvel quer ver o tour e saber o valor antes de falar com alguém.", detalhe: ", com a página do imóvel, tour e qualificação antes do contato" },
+  info: { dor: "No seu mercado, quem quer um curso precisa entender o método e o resultado antes de comprar.", detalhe: ", com uma página que mostra o método, o resultado e o próximo passo" },
+  servicos: { dor: "No seu mercado, quem precisa do serviço quer saber se o caso dele cabe no seu trabalho antes de marcar.", detalhe: ", com uma triagem antes da consulta, para só falar com quem tem perfil" },
+  produto: { dor: "No seu mercado, quem quer comprar decide rápido quando vê o produto, o valor e a condição.", detalhe: ", com a oferta clara na página e o pedido direto, sem volta" },
+  outros: { dor: "No seu mercado, quem procura quer uma resposta rápida e um próximo passo claro.", detalhe: ", com um caminho claro do clique até o contato" },
+};
+const ROTEIROS_SUBNICHO = [
+  { re: /automotiv|detailing/, dor: "Na estética automotiva, quem procura quer ver o antes e depois e saber o valor antes de agendar.", detalhe: ", com o antes e depois à mostra e a condição clara para quem já quer agendar" },
+  { re: /trabalhista/, dor: "No trabalhista, quem foi demitido quer saber se tem direito antes de pagar uma consulta.", detalhe: ", com uma triagem do caso antes da consulta, para só falar com quem tem direito a reclamar" },
+  { re: /previdenci/, dor: "No previdenciário, quem busca aposentadoria quer saber se já pode pedir antes de marcar.", detalhe: ", com uma triagem do benefício antes da consulta, para só falar com quem já pode pedir" },
+  { re: /dentist|implante|ortodont|clareamento/, dor: "Na odontologia, quem procura implante quer saber o valor e a condição antes de agendar a avaliação.", detalhe: ", com avaliação de entrada e condição clara para quem já está pronto" },
+  { re: /harmoniz|botox|preenchimento/, dor: "Na harmonização, quem procura quer ver o antes e depois e saber o valor antes de agendar.", detalhe: ", com avaliação de entrada e o antes e depois para quem já está pronto" },
+  { re: /academia|pilates|crossfit|personal|treino/, dor: "Na academia, quem quer treinar quer saber o plano e o valor antes de ir conhecer.", detalhe: ", com o plano e a condição claros para quem já quer começar" },
+  { re: /restaurante|delivery|lanchonete|pizzaria|cafeteria/, dor: "Na alimentação, quem pede quer ver o cardápio e pedir rápido, sem ficar esperando.", detalhe: ", com o cardápio e o pedido direto, sem volta" },
+  { re: /pet|tosa|veterin/, dor: "No pet, quem procura quer saber o serviço e o valor antes de agendar o banho ou a tosa.", detalhe: ", com agendamento online e o serviço claro para quem já quer marcar" },
+  { re: /m[oó]veis|planejados|marcenaria/, dor: "Nos móveis planejados, quem procura quer ver o projeto e saber a condição antes de fechar.", detalhe: ", com o projeto e a condição claros para quem já está pronto" },
+  { re: /escola|idioma|ingl[eê]s|curso/, dor: "Na educação, quem quer aprender precisa entender o método e o resultado antes de se matricular.", detalhe: ", com uma página que mostra o método, o resultado e o próximo passo" },
+  { re: /sal[aã]o|barbearia|beleza|depila|sobrancelha|c[ií]lio|manicure/, dor: "No salão, quem procura quer ver o trabalho e agendar rápido, sem ficar esperando resposta.", detalhe: ", com agendamento online e o trabalho à mostra para quem já quer marcar" },
+];
+function roteiroNicho(nichoTexto) {
+  const t = String(nichoTexto || "").toLowerCase();
+  for (const r of ROTEIROS_SUBNICHO) if (r.re.test(t)) return { dor: r.dor, detalhe: r.detalhe, origem: "subnicho" };
+  const tipo = tipoDeNicho(nichoTexto || "");
+  const base = ROTEIROS_TIPO[tipo] || ROTEIROS_TIPO.outros;
+  return { dor: base.dor, detalhe: base.detalhe, origem: "tipo" };
+}
+const ROTEIROS_PREVIEW = ["Estética", "Harmonização facial", "Dentista / implantes", "Advocacia trabalhista", "Advocacia previdenciária", "Clínica médica", "Salão de beleza", "Academia", "Restaurante / delivery", "Imobiliária", "Estética automotiva", "Pet shop", "Móveis planejados", "Escola de idiomas"];
+function gerarDMProspeccao(p, nichoPadrao) {
   const empresa = p.tipo === "empresa";
   const nome = (p.nome || "").trim() || (empresa ? "sua equipe" : "você");
   const saudacao = empresa ? "Olá, equipe " + nome + ", tudo bem?" : "Olá, " + nome + ", tudo bem?";
   const viu = empresa ? "Vi o anúncio de vocês rodando aqui na região" : "Vi seu anúncio rodando aqui na região";
   const destaque = (p.destaque || "").trim() ? ", " + p.destaque.trim() : "";
   const falha = FALHA_DESTINO[p.destino] || FALHA_DESTINO.whatsapp;
+  // Roteiro do nicho do prospecto (ou do nicho do usuário, quando o
+  // prospecto não tem nicho): a dor do mercado e o detalhe da sugestão.
+  const rot = roteiroNicho(((p.nicho || "").trim()) || nichoPadrao || "");
   const sug = p.leitura === "turbinado"
     ? "sugiro criar campanhas profissionais no gerenciador de anúncios, levando para uma página focada em conversão, com filtros estratégicos e rastreamento avançado"
     : "sugiro criar uma página focada em conversão para esse anúncio, com filtros estratégicos e rastreamento avançado";
   const crm = p.temEquipe ? " Com CRM integrado e área de atendimento, garantimos leads mais qualificados." : "";
-  return saudacao + " " + viu + " e tomei a liberdade de analisar o " + (empresa ? "funil de vocês" : "seu funil") + ". Parabéns pelo posicionamento e pela trajetória" + destaque + ". " + falha + " Para otimizar o investimento em anúncio e ter um retorno mais qualificado, " + sug + "." + crm + " Se fizer sentido, podemos colocar isso em prática ainda essa semana. Vamos conversar?";
+  return saudacao + " " + viu + " e tomei a liberdade de analisar o " + (empresa ? "funil de vocês" : "seu funil") + ". Parabéns pelo posicionamento e pela trajetória" + destaque + ". " + falha + " " + rot.dor + " Para otimizar o investimento em anúncio e ter um retorno mais qualificado, " + sug + rot.detalhe + "." + crm + " Se fizer sentido, podemos colocar isso em prática ainda essa semana. Vamos conversar?";
 }
 function ProspeccaoAtiva({ perfil, email }) {
   const [lista, setLista] = useState(() => lerLSJsonComMigracao(chaveProspectos(email), "elite_prospectos", []));
@@ -1961,6 +2178,13 @@ function ProspeccaoAtiva({ perfil, email }) {
   const [temEquipe, setTemEquipe] = useState(false);
   const [destaque, setDestaque] = useState("");
   const [dmAberta, setDmAberta] = useState(null);
+  const [roteiroPrev, setRoteiroPrev] = useState("");
+  const [buscaNicho, setBuscaNicho] = useState("");
+  const [buscaRegiao, setBuscaRegiao] = useState("");
+  const [buscandoAuto, setBuscandoAuto] = useState(false);
+  const [erroAuto, setErroAuto] = useState("");
+  const [achados, setAchados] = useState([]);
+  const [dmTexto, setDmTexto] = useState("");
   const guardar = (a) => { setLista(a); try { localStorage.setItem(chaveProspectos(email), JSON.stringify(a)); } catch (e) {} };
   const adicionar = () => {
     if (nome.trim().length < 2) return;
@@ -1970,6 +2194,36 @@ function ProspeccaoAtiva({ perfil, email }) {
     guardar([p, ...lista]);
     setNome(""); setNicho(""); setCidade(""); setInsta(""); setDestaque(""); setTemEquipe(false);
   };
+  // Busca automática de clientes: tipo de cliente + região, e o sistema
+  // traz os anunciantes ativos da Biblioteca com a auditoria do funil e a
+  // mensagem pronta. Só entram empresas reais da busca; sem token
+  // centralizado configurado, a mensagem honesta aparece e a adição manual
+  // continua valendo.
+  const buscarEmpresas = async () => {
+    setErroAuto("");
+    const n = (buscaNicho.trim() || nichoAtual).trim();
+    const r = buscaRegiao.trim();
+    if (n.length < 2) { setErroAuto("Digite o tipo de cliente que você quer buscar."); return; }
+    if (r.length < 2) { setErroAuto("Digite a região (cidade)."); return; }
+    setBuscandoAuto(true);
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setErroAuto("Entre com a sua conta da nuvem para usar a busca automática."); setBuscandoAuto(false); return; }
+      const resp = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: (n + " " + r).trim(), country: "BR" }) });
+      const j = await resp.json().catch(() => ({}));
+      if (!resp.ok) { setErroAuto(j.error || "A busca falhou. Tente de novo."); setBuscandoAuto(false); return; }
+      const grupos = agruparAnuncios(j.ads || []);
+      const novos = dedupProspectosAuto(grupos.map(g => anuncioParaProspecto(g, n, r)), lista);
+      setAchados(novos.map(p => ({ ...p, dm: gerarDMProspeccao(p, perfil.nicho) })));
+      if (novos.length === 0) setErroAuto("Nenhum anunciante ativo encontrado para esse nicho e região. Tente outra região ou outro tipo de cliente.");
+    } catch (e) { setErroAuto("Não foi possível falar com o servidor agora. Tente novamente."); }
+    setBuscandoAuto(false);
+  };
+  const adicionarAchado = (a) => {
+    guardar([{ id: Date.now(), nome: a.nome, tipo: a.tipo, nicho: a.nicho, cidade: a.cidade, insta: a.insta, destino: a.destino, leitura: a.leitura, temEquipe: a.temEquipe, destaque: a.destaque, status: "novo", copias: a.copias, primeira: a.primeira, ultima: a.ultima, rotulo: a.rotulo, ativoConfirmado: a.ativoConfirmado, link: a.link || "", dm: a.dm || "" }, ...lista]);
+    setAchados(achados.filter(x => x.nome !== a.nome));
+  };
+  const abrirDM = (p) => { if (dmAberta && dmAberta.id === p.id) { setDmAberta(null); return; } setDmAberta(p); setDmTexto(p.dm || gerarDMProspeccao(p, perfil.nicho)); };
   const mudarStatus = (id, st) => guardar(lista.map(p => p.id === id ? { ...p, status: st } : p));
   const remover = (id) => { guardar(lista.filter(p => p.id !== id)); if (dmAberta && dmAberta.id === id) setDmAberta(null); };
   // Trava de nicho: a lista mostra só os prospectos do nicho do login.
@@ -1979,9 +2233,32 @@ function ProspeccaoAtiva({ perfil, email }) {
   return (
     <section id="sec-prospeccao" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Prospecção Ativa</h2>
-      <p className="text-xs text-gray-500 mb-3">Monte sua lista de empresas com o funil auditado e gere a mensagem personalizada para cada uma. Nada é enviado sozinho: revise a mensagem e envie pelo seu Instagram. A abordagem é sempre consultiva: elogio ao posicionamento, falha do funil e sugestão na medida do que a empresa já usa. {nichoAtual ? "A lista mostra só o seu nicho: " + nichoAtual + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a prospecção no seu mercado."}</p>
+      <p className="text-xs text-gray-500 mb-3">Digite o tipo de cliente e a região e o sistema traz os anunciantes ativos com a mensagem pronta para aprovar, ou monte a lista manualmente com o funil auditado. Nada é enviado sozinho: revise a mensagem e envie pelo seu Instagram. A abordagem é sempre consultiva: elogio ao posicionamento, falha do funil e sugestão na medida do que a empresa já usa. {nichoAtual ? "A lista mostra só o seu nicho: " + nichoAtual + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a prospecção no seu mercado."}</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <p className="text-sm font-bold text-gray-100">Buscar clientes automaticamente</p>
+        <p className="text-xs text-gray-500">Digite o tipo de cliente e a região: o sistema busca os anunciantes ativos na Biblioteca e traz a lista com a auditoria do funil e a mensagem pronta para cada um. Só entram empresas reais encontradas na busca, com o anúncio ativo confirmado quando possível. Nada é enviado sozinho: revise a mensagem, edite se quiser, e mande pelo seu Instagram.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Tipo de cliente (nicho)</label><input className={field} placeholder={nichoAtual ? "Seu nicho: " + nichoAtual : "Ex.: harmonização facial"} value={buscaNicho} onChange={e => setBuscaNicho(e.target.value)} /></div>
+          <div><label className={lbl}>Região</label><input className={field} placeholder="Ex.: Indaiatuba" value={buscaRegiao} onChange={e => setBuscaRegiao(e.target.value)} /></div>
+        </div>
+        <div className="mt-3"><button onClick={buscarEmpresas} disabled={buscandoAuto} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscandoAuto ? "Buscando..." : "Buscar empresas"}</button></div>
+        {erroAuto ? <p className="mt-3 text-xs font-semibold text-red-400">{erroAuto}</p> : null}
+        {achados.length > 0 ? <div className="mt-4 grid gap-3">{achados.map((a, i) => (
+          <div key={a.nome + i} className="rounded-2xl border border-[#27272a] bg-[#09090b] p-4">
+            <p className="text-sm font-bold text-gray-100">{a.nome}<span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.ativoConfirmado ? "#39FF1422" : "#EAB30822", color: a.ativoConfirmado ? "#39FF14" : "#EAB308" }}>{a.ativoConfirmado ? "Anúncio ativo confirmado" : "Atividade não confirmada"}</span></p>
+            <p className="mt-1 text-xs text-gray-400">{[a.nicho, a.cidade].filter(Boolean).join(" · ")}{" · "}{a.copias} cópias no ar{a.primeira ? " · primeira cópia em " + new Date(a.primeira).toLocaleDateString("pt-BR") : ""}{a.ultima ? " · última cópia em " + new Date(a.ultima).toLocaleDateString("pt-BR") : ""}{" · "}{DESTINOS_PROSP.find(([v]) => v === a.destino)?.[1] || ""}</p>
+            <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Funil: </b>{notaFunil(a.link)}</p>
+            <textarea className={field + " mt-3"} rows={4} value={a.dm || ""} onChange={e => setAchados(achados.map((x, j) => j === i ? { ...x, dm: e.target.value } : x))} />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={() => adicionarAchado(a)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button>
+              <button onClick={() => setAchados(achados.filter((x, j) => j !== i))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Descartar</button>
+            </div>
+          </div>
+        ))}</div> : null}
+      </div>
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <p className="text-sm font-bold text-gray-100">Adicionar manualmente</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Nome ou empresa</label><input className={field} placeholder="Ex.: Dra. Claudia" value={nome} onChange={e => setNome(e.target.value)} /></div>
           <div><label className={lbl}>Tipo</label><select className={field} value={tipo} onChange={e => setTipo(e.target.value)}><option value="pessoa">Pessoa</option><option value="empresa">Empresa / equipe</option></select></div>
           <div><label className={lbl}>Nicho</label><input className={field} placeholder={nichoAtual ? "Seu nicho: " + nichoAtual : "Ex.: harmonização facial"} value={nicho} onChange={e => setNicho(e.target.value)} /></div>
@@ -1995,6 +2272,12 @@ function ProspeccaoAtiva({ perfil, email }) {
         <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button></div>
         <p className="mt-3 text-[11px] text-gray-500">Se a campanha for turbinada, a mensagem sugere migrar para o gerenciador. Se já for gerenciador, a mensagem não fala em migrar: fala só da página, dos filtros e do rastreamento. Se não der para saber de fora, a mensagem usa a versão neutra.</p>
       </div>
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <p className="text-sm font-bold text-gray-100">Roteiro por nicho</p>
+        <p className="text-xs text-gray-500">Cada nicho tem o seu roteiro de abordagem, com a dor do mercado e o detalhe da sugestão. O gerador já usa o roteiro do nicho de cada prospecto; escolha um nicho abaixo para ver como fica a mensagem.</p>
+        <div className="mt-3"><label className={lbl}>Ver roteiro de outro nicho</label><select className={field} value={roteiroPrev} onChange={e => setRoteiroPrev(e.target.value)}><option value="">Selecione um nicho</option>{ROTEIROS_PREVIEW.map(n => <option key={n} value={n}>{n}</option>)}</select></div>
+        {roteiroPrev ? <div className="mt-3"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerarDMProspeccao({ nome: "Exemplo", tipo: "pessoa", nicho: roteiroPrev, cidade: "Indaiatuba", insta: "", destino: "whatsapp", leitura: "indefinido", temEquipe: false, destaque: "" }, perfil.nicho)}</p><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={gerarDMProspeccao({ nome: "Exemplo", tipo: "pessoa", nicho: roteiroPrev, cidade: "Indaiatuba", insta: "", destino: "whatsapp", leitura: "indefinido", temEquipe: false, destaque: "" }, perfil.nicho)} label="Copiar roteiro" /></div><p className="mt-2 text-[11px] text-gray-500">Exemplo gerado com o roteiro de {roteiroPrev}. Na lista, cada prospecto usa o roteiro do próprio nicho.</p></div> : null}
+      </div>
       {visiveis.length === 0 ? <p className="mt-3 text-sm text-gray-400">{lista.length === 0 ? "Nenhum prospecto na lista ainda. Adicione o primeiro acima." : "Você tem " + lista.length + " prospectos, mas nenhum do seu nicho atual (" + (nichoAtual || "sem nicho") + "). Troque o nicho no Perfil para vê-los."}</p> : (
         <div className="mt-4 grid gap-3">
           {ocultos > 0 ? <p className="text-[11px] text-gray-500">{ocultos} prospecto(s) de outro nicho estão ocultos. Troque o nicho no Perfil para vê-los.</p> : null}
@@ -2005,11 +2288,12 @@ function ProspeccaoAtiva({ perfil, email }) {
                 <select className="rounded-lg bg-[#09090b] border border-[#27272a] px-2 py-1.5 text-xs text-gray-200" value={p.status} onChange={e => mudarStatus(p.id, e.target.value)}>{STATUS_PROSP.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
               </div>
               <p className="mt-1 text-xs text-gray-400">{[p.nicho, p.cidade].filter(Boolean).join(" · ")}{p.nicho || p.cidade ? " · " : ""}{DESTINOS_PROSP.find(([v]) => v === p.destino)?.[1] || ""} · {LEITURAS_PROSP.find(([v]) => v === p.leitura)?.[1] || ""}{p.temEquipe ? " · com equipe" : ""}</p>
+              {p.copias ? <p className="mt-1 text-xs text-gray-400">{p.copias} cópias no ar{p.ultima ? " · última cópia em " + new Date(p.ultima).toLocaleDateString("pt-BR") : ""}{" · "}{p.ativoConfirmado ? "anúncio ativo confirmado" : "atividade não confirmada, confira antes de abordar"}</p> : null}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => setDmAberta(dmAberta && dmAberta.id === p.id ? null : p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">{dmAberta && dmAberta.id === p.id ? "Fechar mensagem" : "Gerar mensagem"}</button>
+                <button onClick={() => abrirDM(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">{dmAberta && dmAberta.id === p.id ? "Fechar mensagem" : "Gerar mensagem"}</button>
                 <button onClick={() => remover(p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover</button>
               </div>
-              {dmAberta && dmAberta.id === p.id ? <div className="mt-3"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerarDMProspeccao(p)}</p><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={gerarDMProspeccao(p)} label="Copiar mensagem" onCopiar={() => { if (p.status === "novo") mudarStatus(p.id, "contatado"); }} /></div><p className="mt-2 text-[11px] text-gray-500">Ao copiar, o status vira "Contatado". Atualize para "Respondeu" ou "Fechou" conforme a conversa andar.</p></div> : null}
+              {dmAberta && dmAberta.id === p.id ? <div className="mt-3"><textarea className={field} rows={5} value={dmTexto} onChange={e => setDmTexto(e.target.value)} /><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={dmTexto} label="Copiar mensagem" onCopiar={() => { guardar(lista.map(x => x.id === p.id ? { ...x, dm: dmTexto, status: x.status === "novo" ? "contatado" : x.status } : x)); }} /></div><p className="mt-2 text-[11px] text-gray-500">Edite a mensagem antes de copiar, se quiser. Ao copiar, o status vira "Contatado". Atualize para "Respondeu" ou "Fechou" conforme a conversa andar.</p></div> : null}
             </div>
           ))}
         </div>

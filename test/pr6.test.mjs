@@ -48,7 +48,7 @@ function extrairFonte(nome) {
 
 const nomes = [
   "tipoDeNicho", "nichoNormalizado", "nichoDoUsuario", "nichoPertence", "termoBuscaNicho", "TERMO_BUSCA_NICHO",
-  "migrarLS", "lerLSJsonComMigracao", "chaveBibliotecaSalvos", "chaveMetaToken", "chaveProspectos",
+  "migrarLS", "lerLSJsonComMigracao", "chaveBibliotecaSalvos", "chaveProspectos",
   "chaveAval", "lerAvaliacoesLS", "salvarAvaliacoesLS", "chaveGoogleConn", "lerGoogleConn", "salvarGoogleConn",
   "gerarOpcoesRespostaAvaliacao", "diasRestantesTrial", "trialExpirado",
   "googleEventoParaAgenda", "agendaParaGoogleEvento", "csvEsc", "vendasParaCSV", "leadsParaCSV",
@@ -162,7 +162,6 @@ const agora = Date.parse("2026-12-05T12:00:00-03:00");
   ok(F.chaveGoogleConn(a) !== F.chaveGoogleConn(b), "isolamento: chave de conexão Google difere por login");
   ok(F.chaveBibliotecaSalvos(a) !== F.chaveBibliotecaSalvos(b), "isolamento: chave de salvos difere por login");
   ok(F.chaveProspectos(a) !== F.chaveProspectos(b), "isolamento: chave de prospectos difere por login");
-  ok(F.chaveMetaToken(a) !== F.chaveMetaToken(b), "isolamento: chave de token difere por login");
   F.salvarAvaliacoesLS(a, [{ id: 1, nome: "Cliente A", estrelas: 5, texto: "ótimo" }]);
   eq(F.lerAvaliacoesLS(b), [], "isolamento: login B não vê avaliação do login A");
   eq(F.lerAvaliacoesLS(a).length, 1, "isolamento: login A vê a própria avaliação");
@@ -231,12 +230,13 @@ const agora = Date.parse("2026-12-05T12:00:00-03:00");
 }
 
 // ============ 8. Chave centralizada da Biblioteca ============
+// Correção do PR 7: só existe a chave centralizada do servidor. O usuário
+// nunca vê campo de chave nem cola nada; sem ela, a busca não funciona.
 {
-  eq(resolverTokenBiblioteca("user-token", "env-token"), { token: "user-token", origem: "usuario" }, "biblioteca: chave do usuário tem prioridade");
-  eq(resolverTokenBiblioteca("", "env-token"), { token: "env-token", origem: "centralizada" }, "biblioteca: sem chave do usuário, vale a centralizada");
-  eq(resolverTokenBiblioteca(null, "env-token"), { token: "env-token", origem: "centralizada" }, "biblioteca: null também cai na centralizada");
-  eq(resolverTokenBiblioteca("", ""), { token: "", origem: "nenhuma" }, "biblioteca: sem nenhuma chave, origem nenhuma");
-  eq(resolverTokenBiblioteca("   ", null), { token: "", origem: "nenhuma" }, "biblioteca: só espaço não é chave");
+  eq(resolverTokenBiblioteca("env-token"), { token: "env-token", origem: "centralizada" }, "biblioteca: vale a chave centralizada do servidor");
+  eq(resolverTokenBiblioteca(""), { token: "", origem: "nenhuma" }, "biblioteca: sem chave centralizada, origem nenhuma");
+  eq(resolverTokenBiblioteca(null), { token: "", origem: "nenhuma" }, "biblioteca: null também é nenhuma");
+  eq(resolverTokenBiblioteca("   "), { token: "", origem: "nenhuma" }, "biblioteca: só espaço não é chave");
 }
 
 // ============ 9. OAuth do Google: origem do token ============
