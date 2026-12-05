@@ -1,8 +1,8 @@
 /** /api/whatsapp/status | connect | disconnect | events. Sempre autenticado: o dono vem do JWT. */
-import { cors, baseUrlPublica, param, type Req, type Res } from "../lib/server/http";
-import { usuarioDaSessao, urlWebhook } from "../lib/server/auth";
-import { getStore } from "../lib/server/store";
-import { nomeInstancia, garantirInstancia, gerarQr, estado, sair } from "../lib/server/wa";
+import { cors, baseUrlPublica, param, type Req, type Res } from "../http";
+import { usuarioDaSessao, urlWebhook } from "../auth";
+import { getStore } from "../store";
+import { nomeInstancia, garantirInstancia, gerarQr, estado, sair } from "../wa";
 
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;

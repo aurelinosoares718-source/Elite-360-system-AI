@@ -23,9 +23,9 @@
  * código do cliente. O dono da conta é sempre o da sessão: nunca aceite
  * e-mail enviado no corpo.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { getStore } from "../lib/server/store";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { getStore } from "../store";
+import { cors, type Req, type Res } from "../http";
 
 const AUTH_URL = "https://www.canva.com/api/oauth/authorize";
 const TOKEN_URL = "https://api.canva.com/rest/v1/oauth/token";

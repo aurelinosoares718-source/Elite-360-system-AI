@@ -90,13 +90,13 @@ const F = await import(tmpFront);
 function compilar(entrada, saida) {
   execSync("npx esbuild " + entrada + " --bundle --platform=node --format=esm --outfile=" + saida + " --log-level=error", { cwd: raiz, stdio: "pipe" });
 }
-compilar("api/health.ts", "/tmp/pr9-health.mjs");
-compilar("api/transcribe.ts", "/tmp/pr9-transcribe.mjs");
-compilar("api/fal.ts", "/tmp/pr9-fal.mjs");
-compilar("api/stock.ts", "/tmp/pr9-stock.mjs");
-compilar("api/llm.ts", "/tmp/pr9-llm.mjs");
-compilar("api/canva-oauth.ts", "/tmp/pr9-canva.mjs");
-compilar("api/outliers.ts", "/tmp/pr9-outliers.mjs");
+compilar("lib/server/handlers/health.ts", "/tmp/pr9-health.mjs");
+compilar("lib/server/handlers/transcribe.ts", "/tmp/pr9-transcribe.mjs");
+compilar("lib/server/handlers/fal.ts", "/tmp/pr9-fal.mjs");
+compilar("lib/server/handlers/stock.ts", "/tmp/pr9-stock.mjs");
+compilar("lib/server/handlers/llm.ts", "/tmp/pr9-llm.mjs");
+compilar("lib/server/handlers/canva-oauth.ts", "/tmp/pr9-canva.mjs");
+compilar("lib/server/handlers/outliers.ts", "/tmp/pr9-outliers.mjs");
 compilar("lib/server/llm.ts", "/tmp/pr9-lib-llm.mjs");
 const saude = await import("/tmp/pr9-health.mjs");
 const transcribe = await import("/tmp/pr9-transcribe.mjs");
@@ -335,7 +335,7 @@ const CIFRAO = "R" + "$";
 // ============ 14. Regras absolutas no que é novo ============
 {
   ok(!html.includes("Viver de IA"), "regras: zero Viver de IA no index.html inteiro");
-  for (const arq of ["api/transcribe.ts", "api/fal.ts", "api/stock.ts", "api/llm.ts", "api/canva-oauth.ts", "api/canva-tokens.sql", "lib/server/llm.ts"]) {
+  for (const arq of ["lib/server/handlers/transcribe.ts", "lib/server/handlers/fal.ts", "lib/server/handlers/stock.ts", "lib/server/handlers/llm.ts", "lib/server/handlers/canva-oauth.ts", "api/canva-tokens.sql", "lib/server/llm.ts"]) {
     const txt = readFileSync(path.join(raiz, arq), "utf8");
     ok(!txt.includes("Viver de IA"), "regras: zero Viver de IA em " + arq);
     ok(!txt.includes(CIFRAO), "regras: zero preço em " + arq);

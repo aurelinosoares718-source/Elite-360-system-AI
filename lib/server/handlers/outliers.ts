@@ -13,8 +13,8 @@
  * resposta. Sem a chave, a busca ao vivo não funciona e o front mostra a
  * mensagem honesta. Sem raspagem: só a API oficial do YouTube.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { cors, type Req, type Res } from "../http";
 
 const YT_SEARCH = "https://www.googleapis.com/youtube/v3/search";
 const YT_VIDEOS = "https://www.googleapis.com/youtube/v3/videos";

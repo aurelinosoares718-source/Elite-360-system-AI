@@ -8,8 +8,8 @@
  * sem paywall, sem credencial na URL, sem endereço local ou privado). Nunca
  * guarda e-mail, telefone ou dado sensível: só o link e o título.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { cors, type Req, type Res } from "../http";
 
 /** Só URL pública: sem credencial, sem localhost, sem rede privada. Pura, testável. */
 export function hostPermitido(url: string): boolean {

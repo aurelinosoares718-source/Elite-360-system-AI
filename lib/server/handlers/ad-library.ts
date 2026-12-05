@@ -12,8 +12,8 @@
  * A busca direta em facebook.com/ads/library é bloqueada pelo servidor da Meta (HTTP 403),
  * por isso o caminho é a API oficial, com o token e a permissão ads_read.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { cors, type Req, type Res } from "../http";
 
 const CAMPOS = "id,page_id,page_name,ad_creative_bodies,ad_creative_link_titles,ad_creative_link_captions,ad_creative_link_descriptions,ad_snapshot_url,ad_delivery_start_time,ad_delivery_stop_time,ad_reached_countries,publisher_platforms";
 

@@ -12,8 +12,8 @@
  * não funciona e o front mostra a mensagem honesta. Limite: áudio de até
  * 4 MB em base64 (o limite do corpo da função no servidor).
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { cors, type Req, type Res } from "../http";
 
 const DEEPGRAM_URL = "https://api.deepgram.com/v1/listen?model=nova-3&language=pt&smart_format=true&paragraphs=true";
 const LIMITE_BASE64 = 4000000;

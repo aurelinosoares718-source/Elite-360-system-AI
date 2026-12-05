@@ -7,8 +7,8 @@
  * Eventos desconhecidos respondem 200 sem gravar (a Cakto reenvia webhooks que devolvem erro).
  * Quem cancela a assinatura mensal continua com acesso até o fim do período pago (expira_em).
  */
-import { cors, header, param, type Req, type Res } from "../lib/server/http";
-import { getStore } from "../lib/server/store";
+import { cors, header, param, type Req, type Res } from "../http";
+import { getStore } from "../store";
 import { timingSafeEqual } from "node:crypto";
 
 const igual = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };

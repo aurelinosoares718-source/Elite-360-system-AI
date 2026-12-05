@@ -7,9 +7,9 @@
  * ou quando o teste de 30 dias venceu.
  * Isolamento por login: a consulta usa só o e-mail da sessão; nunca lista assinaturas de outros.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { getStore } from "../lib/server/store";
-import type { Req, Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { getStore } from "../store";
+import type { Req, Res } from "../http";
 
 // Decisão pura de bloqueio (testável sem servidor): recebe o registro e o agora.
 // - sem registro: liberado. - vitalício: liberado sempre. - mensal ativo: liberado.

@@ -7,7 +7,7 @@
  * nuvem) para mostrar a mensagem certa quando algo falha: servidor sem
  * configuração, conta sem confirmar, ou chave que falta.
  */
-import { cors, type Req, type Res } from "../lib/server/http";
+import { cors, type Req, type Res } from "../http";
 
 /** Pura, testável: só booleans a partir das variáveis de ambiente. */
 export function diagnosticoServidor(env: Record<string, string | undefined>): {

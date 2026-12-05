@@ -10,9 +10,9 @@
  * valendo e tem prioridade. Cada chamada usa só a agenda da sessão: uma
  * empresa nunca lê ou escreve na agenda de outra.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { resolverTokenGoogle } from "../lib/server/google";
-import type { Req, Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { resolverTokenGoogle } from "../google";
+import type { Req, Res } from "../http";
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });

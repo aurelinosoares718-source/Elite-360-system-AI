@@ -21,9 +21,9 @@
  *   é opção avançada.
  * Sem raspagem do Google Maps: viola os termos do Google.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { resolverTokenGoogle } from "../lib/server/google";
-import type { Req, Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { resolverTokenGoogle } from "../google";
+import type { Req, Res } from "../http";
 
 const norm = (a: any) => ({
   id: a.reviewId || a.name || "",

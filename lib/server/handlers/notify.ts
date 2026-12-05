@@ -8,10 +8,10 @@
  *    ou cabeçalho x-cron-secret. Verifica todas as contas conectadas.
  * Alertas de Lead Quente são disparados pelos webhooks, usando a mesma função notificarGestor.
  */
-import { cors, header, param, type Req, type Res } from "../lib/server/http";
-import { usuarioDaSessao } from "../lib/server/auth";
-import { getStore } from "../lib/server/store";
-import { notificarGestor, verificarAtrasos } from "../lib/server/notify";
+import { cors, header, param, type Req, type Res } from "../http";
+import { usuarioDaSessao } from "../auth";
+import { getStore } from "../store";
+import { notificarGestor, verificarAtrasos } from "../notify";
 import { timingSafeEqual } from "node:crypto";
 
 const igual = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };

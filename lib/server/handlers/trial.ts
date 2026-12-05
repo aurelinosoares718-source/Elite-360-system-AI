@@ -7,9 +7,9 @@
  * login trava e mostra o link de renovação (ver api/subscription.ts).
  * Isolamento por login: o teste é criado só para o e-mail da sessão.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { getStore } from "../lib/server/store";
-import type { Req, Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { getStore } from "../store";
+import type { Req, Res } from "../http";
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });

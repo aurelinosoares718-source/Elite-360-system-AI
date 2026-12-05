@@ -20,9 +20,9 @@
  * redirecionamento autorizado. O segredo nunca vai para o código do cliente.
  * O dono da conta é sempre o da sessão: nunca aceite e-mail enviado no corpo.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { getStore } from "../lib/server/store";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { getStore } from "../store";
+import { cors, type Req, type Res } from "../http";
 
 const AUTH_URL = "https://www.facebook.com/v21.0/dialog/oauth";
 const TOKEN_URL = "https://graph.facebook.com/v21.0/oauth/access_token";

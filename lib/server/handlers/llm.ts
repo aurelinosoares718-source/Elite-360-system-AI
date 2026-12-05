@@ -9,9 +9,9 @@
  * o pedido é o que o usuário escreveu, e a resposta é sempre para revisar
  * antes de usar. Nada é enviado, publicado, agendado ou assinado aqui.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { chamarLLM } from "../lib/server/llm";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { chamarLLM } from "../llm";
+import { cors, type Req, type Res } from "../http";
 
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;

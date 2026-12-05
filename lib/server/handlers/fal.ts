@@ -15,8 +15,8 @@
  * e o front mostra a mensagem honesta. Sem wrapper não oficial: só a API
  * oficial do fal.ai. Nada de CapCut, Midjourney ou remove.bg aqui.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { cors, type Req, type Res } from "../http";
 
 const FAL_SUBMIT = "https://queue.fal.run/fal-ai/flux/schnell";
 

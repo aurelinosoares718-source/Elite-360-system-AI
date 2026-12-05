@@ -61,8 +61,8 @@ const F = await import(tmpFront);
 function compilar(entrada, saida) {
   execSync("npx esbuild " + entrada + " --bundle --platform=node --format=esm --outfile=" + saida + " --log-level=error", { cwd: raiz, stdio: "pipe" });
 }
-compilar("api/subscription.ts", "/tmp/pr6-subscription.mjs");
-compilar("api/ad-library.ts", "/tmp/pr6-ad-library.mjs");
+compilar("lib/server/handlers/subscription.ts", "/tmp/pr6-subscription.mjs");
+compilar("lib/server/handlers/ad-library.ts", "/tmp/pr6-ad-library.mjs");
 compilar("lib/server/google.ts", "/tmp/pr6-google.mjs");
 const { avaliarAssinatura } = await import("/tmp/pr6-subscription.mjs");
 const { resolverTokenBiblioteca } = await import("/tmp/pr6-ad-library.mjs");

@@ -12,8 +12,8 @@
  * única vez pelo dono do sistema (grátis). Sem as chaves, a busca usa só a
  * Openverse e avisa. Nenhuma chave aparece na resposta.
  */
-import { usuarioDaSessao } from "../lib/server/auth";
-import { cors, type Req, type Res } from "../lib/server/http";
+import { usuarioDaSessao } from "../auth";
+import { cors, type Req, type Res } from "../http";
 
 const POR_PAGINA = 8;
 

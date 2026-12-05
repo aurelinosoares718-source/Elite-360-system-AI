@@ -3,12 +3,12 @@
  * O token é HMAC(WEBHOOK_SECRET, dono): só quem recebeu a URL exclusiva consegue gravar eventos nesse dono.
  * O evento é sempre gravado para o dono da URL e nunca para um dono informado no corpo.
  */
-import { cors, param, type Req, type Res } from "../lib/server/http";
-import { tokenValido, donoValido } from "../lib/server/auth";
-import { getStore } from "../lib/server/store";
-import { parsearWhatsApp } from "../lib/server/wa";
-import { notificarGestor } from "../lib/server/notify";
-import { analisarLead } from "../lib/governance-engine";
+import { cors, param, type Req, type Res } from "../http";
+import { tokenValido, donoValido } from "../auth";
+import { getStore } from "../store";
+import { parsearWhatsApp } from "../wa";
+import { notificarGestor } from "../notify";
+import { analisarLead } from "../../governance-engine";
 
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
