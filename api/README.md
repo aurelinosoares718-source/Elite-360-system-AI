@@ -66,7 +66,16 @@ As rotas de `api/` importam de `../lib/...`. Não existe mais import de
 | `IG_VERIFY_TOKEN` | Token de verificação do webhook do Instagram |
 | `WA_API_URL` | URL base da Evolution API (WhatsApp) |
 | `WA_API_KEY` | Chave da Evolution API |
-| `OPENAI_API_KEY` | Opcional: refina a classificação de leads (sem ela, valem as regras locais) |
+| `META_ADS_APP_ID` | ID do aplicativo da Meta (conexão da conta de anúncios, só leitura) |
+| `META_ADS_APP_SECRET` | Segredo do aplicativo da Meta (só no servidor, nunca no front) |
+| `YOUTUBE_API_KEY` | Chave centralizada do YouTube Data API (grátis, 10.000 unidades/dia; módulo "Vídeos que viralizaram") |
+| `DEEPGRAM_API_KEY` | Chave centralizada do Deepgram (transcrição de reuniões; crédito grátis de US$ 200, sem cartão e sem expiração) |
+| `FAL_KEY` | Chave centralizada do fal.ai (geração de imagem por IA; FLUX schnell ~US$ 0,003 por imagem) |
+| `UNSPLASH_ACCESS_KEY` | Chave centralizada do Unsplash (fotos gratuitas no gerador de arte) |
+| `PIXABAY_API_KEY` | Chave centralizada do Pixabay (fotos e vídeos gratuitos no gerador de arte) |
+| `CANVA_CLIENT_ID` | ID do aplicativo do Canva (conexão por usuário, design editável) |
+| `CANVA_CLIENT_SECRET` | Segredo do aplicativo do Canva (só no servidor, nunca no front) |
+| `OPENAI_API_KEY` | Opcional: o cérebro do sistema — refina a classificação de leads e executa os módulos de modelo guiado (brief, proposta, coach, legendas); sem ela, valem os modelos guiados |
 | `OPENAI_MODEL` | Opcional: modelo da OpenAI |
 | `CRON_SECRET` | Segredo do agendador (`scan_all`) |
 | `NOTIFY_API_URL` | URL de envio de texto ao gestor (aceita o marcador `{instance}`) |
@@ -91,6 +100,11 @@ Execute também `api/google-tokens.sql` para criar a tabela
 `elite_google_tokens` (token de renovação do Google por login, usado pela
 conexão OAuth das avaliações e da agenda). Sem ela, a conexão do Google não
 grava: o botão "Conectar Google" falha ao salvar e o sistema avisa.
+
+Execute também `api/canva-tokens.sql` para criar a tabela
+`elite_canva_tokens` (token de acesso e de renovação do Canva por login,
+usado pela conexão do Canva no gerador de arte). Sem ela, a conexão do
+Canva não grava: o botão "Conectar Canva" falha ao salvar e o sistema avisa.
 
 ## Conexão do Google por OAuth (avaliações + agenda)
 
@@ -193,9 +207,84 @@ já funcionam.
 A arte do Planejador de Conteúdo é gerada localmente em canvas, sem chave:
 fundo e cores do modelo do nicho e rodapé com o nome da empresa do usuário.
 A arte por IA de verdade (foto ou ilustração gerada a partir do pedido do
-usuário) exige uma chave de API de geração de imagem (ex.: OpenAI Images),
-ainda não configurada. Sem a chave, vale a arte em canvas. A chave, quando
+usuário) usa o fal.ai (FLUX schnell), com a chave centralizada `FAL_KEY`:
+o usuário descreve a imagem, o servidor gera e devolve a URL, e o usuário
+pode usar a imagem como fundo da arte em canvas ou baixar direto. O rodapé
+com o nome da empresa do usuário entra quando ele baixa a arte; a marca do
+sistema nunca aparece na arte. Sem a chave, vale a arte em canvas e o
+sistema avisa o que falta configurar, sem prometer que gera. A chave, quando
 houver, vai nas variáveis de ambiente do projeto Vercel, nunca no front.
+
+## Transcrição de reuniões (Deepgram)
+
+A seção "Transcrição de reuniões" recebe um arquivo de áudio (até 4 MB) e
+devolve o texto em português (Deepgram Nova-3) com as tarefas sugeridas
+(só sugestão, revise antes de usar). A chave é centralizada
+(`DEEPGRAM_API_KEY`, crédito grátis de US$ 200, sem cartão e sem expiração):
+o usuário não cola nada. Sem a chave, o sistema avisa que a transcrição
+ainda não foi configurada no servidor. A transcrição fica salva por login,
+só no navegador, e nada é publicado ou enviado sozinho.
+
+## Fotos e vídeos gratuitos (Unsplash, Pixabay, Openverse)
+
+O gerador de arte busca fotos de fundo gratuitas em três fontes, com
+chaves centralizadas no servidor (`UNSPLASH_ACCESS_KEY` e
+`PIXABAY_API_KEY`; Openverse não precisa de chave): o usuário digita o
+que quer buscar, escolhe a foto e ela vira o fundo da arte em canvas
+(ou o editor avisa quando o servidor da foto bloqueia o uso). Cada foto
+mostra a fonte e o autor, com o link da fonte. Sem nenhuma chave
+configurada, o sistema usa só as fontes que não precisam de chave e avisa
+quais fontes estão desligadas. Nenhuma foto é inventada: sem resultado, a
+busca volta vazia.
+
+## Canva por OAuth (por usuário)
+
+O usuário conecta a própria conta do Canva ("Conectar Canva") e cria o
+design a partir do gerador de arte ("Criar design no Canva"): o sistema
+abre o design editável no Canva, com o tamanho certo (feed 1080x1080 ou
+stories 1080x1920), e o usuário finaliza a arte lá. O texto pronto do
+planejador fica no sistema para copiar. A conexão é por OAuth com PKCE,
+escopos de design e asset, e o servidor guarda só o token por e-mail de
+login (tabela `elite_canva_tokens`), renovando o acesso quando expira.
+Configuração única do dono do sistema (uma vez, grátis):
+1. Crie um aplicativo no Canva Developer Portal (grátis).
+2. Configure o redirecionamento para a URL do sistema
+   (ex.: https://elite-ai-comercial.vercel.app/) e os escopos
+   `design:content:read`, `design:content:write`, `asset:read` e
+   `asset:write`.
+3. Configure no Vercel: `CANVA_CLIENT_ID` e `CANVA_CLIENT_SECRET`
+   (o segredo nunca vai para o front).
+4. Execute `api/canva-tokens.sql` no Supabase.
+Sem as chaves do aplicativo, o sistema avisa que a conexão do Canva
+ainda não foi configurada no servidor. O custo é zero para o dono e
+para o usuário.
+
+## O cérebro (OpenAI) e os modelos guiados
+
+Os módulos de modelo guiado (Briefing, Proposta, Coach de objeção,
+Legendas) funcionam sem chave, com o selo "Modelo guiado · revise antes
+de usar". Com a chave centralizada `OPENAI_API_KEY` configurada no
+servidor, o botão "Escrever com IA" (ou "Reescrever com IA" / "Gerar
+com IA") chama o LLM e gera de verdade, com o selo "Gerado com IA ·
+revise antes de usar": o pedido vai só com os fatos informados pelo
+usuário, nunca com dado inventado, e o resultado nunca é publicado ou
+enviado sozinho. Sem a chave, o botão devolve o modelo guiado e avisa.
+O endpoint `/api/llm` só aceita pedidos de até 2.000 caracteres de
+instrução e 6.000 de texto, com limite de 30 segundos por chamada, e
+nunca devolve o valor da chave. A chave vai nas variáveis de ambiente
+do projeto Vercel, nunca no front.
+
+## O que nunca entra no sistema
+
+- Nenhum wrapper não oficial de CapCut ou de Midjourney: nenhum dos
+  dois tem API pública, e o uso por automação não oficial viola os
+  termos deles. Edição de vídeo no servidor segue fora; no Mac do
+  usuário, o Edits (Apple) e o DaVinci Resolve têm API local.
+- Nada de remove.bg: o serviço encerra em 01/12/2026.
+- Nenhuma raspagem do Google (nem de avaliações, nem de busca): só as
+  APIs oficiais (Business Profile API, Places API e YouTube Data API),
+  com chave centralizada ou OAuth, e com o aviso honesto quando a chave
+  não está configurada.
 
 ## Deploy
 
@@ -247,9 +336,11 @@ uma foto de fundo (fica só no navegador), adiciona textos, arrasta cada
 texto na prévia, muda fonte, tamanho, cor e negrito, e baixa o PNG em
 feed (1080x1080) ou stories (1080x1920). A marca da arte continua sendo
 o nome da empresa do cadastro, e os modelos seguem travados pelo nicho
-escolhido no perfil. A arte por IA de verdade (foto gerada a partir do
-pedido) continua exigindo a chave de API de geração de imagem, ainda
-não configurada (veja a seção acima).
+escolhido no perfil. A arte por IA de verdade usa o fal.ai (veja a seção
+acima), as fotos de fundo gratuitas usam Unsplash, Pixabay e Openverse,
+e o Canva abre o design editável; quando a chave de cada serviço não
+está configurada, o sistema avisa o que falta configurar, sem prometer
+que já funciona.
 
 ## Novidades por e-mail
 
@@ -294,7 +385,7 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
 
 - `GET /api/health` — sem autenticação: responde SÓ com booleans (o que está
   configurado no servidor: `supabase`, `metaToken`, `youtube`, `metaAds`,
-  `googleOAuth`). Nenhum valor de chave, token ou segredo aparece na
+  `googleOAuth`, `llm`, `transcricao`, `fal`, `stock`, `canva`). Nenhum valor de chave, token ou segredo aparece na
   resposta, nem parcial. O front consulta antes da busca ao vivo (e das
   outras funções da nuvem) para mostrar a mensagem certa quando algo falha:
   servidor sem configuração, conta sem confirmar, ou chave que falta.
@@ -304,6 +395,31 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
 - `api/outliers.ts` — vídeos que viralizaram no YouTube: busca os vídeos
   recentes do assunto (só em inglês, nos EUA), com views e a mediana do
   canal. Chave centralizada `YOUTUBE_API_KEY` (grátis, Google Cloud).
+- `api/transcribe.ts` — transcrição de reuniões (Deepgram Nova-3, pt-BR):
+  recebe áudio em base64 (até 4 MB) e devolve o texto. Chave centralizada
+  `DEEPGRAM_API_KEY` (crédito grátis de US$ 200, sem cartão e sem expiração).
+- `api/fal.ts` — geração de imagem por IA (fal.ai, FLUX schnell): recebe o
+  pedido do usuário e devolve a URL da imagem gerada. Chave centralizada
+  `FAL_KEY`. A arte gerada leva o nome da empresa do cliente no rodapé,
+  nunca a marca do sistema.
+- `api/stock.ts` — busca de fotos e vídeos gratuitos (Unsplash, Pixabay,
+  Openverse): chaves centralizadas `UNSPLASH_ACCESS_KEY` e
+  `PIXABAY_API_KEY`; Openverse não precisa de chave. Devolve foto, autor,
+  fonte e link da fonte.
+- `api/llm.ts` — camada de execução do cérebro (OpenAI): com a chave
+  centralizada `OPENAI_API_KEY`, os módulos de modelo guiado (brief,
+  proposta, coach, legendas) geram de verdade; sem a chave, o front usa
+  os modelos guiados com o selo "Modelo guiado".
+- `api/canva-oauth.ts` — conexão do Canva por OAuth por usuário (gera a
+  URL de autorização com PKCE, troca o código pelo token, informa se a
+  conta segue conectada, desconecta) e criação de design editável a
+  partir do gerador de arte. Chaves do aplicativo do dono do sistema:
+  `CANVA_CLIENT_ID` e `CANVA_CLIENT_SECRET`. Tokens por login.
+- `api/canva-tokens.sql` — tabela `elite_canva_tokens` (token de acesso e
+  de renovação do Canva por login). Rodar uma vez no Supabase.
+- `lib/server/llm.ts` — camada de execução do cérebro (OpenAI):
+  disponibilidade, validação do pedido, montagem do corpo e extração do
+  texto da resposta, com modelo padrão e limite de tempo.
 - `api/finder.ts` — verifica se o link do post original da Busca por dor
   existe e está no ar (só URL pública). A busca em si roda no navegador.
 - `api/ads-account.ts` — conexão da conta de anúncios por OAuth (Meta Ads,
