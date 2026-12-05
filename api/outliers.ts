@@ -1,0 +1,104 @@
+/**
+ * POST /api/outliers — vídeos que viralizaram no YouTube (skill Outliers).
+ * Corpo: { action: "search", terms, limit }.
+ * A busca cobre só vídeos em inglês no YouTube dos Estados Unidos (limite
+ * fixo da skill original): serve para achar o que viralizou lá fora antes de
+ * chegar aqui, com os títulos em português no sistema. A nota de cada vídeo é
+ * views divididas pela mediana do canal (últimos 30 vídeos): só vale como
+ * outlier com nota 2x ou mais e pelo menos 10 mil views (regra no front).
+ * Chave: o servidor usa SÓ UMA chave centralizada (variável de ambiente
+ * YOUTUBE_API_KEY no Vercel), criada uma única vez pelo dono do sistema no
+ * Google Cloud (grátis, cota de 10 mil unidades por dia, cerca de 30 buscas
+ * por dia). A chave nunca vai para o código do cliente e nunca aparece na
+ * resposta. Sem a chave, a busca ao vivo não funciona e o front mostra a
+ * mensagem honesta. Sem raspagem: só a API oficial do YouTube.
+ */
+import { usuarioDaSessao } from "../lib/server/auth";
+import { cors, type Req, type Res } from "../lib/server/http";
+
+const YT_SEARCH = "https://www.googleapis.com/youtube/v3/search";
+const YT_VIDEOS = "https://www.googleapis.com/youtube/v3/videos";
+const YT_CHANNELS = "https://www.googleapis.com/youtube/v3/channels";
+
+/** Só a chave centralizada do servidor: o usuário nunca cola chave. Pura, testável. */
+export function resolverChaveYouTube(chaveServidor: string | undefined | null): { chave: string; origem: "centralizada" | "nenhuma" } {
+  const central = String(chaveServidor || "").trim();
+  if (central) return { chave: central, origem: "centralizada" };
+  return { chave: "", origem: "nenhuma" };
+}
+
+/** Normaliza um item da API do YouTube para o formato do sistema. Pura, testável. */
+export function normalizarVideoOutliers(item: any, mediana: number): {
+  titulo: string; canal: string; views: number; mediana: number; dias: number; url: string;
+} {
+  const sn = item?.snippet || {};
+  const st = item?.statistics || {};
+  const publicado = String(sn.publishedAt || "");
+  const dias = publicado ? Math.max(0, Math.round((Date.now() - Date.parse(publicado)) / 86400000)) : 0;
+  return {
+    titulo: String(sn.title || "").trim(),
+    canal: String(sn.channelTitle || "").trim(),
+    views: Math.max(0, parseInt(st.viewCount || "0", 10) || 0),
+    mediana: Math.max(1, mediana | 0),
+    dias,
+    url: "https://www.youtube.com/watch?v=" + String(item?.id || "").trim(),
+  };
+}
+
+export default async function handler(req: Req, res: Res) {
+  if (cors(req, res)) return;
+  if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
+  try {
+    const u = await usuarioDaSessao(req);
+    if (!u) return res.status(401).json({ error: "sessão inválida" });
+    const action = String(req.body?.action || "");
+    if (action !== "search") return res.status(400).json({ error: "ação inválida" });
+    const terms = String(req.body?.terms || "").trim();
+    const limit = Math.max(1, Math.min(10, parseInt(req.body?.limit, 10) || 10));
+    if (terms.length < 2) return res.status(400).json({ error: "informe o assunto para buscar" });
+    const r0 = resolverChaveYouTube(process.env.YOUTUBE_API_KEY);
+    if (!r0.chave) return res.status(400).json({ error: "a busca de vídeos ainda não foi configurada: o dono do sistema precisa criar a chave gratuita do YouTube e configurar YOUTUBE_API_KEY no Vercel." });
+    const key = r0.chave;
+    // Passo 1: busca os vídeos recentes do assunto, em inglês, nos EUA.
+    const data30 = new Date(Date.now() - 30 * 86400000).toISOString();
+    const r1 = await fetch(YT_SEARCH + "?key=" + encodeURIComponent(key)
+      + "&part=snippet&type=video&order=viewCount&maxResults=" + limit
+      + "&publishedAfter=" + encodeURIComponent(data30)
+      + "&regionCode=US&relevanceLanguage=en&q=" + encodeURIComponent(terms));
+    const j1: any = await r1.json().catch(() => ({}));
+    if (!r1.ok) return res.status(400).json({ error: (j1.error && j1.error.message) || "o YouTube recusou a busca — confira a chave e a cota diária" });
+    const itens = (j1.items || []).filter((v: any) => v?.id?.videoId);
+    if (!itens.length) return res.status(200).json({ ok: true, total: 0, videos: [] });
+    const ids = itens.map((v: any) => v.id.videoId).join(",");
+    // Passo 2: views de cada vídeo.
+    const r2 = await fetch(YT_VIDEOS + "?key=" + encodeURIComponent(key) + "&part=snippet,statistics&id=" + encodeURIComponent(ids));
+    const j2: any = await r2.json().catch(() => ({}));
+    const videosBrutos = (j2.items || []).filter((v: any) => v?.id);
+    if (!videosBrutos.length) return res.status(200).json({ ok: true, total: 0, videos: [] });
+    // Passo 3: mediana dos últimos 30 vídeos de cada canal (1 chamada por canal).
+    const canais = [...new Set(videosBrutos.map((v: any) => String(v.snippet?.channelId || "")))].filter(Boolean);
+    const medianas: Record<string, number> = {};
+    for (const canal of canais) {
+      try {
+        const rc = await fetch(YT_CHANNELS + "?key=" + encodeURIComponent(key) + "&part=contentDetails&id=" + encodeURIComponent(canal));
+        const jc: any = await rc.json().catch(() => ({}));
+        const uploads = jc?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads || "";
+        if (!uploads) continue;
+        const rp = await fetch("https://www.googleapis.com/youtube/v3/playlistItems?key=" + encodeURIComponent(key) + "&part=contentDetails&playlistId=" + encodeURIComponent(uploads) + "&maxResults=30");
+        const jp: any = await rp.json().catch(() => ({}));
+        const vids = (jp.items || []).map((p: any) => p?.contentDetails?.videoId).filter(Boolean);
+        if (!vids.length) continue;
+        const rv = await fetch(YT_VIDEOS + "?key=" + encodeURIComponent(key) + "&part=statistics&id=" + encodeURIComponent(vids.join(",")));
+        const jv: any = await rv.json().catch(() => ({}));
+        const views = (jv.items || []).map((v: any) => parseInt(v?.statistics?.viewCount || "0", 10) || 0).sort((a: number, b: number) => a - b);
+        if (views.length) medianas[canal] = views[Math.floor(views.length / 2)];
+      } catch { /* sem mediana, o vídeo fica fora: nunca inventar número */ }
+    }
+    const videos = videosBrutos
+      .map((v: any) => normalizarVideoOutliers(v, medianas[String(v.snippet?.channelId || "")] || 0))
+      .filter((v) => v.mediana > 1 && v.titulo);
+    return res.status(200).json({ ok: true, total: videos.length, videos });
+  } catch {
+    return res.status(500).json({ error: "falha ao buscar os vídeos" });
+  }
+}

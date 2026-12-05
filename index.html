@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.05.0700">
+<meta name="app-version" content="2026.12.05.0800">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -993,7 +993,7 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
   return (
     <section>
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">CRM de Leads</h2>
-      <p className="text-xs text-gray-500 mb-3">A temperatura do lead é calculada pela data do contato que você registra aqui.</p>
+      <p className="text-xs text-gray-500 mb-3">A temperatura do lead é calculada pela data do contato que você registra aqui. Cada lead tem um lugar no funil: novo, em contato, com proposta, aguardando decisão, fechado ou perdido. O que sai do funil vira follow-up nos lembretes, e o histórico do contato fica no cartão do lead.</p>
       <div className="mb-4 grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-[#D4AF37]/60 bg-[#D4AF37]/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Lead Quente · 1 a 3 dias</p><p className="mt-1 text-xs text-gray-300">O que fazer: envie o follow-up hoje, enquanto o interesse está vivo.</p></div>
         <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-red-300">❄️ {frios}</p><p className="mt-1 text-sm font-bold text-red-300">Lead Frio · 4 dias ou mais</p><p className="mt-1 text-xs text-gray-300">O que fazer: reative com o roteiro de resgate e uma pergunta simples.</p></div>
@@ -1038,10 +1038,11 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
             <div className="mt-3 flex flex-wrap gap-2">
               {!l.convertido && <button onClick={() => { setConv(l); setVal(""); }} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">✅ Converter Venda</button>}
               {!l.convertido && !l.pensarEm && <button onClick={() => setLeads(leads.map(x => x.id === l.id ? { ...x, pensarEm: hojeISO(), ultimaInteracao: new Date().toISOString() } : x))} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">Pediu para pensar</button>}
-              {!l.convertido && l.pensarEm && <button onClick={() => setLeads(leads.map(x => x.id === l.id ? { ...x, pensarEm: hojeISO(), ultimaInteracao: new Date().toISOString() } : x))} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">Follow-up feito</button>}
+              {!l.convertido && l.pensarEm && <button onClick={() => setLeads(leads.map(x => x.id === l.id ? { ...x, pensarEm: hojeISO(), followups: (x.followups || 0) + 1, ultimaInteracao: new Date().toISOString() } : x))} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">Follow-up feito ({(l.followups || 0) + 1} de 3)</button>}
               <button onClick={() => setLeads(leads.filter(x => x.id !== l.id))} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-400 hover:text-red-400">Excluir</button>
             </div>
             {!l.convertido && <MsgRapidaLead l={l} />}
+            <HistoricoLead l={l} onAnotar={(id, t) => setLeads(leads.map(x => x.id === id ? { ...x, historico: [...(Array.isArray(x.historico) ? x.historico : []), { data: hojeISO(), texto: t }], ultimaInteracao: new Date().toISOString() } : x))} />
             {!l.convertido && <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-[11px] text-gray-500">Motivo de objeção/perda</span><select className={field + " !w-auto !py-1.5 text-xs"} value={l.motivo || ""} onChange={e => setLeads(leads.map(x => x.id === l.id ? { ...x, motivo: e.target.value } : x))} aria-label="Motivo de objeção ou perda"><option value="">Não informado</option>{MOTIVOS_PERDA.map(m => <option key={m[0]} value={m[0]}>{m[0]}</option>)}</select></div>}
           </div>
         ); })}
@@ -1500,6 +1501,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 28, t: "Vendas com método: briefing, proposta, contrato, retomada e coach de objeção", x: "Chegaram os módulos de vendas: Briefing pré-reunião monta o resumo de uma página da empresa antes da ligação, com o que ela vende, o que foi observado no site e as perguntas certas, sempre com a fonte. Proposta comercial transforma a conversa numa proposta com 2 ou 3 opções de preço, nas suas palavras, com uma recomendada e validade de 14 dias. Contrato de prestação de serviço monta o contrato com as seções padrão e confere o valor com o que foi combinado, sem corrigir em silêncio, e o contrato é um modelo que um advogado deve ler uma vez. Retomar negociação traz a negociação que esfriou, uma tentativa na hora certa, nunca para quem disse não, cancelou ou pediu para não contatar. Coach de objeção: cole o que o cliente disse e receba a resposta na hora, e a revisão da ligação mostra quanto você falou e o próximo passo. O CRM ganhou o histórico do contato em cada lead, os lembretes seguem as regras de follow-up (para no primeiro não, quando a reunião é marcada, depois de 3 follow-ups ou de 30 dias) e a Agenda transforma a resposta do cliente em compromisso. A Conta de anúncios lê o que funciona, o que está cansando e onde a verba está presa, sugere no máximo 3 movimentos de verba e gera 3 anúncios novos, só sugerindo, sem mudar nada na sua conta. Vídeos que viralizaram busca os vídeos fora da curva do YouTube e escreve 3 títulos em português para o seu nicho. Busca por dor procura quem está reclamando do problema que o seu negócio resolve e pontua cada sinal de 0 a 100. E as chamadas dos posts agora seguem a intenção da peça: saudação e festa não levam chamada de venda, só a oferta leva. Também chegou o diagnóstico do servidor: quando uma função da nuvem falha, o sistema diz se o problema é a configuração do servidor, a sua conta ou a chave que falta, em vez de um erro genérico. Tudo separado por login e travado no seu nicho." },
   { id: 27, t: "Modelagem de ofertas por nicho e roteiros de abordagem por nicho", x: "A Biblioteca de Anúncios agora mostra a estrutura de cada oferta validada: gancho, promessa, ângulo, CTA e destino, e o botão Modelar essa oferta gera a sua versão, com o nome da sua empresa e o seu nicho, pronta para copiar. A versão gerada é um modelo para revisar: a geração personalizada chega depois, com a chave de IA. A Prospecção Ativa ganhou um roteiro de abordagem para cada nicho: estética, harmonização, dentista, advocacia, imobiliária, restaurante, pet shop e os demais falam a língua do mercado deles, e você pode ver o roteiro de outro nicho antes de usar. Tudo continua separado por login e travado no seu nicho. O campo de chave da Biblioteca saiu da tela: o usuário só digita o que quer buscar e o sistema traz os anúncios, com o token centralizado do servidor. E a Prospecção ganhou busca automática: digite o tipo de cliente e a região e o sistema entrega a lista de empresas com a mensagem pronta para aprovar e mandar." },
   { id: 26, t: "Avaliações do Google no painel, teste de 30 dias e agenda conectada", x: "A seção de Avaliações virou um painel de reputação: nota média, total de avaliações, lista com estrelas e texto, e as que já foram respondidas. Avaliação nova entra como pendente e o sistema gera 3 opções de resposta para você escolher e aprovar antes de publicar, nada é publicado sozinho. Para buscar as avaliações direto do Google, agora é só tocar em Conectar Google e entrar com a conta que administra o perfil da empresa, sem colar chave nenhuma. A leitura e a resposta ao vivo só funcionam depois que o Google aprovar o acesso da API do aplicativo e depois que cada empresa conectar a própria conta Google, até lá o modo de colar a avaliação continua funcionando. A Biblioteca de Anúncios e a Prospecção Ativa agora seguem o nicho do seu Perfil: mostram só o seu nicho, e a busca na Biblioteca usa a chave centralizada do servidor, sem você precisar colar nada. Chegou também o teste de 30 dias para convidados, com aviso antes de vencer e renovação no fim do teste. A Agenda agora conecta com o Google Agenda, e o Backup ganhou exportação em CSV de vendas e clientes e JSON completo. Tudo separado por login: cada empresa só vê os próprios dados." },
   { id: 25, t: "Biblioteca de Anúncios, Prospecção Ativa e respostas para avaliações", x: "Chegaram três funções novas no painel. A Biblioteca de Anúncios busca anúncios validados por nicho, mostra quantas cópias estão no ar há quanto tempo, para onde mandam e se o funil qualifica, para você modelar o que funciona. A Prospecção Ativa guarda sua lista de empresas, audita o funil de cada uma e escreve a mensagem personalizada para cada perfil. E Respostas para Avaliações escreve a resposta certa para cada avaliação do Google, é só colar e copiar. A busca ao vivo na Biblioteca precisa da chave gratuita da Meta, o resto funciona sem chave. A base para o acesso por assinatura também foi preparada no servidor, para ligar quando o pagamento estiver conectado. Quem já tem conta continua como está. Tudo local, sem enviar nada sozinho." },
@@ -1791,6 +1793,8 @@ const ITENS_EM_BREVE = [
   { id: "cobranca", t: "Cobrança automática", x: "Lembra e cobra clientes inadimplentes sozinha. Falta: gateway de pagamento configurado." },
   { id: "transcricao", t: "Transcrição de reuniões", x: "Transcreve a reunião e gera as tarefas. Falta: provedor de transcrição de áudio." },
   { id: "avaliacoes-auto", t: "Respostas automáticas para avaliações", x: "Lê as avaliações novas do Google e escreve a resposta sozinha, para você só aprovar. Falta: conexão com a API do Google Business." },
+  { id: "email", t: "Envio de proposta por e-mail", x: "Mande a proposta e o contrato por e-mail direto do sistema, com o envio aprovado por você." },
+  { id: "img-ads", t: "Imagem pronta do anúncio", x: "A imagem do anúncio novo sai pronta no formato do feed e dos stories, com as cores da sua empresa." },
   { id: "arte-ia", t: "Geração de arte por IA", x: "Cria a foto ou ilustração da arte a partir do seu pedido. Falta: chave de API de geração de imagem." },
   { id: "analista", t: "Analista de IA com os dados da empresa", x: "Responde perguntas sobre vendas, leads e metas usando os dados reais da conta. Falta: banco e servidor na nuvem (Oracle) com os dados sincronizados." },
   { id: "auto", t: "Postagem automática no Instagram", x: "Publica os posts agendados sozinha. Falta: conexão e aprovação da API da Meta." },
@@ -1968,6 +1972,34 @@ function dedupProspectosAuto(lista, existentes) {
   return fora;
 }
 const COR_ROTULO = { forte: "#39FF14", "médio": "#EAB308", fraco: "#f87171" };
+// Diagnóstico do servidor (só booleans, sem valores): o que está
+// configurado no servidor. Usado para mostrar a mensagem certa quando uma
+// função da nuvem falha, em vez de um erro genérico.
+let cacheDiagServidor = undefined;
+async function diagnosticoServidor() {
+  if (cacheDiagServidor !== undefined) return cacheDiagServidor;
+  try {
+    const r = await fetch("/api/health");
+    const j = await r.json().catch(() => ({}));
+    cacheDiagServidor = r.ok ? { supabase: !!j.supabase, metaToken: !!j.metaToken, youtube: !!j.youtube, metaAds: !!j.metaAds, googleOAuth: !!j.googleOAuth } : null;
+  } catch (e) { cacheDiagServidor = null; }
+  return cacheDiagServidor;
+}
+// Mensagem honesta para a falha de uma função da nuvem. status: código HTTP;
+// erro: texto do servidor; diag: o diagnóstico (ou null, se desconhecido);
+// prefixo: texto para erros que não são de sessão (ex.: "O Google recusou: ").
+function mensagemErroNuvemSync(status, erro, diag, prefixo) {
+  const e = String(erro || "");
+  if (status === 401) {
+    if (diag && diag.supabase === false) return "O servidor ainda não foi configurado para confirmar contas: fale com o dono do sistema para configurar as variáveis do servidor.";
+    return "Não consegui confirmar a sua conta. Entre de novo com a conta da nuvem.";
+  }
+  if (e) return (prefixo || "") + e;
+  return "Não foi possível falar com o servidor agora. Tente novamente.";
+}
+async function mensagemErroNuvem(status, erro, prefixo) {
+  return mensagemErroNuvemSync(status, erro, await diagnosticoServidor(), prefixo);
+}
 function BibliotecaAnuncios({ perfil, email }) {
   const [q, setQ] = useState("");
   const [pais, setPais] = useState("BR");
@@ -2007,9 +2039,11 @@ function BibliotecaAnuncios({ perfil, email }) {
     try {
       const tok = await tokenSessao();
       if (!tok) { setErro("Entre com a sua conta da nuvem para usar a busca ao vivo."); setBuscando(false); return; }
+      const diag = await diagnosticoServidor();
+      if (diag && diag.supabase === false) { setErro("O servidor ainda não foi configurado para confirmar contas: fale com o dono do sistema para configurar as variáveis do servidor."); setBuscando(false); return; }
       const r = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: qFinal, country: pais }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setErro(j.error || "A busca falhou. Tente de novo."); setBuscando(false); return; }
+      if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); setBuscando(false); return; }
       setResultados(agruparAnuncios(j.ads || []));
     } catch (e) { setErro("Não foi possível falar com o servidor agora. Tente novamente."); }
     setBuscando(false);
@@ -2209,9 +2243,11 @@ function ProspeccaoAtiva({ perfil, email }) {
     try {
       const tok = await tokenSessao();
       if (!tok) { setErroAuto("Entre com a sua conta da nuvem para usar a busca automática."); setBuscandoAuto(false); return; }
+      const diagAuto = await diagnosticoServidor();
+      if (diagAuto && diagAuto.supabase === false) { setErroAuto("O servidor ainda não foi configurado para confirmar contas: fale com o dono do sistema para configurar as variáveis do servidor."); setBuscandoAuto(false); return; }
       const resp = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: (n + " " + r).trim(), country: "BR" }) });
       const j = await resp.json().catch(() => ({}));
-      if (!resp.ok) { setErroAuto(j.error || "A busca falhou. Tente de novo."); setBuscandoAuto(false); return; }
+      if (!resp.ok) { setErroAuto(await mensagemErroNuvem(resp.status, j.error, "")); setBuscandoAuto(false); return; }
       const grupos = agruparAnuncios(j.ads || []);
       const novos = dedupProspectosAuto(grupos.map(g => anuncioParaProspecto(g, n, r)), lista);
       setAchados(novos.map(p => ({ ...p, dm: gerarDMProspeccao(p, perfil.nicho) })));
@@ -2459,7 +2495,7 @@ function RespostasAvaliacoes({ perfil, email }) {
       if (!tok) { setMsg("Entre com a sua conta da nuvem para buscar os perfis."); setBuscando(false); return; }
       const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "discover", token: conn.token || "" }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a conexão.")); setBuscando(false); return; }
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "O Google recusou: ")); setBuscando(false); return; }
       const todos = (j.locais || []);
       setLocais(todos);
       if (todos.length === 1) { guardarConn({ ...conn, accountId: todos[0].accountId, locationId: todos[0].locationId, locationTitle: todos[0].titulo }); setMsg("Perfil encontrado: " + todos[0].titulo + "."); }
@@ -2498,7 +2534,7 @@ function RespostasAvaliacoes({ perfil, email }) {
       if (!tok) { setMsg("Entre com a sua conta da nuvem para publicar no Google."); setBuscando(false); return; }
       const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "reply", token: conn.token || "", accountId: conn.accountId || "", locationId: conn.locationId, reviewId: av.idGoogle || av.id, texto: t }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a conexão e a aprovação da API.")); setBuscando(false); return; }
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "O Google recusou: ")); setBuscando(false); return; }
       guardar(lista.map(x => x.id === av.id ? { ...x, status: "publicada", respondida: true, respostaPublicada: t } : x));
       setMsg("Resposta publicada no Google.");
     } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
@@ -2512,7 +2548,7 @@ function RespostasAvaliacoes({ perfil, email }) {
       if (!tok) { setMsg("Entre com a sua conta da nuvem para buscar as avaliações."); setBuscando(false); return; }
       const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "list", token: conn.token || "", accountId: conn.accountId || "", locationId: conn.locationId }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a conexão e a aprovação da API.")); setBuscando(false); return; }
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "O Google recusou: ")); setBuscando(false); return; }
       const novas = (j.avaliacoes || []).filter(a => !lista.some(x => x.idGoogle === a.id));
       const itens = novas.map(a => ({ id: Date.now() + Math.random(), idGoogle: a.id, nome: a.nome, estrelas: a.estrelas, texto: a.texto, data: String(a.data || "").slice(0, 10), fonte: "google", status: a.resposta ? "publicada" : "pendente", respondida: !!a.resposta, respostaPublicada: a.resposta || "" }));
       guardar([...itens, ...lista].slice(0, 200));
@@ -2528,7 +2564,7 @@ function RespostasAvaliacoes({ perfil, email }) {
       if (!tok) { setMsg("Entre com a sua conta da nuvem para buscar as avaliações."); setBuscando(false); return; }
       const r = await fetch("/api/google-reviews", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "places", key: conn.placesKey || "", placeId: conn.placeId }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setMsg("O Google recusou: " + (j.error || "confira a chave e o ID do local.")); setBuscando(false); return; }
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "O Google recusou: ")); setBuscando(false); return; }
       const novas = (j.avaliacoes || []).filter(a => !lista.some(x => x.idGoogle === a.id));
       const itens = novas.map(a => ({ id: Date.now() + Math.random(), idGoogle: a.id, nome: a.nome, estrelas: a.estrelas, texto: a.texto, data: String(a.data || "").slice(0, 10), fonte: "places", status: "pendente", respondida: false, respostaPublicada: "" }));
       guardar([...itens, ...lista].slice(0, 200));
@@ -2634,6 +2670,846 @@ function EmBreve() {
     </section>
   );
 }
+// ===== PR 8: Skills (Closer, ads, Outliers, Finder) =====
+// Cada skill vira um módulo do sistema, adaptado para português, reais e o
+// nicho do login. As skills são as instruções que a inteligência do sistema
+// segue; a chave de IA é o cérebro que executa. Sem a chave, os módulos
+// funcionam como modelo guiado (marcado como modelo). Nada é enviado,
+// publicado, agendado ou assinado sem a aprovação do usuário, um item por vez.
+// E-mail frio no Brasil precisa de base legal ou consentimento (LGPD): os
+// módulos avisam e nunca enviam nada sozinhos.
+// ---- Briefing pré-reunião (researcher, Closer) ----
+// Lê o site e as páginas públicas da empresa e escreve o resumo de uma
+// página com pontos de conversa e perguntas. Só informação pública do
+// negócio, nunca vida pessoal, nada atrás de login. Sem inventar número,
+// resultado, cliente ou avaliação: cada fato carrega a fonte.
+const PERGUNTAS_BRIEFING = {
+  saude: ["Como a maioria dos clientes novos chega até você hoje?", "O que acontece quando alguém quer agendar fora do horário?"],
+  imob: ["Como o cliente decide entre os imóveis que você mostra?", "O que trava a visita de quem já demonstrou interesse?"],
+  info: ["O que o aluno precisa entender antes de comprar o curso?", "Qual resultado o aluno espera no primeiro mês?"],
+  servicos: ["Como você decide se o caso do cliente cabe no seu trabalho?", "O que acontece quando o cliente pede para pensar?"],
+  produto: ["O que o cliente pergunta antes de fechar o pedido?", "Qual produto vende mais e por quê?"],
+  outros: ["Como o cliente chega até você hoje?", "O que faz ele escolher você e não o concorrente?"],
+};
+function montarBriefing(d) {
+  const empresa = String((d && d.empresa) || "").trim();
+  const site = String((d && d.site) || "").trim();
+  const servicos = Array.isArray(d && d.servicos) ? d.servicos.map(s => String(s || "").trim()).filter(Boolean) : [];
+  const tipo = tipoDeNicho(((d && d.nicho) || "") + " " + empresa);
+  const perguntas = PERGUNTAS_BRIEFING[tipo] || PERGUNTAS_BRIEFING.outros;
+  const pontos = [];
+  if (servicos.length) pontos.push("Oferece: " + servicos.slice(0, 3).join(", ") + ".");
+  if (d && d.anos) pontos.push("No mercado há " + String(d.anos).trim() + ".");
+  if (d && d.gap) pontos.push("Ponto observado: " + String(d.gap).trim() + " (perguntar, não afirmar).");
+  if (d && d.avaliacao) pontos.push("Avaliação mostrada no site: " + String(d.avaliacao).trim() + ".");
+  return { empresa, site, sobre: String((d && d.descricao) || "").trim(), oferece: servicos, pontos, perguntas, fontes: site ? [site] : [], tipo };
+}
+
+// ---- Proposta comercial (proposal-writer, Closer) ----
+// Transforma a conversa numa proposta com 2 ou 3 opções de preço, nas
+// palavras do cliente. Os valores vêm do usuário, nunca do sistema.
+// No máximo 3 opções, uma recomendada, validade de 14 dias.
+function montarProposta(d) {
+  const opcoes = Array.isArray(d && d.opcoes) ? d.opcoes.slice(0, 3) : [];
+  const erros = [];
+  if (opcoes.length === 0) erros.push("Informe ao menos uma opção com o valor que você cobra.");
+  if (opcoes.filter(o => o.recomendada).length > 1) erros.push("Recomende só uma opção.");
+  opcoes.forEach((o, i) => { if (!String(o.nome || "").trim()) erros.push("A opção " + (i + 1) + " precisa de um nome."); });
+  const linhas = opcoes.map(o => ({ nome: String(o.nome || "").trim(), entrada: String(o.entrada || "").trim(), mensal: String(o.mensal || "").trim(), inclui: String(o.inclui || "").trim(), recomendada: !!o.recomendada }));
+  return { empresa: String((d && d.empresa) || "").trim(), cliente: String((d && d.cliente) || "").trim(), problema: String((d && d.problema) || "").trim(), opcoes: linhas, validaAteDias: 14, erros, pronta: erros.length === 0 };
+}
+
+// ---- Contrato de prestação de serviço (contract-writer, Closer) ----
+// Transforma o que foi combinado em contrato com as seções padrão. O valor
+// precisa ser o que foi dito na ligação ou na proposta: se for diferente, o
+// sistema trava com um aviso e não corrige em silêncio. Contrato é modelo,
+// não aconselhamento jurídico: um advogado deve ler os termos padrão uma vez.
+function conferirValorContrato(valorContrato, valorAcordado) {
+  const a = String(valorContrato || "").trim();
+  const b = String(valorAcordado || "").trim();
+  if (!a) return { ok: false, aviso: "Informe o valor combinado no contrato." };
+  if (b && a !== b) return { ok: false, aviso: "CONFERIR: o valor do contrato é diferente do valor combinado. Não corrija em silêncio: confirme com o cliente antes de enviar." };
+  return { ok: true, aviso: "" };
+}
+function montarContrato(d) {
+  const check = conferirValorContrato(d && d.valor, d && d.valorAcordado);
+  const secoes = [
+    ["Serviços", String((d && d.servicos) || "").trim()],
+    ["Valor", String((d && d.valor) || "").trim()],
+    ["Prazo", String((d && d.prazo) || "").trim()],
+    ["Início", String((d && d.inicio) || "").trim()],
+  ];
+  const faltando = secoes.filter(s => !s[1]).map(s => s[0]);
+  return { empresa: String((d && d.empresa) || "").trim(), cliente: String((d && d.cliente) || "").trim(), secoes, check, faltando, modelo: true };
+}
+
+// ---- Retomar negociação (win-back, Closer) ----
+// Uma tentativa, na hora certa, para a negociação que esfriou. Nunca para
+// quem disse não, cancelou ou pediu para não contatar. Nunca duas vezes.
+function diasEntre(aISO, bISO) {
+  const pa = String(aISO || "").split("-").map(Number), pb = String(bISO || "").split("-").map(Number);
+  if (pa.length < 3 || pb.length < 3 || pa.some(isNaN) || pb.some(isNaN)) return 0;
+  return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000);
+}
+function elegivelWinBack(n, hoje) {
+  const neg = n || {};
+  if (neg.disseNao || neg.cancelou || neg.naoContatar) return { elegivel: false, motivo: "Nunca: disse não, cancelou a inscrição ou pediu para não contatar." };
+  if ((neg.winbacks || 0) >= 1) return { elegivel: false, motivo: "Já tentou uma vez: uma retomada por negociação, sem segunda tentativa sem resposta." };
+  if (neg.revisitarEm && neg.revisitarEm <= hoje) return { elegivel: true, motivo: "Data combinada para voltar: " + neg.revisitarEm + "." };
+  if (neg.motivo === "concorrente") {
+    const d = neg.perdidoEm ? diasEntre(neg.perdidoEm, hoje) : 0;
+    return d >= 180 ? { elegivel: true, motivo: "Perdeu para outro há " + d + " dias: só um oi amistoso." } : { elegivel: false, motivo: "Perdeu para outro: esperar 180 dias (faltam " + (180 - d) + ")." };
+  }
+  if (neg.motivo === "silencio") {
+    const d = neg.ultimaAtividade ? diasEntre(neg.ultimaAtividade, hoje) : 0;
+    if ((neg.followups || 0) < 3) return { elegivel: false, motivo: "Ainda em follow-up: use os 3 follow-ups antes de retomar." };
+    return d >= 30 ? { elegivel: true, motivo: "Silêncio há " + d + " dias depois dos 3 follow-ups." } : { elegivel: false, motivo: "Silêncio há " + d + " dias: esperar 30 dias (faltam " + (30 - d) + ")." };
+  }
+  const d = neg.perdidoEm ? diasEntre(neg.perdidoEm, hoje) : 0;
+  return d >= 60 ? { elegivel: true, motivo: "Perdida há " + d + " dias por " + (neg.motivo || "prazo") + "." } : { elegivel: false, motivo: "Perdida há " + d + " dias: esperar 60 dias (faltam " + (60 - d) + ")." };
+}
+function gerarWinBack(neg, novidade) {
+  const nome = String((neg && neg.empresa) || "").trim() || "você";
+  const motivoTxt = (neg && neg.motivo) === "orcamento" ? "o valor não cabia naquele momento" : (neg && neg.motivo) === "pensando" ? "você ainda estava pensando" : (neg && neg.motivo) === "sem-decisao" ? "a decisão ficou para depois" : (neg && neg.motivo) === "concorrente" ? "você acabou fechando com outro fornecedor" : (neg && neg.motivo) === "silencio" ? "a conversa parou no meio do caminho" : "o prazo não era o ideal";
+  let txt = "Olá, " + nome + ", tudo bem? Quando a gente conversou, " + motivoTxt + ".";
+  if (novidade) txt += " " + String(novidade).trim();
+  txt += " Faz sentido a gente retomar agora? Se não, sem problema nenhum, é só me dizer que eu não volto a chamar.";
+  return txt;
+}
+
+// ---- Coach de objeção (sales-coach, Closer, adaptado) ----
+// A versão ao vivo por legenda não roda dentro do sistema. A versão que
+// entra aqui: você cola o que o cliente disse e o sistema mostra a resposta
+// na hora. Avise a todos na chamada que as anotações estão ligadas. As
+// respostas usam a sua oferta: se faltar um campo, o sistema mostra o
+// espaço para preencher, nunca inventa.
+const OBJECAOES = {
+  preco: { rotulo: "Está caro", sinais: ["caro", "preço", "valor", "não cabe", "sem dinheiro", "muito caro"], resposta: (o) => "Entendo, é justo pensar no valor. " + (o.linhaValor ? o.linhaValor + " " : "") + (o.prova ? o.prova + " " : "") + (o.planoB ? "Se ajudar, dá para começar pelo " + o.planoB + ", sem taxa de entrada. " : "") + "Quer que eu mostre o que entra em cada opção?", porQue: "Valida a objeção, mostra o retorno e oferece o plano B sem pressionar." },
+  prazo: { rotulo: "Não é o momento", sinais: ["agora não", "depois", "mês que vem", "sem tempo", "correria"], resposta: (o) => "Faz sentido, o momento precisa ser o certo. " + (o.linhaValor ? o.linhaValor + " " : "") + "Qual data ficaria boa para a gente retomar?", porQue: "Respeita o momento e já deixa a data de retorno combinada." },
+  pensar: { rotulo: "Vou pensar", sinais: ["vou pensar", "pensar", "analisar", "conversar em casa"], resposta: (o) => "Claro, pensar faz parte. Para ajudar: qual parte ainda está em dúvida, o valor ou como funciona? " + (o.planoB ? "Lembrando que dá para começar pelo " + o.planoB + ". " : "") + "Posso te mandar um resumo para decidir com calma?", porQue: "Descobre a dúvida real em vez de aceitar o adiamento." },
+  decidir: { rotulo: "Quem decide é outra pessoa", sinais: ["marido", "esposa", "sócio", "sócia", "parceiro", "decide"], resposta: (o) => "Perfeito, decisão em conjunto é melhor. Quer que eu monte um resumo curto para você mostrar para essa pessoa? " + (o.linhaValor ? o.linhaValor : ""), porQue: "Dá material para a decisão acontecer sem você presente." },
+  temOutro: { rotulo: "Já tem alguém", sinais: ["já tenho", "já faço", "outro", "concorrente", "agência"], resposta: (o) => "Que bom que você já tem alguém cuidando disso. " + (o.prova ? o.prova + " " : "") + "Se um dia quiser uma segunda opinião, é só chamar. Posso te mandar um material para comparar?", porQue: "Não ataca o concorrente; deixa a porta aberta com valor." },
+  funciona: { rotulo: "Isso funciona mesmo?", sinais: ["funciona", "resultado", "garantia", "certeza", "prova"], resposta: (o) => "Boa pergunta. " + (o.prova ? o.prova + " " : "O que eu posso mostrar é o passo a passo e o que já foi feito para negócios parecidos. ") + "Quer ver um exemplo parecido com o seu caso?", porQue: "Responde com prova, nunca com promessa de resultado." },
+  info: { rotulo: "Me manda as informações", sinais: ["manda", "informações", "informacao", "material", "proposta", "preços"], resposta: (o) => "Claro, eu mando. " + (o.linhaValor ? o.linhaValor + " " : "") + "Só para mandar certo: o que pesa mais para você, o valor ou o prazo de entrega?", porQue: "Manda o material e já descobre o critério da decisão." },
+};
+function detectarObjecaoVenda(fala) {
+  const t = String(fala || "").toLowerCase();
+  for (const k of Object.keys(OBJECAOES)) if (OBJECAOES[k].sinais.some(s => t.indexOf(s) !== -1)) return k;
+  return null;
+}
+function respostaObjecao(chave, oferta) {
+  const o = OBJECAOES[chave] || null;
+  if (!o) return null;
+  const of = oferta || {};
+  return { objecao: o.rotulo, dizer: o.resposta(of), porQue: o.porQue, falta: !of.linhaValor ? "Falta a sua linha de valor no Perfil para a resposta ficar completa." : "" };
+}
+function revisarChamada(notas) {
+  const n = notas || {};
+  const total = (n.falouMin || 0) + (n.clienteMin || 0);
+  const pct = total ? Math.round(100 * (n.falouMin || 0) / total) : 0;
+  return { falouPct: pct, perguntas: n.perguntas || 0, objecoes: n.objecoes || [], sinais: n.sinais || [], proximoPasso: String(n.proximoPasso || "").trim(), resumo: pct > 50 ? "Você falou mais da metade da chamada: na próxima, deixe o cliente falar mais." : "Boa proporção: o cliente falou a maior parte do tempo." };
+}
+
+// ---- Regras de follow-up (follow-up, Closer) ----
+// Para no primeiro "não", quando a reunião é marcada, depois de 3
+// follow-ups ou depois de 30 dias. Cadência: 2 dias, mais 2 dias, mais 4
+// dias. Dia no fim de semana vai para segunda.
+const REGRAS_FOLLOWUP = { maximo: 3, intervalos: [2, 4, 8], limiteDias: 30 };
+function proximoFollowUp(aberturaISO, feitos, hojeISO) {
+  const f = feitos | 0;
+  if (f >= 3) return null;
+  if (diasEntre(aberturaISO, hojeISO) > 30) return null;
+  const partes = String(aberturaISO || "").split("-").map(Number);
+  if (partes.length < 3 || partes.some(isNaN)) return null;
+  const d = new Date(partes[0], partes[1] - 1, partes[2] + REGRAS_FOLLOWUP.intervalos[f]);
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + (d.getDay() === 6 ? 2 : 1));
+  const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  return { data: iso, numero: f + 1, ultimo: f === 2 };
+}
+
+// ---- Agenda: transformar a resposta do cliente em compromisso (scheduler) ----
+// "quinta às 14h pode ser" vira data e hora no formulário, sem marcar dois
+// compromissos no mesmo horário (o conflito continua sendo avisado ao salvar).
+const DIAS_SEMANA_PT = { domingo: 0, segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6 };
+function interpretarHorarioCliente(texto, hojeISO) {
+  const t = String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const horaM = t.match(/(\d{1,2})[:h](\d{2})?/);
+  const hora = horaM ? String(horaM[1]).padStart(2, "0") + ":" + String(horaM[2] || "00").padStart(2, "0") : null;
+  const partes = String(hojeISO || "").split("-").map(Number);
+  if (partes.length < 3 || partes.some(isNaN)) return null;
+  const hoje = new Date(partes[0], partes[1] - 1, partes[2]);
+  const isoDe = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  let alvo = null;
+  const diaM = t.match(/dia\s+(\d{1,2})/);
+  if (t.indexOf("hoje") !== -1) alvo = new Date(hoje);
+  else if (t.indexOf("amanha") !== -1) { alvo = new Date(hoje); alvo.setDate(alvo.getDate() + 1); }
+  else if (diaM) { alvo = new Date(hoje.getFullYear(), hoje.getMonth(), parseInt(diaM[1], 10)); if (alvo < hoje) alvo.setMonth(alvo.getMonth() + 1); }
+  else {
+    for (const nome of Object.keys(DIAS_SEMANA_PT)) {
+      if (t.indexOf(nome) !== -1) {
+        const quer = DIAS_SEMANA_PT[nome];
+        alvo = new Date(hoje);
+        let diff = (quer - hoje.getDay() + 7) % 7;
+        if (diff === 0) diff = 0;
+        alvo.setDate(alvo.getDate() + diff);
+        break;
+      }
+    }
+  }
+  if (!alvo || !hora) return null;
+  return { data: isoDe(alvo), hora };
+}
+
+// ---- Conta de anúncios: leitura e verba (ads skill) ----
+// Só sugere, nunca muda nada na conta: não altera orçamento, não publica,
+// não ativa, não pausa, não edita e não apaga nada. As sugestões usam os
+// números da própria conta. Nada foi alterado na sua conta: quem decide e
+// aplica é você, no Gerenciador de Anúncios.
+function analisarContaAnuncios(linhas) {
+  const rows = (linhas || []).map(l => ({
+    nome: String(l.nome || "").trim(),
+    gasto: Math.max(0, +l.gasto || 0),
+    resultados: Math.max(0, +l.resultados || 0),
+    custoPorResultado: Math.max(0, +l.custoPorResultado || 0),
+    ctr: Math.max(0, +l.ctr || 0),
+    frequencia: Math.max(0, +l.frequencia || 0),
+    orcamentoDiario: Math.max(0, +l.orcamentoDiario || 0),
+  })).filter(l => l.nome);
+  const gastoTotal = rows.reduce((a, l) => a + l.gasto, 0);
+  const resTotal = rows.reduce((a, l) => a + l.resultados, 0);
+  const mediaCusto = resTotal > 0 ? gastoTotal / resTotal : 0;
+  const ctrs = rows.map(l => l.ctr).sort((a, b) => a - b);
+  const mediaCtr = ctrs.length ? ctrs[Math.floor(ctrs.length / 2)] : 0;
+  const funcionando = rows.filter(l => l.custoPorResultado > 0 && mediaCusto > 0 && l.custoPorResultado < mediaCusto && l.gasto >= 50);
+  const cansando = rows.filter(l => l.frequencia > 3 && (l.ctr < mediaCtr || (mediaCusto > 0 && l.custoPorResultado > mediaCusto)));
+  const verbaPresa = rows.filter(l => l.gasto >= 100 && mediaCusto > 0 && l.custoPorResultado > mediaCusto * 1.5);
+  return { linhas: rows.length, gastoTotal, resTotal, mediaCusto, mediaCtr, funcionando, cansando, verbaPresa };
+}
+function sugerirMudancaVerba(analise) {
+  const sug = [];
+  const a = analise || {};
+  (a.verbaPresa || []).slice(0, 2).forEach(l => {
+    const destino = (a.funcionando || [])[0];
+    const valor = Math.max(1, Math.round((l.orcamentoDiario || 0) * 0.2));
+    sug.push({
+      de: l.nome, para: destino ? destino.nome : "o anúncio que está funcionando",
+      valorDia: valor,
+      motivo: l.nome + " gastou acima da média por resultado (" + (a.mediaCusto ? "média da conta: " + a.mediaCusto.toFixed(2) : "sem média") + ") e o custo por resultado está bem acima.",
+      risco: "Mudança gradual, uma de cada vez, com cerca de uma semana entre elas: mudança grande de orçamento pode fazer o conjunto voltar à fase de aprendizado.",
+      passos: "No Gerenciador de Anúncios, abra a campanha de " + l.nome + ", reduza o orçamento diário em " + valor + " por dia e aplique o mesmo valor no conjunto de " + (destino ? destino.nome : "o anúncio que está funcionando") + ".",
+    });
+  });
+  if ((a.funcionando || []).length && sug.length < 3) {
+    const f = a.funcionando[0];
+    sug.push({
+      de: "orçamento parado", para: f.nome,
+      valorDia: Math.max(1, Math.round((f.orcamentoDiario || 0) * 0.1)),
+      motivo: f.nome + " está com custo por resultado abaixo da média da conta e gasto relevante: vale testar mais verba nele.",
+      risco: "As regras comparam cada item com a média da própria conta e não conhecem a margem do negócio.",
+      passos: "No Gerenciador de Anúncios, abra a campanha de " + f.nome + " e suba o orçamento diário aos poucos, acompanhando o custo por resultado por uma semana.",
+    });
+  }
+  return sug.slice(0, 3);
+}
+function gerarTresAnuncios(ficha) {
+  const f = ficha || {};
+  const servico = String(f.servico || "seu serviço").trim();
+  const publico = String(f.publico || "seu cliente ideal").trim();
+  const oferta = String(f.oferta || "").trim();
+  const origem = String(f.origem || "padrão da concorrência").trim();
+  const cta = String(f.cta || "Saiba mais").trim();
+  const destino = String(f.destino || "WhatsApp").trim();
+  const ideias = [
+    { ideia: "Gancho de dor: o problema que " + publico + " sente todo dia.", textos: ["Você também sente que " + servico + " devia ser mais simples? A gente resolve isso para você.", "Se " + servico + " está te tomando tempo demais, este post é para você.", "O erro mais comum de quem procura " + servico + " e como evitar."] },
+    { ideia: "Gancho de oferta: " + (oferta || "a condição para quem quer começar agora") + ".", textos: [(oferta ? oferta + " " : "") + "para quem quer começar " + servico + " agora.", "Condição especial desta semana para " + publico + ".", "Só enquanto durar: " + servico + " com uma condição diferente."] },
+    { ideia: "Gancho de prova: o que muda na prática para " + publico + ".", textos: ["O que muda quando " + servico + " é feito do jeito certo? A gente mostra.", "Antes de decidir, veja como funciona " + servico + " por aqui.", "3 coisas que você precisa saber sobre " + servico + " antes de fechar."] },
+  ];
+  return ideias.map((g, i) => ({
+    ideia: g.ideia, origem,
+    textos: g.textos.map(t => t.slice(0, 150)),
+    titulos: [(servico + " para você").slice(0, 27), ("Comece agora").slice(0, 27)],
+    cta, destino,
+  }));
+}
+function descreverImagemAnuncio(anuncio, nicho) {
+  const a = anuncio || {};
+  const titulo = String((a.titulos && a.titulos[0]) || a.ideia || "").trim();
+  return [
+    "O que aparece: foto real do negócio ou do produto, com o cliente ideal em destaque, sem logo de concorrente.",
+    "Texto curto na imagem: " + (titulo || "o título do anúncio") + ".",
+    "Formato: feed 1440 x 1800 (4:5) e stories 1440 x 2560 (9:16), com área segura no 9:16.",
+  ];
+}
+
+// ---- Vídeos que viralizaram (Outliers) ----
+// A nota é views divididas pela mediana do canal (últimos 30 vídeos): um
+// vídeo com nota 10x fez dez vezes o normal daquele canal. Só vale como
+// outlier com nota 2x ou mais e pelo menos 10 mil views. A busca cobre só
+// vídeos em inglês no YouTube dos Estados Unidos: serve para achar o que
+// viralizou lá fora antes de chegar aqui, com os títulos em português.
+function pontuacaoOutlier(views, mediana) {
+  const m = Math.max(1, mediana | 0);
+  return Math.round(((views | 0) / m) * 10) / 10;
+}
+function ehOutlier(video) {
+  const v = video || {};
+  return (v.views | 0) >= 10000 && pontuacaoOutlier(v.views, v.mediana) >= 2;
+}
+function ordenarOutliers(videos, limite) {
+  return (videos || []).filter(ehOutlier).sort((a, b) => pontuacaoOutlier(b.views, b.mediana) - pontuacaoOutlier(a.views, a.mediana)).slice(0, limite || 10);
+}
+function variantesTituloOutlier(video, nicho) {
+  const base = String((video && video.titulo) || "").replace(/[.!?]+$/, "").trim();
+  const n = String(nicho || "seu negócio").trim();
+  if (!base) return [];
+  return [
+    base + " para " + n,
+    "O que " + base.charAt(0).toLowerCase() + base.slice(1) + " ensina para " + n,
+    base + ": o passo a passo para " + n,
+  ].map(t => t.slice(0, 100));
+}
+
+// ---- Busca por dor (First Customer Finder) ----
+// Lê o problema que o negócio resolve e procura quem está reclamando dele
+// em fóruns, redes sociais, avaliações e vagas. Só pesquisa: nunca manda
+// mensagem, comenta ou segue ninguém. Só informação pública e profissional,
+// sem login, sem paywall, sem e-mail ou telefone pessoal. Cada nome é alguém
+// que falou publicamente de um problema, não um comprador.
+const BUCKETS_BUSCA_DOR = [
+  { id: "pedido", rotulo: "Pedido direto", termos: ["procuro uma ferramenta para", "alguém conhece um", "preciso de um serviço de"] },
+  { id: "reclamacao", rotulo: "Reclamação", termos: ["não aguento mais", "pior atendimento", "nunca mais compro"] },
+  { id: "gambiarra", rotulo: "Gambiarra", termos: ["planilha para controlar", "faço tudo na mão", "processo manual"] },
+  { id: "troca", rotulo: "Troca de fornecedor", termos: ["trocando de fornecedor", "cancelando o plano", "procurando outro"] },
+  { id: "mudanca", rotulo: "Momento de mudança", termos: ["contratando", "abrindo empresa", "expandindo"] },
+];
+function pontuarProspectoDor(p) {
+  const n = (v) => Math.max(0, Math.min(100, v | 0));
+  const dor = n(p.dor), encaixe = n(p.encaixe), momento = n(p.momento), contato = n(p.contato), prova = n(p.prova);
+  const nota = Math.round(dor * 0.3 + encaixe * 0.25 + momento * 0.2 + contato * 0.1 + prova * 0.15);
+  return { nota, dor, encaixe, momento, contato, prova };
+}
+function qualificaProspectoDor(p) {
+  const s = pontuarProspectoDor(p || {});
+  return { ...s, qualificado: s.nota >= 50 && !!((p && (p.sinal || p.fonte))) };
+}
+function gerarAberturaDor(p) {
+  const nome = String((p && p.nome) || "").trim();
+  const ctx = String((p && p.contexto) || "").trim();
+  let txt = nome ? "Olá, " + nome + ", tudo bem? " : "Olá, tudo bem? ";
+  txt += "Vi sua mensagem" + (ctx ? " sobre " + ctx : "") + " e o problema que você descreveu é exatamente o que a gente resolve. ";
+  txt += "Posso te mostrar como funciona em uma conversa rápida?";
+  return txt;
+}
+
+// ---- Chaves por login (isolamento: cada login só vê os seus dados) ----
+const chaveBriefings = (email) => "elite_briefings_" + String(email || "").toLowerCase();
+const chavePropostas = (email) => "elite_propostas_" + String(email || "").toLowerCase();
+const chaveContratos = (email) => "elite_contratos_" + String(email || "").toLowerCase();
+const chaveWinbacks = (email) => "elite_winbacks_" + String(email || "").toLowerCase();
+const chaveOutliersSalvos = (email) => "elite_outliers_" + String(email || "").toLowerCase();
+const chaveSinaisDor = (email) => "elite_sinais_dor_" + String(email || "").toLowerCase();
+const chaveContaAnuncios = (email) => "elite_conta_anuncios_" + String(email || "").toLowerCase();
+
+// ===== Seções novas do PR 8 =====
+function BriefingPreReuniao({ perfil, email }) {
+  const [empresa, setEmpresa] = useState("");
+  const [site, setSite] = useState("");
+  const [descricao, setDescricao] = useState("");
+  const [servicos, setServicos] = useState("");
+  const [anos, setAnos] = useState("");
+  const [gap, setGap] = useState("");
+  const [brief, setBrief] = useState(null);
+  const [salvos, setSalvos] = useState(() => lerLSJsonComMigracao(chaveBriefings(email), "elite_briefings", []));
+  const guardar = (a) => { setSalvos(a); try { localStorage.setItem(chaveBriefings(email), JSON.stringify(a)); } catch (e) {} };
+  const montar = () => {
+    if (empresa.trim().length < 2) return;
+    const b = montarBriefing({ empresa, site, descricao, servicos: servicos.split(",").map(s => s.trim()).filter(Boolean), anos, gap, nicho: perfil.nicho });
+    setBrief(b);
+  };
+  const textoBrief = (b) => "Briefing: " + b.empresa + "\n" + (b.site ? "Site: " + b.site + "\n" : "") + (b.sobre ? b.sobre + "\n" : "") + b.pontos.map(p => "- " + p).join("\n") + "\nPerguntas:\n" + b.perguntas.map(p => "- " + p).join("\n") + (b.fontes.length ? "\nFontes: " + b.fontes.join(", ") : "");
+  return (
+    <section id="sec-briefing" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Briefing pré-reunião</h2>
+      <p className="text-xs text-gray-500 mb-3">Antes da ligação, monte o resumo de uma página da empresa: o que ela vende, o que foi observado no site e as perguntas certas. Só informação pública do negócio, com a fonte. Nada é enviado sozinho.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Empresa</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={empresa} onChange={e => setEmpresa(e.target.value)} /></div>
+          <div><label className={lbl}>Site (ou Instagram)</label><input className={field} placeholder="Ex.: clinicasorriso.com.br" value={site} onChange={e => setSite(e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>O que a empresa faz (nas palavras dela)</label><input className={field} placeholder="Ex.: odontologia com foco em implantes" value={descricao} onChange={e => setDescricao(e.target.value)} /></div>
+          <div><label className={lbl}>Serviços (separados por vírgula)</label><input className={field} placeholder="Ex.: implante, clareamento, avaliação" value={servicos} onChange={e => setServicos(e.target.value)} /></div>
+          <div><label className={lbl}>Tempo de mercado (opcional)</label><input className={field} placeholder="Ex.: 5 anos" value={anos} onChange={e => setAnos(e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>O que você observou no site (perguntar, não afirmar)</label><input className={field} placeholder="Ex.: não vi agendamento online no site" value={gap} onChange={e => setGap(e.target.value)} /></div>
+        </div>
+        <div className="mt-3"><button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar briefing</button></div>
+        {brief && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">{brief.empresa}</p>
+          {brief.sobre && <p className="mt-1 text-xs text-gray-300">{brief.sobre}</p>}
+          {brief.pontos.map((p, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {p}</p>)}
+          <p className="mt-2 text-xs font-bold text-[#EAB308]">Perguntas para a ligação:</p>
+          {brief.perguntas.map((p, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {p}</p>)}
+          {brief.fontes.length > 0 && <p className="mt-2 text-[11px] text-gray-500">Fonte: {brief.fontes.join(", ")}</p>}
+          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoBrief(brief)} label="Copiar briefing" /><button onClick={() => { if (!salvos.some(s => s.empresa === brief.empresa)) guardar([{ ...brief, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar briefing</button></div>
+        </div>}
+        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Briefings salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((b, i) => <div key={b.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{b.empresa}{b.site ? <span className="ml-2 text-xs text-gray-500">{b.site}</span> : null}</p><div className="flex gap-2"><CopyBtn texto={textoBrief(b)} label="Copiar" /><button onClick={() => guardar(salvos.filter(x => x !== b))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+      </div>
+    </section>
+  );
+}
+function PropostaComercial({ perfil, email }) {
+  const [cliente, setCliente] = useState("");
+  const [problema, setProblema] = useState("");
+  const [opcoes, setOpcoes] = useState([{ nome: "Plano mensal", entrada: "", mensal: "", inclui: "", recomendada: true }, { nome: "Projeto completo", entrada: "", mensal: "", inclui: "", recomendada: false }]);
+  const [prop, setProp] = useState(null);
+  const [salvas, setSalvas] = useState(() => lerLSJsonComMigracao(chavePropostas(email), "elite_propostas", []));
+  const guardar = (a) => { setSalvas(a); try { localStorage.setItem(chavePropostas(email), JSON.stringify(a)); } catch (e) {} };
+  const mudarOpcao = (i, k, v) => setOpcoes(opcoes.map((o, j) => j === i ? { ...o, [k]: v } : o));
+  const montar = () => setProp(montarProposta({ empresa: perfil.empresa || "", cliente, problema, opcoes }));
+  const textoProp = (p) => "Proposta para " + p.cliente + (p.problema ? "\nProblema: " + p.problema : "") + "\n" + p.opcoes.map(o => "- " + o.nome + (o.recomendada ? " (recomendada)" : "") + (o.entrada ? " | entrada: " + o.entrada : "") + (o.mensal ? " | mensal: " + o.mensal : "") + (o.inclui ? " | inclui: " + o.inclui : "")).join("\n") + "\nVálida por " + p.validaAteDias + " dias. Responda com a opção que você quer e eu mando o contrato no mesmo dia.";
+  return (
+    <section id="sec-proposta" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Proposta comercial</h2>
+      <p className="text-xs text-gray-500 mb-3">Transforme a conversa numa proposta com 2 ou 3 opções, nas palavras do cliente, com uma recomendada. Os valores são os que você cobra: o sistema nunca inventa preço. Nada é enviado sem a sua aprovação.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Cliente</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
+          <div><label className={lbl}>Problema dele (nas palavras dele)</label><input className={field} placeholder="Ex.: não consegue agendar fora do horário" value={problema} onChange={e => setProblema(e.target.value)} /></div>
+        </div>
+        {opcoes.map((o, i) => <div key={i} className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-xs font-bold text-gray-100">Opção {i + 1}</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div><label className={lbl}>Nome</label><input className={field} value={o.nome} onChange={e => mudarOpcao(i, "nome", e.target.value)} /></div>
+            <div><label className={lbl}>Entrada (como você cobra)</label><input className={field} placeholder="Ex.: sem entrada" value={o.entrada} onChange={e => mudarOpcao(i, "entrada", e.target.value)} /></div>
+            <div><label className={lbl}>Mensal (como você cobra)</label><input className={field} placeholder="Ex.: 399 por mês" value={o.mensal} onChange={e => mudarOpcao(i, "mensal", e.target.value)} /></div>
+            <div><label className={lbl}>Inclui</label><input className={field} placeholder="Ex.: site + anúncios" value={o.inclui} onChange={e => mudarOpcao(i, "inclui", e.target.value)} /></div>
+          </div>
+          <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={o.recomendada} onChange={e => mudarOpcao(i, "recomendada", e.target.checked)} className="accent-[#D4AF37]" />Recomendada</label>
+        </div>)}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button onClick={() => opcoes.length < 3 && setOpcoes([...opcoes, { nome: "", entrada: "", mensal: "", inclui: "", recomendada: false }])} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">+ Adicionar opção</button>
+          <button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar proposta</button>
+        </div>
+        {prop && prop.erros.length > 0 && <div className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-3">{prop.erros.map((e, i) => <p key={i} className="text-xs text-red-300">{e}</p>)}</div>}
+        {prop && prop.pronta && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">Proposta para {prop.cliente}</p>
+          {prop.problema && <p className="mt-1 text-xs text-gray-300">Problema: {prop.problema}</p>}
+          {prop.opcoes.map((o, i) => <p key={i} className="mt-2 text-xs text-gray-300"><b className="text-gray-100">{o.nome}{o.recomendada ? " (recomendada)" : ""}:</b>{o.entrada ? " entrada: " + o.entrada + "." : ""}{o.mensal ? " mensal: " + o.mensal + "." : ""}{o.inclui ? " Inclui: " + o.inclui + "." : ""}</p>)}
+          <p className="mt-2 text-xs text-gray-400">Válida por {prop.validaAteDias} dias. Responda com a opção que você quer e eu mando o contrato no mesmo dia.</p>
+          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoProp(prop)} label="Copiar proposta" /><button onClick={() => { if (!salvas.some(s => s.cliente === prop.cliente)) guardar([{ ...prop, id: Date.now() }, ...salvas].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar proposta</button></div>
+        </div>}
+        {salvas.length > 0 && <div className="mt-4"><p className={lbl}>Propostas salvas ({salvas.length})</p><div className="grid gap-2">{salvas.map((p, i) => <div key={p.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{p.cliente}</p><div className="flex gap-2"><CopyBtn texto={textoProp(p)} label="Copiar" /><button onClick={() => guardar(salvas.filter(x => x !== p))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+      </div>
+    </section>
+  );
+}
+function ContratoServico({ perfil, email }) {
+  const [cliente, setCliente] = useState("");
+  const [servicos, setServicos] = useState("");
+  const [valor, setValor] = useState("");
+  const [valorAcordado, setValorAcordado] = useState("");
+  const [prazo, setPrazo] = useState("");
+  const [inicio, setInicio] = useState("");
+  const [cont, setCont] = useState(null);
+  const [salvos, setSalvos] = useState(() => lerLSJsonComMigracao(chaveContratos(email), "elite_contratos", []));
+  const guardar = (a) => { setSalvos(a); try { localStorage.setItem(chaveContratos(email), JSON.stringify(a)); } catch (e) {} };
+  const montar = () => setCont(montarContrato({ empresa: perfil.empresa || "", cliente, servicos, valor, valorAcordado, prazo, inicio }));
+  const textoCont = (c) => "Contrato de prestação de serviço\nEmpresa: " + c.empresa + "\nCliente: " + c.cliente + "\n" + c.secoes.map(s => s[0] + ": " + s[1]).join("\n") + "\n\nPagamento, propriedade, confidencialidade, responsabilidade e mudanças seguem os termos padrão revisados. Contrato modelo: um advogado deve ler os termos padrão uma vez.";
+  return (
+    <section id="sec-contrato" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Contrato de prestação de serviço</h2>
+      <p className="text-xs text-gray-500 mb-3">Transforme o que foi combinado em contrato, com as seções padrão e as linhas de assinatura. O valor precisa ser o que foi combinado na ligação ou na proposta. Contrato modelo: um advogado deve ler os termos padrão uma vez. Nada é enviado sem a sua aprovação.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Cliente</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
+          <div><label className={lbl}>Serviços combinados</label><input className={field} placeholder="Ex.: site com agendamento + anúncios" value={servicos} onChange={e => setServicos(e.target.value)} /></div>
+          <div><label className={lbl}>Valor (como combinado)</label><input className={field} placeholder="Ex.: 399 por mês, sem entrada" value={valor} onChange={e => setValor(e.target.value)} /></div>
+          <div><label className={lbl}>Valor que foi acordado (para conferir)</label><input className={field} placeholder="Ex.: 399 por mês, sem entrada" value={valorAcordado} onChange={e => setValorAcordado(e.target.value)} /></div>
+          <div><label className={lbl}>Prazo</label><input className={field} placeholder="Ex.: mês a mês, cancele quando quiser" value={prazo} onChange={e => setPrazo(e.target.value)} /></div>
+          <div><label className={lbl}>Início</label><input className={field} placeholder="Ex.: site no ar em até 14 dias" value={inicio} onChange={e => setInicio(e.target.value)} /></div>
+        </div>
+        <div className="mt-3"><button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar contrato</button></div>
+        {cont && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">Contrato: {cont.empresa} e {cont.cliente} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Modelo · revise antes de enviar</span></p>
+          {cont.check && !cont.check.ok && <p className="mt-2 rounded-lg border border-red-500/40 bg-red-500/10 p-2 text-xs font-bold text-red-300">{cont.check.aviso}</p>}
+          {cont.faltando.length > 0 && <p className="mt-2 text-xs text-[#EAB308]">Faltando preencher: {cont.faltando.join(", ")}.</p>}
+          {cont.secoes.map((s, i) => <p key={i} className="mt-1 text-xs text-gray-300"><b className="text-gray-100">{s[0]}:</b> {s[1] || "não informado"}</p>)}
+          <p className="mt-2 text-[11px] text-gray-500">Pagamento, propriedade, confidencialidade, responsabilidade e mudanças seguem os termos padrão revisados. O sistema nunca assina por ninguém.</p>
+          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoCont(cont)} label="Copiar contrato" /><button onClick={() => window.print()} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Imprimir / salvar PDF</button><button onClick={() => { if (cont.check.ok && !salvos.some(s => s.cliente === cont.cliente)) guardar([{ ...cont, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Salvar contrato</button></div>
+        </div>}
+        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Contratos salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((c, i) => <div key={c.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{c.cliente}</p><div className="flex gap-2"><CopyBtn texto={textoCont(c)} label="Copiar" /><button onClick={() => guardar(salvos.filter(x => x !== c))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+      </div>
+    </section>
+  );
+}
+function RetomarNegociacao({ perfil, email }) {
+  const [empresa, setEmpresa] = useState("");
+  const [motivo, setMotivo] = useState("prazo");
+  const [perdidoEm, setPerdidoEm] = useState("");
+  const [revisitarEm, setRevisitarEm] = useState("");
+  const [novidade, setNovidade] = useState("");
+  const [lista, setLista] = useState(() => lerLSJsonComMigracao(chaveWinbacks(email), "elite_winbacks", []));
+  const guardar = (a) => { setLista(a); try { localStorage.setItem(chaveWinbacks(email), JSON.stringify(a)); } catch (e) {} };
+  const adicionar = () => {
+    if (empresa.trim().length < 2) return;
+    guardar([{ id: Date.now(), empresa: empresa.trim(), motivo, perdidoEm, revisitarEm, followups: 3, winbacks: 0, disseNao: false, cancelou: false, naoContatar: false, ultimaAtividade: perdidoEm || hojeISO() }, ...lista]);
+    setEmpresa(""); setPerdidoEm(""); setRevisitarEm(""); setNovidade("");
+  };
+  const hoje = hojeISO();
+  return (
+    <section id="sec-retomar" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Retomar negociação</h2>
+      <p className="text-xs text-gray-500 mb-3">Uma tentativa, na hora certa, para a negociação que esfriou. Nunca para quem disse não, cancelou ou pediu para não contatar. Nunca duas vezes sem resposta. Nada é enviado sem a sua aprovação.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Empresa</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={empresa} onChange={e => setEmpresa(e.target.value)} /></div>
+          <div><label className={lbl}>Por que esfriou</label><select className={field} value={motivo} onChange={e => setMotivo(e.target.value)}><option value="prazo">Prazo não era o ideal</option><option value="orcamento">Valor não cabia</option><option value="pensando">Ainda pensando</option><option value="sem-decisao">Sem decisão</option><option value="concorrente">Fechou com outro</option><option value="silencio">Silêncio depois dos follow-ups</option></select></div>
+          <div><label className={lbl}>Perdida em</label><input type="date" className={field} value={perdidoEm} onChange={e => setPerdidoEm(e.target.value)} /></div>
+          <div><label className={lbl}>Data combinada para voltar (se combinou)</label><input type="date" className={field} value={revisitarEm} onChange={e => setRevisitarEm(e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>Novidade verdadeira para citar (opcional)</label><input className={field} placeholder="Ex.: lançamos um plano novo para clínicas" value={novidade} onChange={e => setNovidade(e.target.value)} /></div>
+        </div>
+        <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adicionar negociação</button></div>
+        {lista.length > 0 && <div className="mt-4 grid gap-2">{lista.map(n => {
+          const el = elegivelWinBack(n, hoje);
+          const msg = gerarWinBack(n, novidade);
+          return (<div key={n.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <p className="text-sm font-bold text-gray-100">{n.empresa} <span className={"ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase " + (el.elegivel ? "bg-[#39FF14]/15 text-[#39FF14]" : "bg-[#27272a] text-gray-400")}>{el.elegivel ? "Pronta para retomar" : "Ainda não"}</span></p>
+            <p className="mt-1 text-xs text-gray-400">{el.motivo}</p>
+            {el.elegivel && <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{msg}</p>}
+            {el.elegivel && <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={msg} label="Copiar mensagem" /><button onClick={() => guardar(lista.map(x => x.id === n.id ? { ...x, winbacks: (x.winbacks || 0) + 1 } : x))} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Marcar retomada feita</button></div>}
+            <div className="mt-2"><button onClick={() => guardar(lista.filter(x => x.id !== n.id))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>
+          </div>);
+        })}</div>}
+      </div>
+    </section>
+  );
+}
+function CoachObjecao({ perfil }) {
+  const [fala, setFala] = useState("");
+  const [linhaValor, setLinhaValor] = useState("");
+  const [planoB, setPlanoB] = useState("");
+  const [prova, setProva] = useState("");
+  const [resposta, setResposta] = useState(null);
+  const [falouMin, setFalouMin] = useState("");
+  const [clienteMin, setClienteMin] = useState("");
+  const [perguntas, setPerguntas] = useState("");
+  const [proximoPasso, setProximoPasso] = useState("");
+  const [revisao, setRevisao] = useState(null);
+  const responder = () => {
+    const chave = detectarObjecaoVenda(fala);
+    if (!chave) { setResposta({ objecao: "Não identificada", dizer: "Não reconheci uma objeção conhecida nessa frase. Cole a frase exata do cliente ou escolha a objeção abaixo.", porQue: "", falta: "" }); return; }
+    setResposta(respostaObjecao(chave, { linhaValor, planoB, prova }));
+  };
+  const revisar = () => setRevisao(revisarChamada({ falouMin: parseInt(falouMin, 10) || 0, clienteMin: parseInt(clienteMin, 10) || 0, perguntas: parseInt(perguntas, 10) || 0, proximoPasso }));
+  return (
+    <section id="sec-coach" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Coach de objeção</h2>
+      <p className="text-xs text-gray-500 mb-3">Cole o que o cliente disse e receba a resposta na hora. A versão ao vivo por legenda não roda dentro do sistema: aqui você cola a frase. Avise a todos na chamada que as anotações estão ligadas. Nada é enviado sozinho.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="sm:col-span-2"><label className={lbl}>O que o cliente disse (cole a frase exata)</label><input className={field} placeholder="Ex.: está caro para mim agora" value={fala} onChange={e => setFala(e.target.value)} /></div>
+          <div><label className={lbl}>Sua linha de valor (uma frase verdadeira)</label><input className={field} placeholder="Ex.: a maioria recupera o valor com 2 clientes novos por mês" value={linhaValor} onChange={e => setLinhaValor(e.target.value)} /></div>
+          <div><label className={lbl}>Plano B (opção mais leve)</label><input className={field} placeholder="Ex.: plano mensal, sem taxa de entrada" value={planoB} onChange={e => setPlanoB(e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>Prova (um fato verdadeiro, sem prometer resultado)</label><input className={field} placeholder="Ex.: clínicas parecidas com a sua usam o mesmo fluxo" value={prova} onChange={e => setProva(e.target.value)} /></div>
+        </div>
+        <div className="mt-3"><button onClick={responder} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">O que eu digo agora?</button></div>
+        {resposta && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-[#D4AF37]">Objeção: {resposta.objecao}</p>
+          <p className="mt-2 text-sm text-gray-100">Diga: {resposta.dizer}</p>
+          {resposta.porQue && <p className="mt-1 text-xs text-gray-400">Por que funciona: {resposta.porQue}</p>}
+          {resposta.falta && <p className="mt-1 text-xs text-[#EAB308]">{resposta.falta}</p>}
+          <div className="mt-2"><CopyBtn texto={resposta.dizer} label="Copiar resposta" /></div>
+        </div>}
+        <div className="mt-5 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">Revisão da ligação</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div><label className={lbl}>Minutos que você falou</label><input className={field} type="number" min="0" value={falouMin} onChange={e => setFalouMin(e.target.value)} /></div>
+            <div><label className={lbl}>Minutos que o cliente falou</label><input className={field} type="number" min="0" value={clienteMin} onChange={e => setClienteMin(e.target.value)} /></div>
+            <div><label className={lbl}>Perguntas que você fez</label><input className={field} type="number" min="0" value={perguntas} onChange={e => setPerguntas(e.target.value)} /></div>
+            <div><label className={lbl}>Próximo passo combinado</label><input className={field} placeholder="Ex.: enviar a proposta hoje" value={proximoPasso} onChange={e => setProximoPasso(e.target.value)} /></div>
+          </div>
+          <div className="mt-3"><button onClick={revisar} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Revisar a ligação</button></div>
+          {revisao && <div className="mt-3">
+            <p className="text-xs text-gray-300">Você falou {revisao.falouPct}% da ligação. Perguntas feitas: {revisao.perguntas}.</p>
+            <p className="mt-1 text-xs text-gray-300">{revisao.resumo}</p>
+            {revisao.proximoPasso ? <p className="mt-1 text-xs text-gray-300">Próximo passo: {revisao.proximoPasso}</p> : <p className="mt-1 text-xs text-[#EAB308]">Nenhum próximo passo combinado: combine um antes de desligar na próxima.</p>}
+          </div>}
+        </div>
+      </div>
+    </section>
+  );
+}
+function ContaAnuncios({ perfil, email }) {
+  const [linhas, setLinhas] = useState(() => lerLSJsonComMigracao(chaveContaAnuncios(email), "elite_conta_anuncios", []));
+  const [f, setF] = useState({ nome: "", gasto: "", resultados: "", custo: "", ctr: "", frequencia: "", orcamento: "" });
+  const [analise, setAnalise] = useState(null);
+  const [msg, setMsg] = useState("");
+  const [conectado, setConectado] = useState(false);
+  const [contaId, setContaId] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [ficha, setFicha] = useState({ servico: "", publico: "", oferta: "", origem: "padrão da concorrência", cta: "Saiba mais", destino: "WhatsApp" });
+  const [anuncios, setAnuncios] = useState(null);
+  // Volta da autorização da Meta: a URL traz ?code=...&state=meta-ads.
+  React.useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const code = q.get("code") || "";
+      const st = q.get("state") || "";
+      if (!code || st !== "meta-ads") return;
+      (async () => {
+        const tok = await tokenSessao();
+        if (!tok) { setMsg("A autorização da Meta chegou, mas entre com a sua conta da nuvem para concluir a conexão."); return; }
+        const redirectUri = window.location.origin + window.location.pathname;
+        const r = await fetch("/api/ads-account", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "callback", code, redirectUri }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "")); return; }
+        setConectado(true);
+        setMsg("Conta de anúncios conectada. Toque em Ler minha conta para trazer os números.");
+        window.history.replaceState({}, "", window.location.pathname);
+      })();
+    } catch (e) {}
+  }, []);
+  const guardar = (a) => { setLinhas(a); try { localStorage.setItem(chaveContaAnuncios(email), JSON.stringify(a)); } catch (e) {} };
+  const adicionar = () => {
+    if (f.nome.trim().length < 2) { setMsg("Informe o nome da campanha ou do anúncio."); return; }
+    guardar([...linhas, { nome: f.nome.trim(), gasto: parseFloat(f.gasto) || 0, resultados: parseFloat(f.resultados) || 0, custoPorResultado: parseFloat(f.custo) || 0, ctr: parseFloat(f.ctr) || 0, frequencia: parseFloat(f.frequencia) || 0, orcamentoDiario: parseFloat(f.orcamento) || 0 }]);
+    setF({ nome: "", gasto: "", resultados: "", custo: "", ctr: "", frequencia: "", orcamento: "" }); setMsg("");
+  };
+  const analisar = () => {
+    if (!linhas.length) { setMsg("Adicione ao menos uma linha da conta para analisar."); return; }
+    setAnalise(analisarContaAnuncios(linhas)); setMsg("");
+  };
+  const verificarStatus = async () => {
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para conectar a conta de anúncios."); return; }
+      const r = await fetch("/api/ads-account", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "status" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "")); return; }
+      setConectado(!!j.conectado); setContaId(j.contaId || "");
+      setMsg(j.conectado ? "Conta de anúncios conectada." : "Conta de anúncios não conectada. Sem conexão, a análise usa os números que você colar abaixo.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+  };
+  const conectar = async () => {
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para conectar a conta de anúncios."); return; }
+      const diag = await diagnosticoServidor();
+      if (diag && diag.metaAds === false) { setMsg("A conexão com a conta de anúncios ainda não foi configurada no servidor: o dono do sistema precisa criar o aplicativo da Meta e configurar as chaves no servidor."); return; }
+      const redirectUri = window.location.origin + window.location.pathname;
+      const r = await fetch("/api/ads-account", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "auth-url", redirectUri, state: "meta-ads" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "")); return; }
+      try { sessionStorage.setItem("elite_meta_ads_oauth_state", "meta-ads"); sessionStorage.setItem("elite_meta_ads_oauth_redirect", redirectUri); } catch (e) {}
+      window.open(j.url, "_blank");
+      setMsg("Autorize na janela que abriu. Depois volte aqui e toque em Verificar conexão.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+  };
+  const lerConta = async () => {
+    if (!conectado) { setMsg("Conecte a conta de anúncios primeiro, ou cole os números abaixo."); return; }
+    setOcupado(true);
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para ler a conta de anúncios."); setOcupado(false); return; }
+      const r = await fetch("/api/ads-account", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "read" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "")); setOcupado(false); return; }
+      const novas = (j.linhas || []).map(l => ({ nome: l.nome, gasto: l.gasto || 0, resultados: l.resultados || 0, custoPorResultado: l.custoPorResultado || 0, ctr: l.ctr || 0, frequencia: l.frequencia || 0, orcamentoDiario: l.orcamentoDiario || 0 }));
+      guardar(novas);
+      setAnalise(analisarContaAnuncios(novas));
+      setMsg(novas.length ? novas.length + " anúncios lidos da conta." : "Nenhum anúncio ativo na conta.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+    setOcupado(false);
+  };
+  const gerar = () => {
+    const fichaFinal = { servico: ficha.servico.trim() || (perfil.nicho || "seu serviço"), publico: ficha.publico.trim() || (perfil.cliente || "seu cliente ideal"), oferta: ficha.oferta.trim(), origem: ficha.origem, cta: ficha.cta, destino: ficha.destino };
+    setAnuncios(gerarTresAnuncios(fichaFinal));
+  };
+  const sugestoes = analise ? sugerirMudancaVerba(analise) : [];
+  return (
+    <section id="sec-conta-anuncios" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Conta de anúncios · leitura e verba</h2>
+      <p className="text-xs text-gray-500 mb-3">Leia o que está funcionando, o que está cansando e onde a verba está presa, e receba no máximo 3 sugestões de onde mover a verba. Só sugere, nunca muda nada na sua conta: quem decide e aplica é você, no Gerenciador de Anúncios.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="flex flex-wrap gap-2">
+          <button onClick={verificarStatus} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Verificar conexão</button>
+          <button onClick={conectar} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Conectar conta de anúncios</button>
+          <button onClick={lerConta} disabled={ocupado || !conectado} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200 disabled:opacity-50">Ler minha conta</button>
+        </div>
+        {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+        <p className="mt-2 text-[11px] text-gray-500">Sem conexão, cole os números do Gerenciador de Anúncios abaixo (últimos 30 dias) e a análise usa só eles.</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <div><label className={lbl}>Campanha / anúncio</label><input className={field} placeholder="Ex.: Harmonização - vídeo 1" value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} /></div>
+          <div><label className={lbl}>Gasto (últimos 30 dias)</label><input className={field} inputMode="decimal" placeholder="Ex.: 250" value={f.gasto} onChange={e => setF({ ...f, gasto: e.target.value })} /></div>
+          <div><label className={lbl}>Resultados</label><input className={field} inputMode="decimal" placeholder="Ex.: 12" value={f.resultados} onChange={e => setF({ ...f, resultados: e.target.value })} /></div>
+          <div><label className={lbl}>Custo por resultado</label><input className={field} inputMode="decimal" placeholder="Ex.: 20,80" value={f.custo} onChange={e => setF({ ...f, custo: e.target.value })} /></div>
+          <div><label className={lbl}>CTR (%)</label><input className={field} inputMode="decimal" placeholder="Ex.: 1,4" value={f.ctr} onChange={e => setF({ ...f, ctr: e.target.value })} /></div>
+          <div><label className={lbl}>Frequência (30 dias)</label><input className={field} inputMode="decimal" placeholder="Ex.: 2,1" value={f.frequencia} onChange={e => setF({ ...f, frequencia: e.target.value })} /></div>
+          <div><label className={lbl}>Orçamento diário</label><input className={field} inputMode="decimal" placeholder="Ex.: 30" value={f.orcamento} onChange={e => setF({ ...f, orcamento: e.target.value })} /></div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={adicionar} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Adicionar linha</button><button onClick={analisar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Analisar conta</button></div>
+        {linhas.length > 0 && <div className="mt-3 grid gap-2">{linhas.map((l, i) => <div key={i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs text-gray-200"><b>{l.nome}</b> · gasto {l.gasto} · {l.resultados} resultados · custo {l.custoPorResultado} · CTR {l.ctr}% · freq. {l.frequencia}</p><button onClick={() => guardar(linhas.filter(x => x !== l))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>)}</div>}
+        {analise && <div className="mt-4 grid gap-3">
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">O que está funcionando</p>{analise.funcionando.length ? analise.funcionando.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: custo por resultado abaixo da média da conta e gasto relevante.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhum anúncio com custo abaixo da média e gasto relevante.</p>}</div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">O que está cansando</p>{analise.cansando.length ? analise.cansando.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: frequência alta (acima de 3 em 30 dias é um sinal comum) com CTR abaixo da mediana ou custo subindo.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhum anúncio com frequência alta e desempenho caindo.</p>}</div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">Onde a verba está presa</p>{analise.verbaPresa.length ? analise.verbaPresa.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: gasto alto e custo por resultado bem acima da média.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhuma campanha com gasto alto e custo bem acima da média.</p>}</div>
+          {sugestoes.length > 0 && <div className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3"><p className="text-sm font-bold text-[#EAB308]">Para onde mover a verba (no máximo 3)</p>{sugestoes.map((s, i) => <div key={i} className="mt-2"><p className="text-xs text-gray-200"><b>{i + 1}. De {s.de} para {s.para}: {s.valorDia} por dia.</b></p><p className="mt-1 text-xs text-gray-300">{s.motivo}</p><p className="mt-1 text-xs text-gray-400">Risco: {s.risco}</p><p className="mt-1 text-xs text-gray-400">Passo a passo: {s.passos}</p></div>)}<p className="mt-3 text-xs font-bold text-[#EAB308]">Nada foi alterado na sua conta. Quem decide e aplica é você.</p></div>}
+        </div>}
+        <div className="mt-5 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">3 anúncios novos</p>
+          <p className="mt-1 text-xs text-gray-500">A partir da concorrência, das brechas ou do anúncio que já funciona na sua conta. Copie a estrutura do que funciona, nunca as palavras do concorrente. Sem inventar preço, prazo, garantia, cliente ou resultado.</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div><label className={lbl}>Serviço</label><input className={field} placeholder="Ex.: harmonização facial" value={ficha.servico} onChange={e => setFicha({ ...ficha, servico: e.target.value })} /></div>
+            <div><label className={lbl}>Público</label><input className={field} placeholder="Ex.: mulheres de 30 a 50 anos" value={ficha.publico} onChange={e => setFicha({ ...ficha, publico: e.target.value })} /></div>
+            <div><label className={lbl}>Oferta (como você anuncia)</label><input className={field} placeholder="Ex.: avaliação gratuita nesta semana" value={ficha.oferta} onChange={e => setFicha({ ...ficha, oferta: e.target.value })} /></div>
+            <div><label className={lbl}>De onde veio a ideia</label><select className={field} value={ficha.origem} onChange={e => setFicha({ ...ficha, origem: e.target.value })}><option value="padrão da concorrência">Padrão da concorrência</option><option value="brecha">Brecha (ninguém está dizendo)</option><option value="anúncio que funciona">Anúncio que funciona na minha conta</option></select></div>
+            <div><label className={lbl}>Chamada</label><select className={field} value={ficha.cta} onChange={e => setFicha({ ...ficha, cta: e.target.value })}><option value="Saiba mais">Saiba mais</option><option value="Enviar mensagem">Enviar mensagem</option><option value="Agendar">Agendar</option><option value="Comprar agora">Comprar agora</option></select></div>
+            <div><label className={lbl}>Destino</label><select className={field} value={ficha.destino} onChange={e => setFicha({ ...ficha, destino: e.target.value })}><option value="WhatsApp">WhatsApp</option><option value="Página">Página</option><option value="Formulário">Formulário</option><option value="Instagram">Instagram</option></select></div>
+          </div>
+          <div className="mt-3"><button onClick={gerar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Gerar 3 anúncios</button></div>
+          {anuncios && <div className="mt-3 grid gap-2">{anuncios.map((a, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+            <p className="text-xs font-bold text-gray-100">Anúncio {i + 1}: {a.ideia}</p>
+            <p className="mt-1 text-[11px] text-gray-500">Origem: {a.origem} · Chamada: {a.cta} · Destino: {a.destino}</p>
+            {a.textos.map((t, j) => <p key={j} className="mt-1 text-xs text-gray-300">• {t}</p>)}
+            <p className="mt-1 text-xs text-gray-400">Títulos: {a.titulos.join(" | ")}</p>
+            <p className="mt-2 text-[11px] font-bold text-gray-400">Imagem:</p>
+            {descreverImagemAnuncio(a, perfil.nicho).map((d, j) => <p key={j} className="text-[11px] text-gray-500">• {d}</p>)}
+            <div className="mt-2"><CopyBtn texto={a.textos.join("\n\n") + "\n\nTítulos: " + a.titulos.join(" | ") + "\nChamada: " + a.cta + " · Destino: " + a.destino} label="Copiar anúncio" /></div>
+          </div>)}</div>}
+        </div>
+      </div>
+    </section>
+  );
+}
+function VideosViralizaram({ perfil, email }) {
+  const [tema, setTema] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [videos, setVideos] = useState([]);
+  const [salvos, setSalvos] = useState(() => lerLSJsonComMigracao(chaveOutliersSalvos(email), "elite_outliers", []));
+  const guardar = (a) => { setSalvos(a); try { localStorage.setItem(chaveOutliersSalvos(email), JSON.stringify(a)); } catch (e) {} };
+  const buscar = async () => {
+    setErro(""); setVideos([]);
+    if (tema.trim().length < 2) { setErro("Digite o assunto que você quer buscar."); return; }
+    setBuscando(true);
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setErro("Entre com a sua conta da nuvem para buscar os vídeos que viralizaram."); setBuscando(false); return; }
+      const diag = await diagnosticoServidor();
+      if (diag && diag.youtube === false) { setErro("A busca de vídeos ainda não foi configurada no servidor: o dono do sistema precisa criar a chave gratuita do YouTube e configurar no servidor."); setBuscando(false); return; }
+      const r = await fetch("/api/outliers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", terms: tema.trim(), limit: 10 }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); setBuscando(false); return; }
+      const lista = ordenarOutliers(j.videos || [], 10);
+      setVideos(lista);
+      if (!lista.length) setErro("Nenhum vídeo fora da curva para esse assunto. Tente um assunto mais amplo.");
+    } catch (e) { setErro("Não foi possível falar com o servidor agora. Tente novamente."); }
+    setBuscando(false);
+  };
+  return (
+    <section id="sec-virais" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Vídeos que viralizaram</h2>
+      <p className="text-xs text-gray-500 mb-3">Digite um assunto e veja os vídeos recentes que fizeram muito mais views que o normal do próprio canal, com 3 títulos novos adaptados ao seu nicho. A busca cobre só vídeos em inglês no YouTube dos Estados Unidos: serve para achar o que viralizou lá fora antes de chegar aqui, com os títulos em português. Nada é publicado sozinho.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Assunto (em inglês, ex.: personal finance)</label><input className={field} placeholder="Ex.: skincare routine" value={tema} onChange={e => setTema(e.target.value)} /></div>
+          <div><label className={lbl}>Seu nicho</label><input className={field} value={perfil.nicho || ""} disabled /></div>
+        </div>
+        <div className="mt-3"><button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar vídeos"}</button></div>
+        {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
+        {videos.length > 0 && <div className="mt-4 grid gap-3">{videos.map((v, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">#{i + 1} · {v.titulo} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">{pontuacaoOutlier(v.views, v.mediana)}x</span></p>
+          <p className="mt-1 text-xs text-gray-400">{v.canal} · {v.views} views · há {v.dias} dias · <a className="text-[#D4AF37] underline" href={v.url} target="_blank" rel="noreferrer">ver no YouTube</a></p>
+          <p className="mt-2 text-xs font-bold text-[#EAB308]">3 títulos para o seu nicho:</p>
+          {variantesTituloOutlier(v, perfil.nicho).map((t, j) => <p key={j} className="mt-1 text-xs text-gray-200">• {t}</p>)}
+          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={variantesTituloOutlier(v, perfil.nicho).join("\n")} label="Copiar títulos" /><button onClick={() => { if (!salvos.some(s => s.url === v.url)) guardar([{ ...v, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar vídeo</button></div>
+        </div>)}</div>}
+        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Vídeos salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((v, i) => <div key={v.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{v.titulo}</p><button onClick={() => guardar(salvos.filter(x => x !== v))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>)}</div></div>}
+      </div>
+    </section>
+  );
+}
+function BuscaPorDor({ perfil, email }) {
+  const [problema, setProblema] = useState("");
+  const [modo, setModo] = useState("standard");
+  const [nome, setNome] = useState("");
+  const [fonte, setFonte] = useState("");
+  const [contexto, setContexto] = useState("");
+  const [notas, setNotas] = useState({ dor: 70, encaixe: 70, momento: 50, contato: 50, prova: 50 });
+  const [msg, setMsg] = useState("");
+  const [lista, setLista] = useState(() => lerLSJsonComMigracao(chaveSinaisDor(email), "elite_sinais_dor", []));
+  const guardar = (a) => { setLista(a); try { localStorage.setItem(chaveSinaisDor(email), JSON.stringify(a)); } catch (e) {} };
+  const termoBusca = (bucket) => (problema.trim() + " " + bucket.termos[0]).trim();
+  const linkBusca = (bucket) => "https://www.google.com/search?q=" + encodeURIComponent(termoBusca(bucket));
+  const verificarFonte = async () => {
+    if (!fonte.trim()) { setMsg("Cole o link do post original para verificar."); return; }
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para verificar a fonte."); return; }
+      const r = await fetch("/api/finder", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "verify", url: fonte.trim() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, j.error, "")); return; }
+      setMsg(j.titulo ? "Fonte verificada: " + j.titulo : "Fonte verificada e no ar.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
+  };
+  const adicionar = () => {
+    if (nome.trim().length < 2 || fonte.trim().length < 8) { setMsg("Informe o nome e o link do post original."); return; }
+    const p = { id: Date.now(), nome: nome.trim(), fonte: fonte.trim(), contexto: contexto.trim(), sinal: contexto.trim() || fonte.trim(), ...pontuarProspectoDor(notas), modo };
+    const q = qualificaProspectoDor(p);
+    if (!q.qualificado) { setMsg("Nota " + q.nota + ": abaixo de 50 ou sem sinal citado, não entra na lista. Prefira poucos com prova a muitos sem prova."); return; }
+    guardar([{ ...p, nota: q.nota }, ...lista].slice(0, 50));
+    setNome(""); setFonte(""); setContexto(""); setMsg("Adicionado com nota " + q.nota + ".");
+  };
+  const mudarNota = (k, v) => setNotas({ ...notas, [k]: Math.max(0, Math.min(100, parseInt(v, 10) || 0)) });
+  return (
+    <section id="sec-busca-dor" className="mt-8 scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Busca por dor</h2>
+      <p className="text-xs text-gray-500 mb-3">Descreva o problema que o seu negócio resolve e ache quem está reclamando dele em fóruns, redes sociais, avaliações e vagas. Só pesquisa: nunca manda mensagem, comenta ou segue ninguém. Cada nome é alguém que falou publicamente de um problema, não um comprador.</p>
+      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className={lbl}>Problema que o seu negócio resolve</label><input className={field} placeholder="Ex.: não consegue agendar cliente fora do horário" value={problema} onChange={e => setProblema(e.target.value)} /></div>
+          <div><label className={lbl}>Modo</label><select className={field} value={modo} onChange={e => setModo(e.target.value)}><option value="quick">Rápido (até 5)</option><option value="standard">Padrão (até 10)</option><option value="deep">Profundo (até 20)</option><option value="b2b">Empresas (B2B)</option><option value="community">Comunidades</option></select></div>
+        </div>
+        <p className="mt-3 text-xs font-bold text-gray-100">5 frentes de busca (abrem na nova aba, a pesquisa roda no seu navegador):</p>
+        <div className="mt-2 grid gap-2">{BUCKETS_BUSCA_DOR.map(b => <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><div><p className="text-xs font-bold text-gray-100">{b.rotulo}</p><p className="text-[11px] text-gray-500">{b.termos.join(" · ")}</p></div><a className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]" href={linkBusca(b)} target="_blank" rel="noreferrer">Buscar</a></div>)}</div>
+        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">Adicionar um sinal encontrado</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div><label className={lbl}>Nome (pessoa ou empresa)</label><input className={field} value={nome} onChange={e => setNome(e.target.value)} /></div>
+            <div><label className={lbl}>Link do post original</label><input className={field} placeholder="Cole o link da fonte" value={fonte} onChange={e => setFonte(e.target.value)} /></div>
+            <div className="sm:col-span-2"><label className={lbl}>O que a pessoa disse (resuma com as palavras dela)</label><input className={field} value={contexto} onChange={e => setContexto(e.target.value)} /></div>
+            {[["dor", "Dor (0-100)"], ["encaixe", "Encaixe (0-100)"], ["momento", "Momento (0-100)"], ["contato", "Facilidade de contato (0-100)"], ["prova", "Qualidade da prova (0-100)"]].map(([k, t]) => <div key={k}><label className={lbl}>{t}</label><input className={field} type="number" min="0" max="100" value={notas[k]} onChange={e => mudarNota(k, e.target.value)} /></div>)}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={verificarFonte} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Verificar fonte</button><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Pontuar e adicionar</button></div>
+          {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+        </div>
+        {lista.length > 0 && <div className="mt-4 grid gap-2">{lista.map(p => <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">{p.nome} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">nota {p.nota}</span></p>
+          <p className="mt-1 text-xs text-gray-400"><a className="text-[#D4AF37] underline" href={p.fonte} target="_blank" rel="noreferrer">fonte original</a>{p.contexto ? " · " + p.contexto : ""}</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{gerarAberturaDor(p)}</p>
+          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={gerarAberturaDor(p)} label="Copiar abordagem" /><button onClick={() => guardar(lista.filter(x => x !== p))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>
+        </div>)}</div>}
+      </div>
+    </section>
+  );
+}
+
+// ---- Histórico do contato (record-keeper, Closer) ----
+// Cada e-mail e ligação do contato, no cartão do lead: o que foi feito e
+// quando, para ninguém esquecer a conversa.
+function HistoricoLead({ l, onAnotar }) {
+  const [txt, setTxt] = useState("");
+  const hist = Array.isArray(l.historico) ? l.historico : [];
+  return (
+    <details className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      <summary className="cursor-pointer text-xs font-semibold text-[#D4AF37]">Histórico do contato ({hist.length})</summary>
+      {hist.length > 0 && <div className="mt-2 grid gap-1">{hist.slice(-10).map((h, i) => <p key={i} className="text-xs text-gray-300"><span className="text-gray-500">{fmtData(String(h.data || "").slice(0, 10))} · </span>{h.texto}</p>)}</div>}
+      <div className="mt-2 flex gap-2">
+        <input className={field + " !py-1.5 text-xs"} placeholder="Ex.: liguei, pediu para pensar até quinta" value={txt} onChange={e => setTxt(e.target.value)} />
+        <button onClick={() => { if (txt.trim().length < 2) return; onAnotar(l.id, txt.trim()); setTxt(""); }} className="shrink-0 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Anotar</button>
+      </div>
+    </details>
+  );
+}
+
 function CartaoFuncionalidades({ irPara }) {
   const novas = NOVIDADES.filter(n => n.id >= 21);
   const irSecao = (sec) => { irPara("conteudo"); setTimeout(() => { const el = document.getElementById(sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); };
@@ -2658,50 +3534,55 @@ function quebrarTextoArte(ctx, texto, tam, fonte, peso, maxW) {
   if (linha) linhas.push(linha);
   return linhas.length ? linhas : [""];
 }
+// Coerencia do conteudo: a chamada segue a intencao da peca. Saudacao e
+// conteudo de festa nao levam chamada de venda. So a oferta leva.
+function fechoCTA(obj, chamada) {
+  return obj === "converter" ? "\n\n" + String(chamada || "") : "";
+}
 // Arte inteligente: sugestoes prontas por ocasiao. Cada sugestao e uma funcao
 // que recebe o contexto do nicho (c.sv = palavra do servico, c.pub = cliente
 // ideal, c.chamada = chamada do modelo de arte) e devolve titulo, texto da
 // arte e legenda. Tudo local, sem API: o cliente escolhe, revisa e edita.
 const OCASIOES_ARTE = [
   { id: "final-ano", rotulo: "Final de ano", sug: [
-    { tit: "Agradecimento de fim de ano", arte: (c) => "Obrigado por 2026!", leg: (c) => "Chegamos ao fim de mais um ano, e a gente só tem a agradecer a cada pessoa que confiou no nosso trabalho.\n\nEm 2027 queremos fazer ainda mais por você.\n\n" + c.chamada, obj: "reativar" },
-    { tit: "Retrospectiva do ano", arte: (c) => "2026 em resumo", leg: (c) => "Um ano de muito trabalho, aprendizado e histórias boas por aqui.\n\nObrigado a quem acompanhou cada passo. Em 2027 tem mais.\n\n" + c.chamada, obj: "reativar" },
-    { tit: "Convite para começar 2027", arte: (c) => "Comece 2027 com a gente", leg: (c) => "Ano novo, plano novo: que tal começar 2027 cuidando do que você vem adiando?\n\n" + c.pub + " merece esse primeiro passo.\n\n" + c.chamada, obj: "converter" },
+    { tit: "Agradecimento de fim de ano", arte: (c) => "Obrigado por 2026!", leg: (c, obj) => "Chegamos ao fim de mais um ano, e a gente só tem a agradecer a cada pessoa que confiou no nosso trabalho.\n\nEm 2027 queremos fazer ainda mais por você.\n\n" + fechoCTA(obj, c.chamada), obj: "reativar" },
+    { tit: "Retrospectiva do ano", arte: (c) => "2026 em resumo", leg: (c, obj) => "Um ano de muito trabalho, aprendizado e histórias boas por aqui.\n\nObrigado a quem acompanhou cada passo. Em 2027 tem mais.\n\n" + fechoCTA(obj, c.chamada), obj: "reativar" },
+    { tit: "Convite para começar 2027", arte: (c) => "Comece 2027 com a gente", leg: (c, obj) => "Ano novo, plano novo: que tal começar 2027 cuidando do que você vem adiando?\n\n" + c.pub + " merece esse primeiro passo.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
   ]},
   { id: "promocao", rotulo: "Promoção / oferta", sug: [
-    { tit: "Condição por tempo limitado", arte: (c) => "Condição especial desta semana", leg: (c) => "Condição especial desta semana para quem quer começar agora.\n\nVagas limitadas e só enquanto durar.\n\n" + c.chamada, obj: "converter" },
-    { tit: "Oferta para quem já acompanha", arte: (c) => "Só para quem acompanha a gente", leg: (c) => "Você que acompanha a gente por aqui merece uma condição diferente.\n\nMe chama no direct e eu te explico como funciona.\n\n" + c.chamada, obj: "converter" },
-    { tit: "Últimas vagas", arte: (c) => "Últimas vagas da semana", leg: (c) => "As vagas desta semana estão acabando.\n\nSe você estava esperando o momento certo, ele é agora.\n\n" + c.chamada, obj: "converter" },
+    { tit: "Condição por tempo limitado", arte: (c) => "Condição especial desta semana", leg: (c, obj) => "Condição especial desta semana para quem quer começar agora.\n\nVagas limitadas e só enquanto durar.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
+    { tit: "Oferta para quem já acompanha", arte: (c) => "Só para quem acompanha a gente", leg: (c, obj) => "Você que acompanha a gente por aqui merece uma condição diferente.\n\nMe chama no direct e eu te explico como funciona.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
+    { tit: "Últimas vagas", arte: (c) => "Últimas vagas da semana", leg: (c, obj) => "As vagas desta semana estão acabando.\n\nSe você estava esperando o momento certo, ele é agora.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
   ]},
   { id: "lancamento", rotulo: "Lançamento / novidade", sug: [
-    { tit: "Tem novidade chegando", arte: (c) => "Tem novidade por aqui!", leg: (c) => "Tem novidade chegando, e a gente não via a hora de contar para você.\n\nFica de olho, que nos próximos dias a gente mostra tudo.\n\n" + c.chamada, obj: "atrair" },
-    { tit: "Apresentação da novidade", arte: (c) => "Conheça a novidade", leg: (c) => "Chegou! A novidade que a gente preparou com tanto carinho já está disponível.\n\n" + c.pub + " vai gostar: me chama e eu te explico.\n\n" + c.chamada, obj: "converter" },
-    { tit: "Bastidores do lançamento", arte: (c) => "Por trás da novidade", leg: (c) => "Antes de lançar, teve muito teste, ajuste e cuidado.\n\nHoje a gente mostra um pouco dos bastidores dessa novidade.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Tem novidade chegando", arte: (c) => "Tem novidade por aqui!", leg: (c, obj) => "Tem novidade chegando, e a gente não via a hora de contar para você.\n\nFica de olho, que nos próximos dias a gente mostra tudo.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
+    { tit: "Apresentação da novidade", arte: (c) => "Conheça a novidade", leg: (c, obj) => "Chegou! A novidade que a gente preparou com tanto carinho já está disponível.\n\n" + c.pub + " vai gostar: me chama e eu te explico.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
+    { tit: "Bastidores do lançamento", arte: (c) => "Por trás da novidade", leg: (c, obj) => "Antes de lançar, teve muito teste, ajuste e cuidado.\n\nHoje a gente mostra um pouco dos bastidores dessa novidade.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
   ]},
   { id: "depoimento", rotulo: "Depoimento de cliente", sug: [
-    { tit: "Quem confiou, conta", arte: (c) => "Quem viveu, conta", leg: (c) => "Nada fala melhor do nosso trabalho do que quem viveu a experiência.\n\nDepoimento de cliente, com autorização, e sem prometer resultado: cada caso é um caso.\n\n" + c.chamada, obj: "atrair" },
-    { tit: "História de cliente", arte: (c) => "Uma história real", leg: (c) => "Toda história de cliente começa com uma dúvida e termina com uma decisão.\n\nObrigado a quem confiou e deixou a gente fazer parte.\n\n" + c.chamada, obj: "atrair" },
-    { tit: "Convite com prova", arte: (c) => "Veja quem já passou por aqui", leg: (c) => "Antes de decidir, veja o que quem já passou por aqui tem a dizer.\n\nDepoimentos com autorização, sem exagero e sem promessa.\n\n" + c.chamada, obj: "converter" },
+    { tit: "Quem confiou, conta", arte: (c) => "Quem viveu, conta", leg: (c, obj) => "Nada fala melhor do nosso trabalho do que quem viveu a experiência.\n\nDepoimento de cliente, com autorização, e sem prometer resultado: cada caso é um caso.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
+    { tit: "História de cliente", arte: (c) => "Uma história real", leg: (c, obj) => "Toda história de cliente começa com uma dúvida e termina com uma decisão.\n\nObrigado a quem confiou e deixou a gente fazer parte.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
+    { tit: "Convite com prova", arte: (c) => "Veja quem já passou por aqui", leg: (c, obj) => "Antes de decidir, veja o que quem já passou por aqui tem a dizer.\n\nDepoimentos com autorização, sem exagero e sem promessa.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
   ]},
   { id: "dica", rotulo: "Dica / educativo", sug: [
-    { tit: "Dica rápida da semana", arte: (c) => "Dica rápida para você", leg: (c) => "Dica rápida da semana: um detalhe simples que faz diferença na hora de escolher.\n\nSalva este post para rever depois.\n\n" + c.chamada, obj: "educar" },
-    { tit: "Mito ou verdade", arte: (c) => "Mito ou verdade?", leg: (c) => "Você já ouviu falar que " + c.sv + " é tudo igual? Não é.\n\nHoje a gente explica o que realmente muda na prática.\n\n" + c.chamada, obj: "educar" },
-    { tit: "Erro comum para evitar", arte: (c) => "Evite este erro", leg: (c) => "Um erro comum de quem procura " + c.sv + " é decidir só pelo preço.\n\nHoje a gente explica o que observar antes de fechar.\n\n" + c.chamada, obj: "educar" },
+    { tit: "Dica rápida da semana", arte: (c) => "Dica rápida para você", leg: (c, obj) => "Dica rápida da semana: um detalhe simples que faz diferença na hora de escolher.\n\nSalva este post para rever depois.\n\n" + fechoCTA(obj, c.chamada), obj: "educar" },
+    { tit: "Mito ou verdade", arte: (c) => "Mito ou verdade?", leg: (c, obj) => "Você já ouviu falar que " + c.sv + " é tudo igual? Não é.\n\nHoje a gente explica o que realmente muda na prática.\n\n" + fechoCTA(obj, c.chamada), obj: "educar" },
+    { tit: "Erro comum para evitar", arte: (c) => "Evite este erro", leg: (c, obj) => "Um erro comum de quem procura " + c.sv + " é decidir só pelo preço.\n\nHoje a gente explica o que observar antes de fechar.\n\n" + fechoCTA(obj, c.chamada), obj: "educar" },
   ]},
   { id: "bastidores", rotulo: "Bastidores", sug: [
-    { tit: "Um dia por aqui", arte: (c) => "Um dia por aqui", leg: (c) => "Um pedacinho do nosso dia a dia, para você conhecer quem está por trás do trabalho.\n\n" + c.chamada, obj: "atrair" },
-    { tit: "Como a gente prepara", arte: (c) => "Como a gente prepara tudo", leg: (c) => "Antes de cada atendimento, tem preparo, cuidado e atenção aos detalhes.\n\nÉ assim que a gente trabalha todos os dias.\n\n" + c.chamada, obj: "atrair" },
-    { tit: "Quem faz acontecer", arte: (c) => "Quem faz acontecer", leg: (c) => "Por trás de cada atendimento tem gente que se importa de verdade.\n\nHoje a gente apresenta um pouco do nosso time.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Um dia por aqui", arte: (c) => "Um dia por aqui", leg: (c, obj) => "Um pedacinho do nosso dia a dia, para você conhecer quem está por trás do trabalho.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
+    { tit: "Como a gente prepara", arte: (c) => "Como a gente prepara tudo", leg: (c, obj) => "Antes de cada atendimento, tem preparo, cuidado e atenção aos detalhes.\n\nÉ assim que a gente trabalha todos os dias.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
+    { tit: "Quem faz acontecer", arte: (c) => "Quem faz acontecer", leg: (c, obj) => "Por trás de cada atendimento tem gente que se importa de verdade.\n\nHoje a gente apresenta um pouco do nosso time.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
   ]},
   { id: "data", rotulo: "Data comemorativa", sug: [
-    { tit: "Celebração da data", arte: (c) => "Hoje é dia de celebrar!", leg: (c) => "Hoje é um dia especial, e a gente não podia deixar passar em branco.\n\nParabéns a todos que celebram esta data com a gente!\n\n" + c.chamada, obj: "reativar" },
-    { tit: "Homenagem com convite", arte: (c) => "Uma homenagem para você", leg: (c) => "Nesta data especial, a nossa homenagem vai para cada pessoa que faz parte da nossa história.\n\n" + c.chamada, obj: "reativar" },
-    { tit: "Data com condição", arte: (c) => "Presente para esta data", leg: (c) => "Para celebrar esta data, preparamos uma condição especial para você.\n\nMe chama no direct e eu te conto.\n\n" + c.chamada, obj: "converter" },
+    { tit: "Celebração da data", arte: (c) => "Hoje é dia de celebrar!", leg: (c, obj) => "Hoje é um dia especial, e a gente não podia deixar passar em branco.\n\nParabéns a todos que celebram esta data com a gente!\n\n" + fechoCTA(obj, c.chamada), obj: "reativar" },
+    { tit: "Homenagem com convite", arte: (c) => "Uma homenagem para você", leg: (c, obj) => "Nesta data especial, a nossa homenagem vai para cada pessoa que faz parte da nossa história.\n\n" + fechoCTA(obj, c.chamada), obj: "reativar" },
+    { tit: "Data com condição", arte: (c) => "Presente para esta data", leg: (c, obj) => "Para celebrar esta data, preparamos uma condição especial para você.\n\nMe chama no direct e eu te conto.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
   ]},
   { id: "novidade", rotulo: "Novidade da semana", sug: [
-    { tit: "Novidade da semana", arte: (c) => "Novidade da semana", leg: (c) => "Chegou novidade por aqui esta semana.\n\nFica de olho nos stories, que a gente mostra tudo por lá.\n\n" + c.chamada, obj: "atrair" },
-    { tit: "Horários da semana", arte: (c) => "Horários desta semana", leg: (c) => "Os horários desta semana já estão abertos.\n\nGaranta o seu antes que feche.\n\n" + c.chamada, obj: "converter" },
-    { tit: "O que mudou por aqui", arte: (c) => "O que mudou por aqui", leg: (c) => "A gente mexeu em algumas coisas por aqui para te atender ainda melhor.\n\nPassa nos stories e confere.\n\n" + c.chamada, obj: "atrair" },
+    { tit: "Novidade da semana", arte: (c) => "Novidade da semana", leg: (c, obj) => "Chegou novidade por aqui esta semana.\n\nFica de olho nos stories, que a gente mostra tudo por lá.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
+    { tit: "Horários da semana", arte: (c) => "Horários desta semana", leg: (c, obj) => "Os horários desta semana já estão abertos.\n\nGaranta o seu antes que feche.\n\n" + fechoCTA(obj, c.chamada), obj: "converter" },
+    { tit: "O que mudou por aqui", arte: (c) => "O que mudou por aqui", leg: (c, obj) => "A gente mexeu em algumas coisas por aqui para te atender ainda melhor.\n\nPassa nos stories e confere.\n\n" + fechoCTA(obj, c.chamada), obj: "atrair" },
   ]},
 ];
 // Banco de frases prontas por nicho: o cliente copia e adapta. Nada promete
@@ -2743,24 +3624,24 @@ const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julh
 // Modelos de legenda por objetivo: 3 variantes cada. c = {tema, pub, sv, chamada}.
 const LEGENDAS_MODELO = {
   atrair: [
-    (c) => "Você sabia? " + c.tema + ".\n\n" + c.pub + " costuma ter essa dúvida, e a resposta é mais simples do que parece.\n\nMe conta aqui nos comentários: você já passou por isso?\n\n" + c.chamada,
-    (c) => "Se você busca " + c.tema + ", este post é para você.\n\nPouca gente fala sobre isso do jeito certo, e é por isso que a gente resolveu explicar.\n\nSalva para rever depois e compartilha com quem precisa.\n\n" + c.chamada,
-    (c) => "Parece simples, mas " + c.tema + " muda tudo quando é feito do jeito certo.\n\nA gente explica o porquê neste post. Me conta: o que você achou?\n\n" + c.chamada,
+    (c, obj) => "Você sabia? " + c.tema + ".\n\n" + c.pub + " costuma ter essa dúvida, e a resposta é mais simples do que parece.\n\nMe conta aqui nos comentários: você já passou por isso?\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "Se você busca " + c.tema + ", este post é para você.\n\nPouca gente fala sobre isso do jeito certo, e é por isso que a gente resolveu explicar.\n\nSalva para rever depois e compartilha com quem precisa.\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "Parece simples, mas " + c.tema + " muda tudo quando é feito do jeito certo.\n\nA gente explica o porquê neste post. Me conta: o que você achou?\n\n" + fechoCTA(obj, c.chamada),
   ],
   educar: [
-    (c) => "Hoje o assunto é: " + c.tema + ".\n\nO detalhe faz toda a diferença, e é isso que quase ninguém te conta.\n\nSalva este post para rever depois e me conta: qual parte você quer que eu aprofunde?\n\n" + c.chamada,
-    (c) => "3 coisas que você precisa saber sobre " + c.tema + ":\n\n1. Não decida só pelo preço.\n2. Pergunte como funciona antes de fechar.\n3. Compare o acompanhamento, não só o valor.\n\nQual delas você já sabia?\n\n" + c.chamada,
-    (c) => "Muita gente erra em " + c.tema + " por um motivo simples: falta informação.\n\nNeste post a gente explica o básico, sem enrolação.\n\nComenta sua dúvida que a gente responde.\n\n" + c.chamada,
+    (c, obj) => "Hoje o assunto é: " + c.tema + ".\n\nO detalhe faz toda a diferença, e é isso que quase ninguém te conta.\n\nSalva este post para rever depois e me conta: qual parte você quer que eu aprofunde?\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "3 coisas que você precisa saber sobre " + c.tema + ":\n\n1. Não decida só pelo preço.\n2. Pergunte como funciona antes de fechar.\n3. Compare o acompanhamento, não só o valor.\n\nQual delas você já sabia?\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "Muita gente erra em " + c.tema + " por um motivo simples: falta informação.\n\nNeste post a gente explica o básico, sem enrolação.\n\nComenta sua dúvida que a gente responde.\n\n" + fechoCTA(obj, c.chamada),
   ],
   converter: [
-    (c) => c.tema + ".\n\nSe isso faz sentido para você, o próximo passo é simples: me chama no direct e eu te explico como funciona, sem compromisso.\n\n" + c.chamada,
-    (c) => "Você já pensou em resolver " + c.tema + " de uma vez?\n\nA gente te acompanha do início ao fim, com clareza sobre cada etapa.\n\nMe chama no direct e vamos conversar.\n\n" + c.chamada,
-    (c) => "As vagas desta semana para " + c.tema + " já estão abertas.\n\nSe você estava esperando o momento certo, ele é agora.\n\n" + c.chamada,
+    (c, obj) => c.tema + ".\n\nSe isso faz sentido para você, o próximo passo é simples: me chama no direct e eu te explico como funciona, sem compromisso.\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "Você já pensou em resolver " + c.tema + " de uma vez?\n\nA gente te acompanha do início ao fim, com clareza sobre cada etapa.\n\nMe chama no direct e vamos conversar.\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "As vagas desta semana para " + c.tema + " já estão abertas.\n\nSe você estava esperando o momento certo, ele é agora.\n\n" + fechoCTA(obj, c.chamada),
   ],
   reativar: [
-    (c) => "Faz tempo que a gente não conversa por aqui! " + c.tema + " continua sendo um dos assuntos que mais me pedem.\n\nMe conta: como você está?\n\n" + c.chamada,
-    (c) => "Você lembra de " + c.tema + "? A gente voltou a falar disso porque muita gente pediu.\n\nComenta aqui o que você quer saber.\n\n" + c.chamada,
-    (c) => "Passando para lembrar: " + c.tema + " continua por aqui, e a gente quer te ver de volta.\n\nMe chama no direct e vamos retomar de onde paramos.\n\n" + c.chamada,
+    (c, obj) => "Faz tempo que a gente não conversa por aqui! " + c.tema + " continua sendo um dos assuntos que mais me pedem.\n\nMe conta: como você está?\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "Você lembra de " + c.tema + "? A gente voltou a falar disso porque muita gente pediu.\n\nComenta aqui o que você quer saber.\n\n" + fechoCTA(obj, c.chamada),
+    (c, obj) => "Passando para lembrar: " + c.tema + " continua por aqui, e a gente quer te ver de volta.\n\nMe chama no direct e vamos retomar de onde paramos.\n\n" + fechoCTA(obj, c.chamada),
   ],
 };
 function CalendarioConteudo({ perfil, temas, onUsar }) {
@@ -2838,7 +3719,7 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
       reativar: { leg: "Faz tempo que a gente não conversa por aqui! " + t + " continua sendo um dos assuntos que mais me pedem.\n\nMe conta: como você está?", art: "Sentimos sua falta!" },
     };
     const g = base[objUsado] || base.atrair;
-    const legFinal = legForcada || (g.leg + "\n\n" + modelo.chamada);
+    const legFinal = legForcada || (g.leg + fechoCTA(objUsado, modelo.chamada));
     const artFinal = artForcado || g.art;
     setGerado({ ...g, leg: legFinal, art: artFinal, dia, hora, tema: t, objetivo: objUsado, prompt: (txtForcado || prompt || "").trim() });
     setCorFundo(modelo.fundo); setCorFundo2(modelo.cor); setFundoDegrade(false);
@@ -2854,7 +3735,7 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
   const sugerirArtes = () => {
     const oc = OCASIOES_ARTE.find(x => x.id === ocasiao) || OCASIOES_ARTE[0];
     const c = ctxArte();
-    setSugestoes(oc.sug.map(s => ({ tit: s.tit, arte: s.arte(c), leg: s.leg(c), obj: s.obj })));
+    setSugestoes(oc.sug.map(s => ({ tit: s.tit, arte: s.arte(c), leg: s.leg(c, s.obj), obj: s.obj })));
   };
   const usarSugestao = (s) => {
     setPrompt(s.arte); setTema(""); setObjetivo(s.obj);
@@ -2867,7 +3748,7 @@ function PlanejadorConteudo({ perfil, onPerfil }) {
     const rt = ROT[perfil.nichoTipo] || ROT.outros;
     const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
     const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: modelo.chamada };
-    setLegGeradas((LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c)));
+    setLegGeradas((LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c, legObj)));
   };
   const usarDiaCalendario = (sug) => {
     if (!sug) return;
@@ -4303,7 +5184,7 @@ const GUIA_TEXTO = {
   criativos: { desc: "Monta campanhas para anúncios e posts, a partir do seu produto, do objetivo, do formato e do tom.", dica: "Defina o cliente ideal no perfil antes de gerar, para o texto sair alinhado ao seu público." },
   notas: { desc: "Bloco de notas do seu negócio, salvo junto com os demais dados.", dica: "Use para registrar ideias, combinados com clientes e as metas da semana." },
   pf: { desc: "Área de pró-labore e finanças pessoais, protegida pela governança.", dica: "Consulte junto com o lucro operacional do painel para decidir quanto retirar." },
-  conteudo: { desc: "Plano diário de postagens para o seu nicho, cruzado com o seu cliente ideal, mais Respostas Inteligentes com neurovendas, Planejador de Conteúdo com arte inteligente, legenda, arte e agenda, gerador de legendas, hashtags do nicho, calendário de conteúdo e banco de frases, Avisos, Lembretes e backup dos dados.", dica: "Siga o gancho, o formato e o horário sugeridos e ajuste pelos insights do seu Instagram. Use o Planejador para gerar a legenda, a arte e agendar o post. Sem ideia do que postar, use as sugestões por ocasião e o calendário do mês." },
+  conteudo: { desc: "Plano diário de postagens para o seu nicho, cruzado com o seu cliente ideal, mais Respostas Inteligentes com neurovendas, Planejador de Conteúdo com arte inteligente, legenda, arte e agenda, gerador de legendas, hashtags do nicho, calendário de conteúdo e banco de frases, Avisos, Lembretes e backup dos dados, vendas com método (briefing, proposta, contrato, retomada e coach de objeção), conta de anúncios, vídeos que viralizaram e busca por dor.", dica: "Siga o gancho, o formato e o horário sugeridos e ajuste pelos insights do seu Instagram. Use o Planejador para gerar a legenda, a arte e agendar o post. Sem ideia do que postar, use as sugestões por ocasião e o calendário do mês." },
   mercado: { apelido: "Inteligência de Mercado", desc: "Gera a análise estratégica do seu nicho: posicionamento, diferenciais e brechas de mercado.", dica: "Gere a análise, escolha um diferencial para comunicar nesta semana e use as buscas para conferir os concorrentes reais." },
   feedback: { apelido: "Avaliações e Sugestões", desc: "Canal direto com a equipe Elite: envie uma avaliação, uma ideia de melhoria, um elogio ou o relato de um problema.", dica: "Conte o que travou ou o que faria o sistema valer mais para você. Mensagens objetivas, com exemplos, são as mais fáceis de atender." },
   estoque: { apelido: "Inteligência Preditiva de Estoque", desc: "Prevê a ruptura de cada produto com base nas saídas recentes e sugere quanto repor.", dica: "Registre cada saída no dia. Quanto mais histórico, mais precisa é a previsão. Ajuste o prazo de reposição de cada item." },
@@ -4805,7 +5686,7 @@ function Agenda({ agenda, setAgenda, perfil, email }) {
       if (!tok) { setGMsg("Entre com a sua conta da nuvem para sincronizar a agenda."); setGBusy(false); return; }
       const r = await fetch("/api/google-calendar", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "list", token: gConn.token || "", calendarId: gConn.calendarId || "primary" }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setGMsg("O Google recusou: " + (j.error || "confira a conexão.")); setGBusy(false); return; }
+      if (!r.ok) { setGMsg(await mensagemErroNuvem(r.status, j.error, "O Google recusou: ")); setGBusy(false); return; }
       const novos = (j.eventos || []).map(googleEventoParaAgenda).filter(ev => ev.data && !agenda.some(a => a.googleId && a.googleId === ev.googleId));
       if (novos.length) setAgenda([...agenda, ...novos]);
       setGMsg(novos.length ? novos.length + " compromissos novos do Google Agenda." : "Nenhum compromisso novo no Google Agenda.");
@@ -4821,11 +5702,18 @@ function Agenda({ agenda, setAgenda, perfil, email }) {
       if (!tok) { setGMsg("Entre com a sua conta da nuvem para sincronizar a agenda."); setGBusy(false); return; }
       const r = await fetch("/api/google-calendar", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "create", token: gConn.token || "", calendarId: gConn.calendarId || "primary", evento: agendaParaGoogleEvento(a) }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setGMsg("O Google recusou: " + (j.error || "confira a conexão.")); setGBusy(false); return; }
+      if (!r.ok) { setGMsg(await mensagemErroNuvem(r.status, j.error, "O Google recusou: ")); setGBusy(false); return; }
       if (j.id) setAgenda(agenda.map(x => x.id === a.id ? { ...x, googleId: j.id } : x));
       setGMsg("Compromisso enviado para o Google Agenda.");
     } catch (e) { setGMsg("Não foi possível falar com o servidor. Tente de novo."); }
     setGBusy(false);
+  };
+  const [txtCliente, setTxtCliente] = useState("");
+  const [msgCliente, setMsgCliente] = useState("");
+  const interpretarCliente = () => {
+    const r = interpretarHorarioCliente(txtCliente, hojeISO());
+    if (!r) { setMsgCliente("Não entendi a data e o horário. Ex.: quinta às 14h, ou amanhã às 10h."); return; }
+    setF({ ...f, data: r.data, hora: r.hora }); setMsgCliente("Preenchido: " + fmtData(r.data) + " às " + r.hora + ". Confira antes de salvar.");
   };
   const hoje = hojeISO(); const [ini, fimS] = semanaDe(); const agora = agoraStr();
   const dataEf = f.data || hoje;
@@ -4884,6 +5772,15 @@ function Agenda({ agenda, setAgenda, perfil, email }) {
         </div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <p className="text-xs font-bold text-gray-100">O cliente respondeu com uma data?</p>
+            <p className="mt-1 text-[11px] text-gray-500">Cole a resposta dele e o sistema preenche a data e o horário no formulário, sem marcar dois compromissos no mesmo horário (o conflito continua sendo avisado ao salvar).</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <input className={field + " !flex-1 min-w-[180px]"} placeholder="Ex.: quinta às 14h pode ser" value={txtCliente} onChange={e => setTxtCliente(e.target.value)} />
+              <button onClick={interpretarCliente} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Preencher data e horário</button>
+            </div>
+            {msgCliente && <p className="mt-2 text-xs text-[#EAB308]">{msgCliente}</p>}
+          </div>
           <button onClick={salvar} className="rounded-xl px-5 py-2.5 text-sm font-extrabold text-black" style={{ background: NEON }}>{editId ? "Salvar alterações" : "Agendar"}</button>
           {editId && <button onClick={limpa} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm text-gray-300">Cancelar edição</button>}
         </div>
@@ -5011,6 +5908,10 @@ function Lembretes({ d, onPerfil }) {
         <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">🗓️ Rotina de revisão · domingo à noite</p>
         <p className="mt-1 text-xs text-gray-300">Revise a agenda da semana, reative os leads frios e defina as 3 prioridades de segunda.</p>
         <p className="mt-2 text-[11px] text-gray-500">Alertas na tela bloqueada do celular, fora do navegador, dependem de um lembrete nativo do aparelho (app Lembretes ou Alarme) ou de configuração externa. Com a página fechada, o painel não envia aviso sozinho.</p>
+      </div>
+      <div className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">Regras de follow-up</p>
+        <p className="mt-1 text-xs text-gray-300">No máximo 3 follow-ups por lead: 2 dias, mais 2 dias, mais 4 dias. O follow-up para no primeiro não, quando a reunião é marcada ou depois de 30 dias. Fim de semana vai para segunda.</p>
       </div>
     </div>
   );
@@ -5561,7 +6462,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "notas" && <Notas notas={d.notas} setNotas={setNotas} />}
     {tab === "agenda" && <Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><EmBreve /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><EmBreve /></>}
     {!rec && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
@@ -5942,7 +6843,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }
