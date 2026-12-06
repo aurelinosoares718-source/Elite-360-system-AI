@@ -14,7 +14,7 @@ não mudam: o front continua chamando `/api/health`, `/api/llm` etc.
 
 - `api/[...rota].ts` — roteador único de `/api/*` (catch-all): distribui o
   primeiro segmento do caminho para o handler (`health`, `llm`,
-  `transcribe`, `fal`, `stock`, `canva-oauth`, `outliers`, `ad-library`,
+  `transcribe`, `fal`, `voz`, `tribunal`, `stock`, `canva-oauth`, `outliers`, `ad-library`,
   `google-oauth`, `google-reviews`, `google-calendar`, `ads-account`,
   `finder`, `subscription`, `trial`, `notify`, `cakto-webhook`), o webhook
   do WhatsApp (`/api/whatsapp` e `/api/webhooks/whatsapp`) e o painel do
@@ -24,8 +24,9 @@ não mudam: o front continua chamando `/api/health`, `/api/llm` etc.
 - `api/instagram.ts` — webhook do Instagram (Meta): verificação + directs e comentários.
 - `lib/server/handlers/` — um módulo por endpoint: `health.ts` (diagnóstico
   do servidor, só booleans), `llm.ts` (escrita com IA), `transcribe.ts`
-  (transcrição Deepgram), `fal.ts` (arte por IA), `stock.ts` (fotos
-  gratuitas), `canva-oauth.ts` (Canva por OAuth + criar design),
+  (transcrição Deepgram), `fal.ts` (arte por IA e vídeo com áudio),
+  `voz.ts` (narração com IA), `tribunal.ts` (Tribunal de IAs),
+  `stock.ts` (fotos gratuitas e sons), `canva-oauth.ts` (Canva por OAuth + criar design),
   `outliers.ts` (vídeos que viralizaram), `ad-library.ts` (Biblioteca de
   Anúncios), `google-oauth.ts` (conexão da conta Google por OAuth),
   `google-reviews.ts` (avaliações do Google), `google-calendar.ts` (agenda
@@ -70,7 +71,8 @@ de `../../governance-engine`. A pasta `lib/` fica na raiz do repositório.
 | `META_ADS_APP_SECRET` | Segredo do aplicativo da Meta (só no servidor, nunca no front) |
 | `YOUTUBE_API_KEY` | Chave centralizada do YouTube Data API (grátis, 10.000 unidades/dia; módulo "Vídeos que viralizaram") |
 | `DEEPGRAM_API_KEY` | Chave centralizada do Deepgram (transcrição de reuniões; crédito grátis de US$ 200, sem cartão e sem expiração) |
-| `FAL_KEY` | Chave centralizada do fal.ai (geração de imagem por IA; FLUX schnell ~US$ 0,003 por imagem) |
+| `FAL_KEY` | Chave centralizada do fal.ai (geração de imagem por IA; FLUX schnell ~US$ 0,003 por imagem; e vídeo com áudio, MiniMax H3) |
+| `DASHSCOPE_API_KEY` | Chave centralizada do Model Studio (narração com IA, Qwen3-TTS, em português) |
 | `UNSPLASH_ACCESS_KEY` | Chave centralizada do Unsplash (fotos gratuitas no gerador de arte) |
 | `PIXABAY_API_KEY` | Chave centralizada do Pixabay (fotos e vídeos gratuitos no gerador de arte) |
 | `CANVA_CLIENT_ID` | ID do aplicativo do Canva (conexão por usuário, design editável) |
@@ -385,7 +387,7 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
 
 - `GET /api/health` — sem autenticação: responde SÓ com booleans (o que está
   configurado no servidor: `supabase`, `metaToken`, `youtube`, `metaAds`,
-  `googleOAuth`, `llm`, `transcricao`, `fal`, `stock`, `canva`). Nenhum valor de chave, token ou segredo aparece na
+  `googleOAuth`, `llm`, `transcricao`, `fal`, `stock`, `canva`, `voz`). Nenhum valor de chave, token ou segredo aparece na
   resposta, nem parcial. O front consulta antes da busca ao vivo (e das
   outras funções da nuvem) para mostrar a mensagem certa quando algo falha:
   servidor sem configuração, conta sem confirmar, ou chave que falta.
@@ -401,11 +403,26 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
 - `lib/server/handlers/fal.ts` — geração de imagem por IA (fal.ai, FLUX schnell): recebe o
   pedido do usuário e devolve a URL da imagem gerada. Chave centralizada
   `FAL_KEY`. A arte gerada leva o nome da empresa do cliente no rodapé,
-  nunca a marca do sistema.
+  nunca a marca do sistema. E vídeo com áudio (MiniMax H3): recebe o pedido
+  (e a imagem de início, quando houver) e devolve o clipe com áudio nativo;
+  como o vídeo demora, o pedido fica na fila e o front consulta o andamento
+  com `video-status`, sem gerar de novo.
+- `lib/server/handlers/voz.ts` — narração com IA (Qwen3-TTS, Model Studio):
+  recebe o texto (no máximo 600 caracteres) e a voz e devolve o link do
+  áudio em português, válido por 24 horas. Chave centralizada
+  `DASHSCOPE_API_KEY`. Vozes do sistema: Cherry, Serena, Ethan, Kai, Maia
+  e Ryan; a voz clonada é o id criado pelo dono do sistema no console do
+  Model Studio, a partir de um áudio curto de referência.
+- `lib/server/handlers/tribunal.ts` — Tribunal de IAs: recebe a ideia ou
+  oferta e devolve o veredito (construir, corrigir ou desistir) de quatro
+  vozes (o que acredita, o cético, o investidor e o juiz) com 3 próximos
+  passos. Usa o cérebro (`OPENAI_API_KEY`); sem a chave, responde com
+  `guiado: true` e o front usa o modelo guiado.
 - `lib/server/handlers/stock.ts` — busca de fotos e vídeos gratuitos (Unsplash, Pixabay,
   Openverse): chaves centralizadas `UNSPLASH_ACCESS_KEY` e
   `PIXABAY_API_KEY`; Openverse não precisa de chave. Devolve foto, autor,
-  fonte e link da fonte.
+  fonte e link da fonte. E busca de sons (efeitos sonoros) na Openverse,
+  também sem chave: devolve o link do som, autor, licença e duração.
 - `lib/server/handlers/llm.ts` — camada de execução do cérebro (OpenAI): com a chave
   centralizada `OPENAI_API_KEY`, os módulos de modelo guiado (brief,
   proposta, coach, legendas) geram de verdade; sem a chave, o front usa
