@@ -316,12 +316,12 @@ const CIFRAO = "R" + "$";
 
 // ============ 13. Mensagem honesta de erro da nuvem ============
 {
-  const srv = "O servidor ainda não foi configurado para confirmar contas: fale com o dono do sistema para configurar as variáveis do servidor.";
+  const srv = "Não consegui confirmar a sua conta na nuvem agora. Entre de novo com a conta da nuvem ou siga pelo modo manual, que continua funcionando.";
   const relogin = "Não consegui confirmar a sua conta. Entre de novo com a conta da nuvem.";
   eq(F.mensagemErroNuvemSync(401, "sessão inválida", { supabase: false }), srv, "erro: 401 com servidor sem configuração, mensagem do servidor");
   eq(F.mensagemErroNuvemSync(401, "sessão inválida", { supabase: true }), relogin, "erro: 401 com servidor configurado, pedir para entrar de novo");
   eq(F.mensagemErroNuvemSync(401, "sessão inválida", null), relogin, "erro: 401 com diagnóstico desconhecido, pedir para entrar de novo");
-  eq(F.mensagemErroNuvemSync(400, "a busca ao vivo ainda não foi configurada: o dono precisa criar o token", { supabase: true }), "a busca ao vivo ainda não foi configurada: o dono precisa criar o token", "erro: 400 com só o token da Meta faltando, mensagem atual");
+  eq(F.mensagemErroNuvemSync(400, "a busca ao vivo está a caminho: enquanto isso, use o modo manual para modelar os anúncios que você encontrar.", { supabase: true }), "a busca ao vivo está a caminho: enquanto isso, use o modo manual para modelar os anúncios que você encontrar.", "erro: 400 com a busca ao vivo a caminho, mensagem atual");
   eq(F.mensagemErroNuvemSync(400, "a Meta recusou a busca", { supabase: true }, "O Google recusou: "), "O Google recusou: a Meta recusou a busca", "erro: 400 com prefixo, mantém o prefixo");
   eq(F.mensagemErroNuvemSync(500, "", { supabase: true }), "Não foi possível falar com o servidor agora. Tente novamente.", "erro: sem texto do servidor, mensagem genérica");
 }
@@ -367,7 +367,8 @@ const CIFRAO = "R" + "$";
 {
   eq(outliers.resolverChaveYouTube("chave").origem, "centralizada", "outliers: chave centralizada resolve");
   eq(outliers.resolverChaveYouTube("").origem, "nenhuma", "outliers: sem chave, nenhuma");
-  const v = outliers.normalizarVideoOutliers({ id: "abc123", snippet: { title: "Como vender mais", channelTitle: "Canal X", publishedAt: "2026-12-01T10:00:00Z", channelId: "UC1" }, statistics: { viewCount: "120000" } }, 10000);
+  const quatroDiasAtras = new Date(Date.now() - 4 * 86400000).toISOString();
+  const v = outliers.normalizarVideoOutliers({ id: "abc123", snippet: { title: "Como vender mais", channelTitle: "Canal X", publishedAt: quatroDiasAtras, channelId: "UC1" }, statistics: { viewCount: "120000" } }, 10000);
   eq(v.url, "https://www.youtube.com/watch?v=abc123", "outliers: URL do vídeo");
   eq(v.views, 120000, "outliers: views normalizadas");
   eq(v.mediana, 10000, "outliers: mediana normalizada");
@@ -400,7 +401,7 @@ const CIFRAO = "R" + "$";
   for (const nome of ["Briefing pré-reunião", "Proposta comercial", "Contrato de prestação de serviço", "Retomar negociação", "Coach de objeção", "Conta de anúncios · leitura e verba", "Vídeos que viralizaram", "Busca por dor"]) {
     ok(html.includes(nome), "menu: " + nome + " no menu");
   }
-  ok(html.includes("2026.12.06.1000"), "render: versão 2026.12.06.1000");
+  ok(html.includes("2026.12.06.1400"), "render: versão 2026.12.06.1400");
   ok(html.includes("id: 28"), "render: Novidades id 28");
   // PR 9: "Imagem pronta do anúncio" saiu do Em breve (a geração de imagem virou real com o fal.ai); entrou a voz com IA.
   // PR 13: a voz com IA saiu do Em breve (virou função de verdade) e segue como seção real.

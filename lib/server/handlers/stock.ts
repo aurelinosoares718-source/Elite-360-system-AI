@@ -12,7 +12,7 @@
  * os vídeos e posts: o som volta com link, autor, licença e duração, para
  * ouvir antes de usar.
  * Chaves: UNSPLASH_ACCESS_KEY e PIXABAY_API_KEY no Vercel, criadas uma
- * única vez pelo dono do sistema (grátis). Sem as chaves, a busca usa só a
+ * única vez na configuração do servidor (grátis). Sem as chaves, a busca usa só a
  * Openverse e avisa. Nenhuma chave aparece na resposta.
  */
 import { usuarioDaSessao } from "../auth";

@@ -7,7 +7,7 @@
  * views divididas pela mediana do canal (últimos 30 vídeos): só vale como
  * outlier com nota 2x ou mais e pelo menos 10 mil views (regra no front).
  * Chave: o servidor usa SÓ UMA chave centralizada (variável de ambiente
- * YOUTUBE_API_KEY no Vercel), criada uma única vez pelo dono do sistema no
+ * YOUTUBE_API_KEY no Vercel), criada uma única vez na configuração do servidor no
  * Google Cloud (grátis, cota de 10 mil unidades por dia, cerca de 30 buscas
  * por dia). A chave nunca vai para o código do cliente e nunca aparece na
  * resposta. Sem a chave, a busca ao vivo não funciona e o front mostra a
@@ -57,7 +57,7 @@ export default async function handler(req: Req, res: Res) {
     const limit = Math.max(1, Math.min(10, parseInt(req.body?.limit, 10) || 10));
     if (terms.length < 2) return res.status(400).json({ error: "informe o assunto para buscar" });
     const r0 = resolverChaveYouTube(process.env.YOUTUBE_API_KEY);
-    if (!r0.chave) return res.status(400).json({ error: "a busca de vídeos ainda não foi configurada: o dono do sistema precisa criar a chave gratuita do YouTube e configurar YOUTUBE_API_KEY no Vercel." });
+    if (!r0.chave) return res.status(400).json({ error: "a busca de vídeos está a caminho: enquanto isso, cole o título e o link do vídeo e o sistema adapta os títulos ao seu nicho." });
     const key = r0.chave;
     // Passo 1: busca os vídeos recentes do assunto, em inglês, nos EUA.
     const data30 = new Date(Date.now() - 30 * 86400000).toISOString();

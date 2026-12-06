@@ -8,7 +8,7 @@ const base = () => (process.env.WA_API_URL || "").replace(/\/+$/, "");
 const chave = () => process.env.WA_API_KEY || "";
 
 async function evo(rota: string, metodo = "GET", corpo?: unknown): Promise<{ ok: boolean; status: number; json: any }> {
-  if (!base() || !chave()) throw new Error("WA_API_URL e WA_API_KEY não configurados");
+  if (!base() || !chave()) throw new Error("Canal de mensagens indisponível no momento");
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
   try {
     const r = await fetch(base() + rota, { method: metodo, signal: ctl.signal, headers: { apikey: chave(), "Content-Type": "application/json" }, body: corpo === undefined ? undefined : JSON.stringify(corpo) });

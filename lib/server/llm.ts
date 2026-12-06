@@ -54,7 +54,7 @@ export function extrairTextoLLM(j: any): string {
  */
 export async function chamarLLM(env: Record<string, string | undefined>, pedido: { sistema: string; usuario: string; maxTokens?: number }): Promise<{ texto: string; erro: string }> {
   const chave = String(env.OPENAI_API_KEY || "").trim();
-  if (!chave) return { texto: "", erro: "a escrita com IA ainda não foi configurada: o dono do sistema precisa criar a chave da OpenAI e configurar OPENAI_API_KEY no Vercel. Enquanto isso, vale o modelo guiado." };
+  if (!chave) return { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar." };
   const v = validarPedidoLLM(pedido.sistema, pedido.usuario);
   if (!v.ok) return { texto: "", erro: v.erro };
   const modelo = String(env.OPENAI_MODEL || MODELO_PADRAO).trim() || MODELO_PADRAO;

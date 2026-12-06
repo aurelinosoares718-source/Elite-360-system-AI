@@ -134,7 +134,7 @@ async function chamar({ method = "GET", url = undefined, corpo = undefined, quer
 
 // ============ 3. Guardrails: versão mantida, sem Novidades, sem termos proibidos ============
 {
-  ok(html.includes("2026.12.06.1000"), "versão: index.html continua em 2026.12.06.1000");
+  ok(html.includes("2026.12.06.1400"), "versão: index.html em 2026.12.06.1400");
   const proibido = "Viver de " + "IA";
   const cifrao = "R" + "$";
   ok(!roteadorFonte.includes(proibido), "guardrail: roteador não menciona Viver de IA");

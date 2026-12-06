@@ -7,7 +7,7 @@
  * fornecedor): baixe o áudio se for usar depois. Sem inventar áudio: sem a
  * chave, nada é gerado e o front mostra a mensagem honesta.
  * Chave: o servidor usa SÓ UMA chave centralizada (variável de ambiente
- * DASHSCOPE_API_KEY no Vercel), criada uma única vez pelo dono do sistema.
+ * DASHSCOPE_API_KEY no Vercel), criada uma única vez na configuração do servidor.
  * A chave nunca vai para o código do cliente e nunca aparece na resposta.
  * Endpoint oficial (não streaming): POST
  * https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation
@@ -15,7 +15,7 @@
  * Limite do modelo: no máximo 600 caracteres por pedido. Vozes do sistema
  * confirmadas na documentação oficial (todas falam português): Cherry,
  * Serena, Ethan, Kai, Maia e Ryan. A voz personalizada é o id de uma voz
- * clonada criada pelo dono do sistema no console do Model Studio (a partir
+ * clonada criada na configuração do servidor no console do Model Studio (a partir
  * de um áudio curto de referência): o usuário só cola o id, nunca a chave.
  */
 import { usuarioDaSessao } from "../auth";
@@ -94,7 +94,7 @@ export default async function handler(req: Req, res: Res) {
     const v = validarPedidoVoz(texto, voz, vozPersonalizada);
     if (!v.ok) return res.status(400).json({ error: v.erro });
     const r0 = resolverChaveVoz(process.env.DASHSCOPE_API_KEY);
-    if (!r0.chave) return res.status(400).json({ error: "a narração com IA ainda não foi configurada: o dono do sistema precisa criar a chave do Model Studio e configurar DASHSCOPE_API_KEY no Vercel." });
+    if (!r0.chave) return res.status(400).json({ error: "a narração com IA está a caminho: enquanto isso, grave a sua voz ou use o texto pronto para narrar." });
     const vozEfetiva = escolherVoz(voz, vozPersonalizada);
     const r = await fetch(DASHSCOPE_URL, {
       method: "POST",

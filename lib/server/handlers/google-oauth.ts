@@ -11,7 +11,7 @@
  * - status: devolve se a conta segue conectada (sem expor token nenhum).
  * - disconnect: apaga o token de renovação do login.
  * O cliente OAuth (GOOGLE_OAUTH_CLIENT_ID / GOOGLE_OAUTH_CLIENT_SECRET) é criado
- * uma única vez pelo dono do sistema no Google Cloud (grátis) e configurado como
+ * uma única vez na configuração do servidor no Google Cloud (grátis) e configurado como
  * variável de ambiente no Vercel, com a URL do sistema como URI de redirecionamento
  * autorizado. O segredo nunca vai para o código do cliente. O dono da conta é
  * sempre o da sessão: nunca aceite e-mail enviado no corpo.
@@ -36,7 +36,7 @@ export default async function handler(req: Req, res: Res) {
     const store = getStore();
 
     if (action === "auth-url") {
-      if (!clientId) return res.status(500).json({ error: "o cliente OAuth do Google ainda não foi configurado no servidor — o dono do sistema precisa criar o cliente no Google Cloud e configurar GOOGLE_OAUTH_CLIENT_ID no Vercel" });
+      if (!clientId) return res.status(500).json({ error: "a conexão com o Google está a caminho: enquanto isso, cole a avaliação e o sistema escreve as opções de resposta." });
       const redirectUri = String(req.body?.redirectUri || "").trim();
       const state = String(req.body?.state || "").trim();
       if (!redirectUri) return res.status(400).json({ error: "informe a URL de retorno" });
@@ -52,7 +52,7 @@ export default async function handler(req: Req, res: Res) {
       const code = String(req.body?.code || "").trim();
       const redirectUri = String(req.body?.redirectUri || "").trim();
       if (!code || !redirectUri) return res.status(400).json({ error: "código de autorização ausente" });
-      if (!clientId || !clientSecret) return res.status(500).json({ error: "o cliente OAuth do Google ainda não foi configurado no servidor" });
+      if (!clientId || !clientSecret) return res.status(500).json({ error: "a conexão com o Google está a caminho: enquanto isso, cole a avaliação e o sistema escreve as opções de resposta." });
       const r = await fetch(TOKEN_URL, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },

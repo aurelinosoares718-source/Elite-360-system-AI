@@ -2,7 +2,7 @@
  * POST /api/ad-library — busca na Biblioteca de Anúncios (Meta Ad Library API) pela sessão do usuário.
  * Corpo: { action: "search", q, country }.
  * Chave: o servidor usa SÓ UMA chave centralizada (variável de ambiente
- * META_AD_LIBRARY_TOKEN no Vercel), criada uma única vez pelo dono do sistema no
+ * META_AD_LIBRARY_TOKEN no Vercel), criada uma única vez na configuração do servidor no
  * Meta for Developers (grátis, permissão ads_read). O usuário nunca vê campo
  * de chave e nunca cola nada. Nenhum valor de token é embutido no código.
  * O token viaja apenas até este servidor.
@@ -33,7 +33,7 @@ export default async function handler(req: Req, res: Res) {
     const q = String(req.body?.q || "").trim();
     const country = String(req.body?.country || "BR").trim().toUpperCase();
     const r0 = resolverTokenBiblioteca(process.env.META_AD_LIBRARY_TOKEN);
-    if (!r0.token) return res.status(400).json({ error: "a busca ao vivo ainda não foi configurada: o dono do sistema precisa criar o token no Meta for Developers e configurar META_AD_LIBRARY_TOKEN no Vercel. Enquanto isso, use o modo manual." });
+    if (!r0.token) return res.status(400).json({ error: "a busca ao vivo está a caminho: enquanto isso, use o modo manual para modelar os anúncios que você encontrar." });
     if (q.length < 2) return res.status(400).json({ error: "informe o nicho ou a palavra-chave" });
     const token = r0.token;
     const url = "https://graph.facebook.com/v21.0/ads_archive?access_token=" + encodeURIComponent(token)

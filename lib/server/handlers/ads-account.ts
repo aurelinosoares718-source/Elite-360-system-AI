@@ -15,7 +15,7 @@
  *   análise no sistema. Sem conexão, o front usa os números colados à mão.
  * - disconnect: apaga o token do login.
  * O aplicativo da Meta (META_ADS_APP_ID / META_ADS_APP_SECRET) é criado uma
- * única vez pelo dono do sistema no Meta for Developers (grátis) e configurado
+ * única vez na configuração do servidor no Meta for Developers (grátis) e configurado
  * como variável de ambiente no Vercel, com a URL do sistema como URI de
  * redirecionamento autorizado. O segredo nunca vai para o código do cliente.
  * O dono da conta é sempre o da sessão: nunca aceite e-mail enviado no corpo.
@@ -68,7 +68,7 @@ export default async function handler(req: Req, res: Res) {
     const store = getStore();
 
     if (action === "auth-url") {
-      if (!clientId) return res.status(500).json({ error: "a conexão com a conta de anúncios ainda não foi configurada no servidor: o dono do sistema precisa criar o aplicativo da Meta e configurar META_ADS_APP_ID no Vercel" });
+      if (!clientId) return res.status(500).json({ error: "a leitura da conta de anúncios está a caminho: enquanto isso, cole os números do Gerenciador de Anúncios e a análise usa só eles." });
       const redirectUri = String(req.body?.redirectUri || "").trim();
       const state = String(req.body?.state || "").trim();
       if (!redirectUri) return res.status(400).json({ error: "informe a URL de retorno" });
@@ -79,7 +79,7 @@ export default async function handler(req: Req, res: Res) {
       const code = String(req.body?.code || "").trim();
       const redirectUri = String(req.body?.redirectUri || "").trim();
       if (!code || !redirectUri) return res.status(400).json({ error: "código de autorização ausente" });
-      if (!clientId || !clientSecret) return res.status(500).json({ error: "a conexão com a conta de anúncios ainda não foi configurada no servidor" });
+      if (!clientId || !clientSecret) return res.status(500).json({ error: "a leitura da conta de anúncios está a caminho: enquanto isso, cole os números do Gerenciador de Anúncios e a análise usa só eles." });
       const r1 = await fetch(TOKEN_URL + "?client_id=" + encodeURIComponent(clientId)
         + "&client_secret=" + encodeURIComponent(clientSecret)
         + "&redirect_uri=" + encodeURIComponent(redirectUri)

@@ -251,7 +251,7 @@ const CIFRAO = "R" + "$";
   const r2 = await F2.gerarTextoIA({ sistema: "s", usuario: "u", fallback: "modelo guiado" });
   eq(r2.origem, "guiado", "gerarTextoIA: sem chave, origem guiado");
   eq(r2.texto, "modelo guiado", "gerarTextoIA: sem chave, texto é o modelo guiado");
-  ok(r2.aviso.includes("ainda não foi configurada"), "gerarTextoIA: sem chave, aviso honesto");
+  ok(r2.aviso.includes("está a caminho"), "gerarTextoIA: sem chave, aviso honesto");
   // Servidor fora: o modelo guiado vale, com aviso.
   globalThis.fetch = async (url) => {
     if (String(url).includes("/api/health")) return { ok: true, json: async () => ({ llm: true }) };
@@ -311,10 +311,10 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Gerado com IA · revise antes de usar"), "render: selo de gerado com IA");
   ok(html.includes("Transcrição de reuniões"), "menu: Transcrição de reuniões no menu");
   ok(html.includes("/api/transcribe") && html.includes("/api/fal") && html.includes("/api/stock") && html.includes("/api/canva-oauth") && html.includes("/api/llm"), "render: front chama os 5 endpoints novos");
-  ok(html.includes("2026.12.06.1000"), "render: versão 2026.12.06.1000");
+  ok(html.includes("2026.12.06.1400"), "render: versão 2026.12.06.1400");
   ok(html.includes("id: 29"), "render: Novidades id 29");
   ok(html.includes("Agendamento de posts") && html.includes("Automações entre as ferramentas") && html.includes("E-mail do prospecto na Prospecção") && html.includes("Assinatura eletrônica do contrato") && html.includes("Edição de vídeo no computador"), "render: Em breve com os itens novos (só benefício, sem nome de fornecedor na tela)");
-  ok(html.includes("ainda não foi configurada no servidor"), "render: mensagem honesta quando a chave falta");
+  ok(html.includes("está a caminho"), "render: mensagem honesta, benefício primeiro");
   ok(html.includes("nunca a do sistema"), "render: arte leva a marca da empresa do cliente");
 }
 
