@@ -97,7 +97,7 @@ export default async function handler(req: Req, res: Res) {
     if (action === "places") {
       const key = String(req.body?.key || "").trim() || (process.env.GOOGLE_PLACES_API_KEY || "").trim();
       const placeId = String(req.body?.placeId || "").trim();
-      if (!key) return res.status(400).json({ error: "a chave do Places ainda não foi configurada no servidor — o dono do sistema precisa configurar GOOGLE_PLACES_API_KEY no Vercel" });
+      if (!key) return res.status(400).json({ error: "a busca de avaliações está a caminho: enquanto isso, cole a avaliação e o sistema escreve as opções de resposta." });
       if (!placeId) return res.status(400).json({ error: "informe o ID do local" });
       const url = "https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId);
       const r = await fetch(url, { headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "rating,userRatingCount,reviews" } });

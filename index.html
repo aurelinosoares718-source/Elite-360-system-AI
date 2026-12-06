@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.1000">
+<meta name="app-version" content="2026.12.06.1400">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -669,7 +669,20 @@ const novoSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(16))).ma
 const normResp = (r) => r.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 const PERGUNTAS = ["Meu PIN de 4 dígitos (escolha números que você lembra)", "Qual o nome do seu primeiro pet?", "Qual o nome da sua cidade natal?", "Qual foi o seu primeiro emprego?", "Qual o seu doce favorito?", "Qual o nome da sua escola primária?"];
 const chaveDados = (email) => "crm_dados_" + email;
-const PERFIL0 = { som: true, somAviso: "sino", avisos: true, nichoTipo: "", cliente: "", despesas: 0, equipe: { tem: false, qtd: 0, folha: 0 }, nome: "", empresa: "", trat: "", nicho: "", meta: 0, servicos: [], expediente: { dias: [1, 2, 3, 4, 5], ini: "09:00", fim: "18:00" } };
+const PERFIL0 = { som: true, somAviso: "sino", avisos: true, nichoTipo: "", cliente: "", despesas: 0, equipe: { tem: false, qtd: 0, folha: 0 }, nome: "", empresa: "", trat: "", nicho: "", meta: 0, servicos: [], expediente: { dias: [1, 2, 3, 4, 5], ini: "09:00", fim: "18:00" }, negocio: { posicionamento: "", publico: "", pilares: "", regras: "", faq: "", tomVoz: "", servicosPreco: [], exemplos: "", design: "", blocos: {} } };
+const normBlocoMeta = (b, fontePadrao) => ({ fonte: String((b && b.fonte) || fontePadrao || "Preenchido por você").slice(0, 120), revisao: String((b && b.revisao) || "").slice(0, 10) });
+const normNegocio = (n) => {
+  const o = n && typeof n === "object" && !Array.isArray(n) ? n : {};
+  const txt = (v, max) => String(v || "").slice(0, max || 600);
+  const bl = o.blocos && typeof o.blocos === "object" && !Array.isArray(o.blocos) ? o.blocos : {};
+  return {
+    posicionamento: txt(o.posicionamento, 300), publico: txt(o.publico, 300), pilares: txt(o.pilares, 300),
+    regras: txt(o.regras, 600), faq: txt(o.faq, 1200), tomVoz: txt(o.tomVoz, 200),
+    exemplos: txt(o.exemplos, 2000), design: txt(o.design, 600),
+    servicosPreco: (Array.isArray(o.servicosPreco) ? o.servicosPreco : []).filter(s => s && typeof s === "object").slice(0, 30).map(s => ({ nome: txt(s.nome, 80), preco: txt(s.preco, 30) })),
+    blocos: { voz: normBlocoMeta(bl.voz), publico: normBlocoMeta(bl.publico), metas: normBlocoMeta(bl.metas, "Meta definida no seu perfil"), exemplos: normBlocoMeta(bl.exemplos), design: normBlocoMeta(bl.design), numeros: normBlocoMeta(bl.numeros, "Serviços cadastrados por você") },
+  };
+};
 const normDados = (d) => {
   const o = d && typeof d === "object" ? d : {};
   const pf = o.perfil && typeof o.perfil === "object" ? o.perfil : {};
@@ -679,8 +692,9 @@ const normDados = (d) => {
     feedback: Array.isArray(o.feedback) ? o.feedback : [], estoque: Array.isArray(o.estoque) ? o.estoque : [], recorrencia: Array.isArray(o.recorrencia) ? o.recorrencia : [], reputacao: Array.isArray(o.reputacao) ? o.reputacao : [], time: o.time && typeof o.time === "object" ? { membros: Array.isArray(o.time.membros) ? o.time.membros : [], reg: Array.isArray(o.time.reg) ? o.time.reg : [] } : { membros: [], reg: [] },
     inbox: Array.isArray(o.inbox) ? o.inbox : [], integ: o.integ && typeof o.integ === "object" && !Array.isArray(o.integ) ? o.integ : {},
     vendas: Array.isArray(o.vendas) ? o.vendas : [], leads: Array.isArray(o.leads) ? o.leads : [],
+    checklist: o.checklist && typeof o.checklist === "object" && !Array.isArray(o.checklist) ? { feitos: o.checklist.feitos && typeof o.checklist.feitos === "object" && !Array.isArray(o.checklist.feitos) ? o.checklist.feitos : {}, vitoriaEm: String(o.checklist.vitoriaEm || ""), foco: String(o.checklist.foco || "").slice(0, 30) } : { feitos: {}, vitoriaEm: "", foco: "" },
     notas: Array.isArray(o.notas) ? o.notas : [], agenda: Array.isArray(o.agenda) ? o.agenda : [], pf: Array.isArray(o.pf) ? o.pf : [], tour: !!o.tour,
-    perfil: { ...PERFIL0, ...pf, nicho: pf.nicho === "Negócios Online / Infoproduto" ? "Infoproduto" : (pf.nicho || ""), nichoTipo: (pf.nichoTipo && TIPOS.includes(pf.nichoTipo)) ? pf.nichoTipo : (pf.nicho ? tipoDeNicho(pf.nicho) : ""), equipe: { ...PERFIL0.equipe, ...(pf.equipe && typeof pf.equipe === "object" ? pf.equipe : {}) }, servicos: Array.isArray(pf.servicos) ? pf.servicos : [], expediente: { ...PERFIL0.expediente, ...ex } },
+    perfil: { ...PERFIL0, ...pf, nicho: pf.nicho === "Negócios Online / Infoproduto" ? "Infoproduto" : (pf.nicho || ""), nichoTipo: (pf.nichoTipo && TIPOS.includes(pf.nichoTipo)) ? pf.nichoTipo : (pf.nicho ? tipoDeNicho(pf.nicho) : ""), equipe: { ...PERFIL0.equipe, ...(pf.equipe && typeof pf.equipe === "object" ? pf.equipe : {}) }, servicos: Array.isArray(pf.servicos) ? pf.servicos : [], expediente: { ...PERFIL0.expediente, ...ex }, negocio: normNegocio(pf.negocio) },
   };
 };
 const lerDados = (email) => { try { const d = JSON.parse(localStorage.getItem(chaveDados(email)) || "null"); return normDados(d); } catch (e) { try { localStorage.setItem(chaveDados(email) + "_corrompido", localStorage.getItem(chaveDados(email)) || ""); } catch (_) {} return normDados(null); } };
@@ -927,6 +941,312 @@ function statusLead(l) {
   return { txt: "❄️ Lead Frio - Reativar com roteiro de resgate", cls: "bg-red-500/10 text-red-300 border-red-500/30", ord: 2 };
 }
 
+// ===== PR 14 (parte 1): governança — checklist guiado, próxima ação,
+// índice de saúde e relatório mensal =====
+// Tudo calculado dos dados do próprio login, sem chave: o que precisa de
+// conexão aparece como benefício com o selo Em breve, nunca como falta.
+// O perfil permanente do negócio é a memória que as próximas partes
+// (agentes e geradores) vão consultar antes de escrever qualquer coisa.
+const somaDiasISO = (iso, n) => { const [y, m, d] = String(iso || "").split("-").map(Number); if (!y || !m || !d) return ""; const t = new Date(y, m - 1, d + n); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); };
+function perfilNegocioCompleto(perfil) {
+  const pf = perfil || {}, ng = pf.negocio || {};
+  const campos = [
+    ["empresa", "Nome da empresa", !!String(pf.empresa || "").trim()],
+    ["nicho", "Nicho", !!String(pf.nicho || "").trim()],
+    ["posicionamento", "Posicionamento", !!String(ng.posicionamento || "").trim()],
+    ["publico", "Público ideal", !!String(ng.publico || "").trim()],
+    ["pilares", "Pilares de conteúdo", !!String(ng.pilares || "").trim()],
+    ["regras", "Regras de atendimento", !!String(ng.regras || "").trim()],
+    ["faq", "Perguntas frequentes", !!String(ng.faq || "").trim()],
+    ["tomVoz", "Tom de voz", !!String(ng.tomVoz || "").trim()],
+    ["servicosPreco", "Serviços e preços", Array.isArray(ng.servicosPreco) && ng.servicosPreco.some(s => String(s.nome || "").trim())],
+    ["exemplos", "Exemplos aprovados", !!String(ng.exemplos || "").trim()],
+    ["design", "Design", !!String(ng.design || "").trim()],
+    ["horarios", "Horários de atendimento", !!(pf.expediente && Array.isArray(pf.expediente.dias) && pf.expediente.dias.length && pf.expediente.ini && pf.expediente.fim)],
+  ];
+  const feitos = campos.filter(c => c[2]).length;
+  return { pct: Math.round(feitos / campos.length * 100), feitos, total: campos.length, faltantes: campos.filter(c => !c[2]).map(c => c[1]), nucleo: !!(String(pf.empresa || "").trim() && String(pf.nicho || "").trim() && String(ng.posicionamento || "").trim() && String(ng.publico || "").trim()) };
+}
+const PASSOS_CHECKLIST = [
+  { id: "perfil", t: "Perfil do negócio preenchido", x: "Empresa, nicho, posicionamento, público, serviços, horários e regras: é a memória que o sistema usa para escrever e responder por você.", acao: "Preencher o perfil do negócio" },
+  { id: "meta", t: "Meta do mês definida", x: "Com a meta, o painel mostra quanto falta vender por dia para chegar lá.", acao: "Definir a meta" },
+  { id: "servicos", t: "Serviços com margem cadastrados", x: "Os serviços com margem alimentam o ponto de equilíbrio, as propostas e o relatório.", acao: "Cadastrar serviços" },
+  { id: "whatsapp", t: "WhatsApp conectado", x: "Atendimento e qualificação no WhatsApp, com as respostas prontas do seu negócio.", breve: true },
+  { id: "metaads", t: "Meta Ads conectado", x: "Leitura da conta de anúncios: o que funciona, o que cansou e onde a verba está presa, com sugestões para aprovar.", acao: "Ver a conta de anúncios" },
+  { id: "googleads", t: "Google Ads conectado", x: "Gestor de tráfego com IA: anúncios prontos para aprovar, nos dois canais.", breve: true },
+  { id: "funil", t: "Primeiro funil criado", x: "Cada lead com etapa e próxima ação com prazo: novo, em contato, com proposta, aguardando decisão.", acao: "Abrir o CRM" },
+  { id: "leads", t: "Primeiros leads cadastrados", x: "Os primeiros contatos entram no funil e ganham próxima ação com prazo na hora.", acao: "Cadastrar lead" },
+  { id: "automacoes", t: "Automações ativadas", x: "Quando sai uma venda, chega uma avaliação ou marca uma reunião, o sistema avisa e cria a tarefa sozinho.", breve: true },
+  { id: "vitoria", t: "Primeira vitória", x: "A primeira venda registrada ou o primeiro atendimento concluído: a prova de que a máquina anda.", acao: "Registrar a primeira venda" },
+];
+function estadoChecklist(d) {
+  const dados = d || {}, pf = dados.perfil || {}, feitosManual = (dados.checklist && dados.checklist.feitos) || {};
+  const leads = Array.isArray(dados.leads) ? dados.leads : [], vendas = Array.isArray(dados.vendas) ? dados.vendas : [], agenda = Array.isArray(dados.agenda) ? dados.agenda : [];
+  const pn = perfilNegocioCompleto(pf);
+  const auto = {
+    perfil: pn.nucleo,
+    meta: (pf.meta || 0) > 0,
+    servicos: Array.isArray(pf.servicos) && pf.servicos.length > 0,
+    whatsapp: !!(dados.integ && dados.integ.whatsapp),
+    metaads: false,
+    googleads: false,
+    funil: leads.some(l => l && (l.etapa || l.proxAcao)),
+    leads: leads.length > 0,
+    automacoes: false,
+    vitoria: vendas.some(v => v && v.status === "Fechada") || agenda.some(a => a && a.status === "Concluído"),
+  };
+  const passos = PASSOS_CHECKLIST.map(p => ({ ...p, feito: !!(auto[p.id] || feitosManual[p.id]), automatico: !!auto[p.id] }));
+  const feitos = passos.filter(p => p.feito).length;
+  const proximo = passos.find(p => !p.feito && !p.breve) || passos.find(p => !p.feito) || null;
+  return { passos, feitos, total: passos.length, pct: Math.round(feitos / passos.length * 100), proximo, perfilPct: pn.pct, vitoria: !!auto.vitoria };
+}
+// "Comece por uma só": a tarefa que mais toma o tempo da pessoa escolhe a
+// primeira função para ativar, com teste de uma semana antes da próxima.
+const FOCOS_CHECKLIST = [
+  { id: "leads", t: "Responder leads", passo: "leads", funcao: "CRM de Leads", tab: "leads", sec: "", semana: "Cadastre cada lead novo e siga a próxima ação sugerida no cartão dele. Teste por uma semana: o tempo de resposta cai e nenhum lead esfria esquecido. Depois, ative a próxima função do checklist." },
+  { id: "conteudo", t: "Criar conteúdo", passo: "perfil", funcao: "Planejador de Conteúdo", tab: "conteudo", sec: "sec-planejador", semana: "Monte a semana de posts de uma vez no Planejador, usando os pilares do seu perfil do negócio. Teste por uma semana e veja o conteúdo sair sem travar o seu dia. Depois, ative a próxima função do checklist." },
+  { id: "anuncios", t: "Cuidar dos anúncios", passo: "metaads", funcao: "Conta de anúncios", tab: "conteudo", sec: "sec-conta-anuncios", semana: "Cole os números do Gerenciador de Anúncios e siga a leitura do sistema: o que funciona, o que cansou e onde a verba está presa. Teste por uma semana antes de mexer na verba. Depois, ative a próxima função do checklist." },
+  { id: "organizacao", t: "Organizar a rotina", passo: "funil", funcao: "Fila de ações do dia", tab: "motor", sec: "", semana: "Toda manhã, abra a fila de ações do dia no painel e faça as próximas ações vencidas primeiro. Teste por uma semana: a rotina entra no trilho e nada fica esquecido. Depois, ative a próxima função do checklist." },
+  { id: "cobranca", t: "Cobrar clientes", passo: "automacoes", funcao: "Recorrência", tab: "recorrencia", sec: "", semana: "Cadastre os clientes recorrentes com o ciclo de cobrança e acompanhe os vencimentos no painel. Teste por uma semana: a cobrança atrasada aparece antes de virar prejuízo. Depois, ative a próxima função do checklist." },
+];
+function focoChecklist(focoId) {
+  return FOCOS_CHECKLIST.find(f => f.id === focoId) || null;
+}
+function passosPriorizados(passos, focoId) {
+  const lista = Array.isArray(passos) ? passos.slice() : [];
+  const foco = focoChecklist(focoId);
+  if (!foco) return lista;
+  const i = lista.findIndex(p => p.id === foco.passo);
+  if (i <= 0) return lista;
+  const [destaque] = lista.splice(i, 1);
+  return [destaque, ...lista];
+}
+// Biblioteca de contexto viva: o perfil do negócio organizado em blocos
+// separados (voz, público, metas, exemplos, design, números), cada um com
+// fonte e última revisão. As próximas partes (agentes e geradores) carregam
+// só o bloco necessário para cada tarefa, não o perfil inteiro.
+const BLOCOS_CONTEXTO = [
+  { id: "voz", t: "Voz da marca", x: "Posicionamento, tom de voz e pilares de conteúdo: como a sua empresa fala.", fontePadrao: "Preenchido por você" },
+  { id: "publico", t: "Público e atendimento", x: "Público ideal, regras e respostas frequentes: para quem você fala e como atende.", fontePadrao: "Preenchido por você" },
+  { id: "metas", t: "Metas", x: "A meta do mês que guia o painel, o índice de saúde e os relatórios.", fontePadrao: "Meta definida no seu perfil" },
+  { id: "exemplos", t: "Exemplos aprovados", x: "Textos, posts e respostas que você aprovou: o sistema modela o seu padrão a partir deles.", fontePadrao: "Preenchido por você" },
+  { id: "design", t: "Design", x: "Cores, estilo visual e referências da sua marca para as artes.", fontePadrao: "Preenchido por você" },
+  { id: "numeros", t: "Números", x: "Serviços e preços que você cobra, usados nas propostas e nas respostas.", fontePadrao: "Serviços cadastrados por você" },
+];
+function conteudoBloco(perfil, id) {
+  const pf = perfil || {}, ng = pf.negocio || {};
+  const junta = (partes) => partes.map(s => String(s || "").trim()).filter(Boolean).join(" · ");
+  if (id === "voz") return junta([ng.posicionamento, ng.tomVoz, ng.pilares]);
+  if (id === "publico") return junta([ng.publico, ng.regras, ng.faq]);
+  if (id === "metas") return (pf.meta || 0) > 0 ? "Meta do mês definida" : "";
+  if (id === "exemplos") return String(ng.exemplos || "").trim();
+  if (id === "design") return String(ng.design || "").trim();
+  if (id === "numeros") return (Array.isArray(ng.servicosPreco) ? ng.servicosPreco : []).filter(s => s && String(s.nome || "").trim()).map(s => s.nome + (s.preco ? " (" + s.preco + ")" : "")).join(", ");
+  return "";
+}
+function blocosContexto(perfil) {
+  const pf = perfil || {}, ng = pf.negocio || {}, meta = ng.blocos || {};
+  return BLOCOS_CONTEXTO.map(b => {
+    const conteudo = conteudoBloco(pf, b.id);
+    const m = meta[b.id] || {};
+    return { id: b.id, t: b.t, x: b.x, fonte: String(m.fonte || b.fontePadrao), revisao: String(m.revisao || ""), preenchido: !!conteudo, resumo: conteudo.slice(0, 140) };
+  });
+}
+function revisarBlocos(perfilAntigo, perfilNovo, hoje) {
+  const h = hoje || hojeISO();
+  const metaAntiga = ((perfilAntigo && perfilAntigo.negocio) || {}).blocos || {};
+  const metaNova = ((perfilNovo && perfilNovo.negocio) || {}).blocos || {};
+  const saida = {};
+  BLOCOS_CONTEXTO.forEach(b => {
+    const fonteAntes = String((metaAntiga[b.id] || {}).fonte || b.fontePadrao);
+    const fonteDepois = String((metaNova[b.id] || {}).fonte || b.fontePadrao);
+    const mudou = conteudoBloco(perfilAntigo, b.id) !== conteudoBloco(perfilNovo, b.id) || fonteAntes !== fonteDepois;
+    saida[b.id] = { fonte: fonteDepois, revisao: mudou ? h : String((metaAntiga[b.id] || {}).revisao || "") };
+  });
+  return saida;
+}
+function classificarIntencao(texto) {
+  const t = String(texto || "").toLowerCase();
+  if (!t.trim()) return "";
+  if (/n[aã]o quero|sem interesse|n[aã]o tenho interesse|n[aã]o me chama|para de (me )?(chamar|mandar)|desist/.test(t)) return "nao";
+  if (/pre[cç]o|valor|quanto|or[cç]amento|custa|investimento|desconto|parcel/.test(t)) return "preco";
+  if (/vou pensar|preciso pensar|depois|semana que vem|m[eê]s que vem|agora n[aã]o|mais tarde/.test(t)) return "depois";
+  if (/quero|pode marcar|agend|fechar|comprar|vamos|pode ser|combinado|fechado/.test(t)) return "interessado";
+  return "";
+}
+const INTENCOES_LEAD = [["interessado", "Interessado"], ["preco", "Pediu preço"], ["depois", "Depois / pensando"], ["nao", "Não quer"]];
+function intencaoLead(l) {
+  if (!l) return "";
+  if (l.intencao && INTENCOES_LEAD.some(x => x[0] === l.intencao)) return l.intencao;
+  const hist = Array.isArray(l.historico) && l.historico.length ? l.historico[l.historico.length - 1].texto : "";
+  return classificarIntencao(String(l.msg || "") + " " + String(hist || ""));
+}
+function proximaAcaoLead(l, hoje) {
+  const h = hoje || hojeISO();
+  if (!l || l.convertido) return null;
+  if (l.proxAcao && String(l.proxAcao).trim()) return { acao: String(l.proxAcao).trim(), data: l.proxAcaoData || h, manual: true, vencida: (l.proxAcaoData || h) < h };
+  const dias = diasDesde(l.data || h), int = intencaoLead(l);
+  if (l.pensarEm && diasDesde(l.pensarEm) >= 3) return { acao: "Fazer o follow-up: perguntar se ficou alguma dúvida", data: h, manual: false, vencida: true };
+  if (int === "nao") return { acao: "Encerrar com educação e registrar o motivo", data: h, manual: false, vencida: false };
+  if (int === "preco") return { acao: "Enviar a proposta com o valor e combinar um prazo para decidir", data: h, manual: false, vencida: dias >= 1 };
+  if (int === "depois") return { acao: "Retomar na data combinada com uma pergunta simples", data: somaDiasISO(h, 3), manual: false, vencida: false };
+  if (dias <= 0) return { acao: "Dar as boas-vindas e perguntar o que a pessoa procura", data: h, manual: false, vencida: false };
+  if (dias <= 3) return { acao: "Follow-up de hoje, enquanto o interesse está vivo", data: h, manual: false, vencida: dias >= 2 };
+  return { acao: "Reativar com o roteiro de resgate", data: h, manual: false, vencida: true };
+}
+function alertasLeads(leads, hoje) {
+  const h = hoje || hojeISO();
+  const abertos = (Array.isArray(leads) ? leads : []).filter(l => l && !l.convertido);
+  const semRespostaHoje = (l) => !l.ultimaInteracao || diasDesde(String(l.ultimaInteracao).slice(0, 10)) >= 1;
+  const quentesSemResposta = abertos.filter(l => { const dd = diasDesde(l.data || h); return dd >= 1 && dd <= 3 && semRespostaHoje(l); });
+  const vencidas = abertos.filter(l => { const pa = proximaAcaoLead(l, h); return pa && pa.vencida; });
+  const parados = abertos.filter(l => diasDesde(l.data || h) >= 4 && semRespostaHoje(l));
+  const semAcaoManual = abertos.filter(l => !l.proxAcao);
+  return { quentesSemResposta, vencidas, parados, semAcaoManual, abertos: abertos.length };
+}
+function indiceSaude(d, hoje) {
+  const dados = d || {}, pf = dados.perfil || {}, h = hoje || hojeISO(), mes = h.slice(0, 7);
+  const leads = Array.isArray(dados.leads) ? dados.leads : [], vendas = Array.isArray(dados.vendas) ? dados.vendas : [], agenda = Array.isArray(dados.agenda) ? dados.agenda : [];
+  const meta = pf.meta || 0;
+  const fat = vendas.filter(v => v && v.status === "Fechada" && String(v.data || "").slice(0, 7) === mes).reduce((x, v) => x + (v.valor || 0), 0);
+  const cMeta = meta > 0 ? Math.round(Math.min(1, fat / meta) * 30) : 0;
+  const abertos = leads.filter(l => l && !l.convertido);
+  const al = alertasLeads(leads, h);
+  const cResp = abertos.length === 0 ? 12 : Math.round(25 * (1 - al.quentesSemResposta.length / abertos.length));
+  const emDia = abertos.filter(l => { const pa = proximaAcaoLead(l, h); return pa && !pa.vencida; }).length;
+  const cFunil = abertos.length === 0 ? 12 : Math.round(25 * (emDia / abertos.length));
+  const ativos = new Set();
+  leads.forEach(l => { if (l.data) ativos.add(l.data); if (l.ultimaInteracao) ativos.add(String(l.ultimaInteracao).slice(0, 10)); });
+  vendas.forEach(v => { if (v.data) ativos.add(v.data); });
+  agenda.forEach(a => { if (a.data) ativos.add(a.data); });
+  let diasAtivos = 0;
+  for (let i = 0; i < 7; i++) if (ativos.has(somaDiasISO(h, -i))) diasAtivos++;
+  const cRotina = Math.round(20 * (diasAtivos / 7));
+  const nota = Math.max(0, Math.min(100, cMeta + cResp + cFunil + cRotina));
+  const componentes = [
+    { nome: "Progresso da meta", pontos: cMeta, max: 30, dica: meta > 0 ? (cMeta >= 30 ? "Meta do mês alcançada. Continue registrando as vendas." : "Faltam vendas para a meta: priorize os leads quentes e os follow-ups.") : "Defina a meta do mês no perfil para o painel acompanhar o ritmo." },
+    { nome: "Resposta aos leads", pontos: cResp, max: 25, dica: abertos.length === 0 ? "Cadastre os primeiros leads para o funil começar a andar." : (al.quentesSemResposta.length ? al.quentesSemResposta.length + " lead(s) quente(s) sem resposta hoje: responda enquanto o interesse está vivo." : "Leads quentes respondidos. Mantenha o ritmo.") },
+    { nome: "Movimento do funil", pontos: cFunil, max: 25, dica: abertos.length === 0 ? "Com leads no funil, cada um ganha próxima ação com prazo." : (al.vencidas.length ? al.vencidas.length + " próxima(s) ação(ões) vencida(s): faça a mais antiga primeiro." : "Próximas ações em dia. O funil está andando.") },
+    { nome: "Rotina da semana", pontos: cRotina, max: 20, dica: diasAtivos >= 5 ? "Rotina forte: " + diasAtivos + " dias ativos na última semana." : "Registre algo todo dia (lead, contato, venda ou atendimento): a rotina diária é o que move o índice." },
+  ];
+  const faixa = nota >= 80 ? "Saudável" : nota >= 50 ? "Atenção" : "Precisa de cuidado";
+  return { nota, faixa, componentes, diasAtivos };
+}
+function mesAnteriorISO(mes) {
+  const [y, m] = String(mes || "").split("-").map(Number);
+  if (!y || !m) return "";
+  const t = new Date(y, m - 2, 1);
+  return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0");
+}
+function numerosDoMes(d, mes) {
+  const dados = d || {};
+  const leads = (Array.isArray(dados.leads) ? dados.leads : []).filter(l => l && String(l.data || "").slice(0, 7) === mes);
+  const ag = (Array.isArray(dados.agenda) ? dados.agenda : []).filter(a => a && String(a.data || "").slice(0, 7) === mes);
+  const vd = (Array.isArray(dados.vendas) ? dados.vendas : []).filter(v => v && v.status === "Fechada" && String(v.data || "").slice(0, 7) === mes);
+  const receita = vd.reduce((x, v) => x + (v.valor || 0), 0);
+  return {
+    leads: leads.length,
+    agendamentos: ag.length,
+    concluidos: ag.filter(a => a.status === "Concluído").length,
+    faltas: ag.filter(a => a.status === "Faltou").length,
+    vendas: vd.length,
+    receita,
+    conversao: leads.length > 0 ? Math.round(vd.length / leads.length * 100) : 0,
+  };
+}
+function relatorioMensal(d, mes) {
+  const m = mes || hojeISO().slice(0, 7);
+  const atual = numerosDoMes(d, m), anterior = numerosDoMes(d, mesAnteriorISO(m));
+  const variacao = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : (a > 0 ? 100 : 0);
+  return {
+    mes: m, atual, anterior,
+    variacoes: {
+      leads: variacao(atual.leads, anterior.leads),
+      agendamentos: variacao(atual.agendamentos, anterior.agendamentos),
+      vendas: variacao(atual.vendas, anterior.vendas),
+      receita: variacao(atual.receita, anterior.receita),
+      conversao: atual.conversao - anterior.conversao,
+    },
+  };
+}
+const MESES_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+function nomeMesPT(mes) {
+  const [y, m] = String(mes || "").split("-").map(Number);
+  return (MESES_PT[m - 1] || "") + " de " + (y || "");
+}
+function textoResumoRelatorio(rel, perfil) {
+  const a = rel.atual, v = rel.variacoes;
+  const empresa = String((perfil && perfil.empresa) || "a sua empresa").trim() || "a sua empresa";
+  const receitaTxt = a.receita.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " reais";
+  const sinal = (n) => n > 0 ? "subiu " + n + " por cento" : n < 0 ? "caiu " + Math.abs(n) + " por cento" : "ficou igual";
+  let t = "Relatório de " + nomeMesPT(rel.mes) + " da " + empresa + ". ";
+  t += "Foram " + a.leads + " leads novos, " + a.agendamentos + " agendamentos e " + a.vendas + " vendas fechadas, com receita de " + receitaTxt + ". ";
+  t += "A conversão ficou em " + a.conversao + " por cento. ";
+  t += "Comparado ao mês anterior, a receita " + sinal(v.receita) + " e as vendas " + sinal(v.vendas) + ".";
+  return t.slice(0, 600);
+}
+// Resumo semanal de governança: a cadência curta entre o dia a dia e o
+// relatório mensal. Tudo dos registros do login; quando um dado não existe,
+// o resumo diz o que registrar em vez de inventar número.
+function janelaSemana(hoje) {
+  const h = hoje || hojeISO();
+  return { inicio: somaDiasISO(h, -6), fim: h, inicioAnterior: somaDiasISO(h, -13), fimAnterior: somaDiasISO(h, -7) };
+}
+function numerosDaSemana(d, inicio, fim) {
+  const dados = d || {};
+  const dentro = (dt) => String(dt || "") >= inicio && String(dt || "") <= fim;
+  const leads = (Array.isArray(dados.leads) ? dados.leads : []).filter(l => l && dentro(l.data));
+  const ag = (Array.isArray(dados.agenda) ? dados.agenda : []).filter(a => a && dentro(a.data));
+  const vd = (Array.isArray(dados.vendas) ? dados.vendas : []).filter(v => v && v.status === "Fechada" && dentro(v.data));
+  let acoesFeitas = 0;
+  (Array.isArray(dados.leads) ? dados.leads : []).forEach(l => { (Array.isArray(l.historico) ? l.historico : []).forEach(hx => { if (hx && dentro(hx.data) && /Próxima ação feita/.test(String(hx.texto || ""))) acoesFeitas++; }); });
+  return { leads: leads.length, agendamentos: ag.length, concluidos: ag.filter(a => a.status === "Concluído").length, faltas: ag.filter(a => a.status === "Faltou").length, vendas: vd.length, receita: vd.reduce((x, v) => x + (v.valor || 0), 0), acoesFeitas };
+}
+function resumoSemanal(d, hoje) {
+  const dados = d || {}, pf = dados.perfil || {}, h = hoje || hojeISO();
+  const jan = janelaSemana(h);
+  const atual = numerosDaSemana(dados, jan.inicio, jan.fim);
+  const anterior = numerosDaSemana(dados, jan.inicioAnterior, jan.fimAnterior);
+  const al = alertasLeads(dados.leads, h);
+  const abertos = (Array.isArray(dados.leads) ? dados.leads : []).filter(l => l && !l.convertido);
+  const proximasAcoes = abertos.map(l => { const pa = proximaAcaoLead(l, h); return pa ? { lead: l.nome, acao: pa.acao, data: pa.data, vencida: pa.vencida } : null; }).filter(Boolean).sort((a, b) => (b.vencida ? 1 : 0) - (a.vencida ? 1 : 0) || String(a.data).localeCompare(String(b.data))).slice(0, 5);
+  const mes = h.slice(0, 7), diaMes = Number(h.slice(8, 10)) || 1;
+  const diasNoMes = new Date(Number(h.slice(0, 4)), Number(h.slice(5, 7)), 0).getDate();
+  const fatMes = (Array.isArray(dados.vendas) ? dados.vendas : []).filter(v => v && v.status === "Fechada" && String(v.data || "").slice(0, 7) === mes).reduce((x, v) => x + (v.valor || 0), 0);
+  const meta = pf.meta || 0;
+  const pctMeta = meta > 0 ? Math.round(fatMes / meta * 100) : 0;
+  const pctMes = Math.round(diaMes / diasNoMes * 100);
+  const metaInfo = { definida: meta > 0, fatMes, meta, pctMeta, pctMes, ritmo: meta > 0 ? (pctMeta >= pctMes ? "acima do ritmo do mês" : "abaixo do ritmo do mês") : "" };
+  const bloqueios = [];
+  if (al.vencidas.length) bloqueios.push(al.vencidas.length + " próxima(s) ação(ões) vencida(s) no CRM: faça a mais antiga primeiro.");
+  if (al.quentesSemResposta.length) bloqueios.push(al.quentesSemResposta.length + " lead(s) quente(s) sem resposta hoje.");
+  if (al.parados.length) bloqueios.push(al.parados.length + " lead(s) parado(s) há 4 dias ou mais.");
+  if (atual.faltas > 0) bloqueios.push(atual.faltas + " falta(s) em atendimentos nesta semana.");
+  const riscos = [];
+  if (atual.agendamentos > 0 && atual.faltas / atual.agendamentos >= 0.34) riscos.push("Faltas altas: " + atual.faltas + " de " + atual.agendamentos + " agendamentos da semana. Confirme os atendimentos na véspera.");
+  if (anterior.receita > 0 && atual.receita < anterior.receita) riscos.push("Receita da semana abaixo da anterior (" + Math.round((atual.receita - anterior.receita) / anterior.receita * 100) + "%). Priorize os leads quentes e os follow-ups.");
+  if (meta > 0 && pctMeta < pctMes) riscos.push("Meta do mês abaixo do ritmo: " + pctMeta + "% da meta com " + pctMes + "% do mês decorrido.");
+  if (al.parados.length >= 3) riscos.push(al.parados.length + " leads parados: sem reativação, viram perda silenciosa.");
+  const faltam = [];
+  if (!meta) faltam.push("Meta do mês não definida: defina no perfil para a comparação com as metas aparecer aqui.");
+  if (!(Array.isArray(dados.leads) && dados.leads.length)) faltam.push("Nenhum lead registrado ainda: cadastre os primeiros contatos para o resumo ter o que medir.");
+  if (!(Array.isArray(dados.vendas) && dados.vendas.length)) faltam.push("Nenhuma venda registrada ainda: registre as vendas para a receita entrar no resumo.");
+  if (!(Array.isArray(dados.agenda) && dados.agenda.length)) faltam.push("Nenhum agendamento registrado: use a Agenda para os atendimentos entrarem no resumo.");
+  const receitaTxt = atual.receita.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " reais";
+  let executivo = "Nos últimos 7 dias: " + atual.leads + " lead(s) novo(s), " + atual.concluidos + " atendimento(s) concluído(s), " + atual.vendas + " venda(s) fechada(s) e receita de " + receitaTxt + ".";
+  if (anterior.receita > 0) executivo += " Receita " + (atual.receita >= anterior.receita ? "acima" : "abaixo") + " da semana anterior.";
+  if (meta > 0) executivo += " A meta do mês está em " + pctMeta + "% com " + pctMes + "% do mês decorrido (" + metaInfo.ritmo + ").";
+  return { inicio: jan.inicio, fim: jan.fim, atual, anterior, executivo, bloqueios, proximasAcoes, meta: metaInfo, riscos, faltam };
+}
+function textoResumoSemanal(res, perfil) {
+  const empresa = String((perfil && perfil.empresa) || "a sua empresa").trim() || "a sua empresa";
+  let t = "Resumo da semana da " + empresa + ". " + res.executivo;
+  if (res.bloqueios.length) t += " Bloqueios: " + res.bloqueios.join(" ");
+  if (res.proximasAcoes.length) t += " Próxima ação: " + res.proximasAcoes[0].acao + " (" + res.proximasAcoes[0].lead + ").";
+  if (res.riscos.length) t += " Risco: " + res.riscos[0];
+  return t.slice(0, 600);
+}
+
 const MOTIVOS_PERDA = [["Preço", "Reforce o valor e o que está incluso antes de falar de preço."], ["Timing / momento", "Combine uma data de retomada e mantenha contato leve até lá."], ["Concorrência", "Destaque diferenciais reais e prova social."], ["Falta de filtro / perfil", "Revise as perguntas de triagem na aba Conteúdo antes do atendimento."], ["Outro", "Anote o padrão nas Notas para ver o que se repete."]];
 function MsgRapidaLead({ l }) {
   const [open, setOpen] = useState(false);
@@ -948,6 +1268,46 @@ function MsgRapidaLead({ l }) {
       {open && <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
         <textarea rows={3} className={field} value={msg} onChange={e => setTxt(e.target.value)} aria-label="Mensagem pronta" />
         <div className="mt-2 flex flex-wrap items-center gap-2"><CopyBtn texto={msg} label="Copiar mensagem" />{zap ? <a href={zap + "?text=" + encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir WhatsApp</a> : <span className="text-[11px] text-gray-500">Sem telefone cadastrado: copie a mensagem para enviar.</span>}</div>
+      </div>}
+    </div>
+  );
+}
+function BlocoProximaAcao({ l, setLeads, leads }) {
+  const pa = proximaAcaoLead(l);
+  const [editando, setEditando] = useState(false);
+  const [acao, setAcao] = useState("");
+  const [data, setData] = useState("");
+  if (!pa) return null;
+  const int = intencaoLead(l);
+  const intRot = (INTENCOES_LEAD.find(x => x[0] === int) || [])[1];
+  const salvar = () => {
+    if (!acao.trim()) return;
+    setLeads(leads.map(x => x.id === l.id ? { ...x, proxAcao: acao.trim(), proxAcaoData: data || hojeISO() } : x));
+    setEditando(false);
+  };
+  const concluir = () => setLeads(leads.map(x => x.id === l.id ? { ...x, proxAcao: "", proxAcaoData: "", ultimaInteracao: new Date().toISOString(), historico: [...(Array.isArray(x.historico) ? x.historico : []), { data: hojeISO(), texto: "Próxima ação feita: " + pa.acao }] } : x));
+  return (
+    <div className={"mt-2 rounded-xl border p-3 " + (pa.vencida ? "border-red-500/50 bg-red-500/5" : "border-[#D4AF37]/30 bg-[#09090b]")}>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Próxima ação</p>
+        {intRot && <span className="rounded-full border border-[#D4AF37]/50 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">{intRot}</span>}
+        <span className={"text-[11px] font-bold " + (pa.vencida ? "text-red-300" : "text-gray-400")}>{pa.vencida ? "⏰ Vencida · " : "Prazo: "}{fmtData(pa.data)}</span>
+      </div>
+      <p className="mt-1 text-sm text-gray-100">{pa.acao}{pa.manual ? "" : " (sugerida pelo sistema)"}</p>
+      {!editando ? <div className="mt-2 flex flex-wrap gap-2">
+        <button onClick={concluir} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Feita</button>
+        <button onClick={() => { setAcao(pa.acao); setData(pa.data); setEditando(true); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Editar próxima ação</button>
+        <select className={field + " !w-auto !py-1.5 text-xs"} value={l.intencao || ""} onChange={e => setLeads(leads.map(x => x.id === l.id ? { ...x, intencao: e.target.value } : x))} aria-label="Intenção do lead">
+          <option value="">Intenção automática</option>
+          {INTENCOES_LEAD.map(x => <option key={x[0]} value={x[0]}>{x[1]}</option>)}
+        </select>
+      </div> : <div className="mt-2 grid gap-2">
+        <input className={field} placeholder="O que fazer com este lead" value={acao} onChange={e => setAcao(e.target.value)} />
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="date" className={field + " !w-auto"} value={data} onChange={e => setData(e.target.value)} aria-label="Prazo da próxima ação" />
+          <button onClick={salvar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Salvar</button>
+          <button onClick={() => setEditando(false)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Cancelar</button>
+        </div>
       </div>}
     </div>
   );
@@ -998,6 +1358,16 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
         <div className="rounded-2xl border border-[#D4AF37]/60 bg-[#D4AF37]/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Lead Quente · 1 a 3 dias</p><p className="mt-1 text-xs text-gray-300">O que fazer: envie o follow-up hoje, enquanto o interesse está vivo.</p></div>
         <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-red-300">❄️ {frios}</p><p className="mt-1 text-sm font-bold text-red-300">Lead Frio · 4 dias ou mais</p><p className="mt-1 text-xs text-gray-300">O que fazer: reative com o roteiro de resgate e uma pergunta simples.</p></div>
       </div>
+      {(() => { const al = alertasLeads(leads); return (al.quentesSemResposta.length + al.vencidas.length + al.parados.length) > 0 ? (
+        <div className="mb-4 rounded-2xl border border-red-500/40 bg-red-500/5 p-4">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-red-300">⚠️ Alertas do funil</p>
+          <div className="mt-2 grid gap-1.5 text-xs text-gray-200">
+            {al.quentesSemResposta.length > 0 && <p>🔥 <b>{al.quentesSemResposta.length} lead(s) quente(s) sem resposta hoje:</b> {al.quentesSemResposta.slice(0, 3).map(x => x.nome).join(", ")}{al.quentesSemResposta.length > 3 ? " +" + (al.quentesSemResposta.length - 3) : ""}. Responder hoje mantém o interesse vivo.</p>}
+            {al.vencidas.length > 0 && <p>⏰ <b>{al.vencidas.length} próxima(s) ação(ões) vencida(s):</b> faça a mais antiga primeiro, no cartão do lead.</p>}
+            {al.parados.length > 0 && <p>❄️ <b>{al.parados.length} lead(s) parado(s) há 4 dias ou mais:</b> reative com a mensagem pronta do cartão.</p>}
+          </div>
+        </div>
+      ) : null; })()}
       <div className="w-full min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className={lbl}>Cadastrar Lead</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1034,6 +1404,7 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
             {(l.tel || l.email) && <p className="mt-2 text-xs text-gray-400">{[l.tel, l.email].filter(Boolean).join(" · ")}</p>}
             {l.msg && <p className="mt-2 text-sm text-gray-300 whitespace-pre-line">{l.msg}</p>}
             {!l.convertido && <div className="mt-2 flex flex-wrap items-center gap-2"><select className={field + " !w-auto !py-1.5 text-xs"} value={l.etapa || ""} onChange={e => marcarContato(l.id, { etapa: e.target.value })} aria-label="Etapa do lead"><option value="">Etapa automática</option><option value="Quente">Quente</option><option value="Morno">Morno</option><option value="Aguardando Pix">Aguardando Pix</option></select><button onClick={() => marcarContato(l.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Registrei contato</button>{l.ultimaInteracao && <span className="text-[11px] text-gray-500">Último contato: {fmtData(l.ultimaInteracao.slice(0, 10))}</span>}</div>}
+            {!l.convertido && <BlocoProximaAcao l={l} leads={leads} setLeads={setLeads} />}
             {!l.convertido && l.pensarEm && <p className={"mt-2 inline-block rounded-full border px-2.5 py-1 text-[11px] " + (diasDesde(l.pensarEm) >= 3 ? "border-[#39FF14]/60 text-[#39FF14]" : "border-[#27272a] text-gray-400")}>{diasDesde(l.pensarEm) >= 3 ? "⏰ Follow-up devido: pediu para pensar há " + diasDesde(l.pensarEm) + " dias" : "Pediu para pensar: follow-up em " + (3 - Math.max(0, diasDesde(l.pensarEm))) + " dia(s)"}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {!l.convertido && <button onClick={() => { setConv(l); setVal(""); }} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">✅ Converter Venda</button>}
@@ -1501,12 +1872,13 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 31, t: "Governança: checklist de configuração, próxima ação, índice de saúde e relatório mensal", x: "Chegou o bloco de governança. O Checklist de configuração mostra o caminho completo para deixar o negócio rodando, com o percentual de cada passo, e coleta o Perfil permanente do negócio: posicionamento, público ideal, pilares de conteúdo, serviços e preços, regras, perguntas frequentes e tom de voz. É essa memória que o sistema usa para escrever e responder por você, no seu nicho. O checklist abre com o comece por uma só: você diz qual tarefa mais toma o seu tempo e o sistema coloca a função certa na frente, com um teste de uma semana antes de ativar a próxima. Cada lead do CRM agora tem próxima ação obrigatória com prazo: o sistema sugere o passo certo pelo momento do lead (boas-vindas, follow-up, proposta, retomada ou resgate), marca a intenção da conversa (interessado, pediu preço, depois ou não quer) e avisa quando um lead quente está sem resposta ou uma ação vence. O Índice de saúde do negócio resume meta, resposta aos leads, movimento do funil e rotina da semana numa nota de 0 a 100, mostrando o que puxa a nota para cima. E o Relatório mensal reúne leads, agendamentos, vendas, conversão e receita comparados com o mês anterior, com botão para baixar em PDF e resumo falado para ouvir. Na mesma seção, o Resumo da semana mostra a cadência curta de governança: o que foi concluído, os bloqueios, as próximas ações, a comparação com as metas e os riscos, sempre dos seus registros e dizendo o que registrar quando um dado ainda não existe. O Perfil permanente do negócio virou uma biblioteca de contexto: blocos separados de voz da marca, público, metas, exemplos aprovados, design e números, cada um com a fonte e a última revisão, para o sistema carregar só o bloco necessário em cada tarefa. Tudo calculado dos seus registros, separado por login." },
   { id: 30, t: "Voz com IA, Tribunal de IAs, vídeo com áudio e sons para os vídeos", x: "Chegaram as cinco ferramentas do levantamento do Henrique da IA. Voz com IA: escreva o texto e ouça a narração em português, com a voz escolhida ou a sua voz clonada, para o mascote falar e os vídeos narrarem. Tribunal de IAs: cole a sua ideia ou oferta e receba o veredito de quatro vozes, o que acredita, o cético, o investidor e o juiz, com construir, corrigir ou desistir e 3 próximos passos. O editor de arte ganhou os modelos de foto: travar o rosto, cara de estúdio, mais nitidez, limpar e mudar a pose, mais a foto em 8K, aplicados na geração de imagem por IA. O Planejador agora gera vídeo com áudio: descreva a cena e o diálogo e receba o clipe pronto, a partir do texto ou da imagem. E a busca de sons traz efeitos sonoros gratuitos para os vídeos, sem chave. A narração e o vídeo precisam das chaves do servidor configuradas; sem elas, o sistema avisa na hora e nada é inventado. O Em breve perdeu a voz com IA, que agora é de verdade. Nada é enviado, publicado ou agendado sem a sua aprovação, um item por vez. Tudo separado por login e travado no seu nicho." },
   { id: 29, t: "Ferramentas externas ligadas: transcrição, arte por IA, fotos grátis, Canva e o cérebro", x: "Chegou a integração das ferramentas externas: Transcrição de reuniões transcreve o áudio e sugere as tarefas, com o texto para copiar. O Planejador agora gera a imagem da arte por IA de verdade, busca foto e vídeo de banco de imagem gratuito para o fundo e cria o design no Canva, que volta editável. Briefing, Coach de objeção e Legendas ganharam a escrita com IA: com a chave do cérebro ligada, o texto sai escrito de verdade; sem ela, continua o modelo guiado, marcado como modelo. Vídeos que viralizaram já usa a chave do YouTube do servidor. O Em breve ganhou voz com IA, agendamento de posts, automações, enriquecimento de prospecto, assinatura de contrato e edição de vídeo no computador. Nada é enviado, publicado, agendado ou assinado sem a sua aprovação, um item por vez. Tudo separado por login e travado no seu nicho." },
-  { id: 28, t: "Vendas com método: briefing, proposta, contrato, retomada e coach de objeção", x: "Chegaram os módulos de vendas: Briefing pré-reunião monta o resumo de uma página da empresa antes da ligação, com o que ela vende, o que foi observado no site e as perguntas certas, sempre com a fonte. Proposta comercial transforma a conversa numa proposta com 2 ou 3 opções de preço, nas suas palavras, com uma recomendada e validade de 14 dias. Contrato de prestação de serviço monta o contrato com as seções padrão e confere o valor com o que foi combinado, sem corrigir em silêncio, e o contrato é um modelo que um advogado deve ler uma vez. Retomar negociação traz a negociação que esfriou, uma tentativa na hora certa, nunca para quem disse não, cancelou ou pediu para não contatar. Coach de objeção: cole o que o cliente disse e receba a resposta na hora, e a revisão da ligação mostra quanto você falou e o próximo passo. O CRM ganhou o histórico do contato em cada lead, os lembretes seguem as regras de follow-up (para no primeiro não, quando a reunião é marcada, depois de 3 follow-ups ou de 30 dias) e a Agenda transforma a resposta do cliente em compromisso. A Conta de anúncios lê o que funciona, o que está cansando e onde a verba está presa, sugere no máximo 3 movimentos de verba e gera 3 anúncios novos, só sugerindo, sem mudar nada na sua conta. Vídeos que viralizaram busca os vídeos fora da curva do YouTube e escreve 3 títulos em português para o seu nicho. Busca por dor procura quem está reclamando do problema que o seu negócio resolve e pontua cada sinal de 0 a 100. E as chamadas dos posts agora seguem a intenção da peça: saudação e festa não levam chamada de venda, só a oferta leva. Também chegou o diagnóstico do servidor: quando uma função da nuvem falha, o sistema diz se o problema é a configuração do servidor, a sua conta ou a chave que falta, em vez de um erro genérico. Tudo separado por login e travado no seu nicho." },
+  { id: 28, t: "Vendas com método: briefing, proposta, contrato, retomada e coach de objeção", x: "Chegaram os módulos de vendas: Briefing pré-reunião monta o resumo de uma página da empresa antes da ligação, com o que ela vende, o que foi observado no site e as perguntas certas, sempre com a fonte. Proposta comercial transforma a conversa numa proposta com 2 ou 3 opções de preço, nas suas palavras, com uma recomendada e validade de 14 dias. Contrato de prestação de serviço monta o contrato com as seções padrão e confere o valor com o que foi combinado, sem corrigir em silêncio, e o contrato é um modelo que um advogado deve ler uma vez. Retomar negociação traz a negociação que esfriou, uma tentativa na hora certa, nunca para quem disse não, cancelou ou pediu para não contatar. Coach de objeção: cole o que o cliente disse e receba a resposta na hora, e a revisão da ligação mostra quanto você falou e o próximo passo. O CRM ganhou o histórico do contato em cada lead, os lembretes seguem as regras de follow-up (para no primeiro não, quando a reunião é marcada, depois de 3 follow-ups ou de 30 dias) e a Agenda transforma a resposta do cliente em compromisso. A Conta de anúncios lê o que funciona, o que está cansando e onde a verba está presa, sugere no máximo 3 movimentos de verba e gera 3 anúncios novos, só sugerindo, sem mudar nada na sua conta. Vídeos que viralizaram busca os vídeos fora da curva do YouTube e escreve 3 títulos em português para o seu nicho. Busca por dor procura quem está reclamando do problema que o seu negócio resolve e pontua cada sinal de 0 a 100. E as chamadas dos posts agora seguem a intenção da peça: saudação e festa não levam chamada de venda, só a oferta leva. Também chegou o diagnóstico do servidor: quando uma função da nuvem falha, o sistema mostra o caminho certo para resolver, em vez de um erro genérico. Tudo separado por login e travado no seu nicho." },
   { id: 27, t: "Modelagem de ofertas por nicho e roteiros de abordagem por nicho", x: "A Biblioteca de Anúncios agora mostra a estrutura de cada oferta validada: gancho, promessa, ângulo, CTA e destino, e o botão Modelar essa oferta gera a sua versão, com o nome da sua empresa e o seu nicho, pronta para copiar. A versão gerada é um modelo para revisar: a geração personalizada chega depois, com a chave de IA. A Prospecção Ativa ganhou um roteiro de abordagem para cada nicho: estética, harmonização, dentista, advocacia, imobiliária, restaurante, pet shop e os demais falam a língua do mercado deles, e você pode ver o roteiro de outro nicho antes de usar. Tudo continua separado por login e travado no seu nicho. O campo de chave da Biblioteca saiu da tela: o usuário só digita o que quer buscar e o sistema traz os anúncios, com o token centralizado do servidor. E a Prospecção ganhou busca automática: digite o tipo de cliente e a região e o sistema entrega a lista de empresas com a mensagem pronta para aprovar e mandar." },
   { id: 26, t: "Avaliações do Google no painel, teste de 30 dias e agenda conectada", x: "A seção de Avaliações virou um painel de reputação: nota média, total de avaliações, lista com estrelas e texto, e as que já foram respondidas. Avaliação nova entra como pendente e o sistema gera 3 opções de resposta para você escolher e aprovar antes de publicar, nada é publicado sozinho. Para buscar as avaliações direto do Google, agora é só tocar em Conectar Google e entrar com a conta que administra o perfil da empresa, sem colar chave nenhuma. A leitura e a resposta ao vivo só funcionam depois que o Google aprovar o acesso da API do aplicativo e depois que cada empresa conectar a própria conta Google, até lá o modo de colar a avaliação continua funcionando. A Biblioteca de Anúncios e a Prospecção Ativa agora seguem o nicho do seu Perfil: mostram só o seu nicho, e a busca na Biblioteca usa a chave centralizada do servidor, sem você precisar colar nada. Chegou também o teste de 30 dias para convidados, com aviso antes de vencer e renovação no fim do teste. A Agenda agora conecta com o Google Agenda, e o Backup ganhou exportação em CSV de vendas e clientes e JSON completo. Tudo separado por login: cada empresa só vê os próprios dados." },
-  { id: 25, t: "Biblioteca de Anúncios, Prospecção Ativa e respostas para avaliações", x: "Chegaram três funções novas no painel. A Biblioteca de Anúncios busca anúncios validados por nicho, mostra quantas cópias estão no ar há quanto tempo, para onde mandam e se o funil qualifica, para você modelar o que funciona. A Prospecção Ativa guarda sua lista de empresas, audita o funil de cada uma e escreve a mensagem personalizada para cada perfil. E Respostas para Avaliações escreve a resposta certa para cada avaliação do Google, é só colar e copiar. A busca ao vivo na Biblioteca precisa da chave gratuita da Meta, o resto funciona sem chave. A base para o acesso por assinatura também foi preparada no servidor, para ligar quando o pagamento estiver conectado. Quem já tem conta continua como está. Tudo local, sem enviar nada sozinho." },
+  { id: 25, t: "Biblioteca de Anúncios, Prospecção Ativa e respostas para avaliações", x: "Chegaram três funções novas no painel. A Biblioteca de Anúncios busca anúncios validados por nicho, mostra quantas cópias estão no ar há quanto tempo, para onde mandam e se o funil qualifica, para você modelar o que funciona. A Prospecção Ativa guarda sua lista de empresas, audita o funil de cada uma e escreve a mensagem personalizada para cada perfil. E Respostas para Avaliações escreve a resposta certa para cada avaliação do Google, é só colar e copiar. A busca ao vivo na Biblioteca está a caminho, o resto já funciona. A base para o acesso por assinatura também foi preparada no servidor, para ligar quando o pagamento estiver conectado. Quem já tem conta continua como está. Tudo local, sem enviar nada sozinho." },
   { id: 24, t: "Arte inteligente, cores livres, legendas, hashtags, calendário e banco de frases", x: "O Planejador de Conteúdo agora sugere artes prontas: escolha uma ocasião, como final de ano ou promoção, e receba 3 sugestões com legenda, tudo no modelo do seu nicho e com a marca da sua empresa. No editor de arte você escolhe a cor do texto e a cor do fundo, com fundo sólido ou degradê. Chegaram também o Gerador de Legendas por objetivo, as hashtags do seu nicho, o Calendário de Conteúdo com datas comemorativas e sugestão do que postar em cada dia, e o Banco de Frases prontas para nunca ficar sem ideia. O som de venda agora é pré-carregado para não engasgar na primeira venda. Tudo local, sem chave e sem enviar nada sozinho." },
   { id: 23, t: "Menu Funcionalidades, seção Em breve e arte com a marca da sua empresa", x: "Novo botão Funcionalidades no topo do painel, listando tudo que o sistema faz com atalho direto para cada parte, e um cartão de atalhos no painel inicial. Nova seção Em breve com as próximas funções que estão por vir. A arte do Planejador agora sai com o nome da sua empresa, no modelo do seu nicho, e você escreve o que quer postar como um pedido. O som de venda agora é uma gravação real de caixa registradora. O Planejador ganhou um editor de arte de verdade: suba uma foto, mova os textos e baixe o PNG. E você pode ativar o aviso de novidades por e-mail no sino. Nada disso envia nada sozinho e seus dados continuam intactos." },
   { id: 22, t: "Som de caixa registradora corrigido, aviso de novidades e gerador de arte", x: "O som de venda agora é o clássico de caixa registradora, igual ao das plataformas de venda. Ao abrir o sistema depois de uma atualização, aparece sozinho o quadro com o que há de novo. O Planejador de Conteúdo agora gera a imagem da arte em PNG para feed e stories, para baixar e publicar. A apresentação do sistema também foi atualizada com tudo que ele faz." },
@@ -1995,7 +2367,7 @@ async function diagnosticoServidor() {
 function mensagemErroNuvemSync(status, erro, diag, prefixo) {
   const e = String(erro || "");
   if (status === 401) {
-    if (diag && diag.supabase === false) return "O servidor ainda não foi configurado para confirmar contas: fale com o dono do sistema para configurar as variáveis do servidor.";
+    if (diag && diag.supabase === false) return "Não consegui confirmar a sua conta na nuvem agora. Entre de novo com a conta da nuvem ou siga pelo modo manual, que continua funcionando.";
     return "Não consegui confirmar a sua conta. Entre de novo com a conta da nuvem.";
   }
   if (e) return (prefixo || "") + e;
@@ -2013,7 +2385,7 @@ async function gerarTextoIA({ sistema, usuario, fallback }) {
   const fb = String(fallback || "");
   try {
     const diag = await diagnosticoServidor();
-    if (diag && diag.llm === false) return { texto: fb, origem: "guiado", aviso: "A escrita com IA ainda não foi configurada no servidor: vale o modelo guiado." };
+    if (diag && diag.llm === false) return { texto: fb, origem: "guiado", aviso: "A escrita com IA está a caminho: vale o modelo guiado, pronto para revisar." };
     const tok = await tokenSessao();
     if (!tok) return { texto: fb, origem: "guiado", aviso: "Entre com a sua conta da nuvem para escrever com IA." };
     const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistema, usuario }) });
@@ -2150,7 +2522,7 @@ function BibliotecaAnuncios({ perfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setErro("Entre com a sua conta da nuvem para usar a busca ao vivo."); setBuscando(false); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.supabase === false) { setErro("O servidor ainda não foi configurado para confirmar contas: fale com o dono do sistema para configurar as variáveis do servidor."); setBuscando(false); return; }
+      if (diag && diag.supabase === false) { setErro("Não consegui confirmar a sua conta na nuvem agora. Entre de novo com a conta da nuvem ou siga pelo modo manual, que continua funcionando."); setBuscando(false); return; }
       const r = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: qFinal, country: pais }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); setBuscando(false); return; }
@@ -2354,7 +2726,7 @@ function ProspeccaoAtiva({ perfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setErroAuto("Entre com a sua conta da nuvem para usar a busca automática."); setBuscandoAuto(false); return; }
       const diagAuto = await diagnosticoServidor();
-      if (diagAuto && diagAuto.supabase === false) { setErroAuto("O servidor ainda não foi configurado para confirmar contas: fale com o dono do sistema para configurar as variáveis do servidor."); setBuscandoAuto(false); return; }
+      if (diagAuto && diagAuto.supabase === false) { setErroAuto("Não consegui confirmar a sua conta na nuvem agora. Entre de novo com a conta da nuvem ou siga pelo modo manual, que continua funcionando."); setBuscandoAuto(false); return; }
       const resp = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: (n + " " + r).trim(), country: "BR" }) });
       const j = await resp.json().catch(() => ({}));
       if (!resp.ok) { setErroAuto(await mensagemErroNuvem(resp.status, j.error, "")); setBuscandoAuto(false); return; }
@@ -2705,7 +3077,7 @@ function RespostasAvaliacoes({ perfil, email }) {
         </div>
         {locais.length > 0 ? <div className="mt-3"><label className={lbl}>Perfil da empresa</label><select className={field} value={conn.locationId || ""} onChange={e => { const l = locais.find(x => x.locationId === e.target.value); guardarConn({ ...conn, accountId: l ? l.accountId : "", locationId: e.target.value, locationTitle: l ? l.titulo : "" }); }}><option value="">Escolha o perfil</option>{locais.map(l => <option key={l.accountId + "/" + l.locationId} value={l.locationId}>{l.titulo}{l.conta ? " (" + l.conta + ")" : ""}</option>)}</select></div> : null}
         <div className="mt-3"><button onClick={buscarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar avaliações do Google"}</button></div>
-        <p className="mt-3 text-[11px] text-gray-500">Passo a passo para você: 1. Toque em Conectar Google. 2. Entre com a conta Google que administra o perfil da empresa. 3. Autorize o acesso. 4. Toque em Procurar meus perfis e escolha o perfil. Para o dono do sistema: crie o cliente OAuth uma única vez no Google Cloud (grátis, escopos business.manage e calendar), ative as APIs do Google Business Profile e do Google Calendar, e configure GOOGLE_OAUTH_CLIENT_ID e GOOGLE_OAUTH_CLIENT_SECRET como variáveis de ambiente no Vercel, com a URL do sistema como URI de redirecionamento autorizado. O passo a passo completo está no README da API.</p>
+        <p className="mt-3 text-[11px] text-gray-500">Passo a passo para você: 1. Toque em Conectar Google. 2. Entre com a conta Google que administra o perfil da empresa. 3. Autorize o acesso. 4. Toque em Procurar meus perfis e escolha o perfil. A conexão com o Google está a caminho: enquanto isso, cole a avaliação aqui embaixo e o sistema escreve 3 opções de resposta para você aprovar e publicar.</p>
         <div className="mt-4 border-t border-[#27272a] pt-4">
           <button onClick={() => setMostrarAvancado(!mostrarAvancado)} className="text-xs font-bold text-[#D4AF37]">{mostrarAvancado ? "Fechar opção avançada" : "Opção avançada: colar token manualmente"}</button>
           {mostrarAvancado ? <div>
@@ -2772,6 +3144,7 @@ function TranscricaoReunioes({ perfil, email }) {
   const [transcrevendo, setTranscrevendo] = useState(false);
   const [erro, setErro] = useState("");
   const [texto, setTexto] = useState("");
+  const [textoColado, setTextoColado] = useState("");
   const [tarefas, setTarefas] = useState([]);
   const [salvas, setSalvas] = useState(() => lerLSJsonComMigracao(chaveTranscricoes(email), "elite_transcricoes", []));
   const guardar = (a) => { setSalvas(a); try { localStorage.setItem(chaveTranscricoes(email), JSON.stringify(a)); } catch (e) {} };
@@ -2795,7 +3168,7 @@ function TranscricaoReunioes({ perfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setErro("Entre com a sua conta da nuvem para transcrever."); setTranscrevendo(false); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.transcricao === false) { setErro("A transcrição ainda não foi configurada no servidor: o dono do sistema precisa criar a chave gratuita do Deepgram e configurar no servidor."); setTranscrevendo(false); return; }
+      if (diag && diag.transcricao === false) { setErro("A transcrição automática está a caminho: enquanto isso, cole o texto da reunião aqui embaixo e o sistema organiza as tarefas."); setTranscrevendo(false); return; }
       const r = await fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "transcribe", audioBase64: base64, mime: arquivo.type || "audio/mpeg" }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); setTranscrevendo(false); return; }
@@ -2817,6 +3190,11 @@ function TranscricaoReunioes({ perfil, email }) {
           <button onClick={transcrever} disabled={transcrevendo || !arquivo} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{transcrevendo ? "Transcrevendo..." : "Transcrever"}</button>
         </div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
+        <div className="mt-4 border-t border-[#27272a] pt-4">
+          <p className={lbl}>Sem áudio? Cole o texto da reunião</p>
+          <textarea className={field} rows={4} placeholder="Cole aqui o texto da reunião ou do atendimento e o sistema organiza as tarefas." value={textoColado} onChange={e => setTextoColado(e.target.value)} />
+          <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => { const t = textoColado.trim(); if (t.length < 20) { setErro("Cole um texto um pouco maior para o sistema organizar as tarefas."); return; } setErro(""); setTexto(t); setNomeArquivo("Texto colado"); setTarefas(sugerirTarefasTranscricao(t)); }} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Organizar tarefas do texto</button></div>
+        </div>
         {texto && <div className="mt-4">
           <p className={lbl}>Transcrição</p>
           <p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{texto}</p>
@@ -3481,7 +3859,7 @@ function VozIA({ perfil }) {
       const tok = await tokenSessao();
       if (!tok) { setErro("Entre com a sua conta da nuvem para gerar a narração."); setGerando(false); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.voz === false) { setErro("A narração com IA ainda não foi configurada no servidor: o dono do sistema precisa criar a chave do Model Studio e configurar no servidor."); setGerando(false); return; }
+      if (diag && diag.voz === false) { setErro("A narração com IA está a caminho: enquanto isso, grave a sua voz ou use o texto pronto para narrar."); setGerando(false); return; }
       const r = await fetch("/api/voz", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "speak", texto: texto.trim(), voz, vozPersonalizada: vozPersonalizada.trim() }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); setGerando(false); return; }
@@ -3501,7 +3879,7 @@ function VozIA({ perfil }) {
             <div><label className={lbl}>Voz</label><select className={field} value={voz} onChange={e => setVoz(e.target.value)}>{VOZES_SISTEMA.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
             <div><label className={lbl}>Voz clonada (id da voz, opcional)</label><input className={field} placeholder="Cole o id da voz criada no Model Studio" value={vozPersonalizada} onChange={e => setVozPersonalizada(e.target.value)} /></div>
           </div>
-          <p className="text-[11px] text-gray-500">A voz clonada é criada pelo dono do sistema no console do Model Studio, a partir de um áudio curto de referência. Sem o id, vale a voz escolhida acima.</p>
+          <p className="text-[11px] text-gray-500">A voz clonada nasce de um áudio curto de referência. Sem o id da voz clonada, vale a voz escolhida acima.</p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerar} disabled={gerando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{gerando ? "Gerando narração..." : "Gerar narração"}</button></div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
@@ -3530,7 +3908,7 @@ function TribunalIdeias({ perfil }) {
       const tok = await tokenSessao();
       if (!tok) { setJulgamento(guiado); setOrigem("guiado"); setAviso("Entre com a sua conta da nuvem para julgar com IA: vale o modelo guiado."); setOcupado(false); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.llm === false) { setJulgamento(guiado); setOrigem("guiado"); setAviso("O julgamento com IA ainda não foi configurado no servidor: vale o modelo guiado."); setOcupado(false); return; }
+      if (diag && diag.llm === false) { setJulgamento(guiado); setOrigem("guiado"); setAviso("O julgamento com IA está a caminho: vale o modelo guiado, com o mesmo veredito para revisar."); setOcupado(false); return; }
       const r = await fetch("/api/tribunal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "julgar", ideia: ideia.trim(), nicho: perfil.nicho, empresa: perfil.empresa }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.veredito) { setJulgamento(guiado); setOrigem("guiado"); setAviso(j.error || "Não foi possível julgar com IA agora: vale o modelo guiado."); setOcupado(false); return; }
@@ -3624,7 +4002,7 @@ function ContaAnuncios({ perfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setMsg("Entre com a sua conta da nuvem para conectar a conta de anúncios."); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.metaAds === false) { setMsg("A conexão com a conta de anúncios ainda não foi configurada no servidor: o dono do sistema precisa criar o aplicativo da Meta e configurar as chaves no servidor."); return; }
+      if (diag && diag.metaAds === false) { setMsg("A leitura da conta de anúncios está a caminho: enquanto isso, cole os números do Gerenciador de Anúncios aqui embaixo e a análise usa só eles."); return; }
       const redirectUri = window.location.origin + window.location.pathname;
       const r = await fetch("/api/ads-account", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "auth-url", redirectUri, state: "meta-ads" }) });
       const j = await r.json().catch(() => ({}));
@@ -3712,6 +4090,9 @@ function ContaAnuncios({ perfil, email }) {
 }
 function VideosViralizaram({ perfil, email }) {
   const [tema, setTema] = useState("");
+  const [tituloManual, setTituloManual] = useState("");
+  const [linkManual, setLinkManual] = useState("");
+  const [manual, setManual] = useState(null);
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState("");
   const [videos, setVideos] = useState([]);
@@ -3725,7 +4106,7 @@ function VideosViralizaram({ perfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setErro("Entre com a sua conta da nuvem para buscar os vídeos que viralizaram."); setBuscando(false); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.youtube === false) { setErro("A busca de vídeos ainda não foi configurada no servidor: o dono do sistema precisa criar a chave gratuita do YouTube e configurar no servidor."); setBuscando(false); return; }
+      if (diag && diag.youtube === false) { setErro("A busca de vídeos está a caminho: enquanto isso, cole os links dos vídeos do seu nicho aqui embaixo e o sistema organiza a análise."); setBuscando(false); return; }
       const r = await fetch("/api/outliers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", terms: tema.trim(), limit: 10 }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); setBuscando(false); return; }
@@ -3746,6 +4127,20 @@ function VideosViralizaram({ perfil, email }) {
         </div>
         <div className="mt-3"><button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar vídeos"}</button></div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
+        <div className="mt-4 border-t border-[#27272a] pt-4">
+          <p className={lbl}>Viu um vídeo bom? Cole o título e o link</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div><label className={lbl}>Título do vídeo</label><input className={field} placeholder="Ex.: I tried the 5am routine for 30 days" value={tituloManual} onChange={e => setTituloManual(e.target.value)} /></div>
+            <div><label className={lbl}>Link do vídeo</label><input className={field} placeholder="Cole o link do vídeo" value={linkManual} onChange={e => setLinkManual(e.target.value)} /></div>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => { const t = tituloManual.trim(); if (t.length < 5) { setErro("Cole o título do vídeo para adaptar os títulos ao seu nicho."); return; } setErro(""); setManual({ titulo: t, url: linkManual.trim(), titulos: variantesTituloOutlier({ titulo: t }, perfil.nicho) }); }} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adaptar títulos ao meu nicho</button></div>
+          {manual && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <p className="text-sm font-bold text-gray-100">{manual.titulo}{manual.url ? <span className="ml-2 text-xs font-normal"><a className="text-[#D4AF37] underline" href={manual.url} target="_blank" rel="noreferrer">ver o vídeo</a></span> : null}</p>
+            <p className="mt-2 text-xs font-bold text-[#EAB308]">3 títulos para o seu nicho:</p>
+            {manual.titulos.map((t, j) => <p key={j} className="mt-1 text-xs text-gray-200">• {t}</p>)}
+            <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={manual.titulos.join("\n")} label="Copiar títulos" /><button onClick={() => { if (!salvos.some(s => s.titulo === manual.titulo)) guardar([{ id: Date.now(), titulo: manual.titulo, url: manual.url || "", canal: "Colado por você", views: "", dias: "" }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar vídeo</button></div>
+          </div>}
+        </div>
         {videos.length > 0 && <div className="mt-4 grid gap-3">{videos.map((v, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
           <p className="text-sm font-bold text-gray-100">#{i + 1} · {v.titulo} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">{pontuacaoOutlier(v.views, v.mediana)}x</span></p>
           <p className="mt-1 text-xs text-gray-400">{v.canal} · {v.views} views · há {v.dias} dias · <a className="text-[#D4AF37] underline" href={v.url} target="_blank" rel="noreferrer">ver no YouTube</a></p>
@@ -4197,7 +4592,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setFalErro("Entre com a sua conta da nuvem para gerar a imagem."); setFalGerando(false); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.fal === false) { setFalErro("A geração de arte por IA ainda não foi configurada no servidor: o dono do sistema precisa criar a chave do fal.ai e configurar no servidor. Enquanto isso, vale a arte em canvas."); setFalGerando(false); return; }
+      if (diag && diag.fal === false) { setFalErro("A arte por IA está a caminho: enquanto isso, a arte em canvas já entrega o post pronto para baixar."); setFalGerando(false); return; }
       const r = await fetch("/api/fal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "generate", prompt: p, formato: formatoArte, nicho: perfil.nicho, empresa: perfil.empresa }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setFalErro(await mensagemErroNuvem(r.status, j.error, "")); setFalGerando(false); return; }
@@ -4230,7 +4625,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setVideoErro("Entre com a sua conta da nuvem para gerar o vídeo."); setVideoGerando(false); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.fal === false) { setVideoErro("A geração de vídeo ainda não foi configurada no servidor: o dono do sistema precisa criar a chave do fal.ai e configurar no servidor."); setVideoGerando(false); return; }
+      if (diag && diag.fal === false) { setVideoErro("O vídeo com áudio está a caminho: enquanto isso, monte o reel com a arte em canvas e os sons gratuitos aqui do Planejador."); setVideoGerando(false); return; }
       const r = await fetch("/api/fal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "video", prompt: p, imageUrl: falImagem || imgFundo || "", formato: formatoArte, duracao: videoDuracao, nicho: perfil.nicho, empresa: perfil.empresa }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setVideoErro(await mensagemErroNuvem(r.status, j.error, "")); setVideoGerando(false); return; }
@@ -4283,7 +4678,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email }) {
       const tok = await tokenSessao();
       if (!tok) { setCanvaMsg("Entre com a sua conta da nuvem para conectar o Canva."); return; }
       const diag = await diagnosticoServidor();
-      if (diag && diag.canva === false) { setCanvaMsg("A conexão com o Canva ainda não foi configurada no servidor: o dono do sistema precisa criar o aplicativo no Canva Developer Portal e configurar as chaves no servidor."); return; }
+      if (diag && diag.canva === false) { setCanvaMsg("A conexão com o Canva está a caminho: enquanto isso, baixe a arte em PNG aqui do Planejador e edite onde preferir."); return; }
       const verifier = gerarVerificadorPKCE();
       const challenge = await desafioPKCE(verifier);
       const redirectUri = window.location.origin + window.location.pathname;
@@ -4467,7 +4862,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email }) {
           </div>
           <div><button onClick={salvar} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Salvar na agenda ({gerado.dia} às {gerado.hora})</button></div>
         </div>}
-        <p className="mt-4 text-[11px] text-gray-500">A postagem é manual: o sistema prepara o texto e a arte, você publica no Instagram ou no WhatsApp. A publicação automática exige conexão e aprovação das plataformas, ainda não configuradas.</p>
+        <p className="mt-4 text-[11px] text-gray-500">A postagem é manual: o sistema prepara o texto e a arte, você publica no Instagram ou no WhatsApp. A publicação automática está a caminho.</p>
         <p className="mt-2 text-[11px] text-gray-500">O editor de arte é todo local: você sobe uma foto, move os textos e baixa o PNG, sem chave e sem enviar nada para lugar nenhum. A marca da arte é sempre o nome da sua empresa.</p>
         <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
           <p className={lbl}>Arte por IA, fotos e Canva</p>
@@ -5196,24 +5591,269 @@ function RadarExecucao({ d, rec, irPara, onPerfil }) {
     </div>
   );
 }
-function ProgressoInicial({ d, irPara }) {
-  const [off, setOff] = useState(0);
-  const pf = d.perfil;
-  const passos = [["Perfil e nicho definidos", !!((pf.nome || "").trim() && pf.nicho)], ["Meta do mês definida", (pf.meta || 0) > 0], ["Serviços com margem cadastrados", (pf.servicos || []).length > 0], ["Primeiro lead cadastrado", d.leads.length > 0], ["Primeira venda registrada", d.vendas.length > 0], ["Primeiro atendimento na agenda", d.agenda.length > 0]];
-  const feitos = passos.filter(x => x[1]).length, pct = Math.round(feitos / passos.length * 100);
-  const DICAS = [["Caixa Perdido: veja quanto o follow-up falho custa e simule a viabilidade dos seus anúncios.", "calc", "Abrir Caixa Perdido"], ["CRM de Leads: cada lead mostra a temperatura e a próxima ação sugerida.", "leads", "Abrir CRM"], ["Agenda: organize os atendimentos da semana e acompanhe o que está marcado para hoje.", "agenda", "Abrir Agenda"], ["Reputação: registre avaliações e gere a resposta pronta para copiar.", "reputacao", "Abrir Reputação"], ["Integrações: centralize mensagens e envie cada contato ao CRM com a origem.", "integ", "Abrir Integrações"], ["Mercado: veja diferenciais e brechas do seu nicho.", "mercado", "Abrir Mercado"], ["Guia & Tour: reveja o passo a passo do painel quando quiser.", "guia", "Abrir Guia"], ["Conteúdo: guias de site, triagem de leads, Google Meu Negócio e anúncios para organizar o caminho do cliente.", "conteudo", "Abrir Conteúdo"], ["Respostas Inteligentes: respostas prontas de neurovendas para as objeções mais comuns, sempre para revisar antes de enviar.", "conteudo", "Abrir Respostas"], ["Planejador de Conteúdo: escreva o que quer postar, gere a arte com a marca da sua empresa e agende o post.", "conteudo", "Abrir Planejador"], ["Arte inteligente: escolha uma ocasião e receba 3 sugestões de arte com legenda, no modelo do seu nicho.", "conteudo", "Abrir Arte Inteligente"], ["Calendário de Conteúdo: datas comemorativas e sugestão do que postar em cada dia, mais legendas, hashtags e banco de frases.", "conteudo", "Abrir Calendário"]];
-  const dica = DICAS[(Math.floor(Date.now() / 86400000) + off) % DICAS.length];
+function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
+  const est = estadoChecklist(d);
+  const pn = perfilNegocioCompleto(d.perfil);
+  const [abrirPerfil, setAbrirPerfil] = useState(false);
+  const [ng, setNg] = useState(() => normNegocio(d.perfil.negocio));
+  const [salvo, setSalvo] = useState("");
+  React.useEffect(() => { setNg(normNegocio(d.perfil.negocio)); }, [d.perfil.negocio]);
+  const upNg = (k) => (e) => setNg({ ...ng, [k]: e.target.value });
+  const salvarPerfil = () => {
+    setD(x => {
+      const novoPerfil = { ...x.perfil, negocio: normNegocio(ng) };
+      const blocos = revisarBlocos(x.perfil, novoPerfil);
+      return { ...x, perfil: { ...novoPerfil, negocio: { ...novoPerfil.negocio, blocos } } };
+    });
+    setSalvo("Perfil do negócio salvo. É essa memória que o sistema usa para escrever e responder por você.");
+    setTimeout(() => setSalvo(""), 6000);
+  };
+  const marcar = (id) => setD(x => ({ ...x, checklist: { feitos: { ...((x.checklist && x.checklist.feitos) || {}), [id]: true }, vitoriaEm: (x.checklist && x.checklist.vitoriaEm) || "", foco: (x.checklist && x.checklist.foco) || "" } }));
+  const foco = focoChecklist(d.checklist && d.checklist.foco);
+  const escolherFoco = (id) => setD(x => ({ ...x, checklist: { feitos: (x.checklist && x.checklist.feitos) || {}, vitoriaEm: (x.checklist && x.checklist.vitoriaEm) || "", foco: id } }));
+  const abrirFoco = () => { if (!foco) return; irPara(foco.tab); if (foco.sec) setTimeout(() => { const el = document.getElementById(foco.sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200); };
+  const passosOrdenados = passosPriorizados(est.passos, foco ? foco.id : "");
+  const irPasso = (p) => {
+    if (p.id === "perfil") { setAbrirPerfil(true); const el = document.getElementById("sec-checklist"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (p.id === "meta" || p.id === "servicos") { onPerfil(); return; }
+    if (p.id === "metaads") { irPara("conteudo"); setTimeout(() => { const el = document.getElementById("sec-conta-anuncios"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200); return; }
+    if (p.id === "funil" || p.id === "leads" || p.id === "vitoria") { irPara("leads"); return; }
+  };
   return (
-    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <div className="flex items-center justify-between gap-2"><p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Primeiros passos · orientativo</p><p className="text-xs font-bold text-[#EAB308]">{feitos} de {passos.length}</p></div>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: pct + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div>
-      <p className="mt-2 text-xs text-gray-400">Nenhuma área fica bloqueada: tudo já está liberado para você usar na ordem que preferir. Este quadro só mostra o que já foi configurado.</p>
-      <div className="mt-2 grid gap-1.5 sm:grid-cols-3">{passos.map(([t, ok]) => <p key={t} className={"text-xs " + (ok ? "text-gray-200" : "text-gray-500")}><span style={ok ? { color: NEON } : undefined}>{ok ? "✓" : "○"}</span> {t}</p>)}</div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/25 bg-[#09090b] p-3">
-        <p className="min-w-[170px] flex-1 text-xs text-gray-300"><b className="text-[#EAB308]">Dica do painel · </b>{dica[0]}</p>
-        <button onClick={() => irPara(dica[1])} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">{dica[2]}</button>
-        <button onClick={() => setOff(x => x + 1)} className="text-[11px] text-gray-500 hover:text-[#D4AF37]">Outra dica →</button>
+    <div id="sec-checklist" className="mb-4 scroll-mt-24 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="flex items-center justify-between gap-2"><p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Checklist de configuração</p><p className="text-xs font-bold text-[#EAB308]">{est.feitos} de {est.total} · {est.pct}%</p></div>
+      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]" role="progressbar" aria-valuenow={est.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: est.pct + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div>
+      {est.pct < 100 ? <p className="mt-2 text-xs text-gray-300">Configuração em andamento: faltam {est.total - est.feitos} passo(s).{est.proximo ? " O próximo é: " + est.proximo.t.toLowerCase() + "." : ""} Nenhuma área fica bloqueada: tudo já está liberado para você usar na ordem que preferir.</p>
+      : <p className="mt-2 text-xs text-gray-200">Configuração completa. A máquina está montada: agora é manter a rotina diária e registrar tudo.</p>}
+      {est.vitoria && <p className="mt-2 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/5 p-3 text-xs text-gray-200">🏆 <b>Primeira vitória alcançada:</b> já existe venda registrada ou atendimento concluído. É a prova de que a máquina anda. Continue registrando cada contato e cada venda.</p>}
+      {!foco ? (
+        <div className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">Comece por uma só</p>
+          <p className="mt-1 text-xs text-gray-400">Qual tarefa mais toma o seu tempo hoje? Escolha uma: o sistema coloca a função certa na frente do checklist e você testa por uma semana antes de ativar a próxima.</p>
+          <div className="mt-2 flex flex-wrap gap-2">{FOCOS_CHECKLIST.map(f => <button key={f.id} onClick={() => escolherFoco(f.id)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">{f.t}</button>)}</div>
+        </div>
+      ) : (
+        <div className="mt-3 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/5 p-3">
+          <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-gray-100">Comece por uma só: {foco.funcao}</p><span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Teste de uma semana</span></div>
+          <p className="mt-1 text-xs text-gray-300">{foco.semana}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button onClick={abrirFoco} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir {foco.funcao}</button>
+            <button onClick={() => escolherFoco("")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400 hover:text-gray-200">Trocar a resposta</button>
+          </div>
+        </div>
+      )}
+      <div className="mt-3 grid gap-2">
+        {passosOrdenados.map(p => (
+          <div key={p.id} className={"rounded-xl border p-3 " + (p.feito ? "border-[#39FF14]/30 bg-[#09090b]" : "border-[#27272a] bg-[#09090b]")}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span style={p.feito ? { color: NEON } : undefined} className={p.feito ? "" : "text-gray-500"}>{p.feito ? "✓" : "○"}</span>
+              <p className={"text-sm font-bold " + (p.feito ? "text-gray-200" : "text-gray-100")}>{p.t}</p>
+              {foco && p.id === foco.passo && !p.feito && <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Comece por aqui</span>}
+              {p.breve && !p.feito && <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
+              {p.id === "perfil" && <span className="text-[11px] text-gray-500">perfil {est.perfilPct}% preenchido</span>}
+            </div>
+            <p className="mt-1 text-xs text-gray-400">{p.x}</p>
+            {!p.feito && <div className="mt-2 flex flex-wrap gap-2">
+              {p.acao && <button onClick={() => irPasso(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">{p.acao}</button>}
+              {!p.automatico && <button onClick={() => marcar(p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Já fiz</button>}
+            </div>}
+          </div>
+        ))}
       </div>
+      <div className="mt-3 rounded-xl border border-[#D4AF37]/25 bg-[#09090b] p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-bold text-gray-100">Perfil permanente do negócio</p>
+          <span className="text-[11px] text-gray-500">{pn.pct}% preenchido{pn.faltantes.length ? " · falta: " + pn.faltantes.join(", ") : " · completo"}</span>
+          <button onClick={() => setAbrirPerfil(o => !o)} className="ml-auto rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">{abrirPerfil ? "Fechar" : "Preencher o perfil"}</button>
+        </div>
+        <p className="mt-1 text-xs text-gray-400">É a memória do seu negócio dentro do sistema, organizada como uma biblioteca de contexto: cada bloco guarda um tipo de conhecimento, com a fonte e a última revisão. Tudo que o sistema escreve sai daqui, no seu nicho e com a sua cara, carregando só o bloco necessário para cada tarefa.</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {blocosContexto(d.perfil).map(b => (
+            <div key={b.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+              <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-bold text-gray-100">{b.t}</p><span className={"text-[10px] font-extrabold uppercase tracking-wide " + (b.preenchido ? "text-[#39FF14]" : "text-gray-500")}>{b.preenchido ? "✓ Preenchido" : "○ Pronto para preencher"}</span></div>
+              <p className="mt-1 text-[11px] text-gray-400">{b.preenchido ? b.resumo : b.x}</p>
+              <p className="mt-1.5 text-[10px] text-gray-500">Fonte: {b.fonte} · Última revisão: {b.revisao ? fmtData(b.revisao) : "ainda não revisado"}</p>
+            </div>
+          ))}
+        </div>
+        {abrirPerfil && <div className="mt-3 grid gap-3">
+          <div><label className={lbl}>Posicionamento (o que você faz, para quem, e o seu diferencial)</label><textarea className={field} rows={2} placeholder="Ex.: harmonização natural para mulheres de 30 a 50 anos, com resultado discreto e acompanhamento próximo." value={ng.posicionamento} onChange={upNg("posicionamento")} /></div>
+          <div><label className={lbl}>Público ideal (quem compra, dores e desejos)</label><textarea className={field} rows={2} placeholder="Ex.: mulheres que querem parecer descansadas sem parecer outra pessoa; medo de exagero e de dor." value={ng.publico} onChange={upNg("publico")} /></div>
+          <div><label className={lbl}>Pilares de conteúdo (3 ou 4 temas, separados por vírgula)</label><input className={field} placeholder="Ex.: bastidores, resultados, dúvidas frequentes, cuidados" value={ng.pilares} onChange={upNg("pilares")} /></div>
+          <div><label className={lbl}>Tom de voz</label><input className={field} placeholder="Ex.: direto e acolhedor, sem promessa milagrosa" value={ng.tomVoz} onChange={upNg("tomVoz")} /></div>
+          <div><label className={lbl}>Regras de atendimento (horários, prazos, o que nunca prometer)</label><textarea className={field} rows={2} placeholder="Ex.: avaliação gratuita de segunda a sexta; nunca prometer resultado garantido; remarcação com 24h." value={ng.regras} onChange={upNg("regras")} /></div>
+          <div><label className={lbl}>Perguntas frequentes e respostas</label><textarea className={field} rows={3} placeholder={"Ex.:\nP: Precisa de avaliação antes? R: Sim, a avaliação é gratuita e sem compromisso.\nP: Dói? R: Usamos anestesia local e o desconforto é leve."} value={ng.faq} onChange={upNg("faq")} /></div>
+          <div><label className={lbl}>Exemplos aprovados (textos, posts e respostas no seu padrão)</label><textarea className={field} rows={3} placeholder={"Cole aqui exemplos que você aprovou, um por linha. Ex.:\nLegenda: Sua pele descansada, sem parecer outra pessoa. Agende sua avaliação."} value={ng.exemplos} onChange={upNg("exemplos")} /></div>
+          <div><label className={lbl}>Design (cores, estilo visual e referências)</label><textarea className={field} rows={2} placeholder="Ex.: fundo claro, dourado nos detalhes, fotos reais da clínica, fonte limpa e grande." value={ng.design} onChange={upNg("design")} /></div>
+          <div>
+            <p className={lbl}>Fonte de cada bloco (de onde veio o conhecimento)</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {BLOCOS_CONTEXTO.map(b => (
+                <div key={b.id}><label className="mb-1 block text-[11px] text-gray-500">{b.t}</label><input className={field} value={(ng.blocos && ng.blocos[b.id] && ng.blocos[b.id].fonte) || b.fontePadrao} onChange={e => setNg({ ...ng, blocos: { ...(ng.blocos || {}), [b.id]: { ...((ng.blocos || {})[b.id] || {}), fonte: e.target.value } } })} /></div>
+              ))}
+            </div>
+            <p className="mt-1 text-[11px] text-gray-500">Ao salvar, o bloco que mudou ganha a data de hoje como última revisão.</p>
+          </div>
+          <div>
+            <p className={lbl}>Serviços e preços (os seus preços, como você cobra)</p>
+            <div className="grid gap-2">
+              {ng.servicosPreco.map((s, i) => (
+                <div key={i} className="grid grid-cols-[1fr_auto_auto] gap-2">
+                  <input className={field} placeholder="Serviço" value={s.nome} onChange={e => setNg({ ...ng, servicosPreco: ng.servicosPreco.map((x, j) => j === i ? { ...x, nome: e.target.value } : x) })} />
+                  <input className={field + " !w-28"} placeholder="Preço" value={s.preco} onChange={e => setNg({ ...ng, servicosPreco: ng.servicosPreco.map((x, j) => j === i ? { ...x, preco: e.target.value } : x) })} />
+                  <button onClick={() => setNg({ ...ng, servicosPreco: ng.servicosPreco.filter((x, j) => j !== i) })} className="rounded-lg border border-[#27272a] px-3 text-xs text-gray-400 hover:text-red-400">Remover</button>
+                </div>
+              ))}
+              <button onClick={() => setNg({ ...ng, servicosPreco: [...ng.servicosPreco, { nome: "", preco: "" }] })} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Adicionar serviço</button>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2"><button onClick={salvarPerfil} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Salvar perfil do negócio</button>{salvo && <span className="text-xs font-semibold" style={{ color: NEON }}>{salvo}</span>}</div>
+        </div>}
+      </div>
+    </div>
+  );
+}
+function IndiceSaude({ d, rec }) {
+  const s = indiceSaude(d);
+  const cor = s.nota >= 80 ? NEON : s.nota >= 50 ? "#EAB308" : "#f87171";
+  return (
+    <div id="sec-saude" className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2" style={{ borderColor: cor }}>
+          <span className="text-xl font-extrabold" style={{ color: cor }}>{s.nota}</span>
+        </div>
+        <div className="min-w-[180px] flex-1">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Índice de saúde do negócio</p>
+          <p className="mt-0.5 text-sm font-bold text-gray-100">{s.faixa}</p>
+          <p className="text-xs text-gray-400">Calculado dos seus registros: meta, resposta aos leads, movimento do funil e rotina da semana.</p>
+        </div>
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {s.componentes.map(c => (
+          <div key={c.nome} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold text-gray-100">{c.nome}</p><p className="text-xs font-extrabold text-[#EAB308]">{c.pontos} de {c.max}</p></div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.round(c.pontos / c.max * 100) + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div>
+            <p className="mt-1.5 text-[11px] text-gray-400">{c.dica}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function RelatorioMensal({ d, rec }) {
+  const hoje = hojeISO();
+  const meses = [];
+  for (let i = 0; i < 6; i++) { const t = new Date(new Date().getFullYear(), new Date().getMonth() - i, 1); meses.push(t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0")); }
+  const [mes, setMes] = useState(hoje.slice(0, 7));
+  const [visao, setVisao] = useState("mensal");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [erroVoz, setErroVoz] = useState("");
+  const [gerandoVoz, setGerandoVoz] = useState(false);
+  const rel = relatorioMensal(d, mes);
+  const sem = resumoSemanal(d, hoje);
+  const a = rel.atual, an = rel.anterior, v = rel.variacoes;
+  const seta = (n) => n > 0 ? "▲ " + n + "%" : n < 0 ? "▼ " + Math.abs(n) + "%" : "— 0%";
+  const linhas = [
+    ["Leads novos", a.leads, an.leads, seta(v.leads)],
+    ["Agendamentos", a.agendamentos, an.agendamentos, seta(v.agendamentos)],
+    ["Atendimentos concluídos", a.concluidos, an.concluidos, seta(an.concluidos > 0 ? Math.round((a.concluidos - an.concluidos) / an.concluidos * 100) : (a.concluidos > 0 ? 100 : 0))],
+    ["Faltas", a.faltas, an.faltas, seta(an.faltas > 0 ? Math.round((a.faltas - an.faltas) / an.faltas * 100) : (a.faltas > 0 ? 100 : 0))],
+    ["Vendas fechadas", a.vendas, an.vendas, seta(v.vendas)],
+    ["Receita", rec ? "protegida" : brl(a.receita), rec ? "protegida" : brl(an.receita), seta(v.receita)],
+    ["Conversão (vendas ÷ leads)", a.conversao + "%", an.conversao + "%", (v.conversao > 0 ? "▲ " : v.conversao < 0 ? "▼ " : "— ") + Math.abs(v.conversao) + " p.p."],
+  ];
+  const htmlRelatorio = () => {
+    const empresa = String(d.perfil.empresa || "Elite 360 System AI").replace(/</g, "&lt;");
+    const trs = linhas.map(l => "<tr><td>" + l[0] + "</td><td style='text-align:right'>" + l[1] + "</td><td style='text-align:right'>" + l[2] + "</td><td style='text-align:right'>" + l[3] + "</td></tr>").join("");
+    return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'><title>Relatório mensal · " + empresa + "</title><style>body{font-family:Arial,sans-serif;color:#111;margin:32px}h1{font-size:20px;margin:0 0 4px}p{color:#555;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;font-size:13px}th{background:#f5f5f5;text-align:left}.resumo{margin-top:16px;font-size:14px;line-height:1.5}</style></head><body><h1>Relatório mensal · " + empresa + "</h1><p>" + nomeMesPT(rel.mes) + " · gerado em " + fmtData(hoje) + " pelo Elite 360 System AI</p><table><tr><th>Indicador</th><th style='text-align:right'>Este mês</th><th style='text-align:right'>Mês anterior</th><th style='text-align:right'>Variação</th></tr>" + trs + "</table><p class='resumo'>" + textoResumoRelatorio(rel, d.perfil) + "</p></body></html>";
+  };
+  const baixarPDF = () => {
+    const html = htmlRelatorio();
+    const w = window.open("", "_blank");
+    if (w && w.document) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (e) {} }, 300); return; }
+    baixarArquivo("relatorio-mensal-" + mes + ".html", html, "text/html;charset=utf-8");
+  };
+  const ouvirResumo = async (texto) => {
+    setGerandoVoz(true); setErroVoz(""); setAudioUrl("");
+    try {
+      const tok = await tokenSessao();
+      if (!tok) { setErroVoz("Entre com a sua conta da nuvem para ouvir o resumo. O relatório em PDF já está pronto para baixar."); setGerandoVoz(false); return; }
+      const diag = await diagnosticoServidor();
+      if (diag && diag.voz === false) { setErroVoz("A narração com IA está a caminho: o resumo escrito está logo abaixo e o PDF já está pronto para baixar."); setGerandoVoz(false); return; }
+      const r = await fetch("/api/voz", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "speak", texto, voz: "Cherry" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErroVoz(await mensagemErroNuvem(r.status, j.error, "")); setGerandoVoz(false); return; }
+      setAudioUrl(j.audioUrl || "");
+    } catch (e) { setErroVoz("Não foi possível gerar o áudio agora. O PDF já está pronto para baixar."); }
+    setGerandoVoz(false);
+  };
+  return (
+    <div id="sec-relatorio" className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Relatório de governança</p>
+        <div className="ml-auto flex gap-1.5">
+          <button onClick={() => { setVisao("semanal"); setAudioUrl(""); setErroVoz(""); }} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (visao === "semanal" ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>Semanal</button>
+          <button onClick={() => { setVisao("mensal"); setAudioUrl(""); setErroVoz(""); }} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (visao === "mensal" ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>Mensal</button>
+        </div>
+        {visao === "mensal" && <select className={field + " !w-auto !py-1.5 text-xs"} value={mes} onChange={e => { setMes(e.target.value); setAudioUrl(""); setErroVoz(""); }} aria-label="Mês do relatório">
+          {meses.map(m => <option key={m} value={m}>{nomeMesPT(m)}</option>)}
+        </select>}
+      </div>
+      {visao === "semanal" ? (
+        <div>
+          <p className="mt-1 text-xs text-gray-400">Resumo da semana · {fmtData(sem.inicio)} a {fmtData(sem.fim)}. Gerado dos seus registros: quando um dado não existe, o resumo diz o que registrar em vez de inventar número.</p>
+          <p className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200"><b className="text-gray-100">Resumo executivo.</b> {sem.executivo}</p>
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Concluído na semana</p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {[["Leads novos", sem.atual.leads], ["Atendimentos concluídos", sem.atual.concluidos], ["Vendas fechadas", sem.atual.vendas], ["Receita", rec ? "protegida" : brl(sem.atual.receita)], ["Próximas ações feitas", sem.atual.acoesFeitas]].map(x => (
+              <div key={x[0]} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-base font-extrabold text-gray-100">{x[1]}</p><p className="text-[11px] text-gray-400">{x[0]}</p></div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Bloqueios</p>
+          {sem.bloqueios.length ? <div className="mt-2 grid gap-1.5">{sem.bloqueios.map((b, i) => <p key={i} className="rounded-lg border border-red-500/30 bg-red-500/5 p-2.5 text-xs text-gray-200">⚠️ {b}</p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhum bloqueio registrado nesta semana.</p>}
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Próximas ações</p>
+          {sem.proximasAcoes.length ? <div className="mt-2 grid gap-1.5">{sem.proximasAcoes.map((p, i) => <p key={i} className="rounded-lg border border-[#27272a] bg-[#09090b] p-2.5 text-xs text-gray-200"><b className="text-gray-100">{p.lead}:</b> {p.acao} <span className={p.vencida ? "font-bold text-red-300" : "text-gray-400"}>· {p.vencida ? "vencida · " : "prazo "}{fmtData(p.data)}</span></p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhuma próxima ação pendente.</p>}
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Comparação com as metas</p>
+          {sem.meta.definida ? (
+            <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><p className="text-gray-200">Meta do mês: <b className="text-gray-100">{sem.meta.pctMeta}%</b> alcançada{rec ? "" : " (" + brl(sem.meta.fatMes) + " de " + brl(sem.meta.meta) + ")"}</p><p className="font-bold text-[#EAB308]">{sem.meta.ritmo}</p></div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.min(100, sem.meta.pctMeta) + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div>
+              <p className="mt-1.5 text-[11px] text-gray-400">{sem.meta.pctMes}% do mês já passou. {sem.meta.pctMeta >= sem.meta.pctMes ? "Você está no ritmo ou acima dele: mantenha as próximas ações em dia." : "Para recuperar o ritmo, priorize os leads quentes e os follow-ups vencidos."}</p>
+            </div>
+          ) : <p className="mt-2 text-xs text-gray-400">Meta do mês não definida: defina no perfil para a comparação aparecer aqui.</p>}
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Riscos</p>
+          {sem.riscos.length ? <div className="mt-2 grid gap-1.5">{sem.riscos.map((r, i) => <p key={i} className="rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">⚠️ {r}</p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhum risco identificado com os dados atuais.</p>}
+          {sem.faltam.length > 0 && (
+            <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <p className="text-xs font-bold text-gray-100">Para o resumo ficar completo</p>
+              <div className="mt-1.5 grid gap-1">{sem.faltam.map((f, i) => <p key={i} className="text-[11px] text-gray-400">• {f}</p>)}</div>
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={() => ouvirResumo(textoResumoSemanal(sem, d.perfil))} disabled={gerandoVoz} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{gerandoVoz ? "Gerando áudio..." : "Ouvir o resumo da semana"}</button>
+            <CopyBtn texto={textoResumoSemanal(sem, d.perfil)} label="Copiar resumo da semana" />
+          </div>
+        </div>
+      ) : (
+        <div>
+      <p className="mt-1 text-xs text-gray-400">Leads, agendamentos, vendas, conversão e receita do mês, comparados com o mês anterior. Tudo dos seus registros.</p>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-[#27272a]">
+        <table className="w-full text-left text-xs">
+          <thead><tr className="bg-[#09090b] text-gray-400"><th className="p-2.5 font-semibold">Indicador</th><th className="p-2.5 text-right font-semibold">Este mês</th><th className="p-2.5 text-right font-semibold">Mês anterior</th><th className="p-2.5 text-right font-semibold">Variação</th></tr></thead>
+          <tbody>{linhas.map(l => <tr key={l[0]} className="border-t border-[#27272a]"><td className="p-2.5 text-gray-200">{l[0]}</td><td className="p-2.5 text-right font-bold text-gray-100">{l[1]}</td><td className="p-2.5 text-right text-gray-400">{l[2]}</td><td className="p-2.5 text-right font-bold text-[#EAB308]">{l[3]}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{textoResumoRelatorio(rel, d.perfil)}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button onClick={baixarPDF} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Baixar relatório (PDF)</button>
+        <button onClick={() => ouvirResumo(textoResumoRelatorio(rel, d.perfil))} disabled={gerandoVoz} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{gerandoVoz ? "Gerando áudio..." : "Ouvir o resumo"}</button>
+        <CopyBtn texto={textoResumoRelatorio(rel, d.perfil)} label="Copiar resumo" />
+      </div>
+      <p className="mt-2 text-[11px] text-gray-500">O botão do PDF abre a impressão: escolha "Salvar como PDF".</p>
+        </div>
+      )}
+      {erroVoz && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{erroVoz}</p>}
+      {audioUrl && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Resumo falado</p><audio className="mt-2 w-full" controls src={audioUrl} /><div className="mt-2"><a href={audioUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar o áudio</a></div></div>}
     </div>
   );
 }
@@ -5248,7 +5888,10 @@ function FilaAcaoDia({ d, rec, irPara }) {
   const meta = d.perfil.meta || 0, mes = hoje.slice(0, 7);
   const fat = d.vendas.filter(v => v.status === "Fechada" && v.data.slice(0, 7) === mes).reduce((x, v) => x + (v.valor || 0), 0), falta = Math.max(0, meta - fat);
   const diasRest = Math.max(1, new Date(nw.getFullYear(), nw.getMonth() + 1, 0).getDate() - nw.getDate() + 1), ritmo = falta / diasRest;
+  const alFila = alertasLeads(d.leads, hoje);
   const itens = [
+    alFila.vencidas.length > 0 && ["Próximas ações vencidas: faça a mais antiga primeiro", alFila.vencidas.length, nomesDe(alFila.vencidas), "leads"],
+    alFila.quentesSemResposta.length > 0 && ["Leads quentes sem resposta hoje: responda enquanto o interesse está vivo", alFila.quentesSemResposta.length, nomesDe(alFila.quentesSemResposta), "leads"],
     passados.length > 0 && ["Atendimentos que já passaram do horário: atualize o status", passados.length, nomesDe(passados), "agenda"],
     proximos.length > 0 && ["Atendimentos de hoje ainda por vir", proximos.length, "Próximo às " + proximos[0].hora + " · " + nomesDe([proximos[0]]), "agenda"],
     fup.length > 0 && ["Follow-ups devidos: pediram para pensar", fup.length, nomesDe(fup), "leads"],
@@ -7022,7 +7665,9 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     <GargaloPrincipal d={d} rec={rec} irPara={irPara} />
     <AvisoGovernanca />
     <PainelGovernanca d={d} rec={rec} setTab={irPara} />
-    <ProgressoInicial d={d} irPara={irPara} />
+    <ChecklistGuiado d={d} setD={setD} irPara={irPara} onPerfil={() => setPerfilOpen(true)} />
+    <IndiceSaude d={d} rec={rec} />
+    <RelatorioMensal d={d} rec={rec} />
     <CartaoFuncionalidades irPara={irPara} />
     {!rec && <AvisoConquistas d={d} irPara={irPara} />}
     <FechamentoDia d={d} rec={rec} irPara={irPara} />
@@ -7426,7 +8071,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }

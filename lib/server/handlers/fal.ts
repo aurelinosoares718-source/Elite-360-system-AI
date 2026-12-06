@@ -8,7 +8,7 @@
  * cliente (nunca a marca Elite 360). A imagem gerada não leva texto: o
  * texto da arte é o do editor, que o sistema acerta melhor.
  * Chave: o servidor usa SÓ UMA chave centralizada (variável de ambiente
- * FAL_KEY no Vercel), criada uma única vez pelo dono do sistema (sem
+ * FAL_KEY no Vercel), criada uma única vez na configuração do servidor (sem
  * mensalidade, paga por imagem gerada). A mesma chave serve vídeo
  * (MiniMax H3, com áudio nativo) e outros modelos depois. A chave nunca vai
  * para o código do cliente e nunca aparece na resposta. Sem a chave, a
@@ -146,7 +146,7 @@ export default async function handler(req: Req, res: Res) {
     const action = String(req.body?.action || "");
     if (action !== "generate" && action !== "video" && action !== "video-status") return res.status(400).json({ error: "ação inválida" });
     const r0 = resolverChaveFal(process.env.FAL_KEY);
-    if (!r0.chave) return res.status(400).json({ error: "a geração por IA ainda não foi configurada: o dono do sistema precisa criar a chave do fal.ai e configurar FAL_KEY no Vercel. Enquanto isso, vale a arte em canvas." });
+    if (!r0.chave) return res.status(400).json({ error: "a geração por IA está a caminho: enquanto isso, a arte em canvas já entrega o post pronto para baixar." });
     if (action === "video-status") {
       const statusUrl = String(req.body?.statusUrl || "").trim();
       if (!statusUrl.startsWith("https://queue.fal.run/")) return res.status(400).json({ error: "link de consulta inválido" });

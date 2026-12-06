@@ -17,7 +17,7 @@
  *   editável, não como imagem chapada.
  * - export: { designId } — exporta o design em PNG e devolve a URL.
  * O aplicativo do Canva (CANVA_CLIENT_ID / CANVA_CLIENT_SECRET) é criado
- * uma única vez pelo dono do sistema no Canva Developer Portal (grátis) e
+ * uma única vez na configuração do servidor no Canva Developer Portal (grátis) e
  * configurado como variável de ambiente no Vercel, com a URL do sistema
  * como URI de redirecionamento autorizado. O segredo nunca vai para o
  * código do cliente. O dono da conta é sempre o da sessão: nunca aceite
@@ -104,7 +104,7 @@ export default async function handler(req: Req, res: Res) {
     const store = getStore();
 
     if (action === "auth-url") {
-      if (!clientId) return res.status(500).json({ error: "a conexão com o Canva ainda não foi configurada no servidor: o dono do sistema precisa criar o aplicativo no Canva Developer Portal e configurar CANVA_CLIENT_ID no Vercel" });
+      if (!clientId) return res.status(500).json({ error: "a conexão com o Canva está a caminho: enquanto isso, baixe a arte em PNG no Planejador e edite onde preferir." });
       const redirectUri = String(req.body?.redirectUri || "").trim();
       const state = String(req.body?.state || "").trim();
       const codeChallenge = String(req.body?.codeChallenge || "").trim();
@@ -117,7 +117,7 @@ export default async function handler(req: Req, res: Res) {
       const redirectUri = String(req.body?.redirectUri || "").trim();
       const codeVerifier = String(req.body?.codeVerifier || "").trim();
       if (!code || !redirectUri || !codeVerifier) return res.status(400).json({ error: "código de autorização ausente" });
-      if (!clientId || !clientSecret) return res.status(500).json({ error: "a conexão com o Canva ainda não foi configurada no servidor" });
+      if (!clientId || !clientSecret) return res.status(500).json({ error: "a conexão com o Canva está a caminho: enquanto isso, baixe a arte em PNG no Planejador e edite onde preferir." });
       const j1 = await trocarCodigo(clientId, clientSecret, code, redirectUri, codeVerifier);
       const t1 = extrairTokenCanva(j1);
       if (!t1.access_token) return res.status(400).json({ error: (j1?.error_description || j1?.error) || "o Canva recusou o código de autorização" });
@@ -138,7 +138,7 @@ export default async function handler(req: Req, res: Res) {
     if (action === "create-design" || action === "export") {
       const rec = await store.obterCanvaToken(u.email);
       if (!rec || !rec.access_token) return res.status(400).json({ error: "Canva não conectado: conecte a sua conta Canva para criar o design" });
-      if (!clientId || !clientSecret) return res.status(500).json({ error: "a conexão com o Canva ainda não foi configurada no servidor" });
+      if (!clientId || !clientSecret) return res.status(500).json({ error: "a conexão com o Canva está a caminho: enquanto isso, baixe a arte em PNG no Planejador e edite onde preferir." });
       const tentar = async (token: string) => {
         if (action === "create-design") {
           const titulo = String(req.body?.titulo || "Arte Elite 360").trim().slice(0, 120) || "Arte Elite 360";

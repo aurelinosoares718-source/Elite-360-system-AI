@@ -120,6 +120,6 @@ const jsonStore: Store = {
 
 export function getStore(): Store {
   if (usaSupabase()) return supabaseStore;
-  if (process.env.NODE_ENV === "production") throw new Error("Armazenamento não configurado: defina SUPABASE_URL e SUPABASE_KEY");
+  if (process.env.NODE_ENV === "production") throw new Error("Armazenamento do servidor indisponível no momento");
   return jsonStore;
 }

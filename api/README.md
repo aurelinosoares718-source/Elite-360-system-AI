@@ -118,7 +118,7 @@ de renovação, por e-mail de login, e renova o acesso a cada chamada.
 Cada login conecta só a própria conta: as avaliações e a agenda de uma
 empresa nunca aparecem no sistema de outra.
 
-Configuração única do dono do sistema (uma vez, grátis):
+Configuração única do servidor (uma vez, grátis):
 1. Crie um projeto no Google Cloud (ou use o mesmo da Biblioteca de Anúncios, se houver).
 2. Ative as APIs: Google Business Profile API (My Business), Google Calendar API e My Business Notifications API (para o aviso de avaliação nova, depois).
 3. Em APIs e Serviços, Credenciais, crie um cliente OAuth (tipo "Aplicativo da Web"), com a URL do sistema (ex.: https://elite-ai-comercial.vercel.app/) como URI de redirecionamento autorizado.
@@ -141,7 +141,7 @@ compromissos e "Enviar p/ Google" manda os agendamentos daqui para lá.
 A busca ao vivo usa a API oficial da Meta (`ads_archive`) com UMA chave
 centralizada do servidor, que serve todos os usuários. O usuário nunca vê
 campo de chave nem cola nada.
-1. Uma única vez, o dono do sistema cria o aplicativo no Meta for
+1. Uma única vez, a configuração do servidor cria o aplicativo no Meta for
    Developers (grátis): em developers.facebook.com, crie um aplicativo,
    ative a API da Biblioteca de Anúncios (Ad Library API) e gere o token
    de acesso com a permissão `ads_read`. A Meta precisa aprovar o aplicativo.
@@ -224,7 +224,7 @@ devolve o texto em português (Deepgram Nova-3) com as tarefas sugeridas
 (só sugestão, revise antes de usar). A chave é centralizada
 (`DEEPGRAM_API_KEY`, crédito grátis de US$ 200, sem cartão e sem expiração):
 o usuário não cola nada. Sem a chave, o sistema avisa que a transcrição
-ainda não foi configurada no servidor. A transcrição fica salva por login,
+ainda está a caminho. A transcrição fica salva por login,
 só no navegador, e nada é publicado ou enviado sozinho.
 
 ## Fotos e vídeos gratuitos (Unsplash, Pixabay, Openverse)
@@ -248,7 +248,7 @@ stories 1080x1920), e o usuário finaliza a arte lá. O texto pronto do
 planejador fica no sistema para copiar. A conexão é por OAuth com PKCE,
 escopos de design e asset, e o servidor guarda só o token por e-mail de
 login (tabela `elite_canva_tokens`), renovando o acesso quando expira.
-Configuração única do dono do sistema (uma vez, grátis):
+Configuração única do servidor (uma vez, grátis):
 1. Crie um aplicativo no Canva Developer Portal (grátis).
 2. Configure o redirecionamento para a URL do sistema
    (ex.: https://elite-ai-comercial.vercel.app/) e os escopos
@@ -258,7 +258,7 @@ Configuração única do dono do sistema (uma vez, grátis):
    (o segredo nunca vai para o front).
 4. Execute `api/canva-tokens.sql` no Supabase.
 Sem as chaves do aplicativo, o sistema avisa que a conexão do Canva
-ainda não foi configurada no servidor. O custo é zero para o dono e
+ainda está a caminho. O custo é zero para o dono e
 para o usuário.
 
 ## O cérebro (OpenAI) e os modelos guiados
@@ -411,7 +411,7 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
   recebe o texto (no máximo 600 caracteres) e a voz e devolve o link do
   áudio em português, válido por 24 horas. Chave centralizada
   `DASHSCOPE_API_KEY`. Vozes do sistema: Cherry, Serena, Ethan, Kai, Maia
-  e Ryan; a voz clonada é o id criado pelo dono do sistema no console do
+  e Ryan; a voz clonada é o id criado na configuração do servidor no console do
   Model Studio, a partir de um áudio curto de referência.
 - `lib/server/handlers/tribunal.ts` — Tribunal de IAs: recebe a ideia ou
   oferta e devolve o veredito (construir, corrigir ou desistir) de quatro
@@ -430,7 +430,7 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
 - `lib/server/handlers/canva-oauth.ts` — conexão do Canva por OAuth por usuário (gera a
   URL de autorização com PKCE, troca o código pelo token, informa se a
   conta segue conectada, desconecta) e criação de design editável a
-  partir do gerador de arte. Chaves do aplicativo do dono do sistema:
+  partir do gerador de arte. Chaves do aplicativo configurado no servidor:
   `CANVA_CLIENT_ID` e `CANVA_CLIENT_SECRET`. Tokens por login.
 - `api/canva-tokens.sql` — tabela `elite_canva_tokens` (token de acesso e
   de renovação do Canva por login). Rodar uma vez no Supabase.
