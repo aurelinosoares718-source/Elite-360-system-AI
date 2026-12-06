@@ -266,9 +266,9 @@ const CIFRAO = "R" + "$";
 // ============ 10. Health: só booleans, sem valores ============
 {
   const vazio = saude.diagnosticoServidor({});
-  eq(vazio, { supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, transcricao: false, fal: false, stock: false, canva: false }, "health: sem nada configurado, tudo false");
-  const cheio = saude.diagnosticoServidor({ SUPABASE_URL: "u", SUPABASE_ANON_KEY: "a", META_AD_LIBRARY_TOKEN: "m", YOUTUBE_API_KEY: "y", META_ADS_APP_ID: "i", META_ADS_APP_SECRET: "s", GOOGLE_OAUTH_CLIENT_ID: "g", GOOGLE_OAUTH_CLIENT_SECRET: "h", OPENAI_API_KEY: "o", DEEPGRAM_API_KEY: "d", FAL_KEY: "f", UNSPLASH_ACCESS_KEY: "un", CANVA_CLIENT_ID: "c", CANVA_CLIENT_SECRET: "cs" });
-  eq(cheio, { supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, transcricao: true, fal: true, stock: true, canva: true }, "health: com tudo configurado, tudo true");
+  eq(vazio, { supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, transcricao: false, fal: false, stock: false, canva: false, voz: false }, "health: sem nada configurado, tudo false");
+  const cheio = saude.diagnosticoServidor({ SUPABASE_URL: "u", SUPABASE_ANON_KEY: "a", META_AD_LIBRARY_TOKEN: "m", YOUTUBE_API_KEY: "y", META_ADS_APP_ID: "i", META_ADS_APP_SECRET: "s", GOOGLE_OAUTH_CLIENT_ID: "g", GOOGLE_OAUTH_CLIENT_SECRET: "h", OPENAI_API_KEY: "o", DEEPGRAM_API_KEY: "d", FAL_KEY: "f", UNSPLASH_ACCESS_KEY: "un", CANVA_CLIENT_ID: "c", CANVA_CLIENT_SECRET: "cs", DASHSCOPE_API_KEY: "sk" });
+  eq(cheio, { supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, transcricao: true, fal: true, stock: true, canva: true, voz: true }, "health: com tudo configurado, tudo true");
   eq(saude.diagnosticoServidor({ PIXABAY_API_KEY: "p" }).stock, true, "health: só Pixabay já liga o stock");
   eq(saude.diagnosticoServidor({ SUPABASE_URL: "u" }).supabase, false, "health: Supabase precisa da URL e da chave anônima");
   eq(saude.diagnosticoServidor({ CANVA_CLIENT_ID: "c" }).canva, false, "health: Canva precisa do id e do segredo");
@@ -311,9 +311,9 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Gerado com IA · revise antes de usar"), "render: selo de gerado com IA");
   ok(html.includes("Transcrição de reuniões"), "menu: Transcrição de reuniões no menu");
   ok(html.includes("/api/transcribe") && html.includes("/api/fal") && html.includes("/api/stock") && html.includes("/api/canva-oauth") && html.includes("/api/llm"), "render: front chama os 5 endpoints novos");
-  ok(html.includes("2026.12.05.0900"), "render: versão 2026.12.05.0900");
+  ok(html.includes("2026.12.06.1000"), "render: versão 2026.12.06.1000");
   ok(html.includes("id: 29"), "render: Novidades id 29");
-  ok(html.includes("Voz com IA para o mascote e a VSL") && html.includes("Agendamento de posts") && html.includes("Automações entre as ferramentas") && html.includes("E-mail do prospecto na Prospecção") && html.includes("Assinatura eletrônica do contrato") && html.includes("Edição de vídeo no computador"), "render: Em breve com os itens novos (só benefício, sem nome de fornecedor na tela)");
+  ok(html.includes("Agendamento de posts") && html.includes("Automações entre as ferramentas") && html.includes("E-mail do prospecto na Prospecção") && html.includes("Assinatura eletrônica do contrato") && html.includes("Edição de vídeo no computador"), "render: Em breve com os itens novos (só benefício, sem nome de fornecedor na tela)");
   ok(html.includes("ainda não foi configurada no servidor"), "render: mensagem honesta quando a chave falta");
   ok(html.includes("nunca a do sistema"), "render: arte leva a marca da empresa do cliente");
 }
@@ -325,8 +325,8 @@ const CIFRAO = "R" + "$";
   ok(!src.includes(CIFRAO), "em breve: nenhum preço nos itens");
   ok(!src.includes("Viver de IA"), "em breve: zero Viver de IA");
   const ids = F.ITENS_EM_BREVE.map(i => i.id);
-  for (const id of ["transcricao", "arte-ia", "img-ads"]) ok(!ids.includes(id), "em breve: " + id + " saiu do Em breve (agora é real)");
-  for (const id of ["voz-ia", "agendamento", "automacoes", "enriquecimento", "assinatura", "edicao-mac"]) ok(ids.includes(id), "em breve: " + id + " está no Em breve");
+  for (const id of ["transcricao", "arte-ia", "img-ads", "voz-ia"]) ok(!ids.includes(id), "em breve: " + id + " saiu do Em breve (agora é real)");
+  for (const id of ["agendamento", "automacoes", "enriquecimento", "assinatura", "edicao-mac"]) ok(ids.includes(id), "em breve: " + id + " está no Em breve");
   const nov = F.NOVIDADES.find(n => n.id === 29);
   ok(!!nov, "novidades: id 29 existe");
   ok(!JSON.stringify(nov).includes(CIFRAO) && !JSON.stringify(nov).includes("Viver de IA"), "novidades: id 29 sem preço e sem Viver de IA");

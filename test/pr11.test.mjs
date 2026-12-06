@@ -63,14 +63,14 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
   eq(funcoes, ["[...rota].ts", "instagram.ts"], "funções: só o roteador e o webhook do Instagram em api/");
   ok(funcoes.length <= 10, "funções: " + funcoes.length + " arquivos .ts em api/ (limite 12, meta 10)");
   const handlers = readdirSync(path.join(raiz, "lib", "server", "handlers")).filter((f) => f.endsWith(".ts"));
-  eq(handlers.length, 19, "handlers: 19 módulos em lib/server/handlers/");
+  eq(handlers.length, 21, "handlers: 21 módulos em lib/server/handlers/");
 }
 
 // ============ 2. Tabela de rotas: todas as URLs do front existem ============
 {
-  const esperadas = ["health", "llm", "transcribe", "fal", "stock", "canva-oauth", "outliers", "ad-library", "google-oauth", "google-reviews", "google-calendar", "ads-account", "finder", "subscription", "trial", "notify", "cakto-webhook"];
+  const esperadas = ["health", "llm", "transcribe", "fal", "voz", "tribunal", "stock", "canva-oauth", "outliers", "ad-library", "google-oauth", "google-reviews", "google-calendar", "ads-account", "finder", "subscription", "trial", "notify", "cakto-webhook"];
   for (const rota of esperadas) ok(typeof roteador.ROTAS[rota] === "function", "rotas: /api/" + rota + " existe no roteador");
-  eq(Object.keys(roteador.ROTAS).length, 17, "rotas: 17 rotas de um só segmento");
+  eq(Object.keys(roteador.ROTAS).length, 19, "rotas: 19 rotas de um só segmento");
   // Cada /api/<nome> chamado pelo front tem rota (ou é o webhook do Instagram, arquivo próprio).
   const chamadas = [...new Set([...html.matchAll(/\/api\/([a-z-]+)/g)].map((m) => m[1]))].sort();
   for (const nome of chamadas) ok(roteador.ROTAS[nome] || nome === "instagram", "front: /api/" + nome + " tem destino no roteador");
@@ -165,7 +165,7 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
   const readme = readFileSync(path.join(raiz, "api", "README.md"), "utf8");
   ok(readme.includes("[...rota].ts") && readme.includes("lib/server/handlers"), "regras: README documenta o roteador e os handlers");
   ok(readme.includes("12 funções") || readme.includes("12 fun"), "regras: README explica o limite do plano Hobby");
-  ok(html.includes("2026.12.05.0900"), "render: versão 2026.12.05.0900 mantida");
+  ok(html.includes("2026.12.06.1000"), "render: versão 2026.12.06.1000 mantida");
 }
 
 console.log("\nPR 11: " + passou + " passaram, " + falhou + " falharam.");

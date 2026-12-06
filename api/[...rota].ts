@@ -5,10 +5,11 @@
  * função serve todas as rotas e os handlers moram em lib/server/handlers/
  * (um módulo por endpoint, com o mesmo código e o mesmo comportamento).
  * As URLs chamadas pelo front NÃO mudam: /api/health, /api/llm,
- * /api/transcribe, /api/fal, /api/stock, /api/canva-oauth, /api/outliers,
- * /api/ad-library, /api/google-oauth, /api/google-reviews,
- * /api/google-calendar, /api/ads-account, /api/finder, /api/subscription,
- * /api/trial, /api/notify e /api/cakto-webhook continuam iguais.
+ * /api/transcribe, /api/fal, /api/voz, /api/tribunal, /api/stock,
+ * /api/canva-oauth, /api/outliers, /api/ad-library, /api/google-oauth,
+ * /api/google-reviews, /api/google-calendar, /api/ads-account, /api/finder,
+ * /api/subscription, /api/trial, /api/notify e /api/cakto-webhook continuam
+ * iguais.
  * Bônus: /api/whatsapp/status|connect|disconnect|events e
  * /api/webhooks/whatsapp e /api/webhooks/instagram passam a funcionar
  * (antes davam 404, porque não existia arquivo para esses caminhos — a
@@ -26,6 +27,8 @@ import healthHandler from "../lib/server/handlers/health";
 import llmHandler from "../lib/server/handlers/llm";
 import transcribeHandler from "../lib/server/handlers/transcribe";
 import falHandler from "../lib/server/handlers/fal";
+import vozHandler from "../lib/server/handlers/voz";
+import tribunalHandler from "../lib/server/handlers/tribunal";
 import stockHandler from "../lib/server/handlers/stock";
 import canvaHandler from "../lib/server/handlers/canva-oauth";
 import outliersHandler from "../lib/server/handlers/outliers";
@@ -52,6 +55,8 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   llm: llmHandler,
   transcribe: transcribeHandler,
   fal: falHandler,
+  voz: vozHandler,
+  tribunal: tribunalHandler,
   stock: stockHandler,
   "canva-oauth": canvaHandler,
   outliers: outliersHandler,

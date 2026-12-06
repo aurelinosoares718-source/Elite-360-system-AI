@@ -1,6 +1,6 @@
 /**
  * POST /api/stock — fotos e vídeos gratuitos para o gerador de arte.
- * Corpo: { action: "search", q, tipo, fonte }.
+ * Corpo: { action: "search", q, tipo, fonte } ou { action: "audio", q }.
  * Busca fotos (e vídeos) de banco de imagem gratuito para usar como fundo
  * da arte no Planejador: Unsplash e Pixabay com as chaves centralizadas do
  * servidor, e Openverse sem chave (reserva que sempre funciona). A foto
@@ -8,6 +8,9 @@
  * nome da empresa do cliente. Licença comercial liberada nas três fontes;
  * cada resultado traz o autor e a licença. Sem raspagem: só as APIs
  * oficiais. Sem Pexels (a emissão de chaves novas está pausada).
+ * A ação "audio" busca efeitos sonoros na Openverse (também sem chave) para
+ * os vídeos e posts: o som volta com link, autor, licença e duração, para
+ * ouvir antes de usar.
  * Chaves: UNSPLASH_ACCESS_KEY e PIXABAY_API_KEY no Vercel, criadas uma
  * única vez pelo dono do sistema (grátis). Sem as chaves, a busca usa só a
  * Openverse e avisa. Nenhuma chave aparece na resposta.
@@ -75,6 +78,26 @@ export function normalizarFotoOpenverse(item: any): { fonte: string; url: string
   };
 }
 
+/** Normaliza um som da Openverse para o formato do sistema. Pura, testável. */
+export function normalizarAudioOpenverse(item: any): { fonte: string; url: string; titulo: string; autor: string; licenca: string; pagina: string; duracaoSeg: number } {
+  const ms = Number(item?.duration || 0) || 0;
+  return {
+    fonte: "Openverse",
+    url: String(item?.url || ""),
+    titulo: String(item?.title || "Som sem título"),
+    autor: String(item?.creator || ""),
+    licenca: String(item?.license || "Licença aberta (confira na página)"),
+    pagina: String(item?.foreign_landing_url || ""),
+    duracaoSeg: Math.max(0, Math.round(ms / 1000)),
+  };
+}
+
+/** Pura, testável: duração em segundos como texto (ex.: 0:07). */
+export function formatarDuracaoAudio(seg: number): string {
+  const s = Math.max(0, Math.round(Number(seg) || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
 async function buscarUnsplash(q: string, chave: string): Promise<any[]> {
   const r = await fetch("https://api.unsplash.com/search/photos?query=" + encodeURIComponent(q) + "&per_page=" + POR_PAGINA, { headers: { Authorization: "Client-ID " + chave } });
   const j: any = await r.json().catch(() => ({}));
@@ -101,6 +124,13 @@ async function buscarOpenverse(q: string, tipo: string): Promise<any[]> {
   return (j.results || []).map(normalizarFotoOpenverse).filter((f: any) => f.url);
 }
 
+async function buscarAudioOpenverse(q: string): Promise<any[]> {
+  const r = await fetch("https://api.openverse.org/v1/audio/?q=" + encodeURIComponent(q) + "&page_size=" + POR_PAGINA);
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) return [];
+  return (j.results || []).map(normalizarAudioOpenverse).filter((a: any) => a.url);
+}
+
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
@@ -108,11 +138,16 @@ export default async function handler(req: Req, res: Res) {
     const u = await usuarioDaSessao(req);
     if (!u) return res.status(401).json({ error: "sessão inválida" });
     const action = String(req.body?.action || "");
-    if (action !== "search") return res.status(400).json({ error: "ação inválida" });
+    if (action !== "search" && action !== "audio") return res.status(400).json({ error: "ação inválida" });
     const q = String(req.body?.q || "").trim();
+    if (q.length < 2) return res.status(400).json({ error: "informe o que você quer buscar" });
+    if (action === "audio") {
+      const sons = await buscarAudioOpenverse(q);
+      if (!sons.length) return res.status(400).json({ error: "nenhum som para essa busca. Tente outra palavra." });
+      return res.status(200).json({ ok: true, total: sons.length, sons, fontes: ["Openverse"] });
+    }
     const tipo = String(req.body?.tipo || "foto").trim().toLowerCase() === "video" ? "video" : "foto";
     const fonte = String(req.body?.fonte || "auto").trim().toLowerCase();
-    if (q.length < 2) return res.status(400).json({ error: "informe o que você quer buscar" });
     const chaves = resolverChavesStock(process.env);
     const fotos: any[] = [];
     const fontesUsadas: string[] = [];
