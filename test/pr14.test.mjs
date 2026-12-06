@@ -60,6 +60,7 @@ const codigoPuro = [
   extraiFuncao("janelaSemana"),
   extraiFuncao("numerosDaSemana"),
   extraiFuncao("resumoSemanal"),
+  extraiFuncao("pendenciasVencidas"),
   extraiFuncao("textoResumoSemanal"),
 ].join("\n");
 // dependências: hojeISO, diasDesde, normNegocio, PERFIL0, normDados
@@ -113,7 +114,7 @@ const perfilBase = () => ({
   ok(e1.passos.find(p => p.id === "vitoria").feito && e1.vitoria, "primeira vitória com venda fechada");
   ok(!e1.passos.find(p => p.id === "whatsapp").feito, "whatsapp pendente (em breve)");
   ok(e1.pct >= 70, "percentual acompanha os passos feitos");
-  ok(e1.proximo && e1.proximo.breve, "próximo passo pendente é um dos em breve");
+  ok(e1.proximo && e1.proximo.id === "automacoes" && !e1.proximo.breve, "próximo passo pendente é automações (agora acionável, com botão)");
 
   // normDados preserva e normaliza o perfil permanente e o checklist
   const d2 = P.normDados({ perfil: { negocio: { posicionamento: "X".repeat(500), servicosPreco: [{ nome: "A", preco: "10" }, "lixo", null] } }, checklist: { feitos: { funil: true }, vitoriaEm: HOJE } });
@@ -306,10 +307,11 @@ const perfilBase = () => ({
 
 // ---------- biblioteca de contexto ----------
 {
-  eq(P.BLOCOS_CONTEXTO.length, 6, "seis blocos de contexto");
+  eq(P.BLOCOS_CONTEXTO.length, 9, "nove blocos de contexto (parte 2 soma POPs, produção e briefing)");
   const bids = P.BLOCOS_CONTEXTO.map(b => b.id);
-  for (const id of ["voz", "publico", "metas", "exemplos", "design", "numeros"]) ok(bids.includes(id), "bloco presente: " + id);
-  const blocos = P.blocosContexto(perfilBase());
+  for (const id of ["voz", "publico", "metas", "exemplos", "design", "numeros", "pops", "producao", "briefing"]) ok(bids.includes(id), "bloco presente: " + id);
+  const perfilCompleto = { ...perfilBase(), negocio: { ...perfilBase().negocio, pops: [{ titulo: "POP de atendimento", texto: "Responder em até 1 hora." }], capacidade: { frequenciaSemana: 3, minutosDia: 30, equipe: 1, materiais: "celular" }, briefing: { publico: "Mulheres 30-50", promessa: "Pele descansada", provas: "Bastidor real", objecoes: "Preço", cta: "Chama no direct" } } };
+  const blocos = P.blocosContexto(perfilCompleto);
   ok(blocos.every(b => b.preenchido), "perfil completo preenche todos os blocos");
   ok(blocos.every(b => b.fonte && b.fonte.length > 3), "todo bloco tem fonte");
   ok(blocos.find(b => b.id === "voz").resumo.includes("Harmonização natural"), "bloco voz resume posicionamento");
@@ -423,7 +425,7 @@ const bloco = html.slice(inicio, fim);
 
 // ---------- versão, menu, novidades, rotas ----------
 {
-  ok(html.includes('content="2026.12.06.1400"'), "versão 2026.12.06.1400");
+  ok(html.includes('content="2026.12.06.1500"'), "versão 2026.12.06.1500");
   ok(!html.includes('content="2026.12.06.1000"'), "versão antiga fora");
   const novi = html.slice(html.indexOf("const NOVIDADES"), html.indexOf("const DICAS"));
   ok(/id:\s*31/.test(novi), "Novidades id 31");
@@ -444,7 +446,7 @@ const bloco = html.slice(inicio, fim);
   const router = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = router.slice(router.indexOf("export const ROTAS"), router.indexOf("};", router.indexOf("export const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
-  eq(rotas.length, 19, "roteador segue com 19 rotas (parte 1 não cria endpoint)");
+  eq(rotas.length, 20, "roteador com 20 rotas (parte 2 soma o agendamento público)");
   ok(existsSync("lib/server/handlers/voz.ts"), "voz do PR 13 reaproveitada, sem endpoint novo");
 }
 

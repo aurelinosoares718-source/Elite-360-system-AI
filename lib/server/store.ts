@@ -14,6 +14,8 @@ export interface Instancia { owner: string; instance: string; status: string; qr
 export interface GoogleToken { email: string; refresh_token: string; escopos?: string | null; updated_at?: string }
 export interface MetaAdsToken { email: string; access_token: string; ad_account_id: string; ad_account_name?: string | null; updated_at?: string }
 export interface CanvaToken { email: string; access_token: string; refresh_token: string; expires_at?: string | null; updated_at?: string }
+export interface PaginaAgendamento { slug: string; email: string; vitrine: Record<string, unknown>; publicado: boolean; updated_at?: string }
+export interface ReservaPublica { id?: number; slug: string; nome: string; tel?: string | null; servico?: string | null; data: string; hora: string; processada?: boolean; created_at?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -39,6 +41,11 @@ export interface Store {
   obterCanvaToken(email: string): Promise<CanvaToken | null>;
   salvarCanvaToken(t: CanvaToken): Promise<void>;
   removerCanvaToken(email: string): Promise<void>;
+  salvarPaginaAgendamento(p: PaginaAgendamento): Promise<void>;
+  obterPaginaAgendamento(slug: string): Promise<PaginaAgendamento | null>;
+  criarReservaPublica(r: ReservaPublica): Promise<void>;
+  listarReservasPublicas(email: string): Promise<ReservaPublica[]>;
+  marcarReservaProcessada(id: number): Promise<void>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -83,10 +90,20 @@ const supabaseStore: Store = {
   async obterCanvaToken(email) { const r = await sb(`elite_canva_tokens?email=eq.${enc(email.toLowerCase())}&select=email,access_token,refresh_token,expires_at,updated_at`); return r && r[0] ? r[0] : null; },
   async salvarCanvaToken(t) { await sb("elite_canva_tokens?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: t.email.toLowerCase(), access_token: t.access_token, refresh_token: t.refresh_token || "", expires_at: t.expires_at || null, updated_at: new Date().toISOString() }] }); },
   async removerCanvaToken(email) { await sb(`elite_canva_tokens?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
+  async salvarPaginaAgendamento(p) { await sb("elite_paginas_agendamento?on_conflict=slug", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ slug: p.slug, email: p.email.toLowerCase(), vitrine: p.vitrine, publicado: p.publicado, updated_at: new Date().toISOString() }] }); },
+  async obterPaginaAgendamento(slug) { const r = await sb(`elite_paginas_agendamento?slug=eq.${enc(slug)}&select=slug,email,vitrine,publicado,updated_at`); return r && r[0] ? r[0] : null; },
+  async criarReservaPublica(r) { await sb("elite_reservas_publicas", { method: "POST", prefer: "return=minimal", body: [{ slug: r.slug, nome: r.nome, tel: r.tel || null, servico: r.servico || null, data: r.data, hora: r.hora }] }); },
+  async listarReservasPublicas(email) {
+    const paginas = await sb(`elite_paginas_agendamento?email=eq.${enc(email.toLowerCase())}&select=slug`);
+    const slugs = (paginas || []).map((p: any) => p.slug);
+    if (!slugs.length) return [];
+    return sb(`elite_reservas_publicas?slug=in.(${slugs.map(enc).join(",")})&processada=eq.false&order=created_at.asc&limit=50&select=id,slug,nome,tel,servico,data,hora,processada,created_at`);
+  },
+  async marcarReservaProcessada(id) { await sb(`elite_reservas_publicas?id=eq.${Number(id) || 0}`, { method: "PATCH", prefer: "return=minimal", body: { processada: true } }); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken> }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[] }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -116,6 +133,11 @@ const jsonStore: Store = {
   async obterCanvaToken(email) { const d = ler(); return (d.cmtokens || {})[email.toLowerCase()] || null; },
   async salvarCanvaToken(t) { const d = ler(); d.cmtokens = d.cmtokens || {}; d.cmtokens[t.email.toLowerCase()] = { ...t, email: t.email.toLowerCase() }; gravar(d); },
   async removerCanvaToken(email) { const d = ler(); if (d.cmtokens) delete d.cmtokens[email.toLowerCase()]; gravar(d); },
+  async salvarPaginaAgendamento(p) { const d = ler(); d.paginas = d.paginas || {}; d.paginas[p.slug] = { ...p, email: p.email.toLowerCase(), updated_at: new Date().toISOString() }; gravar(d); },
+  async obterPaginaAgendamento(slug) { return (ler().paginas || {})[slug] || null; },
+  async criarReservaPublica(r) { const d = ler(); d.reservas = d.reservas || []; d.reservas.push({ ...r, id: d.reservas.length + 1, processada: false, created_at: new Date().toISOString() }); gravar(d); },
+  async listarReservasPublicas(email) { const d = ler(); const slugs = Object.values(d.paginas || {}).filter((p) => p.email === email.toLowerCase()).map((p) => p.slug); return (d.reservas || []).filter((r) => slugs.includes(r.slug) && !r.processada).slice(0, 50); },
+  async marcarReservaProcessada(id) { const d = ler(); (d.reservas || []).forEach((r) => { if (r.id === id) r.processada = true; }); gravar(d); },
 };
 
 export function getStore(): Store {

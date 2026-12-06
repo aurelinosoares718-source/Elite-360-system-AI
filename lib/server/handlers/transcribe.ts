@@ -26,12 +26,17 @@ export function resolverChaveDeepgram(chaveServidor: string | undefined | null):
 }
 
 /** Normaliza a resposta do Deepgram para o formato do sistema. Pura, testável. */
-export function extrairTranscricaoDeepgram(j: any): { transcricao: string; paragrafos: string[] } {
+export function extrairTranscricaoDeepgram(j: any): { transcricao: string; paragrafos: string[]; palavras: { palavra: string; inicio: number; fim: number }[] } {
   const alt = j?.results?.channels?.[0]?.alternatives?.[0] || {};
   const transcricao = String(alt.transcript || "").trim();
   const ps = alt?.paragraphs?.paragraphs || [];
   const paragrafos = (Array.isArray(ps) ? ps : []).map((p: any) => String((p?.sentences || []).map((s: any) => String(s?.text || "")).join(" ")).trim()).filter(Boolean);
-  return { transcricao, paragrafos: paragrafos.length ? paragrafos : (transcricao ? [transcricao] : []) };
+  const palavras = (Array.isArray(alt.words) ? alt.words : []).map((w: any) => ({
+    palavra: String(w?.punctuated_word || w?.word || "").trim(),
+    inicio: Math.round(Number(w?.start || 0) * 100) / 100,
+    fim: Math.round(Number(w?.end || 0) * 100) / 100,
+  })).filter((w: any) => w.palavra).slice(0, 2000);
+  return { transcricao, paragrafos: paragrafos.length ? paragrafos : (transcricao ? [transcricao] : []), palavras };
 }
 
 export default async function handler(req: Req, res: Res) {
@@ -57,8 +62,8 @@ export default async function handler(req: Req, res: Res) {
     const j: any = await r.json().catch(() => ({}));
     if (!r.ok) return res.status(400).json({ error: (j?.err_msg || j?.error) || "o Deepgram recusou a transcrição — confira a chave e o áudio" });
     const t = extrairTranscricaoDeepgram(j);
-    if (!t.transcricao) return res.status(200).json({ ok: true, transcricao: "", paragrafos: [] });
-    return res.status(200).json({ ok: true, transcricao: t.transcricao, paragrafos: t.paragrafos });
+    if (!t.transcricao) return res.status(200).json({ ok: true, transcricao: "", paragrafos: [], palavras: [] });
+    return res.status(200).json({ ok: true, transcricao: t.transcricao, paragrafos: t.paragrafos, palavras: t.palavras });
   } catch {
     return res.status(500).json({ error: "falha ao transcrever o áudio" });
   }

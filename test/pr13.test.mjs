@@ -249,7 +249,7 @@ const CIFRAO = "R" + "$";
 {
   ok(typeof roteador.ROTAS.voz === "function", "rotas: /api/voz existe no roteador");
   ok(typeof roteador.ROTAS.tribunal === "function", "rotas: /api/tribunal existe no roteador");
-  eq(Object.keys(roteador.ROTAS).length, 19, "rotas: 19 rotas de um só segmento");
+  eq(Object.keys(roteador.ROTAS).length, 20, "rotas: 20 rotas de um só segmento");
   const funcoes = (await import("node:fs")).readdirSync(path.join(raiz, "api")).filter((f) => f.endsWith(".ts"));
   eq(funcoes, ["[...rota].ts", "instagram.ts"], "funções: ainda só o roteador e o webhook do Instagram em api/");
 }
@@ -271,7 +271,7 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Vídeo com áudio") && html.includes("Sons e efeitos para vídeos"), "menu: vídeo e sons no menu");
   ok(html.includes("/api/voz") && html.includes("/api/tribunal"), "render: front chama /api/voz e /api/tribunal");
   ok(html.includes('"video"') && html.includes('"video-status"') && html.includes('"audio"'), "render: front usa as ações de vídeo e áudio");
-  ok(html.includes("2026.12.06.1400"), "render: versão 2026.12.06.1400");
+  ok(html.includes("2026.12.06.1500"), "render: versão 2026.12.06.1500");
   ok(html.includes("id: 30"), "render: Novidades id 30");
   ok(!html.includes("2026.12.05.0900"), "render: versão antiga não aparece mais");
   ok(html.includes("Voz clonada (id da voz, opcional)"), "render: campo da voz clonada");
@@ -286,7 +286,7 @@ const CIFRAO = "R" + "$";
   ok(!src.includes("Viver de IA"), "em breve: zero Viver de IA");
   const ids = F.ITENS_EM_BREVE.map(i => i.id);
   ok(!ids.includes("voz-ia"), "em breve: voz-ia saiu do Em breve (agora é real)");
-  for (const id of ["agendamento", "automacoes", "enriquecimento", "assinatura", "edicao-mac"]) ok(ids.includes(id), "em breve: " + id + " continua no Em breve");
+  for (const id of ["agendamento", "enriquecimento", "assinatura", "edicao-mac"]) ok(ids.includes(id), "em breve: " + id + " continua no Em breve");
   const nov = F.NOVIDADES.find(n => n.id === 30);
   ok(!!nov, "novidades: id 30 existe");
   ok(!JSON.stringify(nov).includes(CIFRAO) && !JSON.stringify(nov).includes("Viver de IA"), "novidades: id 30 sem preço e sem Viver de IA");
