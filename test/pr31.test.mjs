@@ -39,8 +39,13 @@ const deps = [
   extraiFuncao("aprovacaoSofiaFoto"),
   extraiFuncao("classificarAnexo"),
   extraiFuncao("urlPhotopeaFront"),
+  extrai("const tipoDeNicho =", "function nichoDoUsuario"),
   extraiFuncao("vocabNicho"),
   extrai("const ROT = {", "const RotCtx"),
+  extrai("const PACOTES_COMANDO_TIPO = {", "function sinaisMercadoDaConta"),
+  extraiFuncao("pacoteComandoNicho"),
+  extraiFuncao("arteDoPacote"),
+  extraiFuncao("textoArteDoPost"),
   extraiFuncao("textoArteInline"),
   extraiFuncao("roteiroVideoInline"),
   extraiFuncao("resumoSiteInline"),
@@ -205,7 +210,8 @@ ok(html.indexOf("<NumerosDoDia") < html.indexOf("<ChatElite"), "D4: numeros no t
 ok(html.includes("gravando-anel") && !html.includes("bg-red-400"), "D5: gravacao dourada, sem vermelho");
 eq(F.resolverFalaPremium({ ok: false, status: 401, j: {} }).aviso.includes("conta da nuvem"), true, "D6: sem sessao da nuvem, aviso acionavel e voz do aparelho");
 eq(F.classificarAutotesteVoz({ premiumOk: false, navegadorOk: true, sessao: false }).estado, "aparelho-sem-sessao", "D6: autoteste distingue login local");
-ok(F.textoArteInline("cria uma arte para divulgar limpeza de pele", { empresa: "Clínica Luz", nicho: "Estética" }).titulo.toLowerCase().includes("limpeza"), "D7: arte nasce inline na conversa");
+ok(F.textoArteInline("cria uma arte para divulgar limpeza de pele", { empresa: "Clínica Luz", nicho: "Estética" }).titulo === "Comece pelo passo certo", "D7: arte nasce inline sem ecoar o pedido");
+ok(F.textoArteInline("cria um post para atrair pacientes de implante dentário", { empresa: "Clínica Luz", nicho: "Odontologia implante" }, "Post pronto:\n\nTEXTO DA ARTE: Volte a sorrir sem medo").titulo === "Volte a sorrir sem medo", "D7b: arte usa o TEXTO DA ARTE do post");
 eq(F.roteiroVideoInline("cria um video de bastidor", { empresa: "X", nichoTipo: "saude" }).length, 4, "D7: roteiro de video inline com 4 cenas");
 ok(html.includes("Estado das suas conexões agora"), "D7: integrar mostra estado inline");
 ok(html.includes('"Pedidos"') && html.includes('"Perdidos"') && html.includes('"Meu salário"') && !html.includes("Caixa Perdido"), "D8: nomes de aba claros");
