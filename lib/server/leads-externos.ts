@@ -7,10 +7,13 @@
  * CRM e no Elite 360, e o lead cai na caixa da conta desse e-mail.
  *
  * Segurança: cada conta tem um token próprio, derivado por HMAC do
- * segredo do servidor (nunca gravado em banco). O webhook exige o
- * token no cabeçalho "x-elite-token" ou no corpo. Sem segredo do
- * servidor configurado, a entrada fica fechada (falha honesta, nada
- * entra sem autenticação).
+ * segredo do servidor (nunca gravado em banco). O webhook aceita o
+ * MESMO token em qualquer formato comum (5600): cabeçalho
+ * "x-elite-token", cabeçalho "x-api-key" (o "Api key" das
+ * ferramentas de CRM), "Authorization: Bearer <token>", ou ainda o
+ * corpo ("token"), como antes. Sem segredo do servidor configurado,
+ * a entrada fica fechada (falha honesta, nada entra sem
+ * autenticação).
  */
 import crypto from "node:crypto";
 
@@ -33,6 +36,40 @@ export function tokenConfere(email: string, canal: string, recebido: string, seg
   const rec = String(recebido || "");
   if (!esperado || rec.length !== esperado.length) return false;
   try { return crypto.timingSafeEqual(Buffer.from(rec), Buffer.from(esperado)); } catch { return false; }
+}
+
+/**
+ * Pura, testável (5600): todos os tokens candidatos do pedido.
+ * Ferramentas de CRM (Bolten) só oferecem "Api key" (cabeçalho fixo
+ * X-API-Key) ou "Token" (Bearer), sem cabeçalho personalizado; por
+ * isso o mesmo token da conta é aceito em x-elite-token, x-api-key
+ * ou Authorization: Bearer. Nomes de cabeçalho são comparados sem
+ * diferenciar maiúsculas. Corpo ("token") e query seguem aceitos,
+ * como antes.
+ */
+export function tokensDoPedido(headers: any, corpo: any, query: any): string[] {
+  const porNome: Record<string, string> = {};
+  const fonte = headers && typeof headers === "object" ? headers : {};
+  for (const nome of Object.keys(fonte)) {
+    const bruto = fonte[nome];
+    const valor = Array.isArray(bruto) ? String(bruto[0] || "") : String(bruto || "");
+    if (valor.trim()) porNome[nome.toLowerCase()] = valor.trim();
+  }
+  const candidatos: string[] = [];
+  const junta = (v: string) => { const t = String(v || "").trim(); if (t && !candidatos.includes(t)) candidatos.push(t); };
+  junta(porNome["x-elite-token"] || "");
+  junta(porNome["x-api-key"] || "");
+  const auth = porNome["authorization"] || "";
+  const bearer = /^bearer\s+(.+)$/i.exec(auth);
+  if (bearer) junta(bearer[1]);
+  junta(corpo && corpo.token ? String(corpo.token) : "");
+  junta(query && query.token ? String(query.token) : "");
+  return candidatos;
+}
+
+/** Pura, testável (5600): algum candidato é o token da conta? */
+export function tokenPedidoConfere(email: string, canal: string, headers: any, corpo: any, query: any, segredo: string): boolean {
+  return tokensDoPedido(headers, corpo, query).some((t) => tokenConfere(email, canal, t, segredo));
 }
 
 export interface LeadExterno {

@@ -32,7 +32,7 @@ ok(html.includes("estado.audio = el") && /continuarFalaUnificada[\s\S]{0,300}aud
 ok(tts.includes("VOZ_UNICA") && (tts.match(/elevenlabs: VOZ_UNICA\.elevenlabs/g) || []).length === 6, "uma unica voz ElevenLabs em todos os estilos");
 ok(tts.includes("vozElevenUnica"), "voz travada com troca so por variavel de ambiente");
 ok(html.includes("Ouvir este passo") && html.includes("Seus números na porta"), "tour atualizado com voz por passo");
-ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.06.5600"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 
 // Comportamento: funcoes puras do cerebro e da voz.
 writeFileSync("/tmp/pr33-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
