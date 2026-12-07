@@ -257,7 +257,7 @@ ok(!html.includes("Não encontramos uma conta com este e-mail"), "L1 login não 
 ok(html.includes("elite_cadastro_rascunho") && html.includes("sessionStorage.setItem(CHAVE_RASCUNHO"), "L2 rascunho de cadastro preservado entre recargas");
 ok(html.includes('localStorage.removeItem("elite_email_lembrado"); sessionStorage.removeItem(CHAVE_RASCUNHO)'), "L2 sair limpa e-mail lembrado e rascunho");
 ok(L.modalPrioritario({ novi: true, reaut: true }) === "reaut" && L.modalPrioritario({ novi: true, notif: true }) === "novi" && L.modalPrioritario({}) === "", "L3 um modal por vez, fila por prioridade");
-ok(html.includes('modalTopo === "novi"') && html.includes('modalTopo === "reaut"') && html.includes('modalTopo === "seg"'), "L3 renders de modal passam pela fila");
+ok(html.includes('modalTopo === "novi"') && html.includes('modalTopo === "seg"') && html.includes('modalLivre && !demo && nuvem.st.fase === "deslogado" && reaut'), "L3 renders de modal passam pela fila");
 ok(L.limparPin("12a3b45") === "1234" && L.limparPin("") === "", "L4 PIN só números, máximo 4");
 ok(html.includes('type={pin ? "password" : "text"}') && html.includes("de 4 digitados"), "L4 PIN mascarado com dica imediata");
 ok(/const troca = \(m\) => \{[^}]*\}/.test(html) && !/const troca = \(m\) => \{[^}]*setResp/.test(html), "L5 trocar de aba não apaga o PIN/resposta");

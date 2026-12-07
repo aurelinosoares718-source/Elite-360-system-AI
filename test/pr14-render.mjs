@@ -26,7 +26,7 @@ const React = {
   useMemo: (f) => f(),
   useCallback: (f) => f,
   createContext: (v) => ({ Provider: "Provider", Consumer: "Consumer", _valor: v }),
-  useContext: (ctx) => (ctx && ctx._valor) || null,
+  useContext: (ctx) => (ctx && ctx._valor) || null, Component: class { constructor(p) { this.props = p || {}; } setState(s) { this.state = { ...(this.state || {}), ...s }; } },
 };
 const localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const window = { open: () => null, addEventListener: () => {}, location: { hash: "", href: "" }, matchMedia: () => ({ matches: false }) };
