@@ -274,5 +274,20 @@ const dd = L.dadosDemo("2026-12-07");
 ok(dd.perfil.empresa && dd.leads.length === 3 && dd.vendas.length === 2 && dd.agenda.length === 1, "L10 dados de exemplo completos");
 ok(html.includes("Explorar sem conta") && html.includes("Modo de demonstração") && html.includes("__eliteDemo"), "L10 explorar sem conta com faixa de demonstração e bloqueio externo");
 
+// ===== Cérebro com reserva (Gemini entra sem deixar a escrita muda) =====
+{
+  const { execSync } = await import("node:child_process");
+  execSync("npx esbuild lib/server/llm.ts --bundle --platform=node --format=esm --outfile=/tmp/pr31-llm.mjs --log-level=error", { stdio: "pipe" });
+  const llm = await import("/tmp/pr31-llm.mjs");
+  const respOk = (url) => ({ ok: true, status: 200, json: async () => url.includes("generativelanguage") ? { candidates: [{ content: { parts: [{ text: "resposta do Gemini" }] } }], usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 4 } } : { choices: [{ message: { content: "resposta reserva" } }], usage: { prompt_tokens: 5, completion_tokens: 4 } } });
+  const r1 = await llm.chamarLLM({ GEMINI_API_KEY: "k" }, { sistema: "s", usuario: "u" }, async (url) => respOk(url));
+  ok(r1.texto === "resposta do Gemini" && r1.provedor === "gemini", "IA: só com a chave do Gemini, o Gemini responde");
+  const r2 = await llm.chamarLLM({ GEMINI_API_KEY: "k", OPENAI_API_KEY: "k2" }, { sistema: "s", usuario: "u", provedor: "gemini" }, async (url) => url.includes("generativelanguage") ? { ok: false, status: 429, json: async () => ({}) } : respOk(url));
+  ok(r2.texto === "resposta reserva" && r2.provedor === "openai", "IA: Gemini no limite cai para o cérebro reserva");
+  const r3 = await llm.chamarLLM({}, { sistema: "s", usuario: "u" }, async (url) => respOk(url));
+  ok(r3.texto === "" && r3.erro.includes("modelo guiado"), "IA: sem chave, modelo guiado honesto (nunca silêncio)");
+  ok(llm.ordemProvedoresLLM({ GEMINI_API_KEY: "k", OPENAI_API_KEY: "k2" }, { provedor: "gemini" }).map(p => p.id).join(",") === "gemini,openai", "IA: ordem de tentativa põe o escolhido primeiro");
+}
+
 console.log("PR31: " + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);
