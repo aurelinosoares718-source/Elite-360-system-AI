@@ -11,8 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.1900">
-<link rel="manifest" href="/manifest.webmanifest">
+<meta name="app-version" content="2026.12.06.1800">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -4700,7 +4699,6 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
-  { id: 36, t: "Avisos no celular, caixa de leads de todos os canais e agentes que leem seus dados", x: "O sistema agora avisa na tela do celular mesmo fechado: lead quente, lead novo, avaliação nova do Google, agendamento feito, rascunho do agente esperando aprovação e o resumo de hoje na hora que você escolher. Você permite uma vez, escolhe o que quer receber e o horário de silêncio, e pode ligar SMS para os avisos mais importantes, com teto mensal escolhido por você. Todos os canais caem numa caixa de leads só: anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento, cada um com origem, hora e próxima ação na linguagem do seu nicho, com um toque para virar lead no CRM. A escrita com IA ganhou fluxo ao vivo (o texto aparece enquanto escreve) e os agentes com IA leem os seus dados reais antes de responder, com o recibo do que leram, sempre como rascunho para aprovar. O app pode ser instalado na tela inicial. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 35, t: "O sistema agora fala a língua do seu nicho", x: "Tudo o que o sistema escreve passou a usar as palavras do seu mercado: quem é de imobiliária fala em visita e imóvel, quem é de clínica fala em avaliação e paciente, quem vende produto fala em pedido e entrega. Isso vale para o painel Hoje, as mensagens para leads, as respostas de avaliações, a página de agendamento, o site, a oferta, a prospecção e os textos gerados com IA. Troque o nicho nas configurações e a linguagem de todo o sistema muda junto." },
   { id: 34, t: "Auditoria geral: mensagens claras e consulta de empresa por CNPJ", x: "O sistema passou por uma auditoria completa: mensagens de erro agora dizem o que fazer, sem bastidor; a Prospecção ganhou consulta de empresa por CNPJ e endereço por CEP com dado público; a página de agendamento mostra só a marca da sua empresa; e a tela O que está ligado ganhou os cartões de WhatsApp e de fotos e sons gratuitos." },
   { id: 33, t: "Peça ao sistema, site em um arquivo, oferta com piso de preço, pesquisa com fontes e estúdio de vídeo e canal", x: "Agora você pede em linguagem natural e o sistema declara o departamento e a habilidade antes de agir: se o pedido não couber, ele diz na hora e mostra o caminho certo, com recomendações de configuração tiradas dos seus dados reais. O cérebro ganhou vários provedores de IA com custo declarado antes de gerar, painel de custo do mês e batalha de modelos na sua tarefa de verdade: você compara resultado, tempo e custo, e o vencedor vira a rota daquela tarefa. Na aba Crescimento, o construtor de site monta a sua página em um arquivo só, com auditoria de busca, de busca por IA e de conversão, leitura do seu site atual apontando os problemas, verificador de texto com cara de automático e páginas por cidade. A oferta nasce com piso de preço calculado, teste do comprador simulado e checklist de psicologia honesta, sem urgência inventada. A pesquisa cita as fontes com endereço e data, o mapa do negócio mostra serviços, origens e etapas com números reais, e a auditoria ranqueada aponta o que corrigir primeiro. O estúdio de vídeo trabalha com portões: roteiro e fatos aprovados, prévia aprovada, imagem de partida aprovada e cena a cena, com modelos prontos como a retrospectiva do ano com os seus números reais, o sobrevoo do site, o quadro branco, o por dentro, a rota no mapa e os bonequinhos com som gerado por código. O estúdio de canal sem aparecer traz dossiê, vídeos que estouraram em relação à média do próprio canal, laboratório de thumbnail e plano de produção. E o pacote Time de Marketing liga agentes e sequências do seu nicho em um toque, com desfazer. A tela O que está ligado virou um catálogo governado: toda ferramenta começa somente leitura e a escrita só entra se você liberar, sempre com a sua aprovação em cada ação. A ponte de automação dispara os seus fluxos no n8n, Make ou Zapier quando um lead novo entra ou uma venda fecha, com teste antes de ligar e histórico de cada disparo. O site ganhou biblioteca de estilos e o caminho guiado para o seu domínio, com verificação honesta de que ele está no ar. Um tema único da sua marca alimenta site, proposta em slides, documentos e logo, e a proposta comercial em slides nasce da sua oferta. Os projetos de vídeo guardam a spec editável ao lado do vídeo final, para ajustar texto e tempo e gerar de novo. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
@@ -5230,7 +5228,7 @@ async function mensagemErroNuvem(status, erro, prefixo) {
 // escrito de verdade (origem "ia"). Sem ela, vale o modelo guiado (origem
 // "guiado"), sempre marcado como modelo. A resposta é sempre para revisar
 // antes de usar. Nada é enviado ou publicado aqui.
-async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, perfil, onDelta }) {
+async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, perfil }) {
   const fb = String(fallback || "");
   // A instrução de nicho entra em toda escrita com IA: o texto sai na
   // língua do mercado do cliente, nunca na de outro nicho.
@@ -5241,36 +5239,7 @@ async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rota
     if (diag && diag.llm === false) return { texto: fb, origem: "guiado", aviso: "A escrita com IA está a caminho: vale o modelo guiado, pronto para revisar." };
     const tok = await tokenSessao();
     if (!tok) return { texto: fb, origem: "guiado", aviso: "Entre com a sua conta da nuvem para escrever com IA." };
-    // Fluxo ao vivo: o texto aparece enquanto a IA escreve. Se o fluxo
-    // não estiver disponível, cai para a chamada completa de sempre.
-    try {
-      const rs = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "stream", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
-      if (rs.ok && rs.body && rs.body.getReader) {
-        const leitor = rs.body.getReader();
-        const dec = new TextDecoder();
-        let resto = "", acumulado = "", fim = null, erroFluxo = "";
-        const processar = (linha) => {
-          const l = linha.trim(); if (!l) return;
-          try {
-            const j = JSON.parse(l);
-            if (j.delta) { acumulado += j.delta; if (typeof onDelta === "function") onDelta(acumulado); }
-            if (j.fim) fim = j;
-            if (j.erro) erroFluxo = j.erro;
-          } catch (e) {}
-        };
-        for (;;) {
-          const { done, value } = await leitor.read();
-          if (done) break;
-          resto += dec.decode(value, { stream: true });
-          const linhas = resto.split("\n"); resto = linhas.pop() || "";
-          linhas.forEach(processar);
-        }
-        if (resto.trim()) processar(resto);
-        if (fim && fim.texto) return { texto: String(fim.texto), origem: "ia", aviso: "", provedor: fim.provedor || "", modelo: fim.modelo || "", nivel: fim.nivel || "", custoUSD: Number(fim.custoUSD) || 0, tokensEntrada: Number(fim.tokensEntrada) || 0, tokensSaida: Number(fim.tokensSaida) || 0, cota: fim.cota || null };
-        if (erroFluxo) return { texto: fb, origem: "guiado", aviso: erroFluxo, cota: null };
-      }
-    } catch (e) {}
-    const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
+    const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistema: sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.texto) return { texto: fb, origem: "guiado", aviso: j.error || "Não foi possível escrever com IA agora: vale o modelo guiado.", cotaEsgotada: !!j.cotaEsgotada, cota: j.cota || null };
     return { texto: String(j.texto), origem: "ia", aviso: "", provedor: j.provedor || "", modelo: j.modelo || "", nivel: j.nivel || "", custoUSD: Number(j.custoUSD) || 0, tokensEntrada: Number(j.tokensEntrada) || 0, tokensSaida: Number(j.tokensSaida) || 0, cota: j.cota || null };
@@ -6008,14 +5977,14 @@ function RespostasAvaliacoes({ perfil, email }) {
       </div>
       <div className="mb-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Conectar o Google (leitura e resposta ao vivo)</p>
-        <p className="mt-1 text-xs text-gray-400">Sem chave para colar: toque em Conectar Google, entre com a conta Google que administra o perfil da empresa e autorize. O e-mail identifica a conta, mas é o login no Google que autoriza. Depois toque em Procurar meus perfis e escolha o perfil da empresa: com o perfil escolhido, avaliação nova entra na caixa de leads e avisa no celular. Toque em Buscar para conferir as avaliações novas.</p>
+        <p className="mt-1 text-xs text-gray-400">Sem chave para colar: toque em Conectar Google, entre com a conta Google que administra o perfil da empresa e autorize. O e-mail identifica a conta, mas é o login no Google que autoriza. Depois toque em Procurar meus perfis e escolha o perfil da empresa. A leitura automática das avaliações chega como benefício; enquanto isso, o modo de colar a avaliação continua funcionando. Toque em Buscar para conferir as avaliações novas.</p>
         <p className="mt-3 text-xs font-semibold text-gray-200">{conn.oauth ? "Conta Google conectada" + (conn.oauthEmail ? ": " + conn.oauthEmail : "") + "." : "Conta Google não conectada."}{conn.locationTitle ? " Perfil escolhido: " + conn.locationTitle + "." : ""}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={conectarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{conn.oauth ? "Trocar conta Google" : "Conectar Google"}</button>
           <button onClick={descobrirLocais} disabled={buscando || !conn.oauth} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Procurar meus perfis</button>
           {conn.oauth ? <button onClick={desconectarGoogle} disabled={buscando} className="rounded-xl border border-[#27272a] px-4 py-2 text-sm font-bold text-gray-300 disabled:opacity-50">Desconectar</button> : null}
         </div>
-        {locais.length > 0 ? <div className="mt-3"><label className={lbl}>Perfil da empresa</label><select className={field} value={conn.locationId || ""} onChange={e => { const l = locais.find(x => x.locationId === e.target.value); guardarConn({ ...conn, accountId: l ? l.accountId : "", locationId: e.target.value, locationTitle: l ? l.titulo : "" }); if (l) { tokenSessao().then(tok => { if (tok) fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "salvar-google-local", accountId: l.accountId, locationId: l.locationId, titulo: l.titulo }) }).catch(() => {}); }); } }}><option value="">Escolha o perfil</option>{locais.map(l => <option key={l.accountId + "/" + l.locationId} value={l.locationId}>{l.titulo}{l.conta ? " (" + l.conta + ")" : ""}</option>)}</select></div> : null}
+        {locais.length > 0 ? <div className="mt-3"><label className={lbl}>Perfil da empresa</label><select className={field} value={conn.locationId || ""} onChange={e => { const l = locais.find(x => x.locationId === e.target.value); guardarConn({ ...conn, accountId: l ? l.accountId : "", locationId: e.target.value, locationTitle: l ? l.titulo : "" }); }}><option value="">Escolha o perfil</option>{locais.map(l => <option key={l.accountId + "/" + l.locationId} value={l.locationId}>{l.titulo}{l.conta ? " (" + l.conta + ")" : ""}</option>)}</select></div> : null}
         <div className="mt-3"><button onClick={buscarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar avaliações do Google"}</button></div>
         <p className="mt-3 text-[11px] text-gray-500">Passo a passo para você: 1. Toque em Conectar Google. 2. Entre com a conta Google que administra o perfil da empresa. 3. Autorize o acesso. 4. Toque em Procurar meus perfis e escolha o perfil. A conexão com o Google está a caminho: enquanto isso, cole a avaliação aqui embaixo e o sistema escreve 3 opções de resposta para você aprovar e publicar.</p>
         <div className="mt-4 border-t border-[#27272a] pt-4">
@@ -9055,28 +9024,6 @@ function EquipeAgentes({ d, setD, email, irPara }) {
     setRodando("");
   };
   const rodarEquipe = async () => { for (const id of equipe) { await rodar(id); } setMsg("Equipe do seu nicho trabalhou: confira as aprovações pendentes."); };
-  const rodarComIA = async (id) => {
-    setRodando(id); setMsg("");
-    try {
-      const ag = agentePorId(id) || {};
-      const tok = await tokenSessao();
-      if (!tok) { setMsg("Entre com a sua conta da nuvem para rodar o agente com IA."); setRodando(""); return; }
-      const sistema = "Você é o agente " + (ag.nome || id) + " do Elite 360 System AI. Trabalhe em português, na linguagem do nicho do negócio. Use as ferramentas de leitura para consultar os dados reais antes de responder e cite somente o que elas devolverem. Nunca invente preço, prazo, garantia, cliente ou resultado. Entregue um rascunho pronto para o dono aprovar, com fatos, recomendações e um único próximo passo claro. Você nunca envia, publica, agenda ou paga nada.";
-      const usuario = "Negócio: " + (d.perfil.empresa || "") + " (" + (d.perfil.nicho || "") + "). Tarefa de hoje do agente " + (ag.nome || id) + ": leia os dados do negócio com as ferramentas e entregue o rascunho mais útil agora, priorizando o que está quente ou parado.";
-      const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "agente", sistema, usuario, tarefa: "estrategia", contexto: montarContextoNegocio(d) }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.texto) { setMsg(j.error || "A IA com leitura de dados está a caminho: rode o agente no modo guiado, que já trabalha com os seus registros."); setRodando(""); return; }
-      const tarefaId = "t" + Date.now() + "-" + id + "-ia";
-      const recibo = (j.ferramentasUsadas && j.ferramentasUsadas.length) ? "Leu: " + j.ferramentasUsadas.join(", ") + " · " : "";
-      setD(x => {
-        const atual = normAgentes(x.agentes);
-        return { ...x, agentes: { ...atual, aprovacoes: [{ id: tarefaId + "-a0", tipo: "resposta", titulo: (ag.nome || id) + " com IA: rascunho do dia", texto: humanizarTexto(String(j.texto), voz).texto, contexto: recibo + "Gerado com IA lendo os seus registros. Revise antes de aprovar.", estado: "pendente", criadoEm: hojeISO(), agente: id, tarefaId, tel: "", ref: "" }, ...atual.aprovacoes].slice(0, 80) } };
-      });
-      registrarNotificacao("Agente com IA", "O agente " + (ag.nome || id) + " leu os seus dados e deixou um rascunho esperando a sua aprovação.");
-      setMsg("O agente " + (ag.nome || id) + " leu os seus dados (" + (j.ferramentasUsadas || []).length + " leitura(s)) e deixou um rascunho para aprovar.");
-    } catch (e) { setMsg("Não foi possível falar com o servidor agora: rode o agente no modo guiado."); }
-    setRodando("");
-  };
   const aprovar = (p) => {
     const textoFinal = (edits[p.id] !== undefined ? edits[p.id] : p.texto);
     setD(x => {
@@ -9217,7 +9164,6 @@ function EquipeAgentes({ d, setD, email, irPara }) {
                 <p className="mt-1 text-[11px] text-gray-500">Ferramentas: {a.ferramentas.map(f => (FERRAMENTAS_AGENTE.find(x => x.id === f) || {}).nome || f).join(", ")}.</p>
                 {ultima && <p className="mt-1 text-[11px] text-gray-400">Última entrega: {fmtData(ultima.criadoEm)} · {ultima.veredito.status} em {ultima.tentativas} tentativa(s){pend ? " · " + pend + " aprovação(ões) pendente(s)" : ""}</p>}
                 <button onClick={() => rodar(a.id)} disabled={!!rodando} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{rodando === a.id ? "Trabalhando..." : "Rodar agora"}</button>
-                <button onClick={() => rodarComIA(a.id)} disabled={!!rodando} className="mt-2 ml-2 rounded-lg border border-[#39FF14]/50 px-3 py-1.5 text-xs font-bold text-[#39FF14] disabled:opacity-50">Rodar com IA (lê seus dados)</button>
               </div>
             );
           })}
@@ -9715,254 +9661,6 @@ function NotasReuniao({ d, setD }) {
     </div>
   );
 }
-function AvisosPushCard({ d, setD, email, irPara }) {
-  const [perm, setPerm] = useState(typeof Notification !== "undefined" ? Notification.permission : "unsupported");
-  const [prefs, setPrefs] = useState(null);
-  const [canais, setCanais] = useState({});
-  const [aparelhos, setAparelhos] = useState(0);
-  const [smsMes, setSmsMes] = useState(0);
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [instalar, setInstalar] = useState(null);
-  const suportado = typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined";
-  const recusouAntes = !!(d.avisosPush && d.avisosPush.recusouEm);
-  const carregar = async () => {
-    try {
-      const tok = await tokenSessao(); if (!tok) return;
-      const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "prefs-obter" }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.prefs) { setPrefs({ ...avisosPadraoFront(), ...j.prefs, tipos: { ...avisosPadraoFront().tipos, ...(j.prefs.tipos || {}) } }); setCanais(j.canais || {}); setAparelhos(j.aparelhos || 0); setSmsMes(j.smsMes || 0); }
-    } catch (e) {}
-  };
-  React.useEffect(() => { carregar(); const f = (e) => { e.preventDefault(); setInstalar(e); }; window.addEventListener("beforeinstallprompt", f); return () => window.removeEventListener("beforeinstallprompt", f); }, []);
-  const salvar = async (novo) => {
-    setPrefs(novo);
-    try {
-      const tok = await tokenSessao(); if (!tok) return;
-      await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "prefs-salvar", prefs: novo }) });
-    } catch (e) {}
-  };
-  const permitir = async () => {
-    setBusy(true); setMsg("");
-    try {
-      const p = await Notification.requestPermission();
-      setPerm(p);
-      if (p === "granted") {
-        const r = await registrarPushServidor();
-        setMsg(r.ok ? "Avisos ligados neste aparelho. Toque em Testar aviso para ver chegar." : "Permissão concedida. Os avisos no celular chegam como benefício assim que o servidor estiver pronto; os avisos dentro do sistema já funcionam.");
-        carregar();
-      } else {
-        setD(x => ({ ...x, avisosPush: { ...(x.avisosPush || {}), recusouEm: hojeISO() } }));
-        setMsg("Sem problema: nada foi ligado. Para mudar depois, libere as notificações nas configurações do navegador e volte aqui.");
-      }
-    } catch (e) { setMsg("Não foi possível pedir a permissão agora."); }
-    setBusy(false);
-  };
-  const testar = async () => {
-    setBusy(true); setMsg("");
-    try {
-      const tok = await tokenSessao(); if (!tok) { setMsg("Entre com a sua conta da nuvem para testar."); setBusy(false); return; }
-      const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "teste" }) });
-      const j = await r.json().catch(() => ({}));
-      setMsg(r.ok && j.pushEnviados > 0 ? "Aviso de teste enviado para " + j.pushEnviados + " aparelho(s)." : "O teste ficou registrado. Com o servidor de avisos ligado, ele chega na tela do celular.");
-    } catch (e) { setMsg("Não foi possível testar agora."); }
-    setBusy(false);
-  };
-  const testarSms = async () => {
-    setBusy(true); setMsg("");
-    try {
-      const tok = await tokenSessao(); if (!tok) { setMsg("Entre com a sua conta da nuvem para testar."); setBusy(false); return; }
-      const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "sms-teste", telefone: (prefs && prefs.smsTelefone) || "" }) });
-      const j = await r.json().catch(() => ({}));
-      setMsg(r.ok ? (j.enviado ? "SMS de teste enviado. Custo declarado: " + fmtUSD(j.custoUSD) + "." : "SMS registrado no modo guiado (custo declarado: " + fmtUSD(j.custoDeclaradoUSD || j.custoUSD) + "). Ele sai de verdade quando o provedor de SMS estiver ligado.") : (j.error || "Não foi possível testar o SMS."));
-    } catch (e) { setMsg("Não foi possível testar o SMS agora."); }
-    setBusy(false);
-  };
-  const tiposRotulo = [["lead-quente", "Lead quente"], ["lead-novo", "Lead novo"], ["avaliacao", "Avaliação nova do Google"], ["agendamento", "Agendamento feito"], ["aprovacao", "Rascunho esperando aprovação"], ["resumo-hoje", "Resumo de hoje"], ["mensagem", "Mensagem nova de cliente"]];
-  const p = prefs || avisosPadraoFront();
-  return (
-    <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-extrabold text-gray-100">Avisos no celular</p>
-        {perm === "granted" && canais.push ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
-        {instalar && <button onClick={async () => { try { instalar.prompt(); await instalar.userChoice; setInstalar(null); } catch (e) {} }} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Instalar o app</button>}
-      </div>
-      <p className="mt-1 text-xs text-gray-400">Lead quente, avaliação nova, agendamento e rascunho esperando aprovação chegam na tela do celular mesmo com o sistema fechado. Você permite uma vez e escolhe o que receber.</p>
-      {!suportado && <p className="mt-2 text-xs text-[#EAB308]">Neste aparelho, instale o app na tela inicial (menu do navegador, Adicionar à tela inicial) para os avisos chegarem com o sistema fechado.</p>}
-      {suportado && perm !== "granted" && (
-        <div className="mt-3">
-          <button onClick={permitir} disabled={busy} className="rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Pedindo permissão..." : "Permitir avisos no celular"}</button>
-          {perm === "denied" && <p className="mt-2 text-xs text-gray-400">As notificações estão bloqueadas neste navegador. Para ligar, libere nas configurações do site e volte aqui. Nada é pedido de novo sem você tocar.</p>}
-          {recusouAntes && perm === "default" && <p className="mt-2 text-xs text-gray-400">Você deixou para depois da última vez. Quando quiser, é um toque.</p>}
-        </div>
-      )}
-      {perm === "granted" && (
-        <div className="mt-3 grid gap-3">
-          <p className="text-xs text-gray-400">{aparelhos > 0 ? aparelhos + " aparelho(s) recebendo avisos desta conta." : "Este aparelho está autorizado. Os avisos chegam assim que o servidor de avisos estiver ligado."}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {tiposRotulo.map(([k, rot]) => (
-              <label key={k} className="flex items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-xs text-gray-200 cursor-pointer">
-                <input type="checkbox" className="accent-[#39FF14]" checked={p.tipos[k] !== false} onChange={e => salvar({ ...p, tipos: { ...p.tipos, [k]: e.target.checked } })} />{rot}
-              </label>
-            ))}
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <div><label className={lbl}>Silêncio a partir de</label><input type="time" className={field} value={p.silencioIni} onChange={e => salvar({ ...p, silencioIni: e.target.value })} /></div>
-            <div><label className={lbl}>Silêncio até</label><input type="time" className={field} value={p.silencioFim} onChange={e => salvar({ ...p, silencioFim: e.target.value })} /></div>
-            <div><label className={lbl}>Resumo de hoje às</label><input type="time" className={field} value={p.resumoHora} onChange={e => salvar({ ...p, resumoHora: e.target.value })} /></div>
-          </div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-            <label className="flex items-center gap-2 text-xs font-bold text-gray-100 cursor-pointer"><input type="checkbox" className="accent-[#39FF14]" checked={!!p.sms} onChange={e => salvar({ ...p, sms: e.target.checked })} />SMS para lead quente e agendamento {canais.sms ? "" : "(chega como benefício)"}</label>
-            <div className="mt-2 grid gap-2 sm:grid-cols-3">
-              <div><label className={lbl}>Telefone do SMS (com DDD)</label><input className={field} placeholder="Ex.: 19999990000" value={p.smsTelefone || ""} onChange={e => setPrefs({ ...p, smsTelefone: e.target.value.replace(/\D/g, "") })} onBlur={() => salvar(p)} /></div>
-              <div><label className={lbl}>Teto de SMS no mês</label><input type="number" min="0" max="500" className={field} value={p.smsCapMes} onChange={e => setPrefs({ ...p, smsCapMes: Number(e.target.value) || 0 })} onBlur={() => salvar(p)} /></div>
-              <div className="flex items-end"><button onClick={testarSms} disabled={busy} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">Testar SMS</button></div>
-            </div>
-            <p className="mt-1 text-[11px] text-gray-500">SMS enviados neste mês: {smsMes} de {p.smsCapMes}. O custo de cada SMS é declarado antes e registrado no painel.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button onClick={testar} disabled={busy} className="rounded-lg border border-[#39FF14]/50 px-3 py-2 text-xs font-bold text-[#39FF14] disabled:opacity-50">Testar aviso</button>
-            <button onClick={() => irPara("integ")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Abrir a caixa de leads</button>
-          </div>
-        </div>
-      )}
-      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
-    </div>
-  );
-}
-function CaixaLeads({ d, setD }) {
-  const [itens, setItens] = useState(null);
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const carregar = async () => {
-    setBusy(true);
-    try {
-      const tok = await tokenSessao(); if (!tok) { setItens([]); setBusy(false); return; }
-      const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "listar" }) });
-      const j = await r.json().catch(() => ({}));
-      setItens(r.ok && Array.isArray(j.itens) ? j.itens : []);
-      if (!r.ok) setMsg("A caixa de leads está a caminho: os contatos seguem chegando pelo WhatsApp conectado e pela caixa manual abaixo.");
-    } catch (e) { setItens([]); }
-    setBusy(false);
-  };
-  React.useEffect(() => { carregar(); }, []);
-  const processar = async (item) => {
-    try {
-      const tok = await tokenSessao(); if (!tok) return;
-      await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "processar", seq: item.seq, dono: item.dono || "" }) });
-      setItens(x => (x || []).map(i => (i.seq === item.seq && i.dono === item.dono ? { ...i, processado: true } : i)));
-    } catch (e) {}
-  };
-  const virarLead = (item) => {
-    setD(x => {
-      const r = leadDoItem(x.leads, { canal: item.origem, nome: item.nome, contato: item.contato, texto: item.texto }, Date.now());
-      return { ...x, leads: r.leads };
-    });
-    processar(item);
-    setMsg((item.nome || "Contato") + " entrou no CRM com a próxima ação pronta.");
-  };
-  const rotuloOrigemFront = (o) => ({ meta: "Anúncio Meta", instagram: "Instagram", whatsapp: "WhatsApp", google: "Avaliação do Google", agendamento: "Página de agendamento" }[o] || "Contato");
-  const pendentes = (itens || []).filter(i => !i.processado);
-  return (
-    <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-extrabold text-gray-100">Caixa de leads{pendentes.length > 0 && <span className="ml-2 rounded-full bg-[#D4AF37] px-2 py-0.5 text-[11px] font-extrabold text-black">{pendentes.length}</span>}</p>
-        <button onClick={carregar} disabled={busy} className="ml-auto rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{busy ? "Buscando..." : "Atualizar"}</button>
-      </div>
-      <p className="mt-1 text-xs text-gray-400">Anúncio da Meta, Instagram, WhatsApp, avaliações do Google e página de agendamento caem aqui, com origem, hora e próxima ação na linguagem do seu nicho.</p>
-      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
-      {itens === null && <p className="mt-3 text-xs text-gray-500">Buscando os contatos...</p>}
-      {itens !== null && itens.length === 0 && <p className="mt-3 text-xs text-gray-500">Nenhum contato novo por aqui ainda. Conecte os canais em O que está ligado e os próximos caem direto nesta caixa.</p>}
-      <div className="mt-3 grid gap-2">
-        {(itens || []).slice(0, 30).map((i, idx) => (
-          <div key={(i.dono || "") + "-" + i.seq + "-" + idx} className={"rounded-xl border p-3 " + (i.processado ? "border-[#27272a] opacity-70" : i.temperatura === "QUENTE" ? "border-[#39FF14]/50 bg-[#39FF14]/5" : "border-[#27272a] bg-[#09090b]")}>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-bold text-gray-100">{i.nome || i.contato || "Contato sem nome"}</p>
-              <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">{rotuloOrigemFront(i.origem)}</span>
-              {i.temperatura === "QUENTE" && <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>QUENTE</span>}
-              <span className="ml-auto text-[11px] text-gray-500">{new Date(i.ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
-            </div>
-            {i.texto && <p className="mt-1 text-xs text-gray-300 break-words">{i.texto}</p>}
-            <p className="mt-1 text-[11px] font-semibold text-[#EAB308]">Próxima ação: {proximaAcaoTextoCaixa(i.proximaAcao, d.perfil)}</p>
-            {!i.processado && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button onClick={() => virarLead(i)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Criar lead no CRM</button>
-                <button onClick={() => processar(i)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Marcar como tratado</button>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-function MetaLeadsCard() {
-  const [status, setStatus] = useState(null);
-  const [f, setF] = useState({ pageId: "", nome: "", accessToken: "" });
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const carregar = async () => {
-    try {
-      const tok = await tokenSessao(); if (!tok) return;
-      const r = await fetch("/api/meta-leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "status" }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) setStatus(j);
-    } catch (e) {}
-  };
-  React.useEffect(() => { carregar(); }, []);
-  const salvar = async () => {
-    setBusy(true); setMsg("");
-    try {
-      const tok = await tokenSessao(); if (!tok) { setMsg("Entre com a sua conta da nuvem para conectar a página."); setBusy(false); return; }
-      const r = await fetch("/api/meta-leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "salvar-pagina", pageId: f.pageId, nome: f.nome, accessToken: f.accessToken }) });
-      const j = await r.json().catch(() => ({}));
-      setMsg(r.ok ? "Página conectada. Os leads do formulário caem direto na caixa de leads." : (j.error || "Não foi possível conectar agora."));
-      if (r.ok) { setF({ pageId: "", nome: "", accessToken: "" }); carregar(); }
-    } catch (e) { setMsg("Não foi possível falar com o servidor agora."); }
-    setBusy(false);
-  };
-  const remover = async (pageId) => {
-    try {
-      const tok = await tokenSessao(); if (!tok) return;
-      await fetch("/api/meta-leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "remover-pagina", pageId }) });
-      carregar();
-    } catch (e) {}
-  };
-  return (
-    <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-extrabold text-gray-100">Leads de anúncios (Meta e Instagram)</p>
-        {status && status.paginas && status.paginas.length ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
-      </div>
-      <p className="mt-1 text-xs text-gray-400">Quem preenche o formulário do seu anúncio entra direto na caixa de leads, com aviso no celular. Conecte em três passos:</p>
-      <ol className="mt-2 grid gap-1 text-xs text-gray-300">
-        <li>1. No aplicativo da Meta da sua conta, cadastre o endereço de aviso abaixo no campo de webhook de leads (leadgen).</li>
-        <li>2. Cole o código de verificação abaixo quando a Meta pedir.</li>
-        <li>3. Conecte a página aqui embaixo com o ID dela. O token da página (opcional) traz nome, telefone e respostas completos.</li>
-      </ol>
-      {status && (
-        <div className="mt-3 grid gap-2">
-          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">{status.webhookUrl}</p><CopyBtn texto={status.webhookUrl} label="Copiar endereço" /></div>
-          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">Código de verificação: {status.verifyToken}</p><CopyBtn texto={status.verifyToken} label="Copiar código" /></div>
-          {(status.paginas || []).map(p => (
-            <div key={p.pageId} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2">
-              <p className="text-xs font-bold text-gray-100">{p.nome || "Página"} · {p.pageId}</p>
-              <span className="text-[11px] text-gray-500">{p.comToken ? "dados completos ligados" : "sem token: entra o aviso do lead"}</span>
-              <button onClick={() => remover(p.pageId)} className="ml-auto rounded-lg border border-[#27272a] px-2 py-1 text-[11px] text-gray-300">Desconectar</button>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <div><label className={lbl}>ID da página</label><input className={field} placeholder="Ex.: 123456789012345" value={f.pageId} onChange={e => setF({ ...f, pageId: e.target.value.replace(/\D/g, "") })} /></div>
-        <div><label className={lbl}>Nome da página</label><input className={field} placeholder="Ex.: Minha Empresa" value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} /></div>
-        <div><label className={lbl}>Token da página (opcional)</label><input className={field} placeholder="Cole o token da página" value={f.accessToken} onChange={e => setF({ ...f, accessToken: e.target.value })} /></div>
-      </div>
-      <button onClick={salvar} disabled={busy} className="mt-2 rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Conectando..." : "Conectar página"}</button>
-      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
-    </div>
-  );
-}
 function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }) {
   const [diag, setDiag] = useState(null);
   const [usoIA, setUsoIA] = useState(null);
@@ -9988,11 +9686,7 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Conta na nuvem", "Seus dados salvos e sincronizados entre aparelhos, separados por login.", !!dg.supabase)}
         {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir agentes</button>)}
         {card("Voz com IA", "Ouça o resumo da manhã e os relatórios falados.", !!dg.voz)}
-        {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Conectar o WhatsApp</button>)}
-        {card("Avisos no celular", "Lead quente, avaliação nova, agendamento e rascunho esperando aprovação na tela do celular, mesmo com o sistema fechado.", !!dg.push)}
-        {card("SMS de alerta", "Lead quente e agendamento também avisam por SMS, dentro do teto que você escolhe, com custo declarado.", !!dg.sms)}
-        {card("Caixa de leads", "Anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento num lugar só, com próxima ação pronta.", true, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir a caixa de leads</button>)}
-        {card("Leads de anúncios Meta", "Quem preenche o formulário do anúncio entra direto na caixa de leads, com aviso no celular.", !!dg.metaLeads)}
+        {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp)}
         {card("Fotos e sons gratuitos", "Banco de fotos e sons livres para artes e vídeos, sem custo por uso.", !!dg.stock)}
         {card("Transcrição de áudio", "Dite textos e transforme áudios de reunião em texto e tarefas.", !!dg.transcricao)}
         {card("Vídeos que viralizaram", "O radar busca os vídeos fora da curva do seu nicho.", !!dg.youtube)}
@@ -10004,8 +9698,6 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Vídeo com IA (fal.ai e Runway)", "Gere vídeos a partir do roteiro aprovado, com prévia e imagem de partida aprovadas antes do final.", !!(dg.fal || dg.runway), <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o estúdio de vídeo</button>)}
         {card("Página pública de agendamento", "Um link para a bio e o WhatsApp: o cliente escolhe o horário livre e agenda sozinho.", !!(d.agendamentoPublico && d.agendamentoPublico.publicado), <button onClick={() => irPara("agenda")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Configurar na Agenda</button>)}
       </div>
-      {email && <AvisosPushCard d={d} setD={setD} email={email} irPara={irPara} />}
-      {email && <MetaLeadsCard />}
       <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={alternarNoviEmail} role="switch" aria-checked={noviEmail} aria-label="Receber novidades por e-mail" className={"relative h-8 w-14 shrink-0 rounded-full border transition " + (noviEmail ? "border-[#39FF14]/60 bg-[#39FF14]/25" : "border-[#3f3f46] bg-[#27272a]")}>
@@ -11277,7 +10969,7 @@ function LeadsTemperatura({ leads, inbox }) {
     </details>
   );
 }
-function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
+function Integracoes({ inbox, integ, leads, setD, rec, email }) {
   const [filtro, setFiltro] = useState("todos");
   const [qr, setQr] = useState(false);
   const [f, setF] = useState({ canal: "whatsapp", nome: "", contato: "", texto: "" });
@@ -11306,7 +10998,7 @@ function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
       {extra}
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => setI(k, on ? "" : "demo")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">{on ? "Ocultar exemplo" : "Conhecer o fluxo"}</button>
-        <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Cai na caixa de leads</span>
+        <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Conexão automática · Em breve</span>
       </div>
     </div>); };
   return (
@@ -11314,7 +11006,6 @@ function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Integrações</h2>
       <p className="text-xs text-gray-500 mb-3">Reúna as mensagens dos seus canais e envie cada contato ao CRM com a tag de origem. Nada aqui altera vendas, metas ou o controle financeiro.</p>
       <AvisoEscopo hoje={["Caixa de entrada: adicionar mensagens manualmente", "Importar mensagens por JSON (via n8n, Make ou Zapier)", "Envio de cada contato ao CRM com tag de origem", "Conhecer o fluxo completo com mensagens de exemplo"]} externo={["Conexão automática dos canais, com as mensagens caindo direto na caixa de entrada", "Enquanto isso, a caixa de entrada já organiza tudo e envia ao CRM"]} />
-      {!rec && <CaixaLeads d={{ perfil: perfil || {} }} setD={setD} />}
       <ConexaoWhatsApp email={email} />
       {!rec && <div className="grid gap-3 lg:grid-cols-3">
         {painel("whatsapp", "WhatsApp", "Registre as mensagens manualmente ou importe por JSON (webhook de automação). O QR abaixo mostra como será a conexão do seu número.",
@@ -11322,8 +11013,8 @@ function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
             <button onClick={() => setQr(!qr)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">{qr ? "Ocultar QR de exemplo" : "Ver QR de exemplo"}</button>
             {qr && <div className="mt-3"><QrDemo /><p className="mt-2 text-center text-[11px] text-gray-500">QR de exemplo para conhecer o fluxo de conexão.</p></div>}
           </div>)}
-        {painel("meta", "Meta (Instagram e Facebook)", "Quem preenche o formulário do seu anúncio cai direto na caixa de leads acima, com aviso no celular. Conecte a página em O que está ligado. Mensagens também entram manualmente ou por JSON.")}
-        {painel("google", "Google Meu Negócio", "Avaliação nova do perfil conectado cai na caixa de leads e avisa no celular. Contatos também entram manualmente ou por JSON.")}
+        {painel("meta", "Meta (Instagram e Facebook)", "Registre as mensagens manualmente ou por JSON. A conexão automática chega como benefício, com as mensagens caindo direto na caixa de entrada.")}
+        {painel("google", "Google Meu Negócio", "Registre contatos e avaliações manualmente ou por JSON. A leitura automática chega como benefício.")}
       </div>}
       {!rec && <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">Chega como benefício</p>
@@ -11581,81 +11272,6 @@ function registrarNotificacao(titulo, texto) {
     lista.unshift({ id: Date.now() + "-" + Math.floor(Math.random() * 1000), titulo, texto, data: new Date().toISOString(), lida: false });
     salvarNotificacoes(lista);
   } catch (e) {}
-  // Rascunho esperando aprovação também avisa no celular, com o sistema fechado.
-  try { if (/aprova/i.test(String(texto || ""))) avisarServidor("aprovacao", titulo, texto); } catch (e) {}
-}
-// ===== Avisos no celular (Web Push) e caixa de leads =====
-function urlBase64ParaUint8Array(b64) {
-  const s = String(b64 || "").replace(/-/g, "+").replace(/_/g, "/");
-  const bruto = atob(s + "=".repeat((4 - (s.length % 4)) % 4));
-  const saida = new Uint8Array(bruto.length);
-  for (let i = 0; i < bruto.length; i++) saida[i] = bruto.charCodeAt(i);
-  return saida;
-}
-function avisosPadraoFront() {
-  return { push: true, sms: false, tipos: { "lead-quente": true, "lead-novo": true, avaliacao: true, agendamento: true, aprovacao: true, "resumo-hoje": true, mensagem: false, teste: true }, silencioIni: "22:00", silencioFim: "07:00", resumoHora: "08:00", smsTelefone: "", smsCapMes: 50 };
-}
-function dentroDoSilencioFront(ini, fim, hora) {
-  const ok = (h, p) => (/^\d{2}:\d{2}$/.test(String(h || "")) ? String(h) : p);
-  const i = ok(ini, "22:00"), f = ok(fim, "07:00"), h = ok(hora, "12:00");
-  if (i === f) return false;
-  if (i < f) return h >= i && h < f;
-  return h >= i || h < f;
-}
-function proximaAcaoTextoCaixa(chave, perfil) {
-  const v = vocabNicho(perfil || {});
-  const cliente = String(v.cliente || "Cliente").toLowerCase();
-  const agendamento = String(v.agendamento || "agendamento").toLowerCase();
-  const mapa = {
-    "responder-agora": "Responder agora: " + cliente + " quente esfria rápido",
-    "primeiro-contato": "Primeiro contato: responder e oferecer " + agendamento,
-    "responder-avaliacao": "Responder a avaliação com a opção aprovada",
-    "confirmar-horario": "Confirmar o horário e mandar o lembrete",
-    responder: "Responder e registrar o próximo passo",
-  };
-  return mapa[String(chave || "")] || mapa.responder;
-}
-async function registrarPushServidor() {
-  try {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined" || Notification.permission !== "granted") return { ok: false };
-    const tok = await tokenSessao(); if (!tok) return { ok: false };
-    const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "chave-publica" }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.chavePublica) return { ok: false, guiado: true };
-    const reg = await navigator.serviceWorker.ready;
-    let insc = await reg.pushManager.getSubscription();
-    if (!insc) insc = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ParaUint8Array(j.chavePublica) });
-    const r2 = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "inscrever", subscription: insc.toJSON(), aparelho: navigator.userAgent.slice(0, 120) }) });
-    return { ok: r2.ok };
-  } catch (e) { return { ok: false }; }
-}
-async function avisarServidor(tipo, titulo, corpo) {
-  try {
-    const tok = await tokenSessao(); if (!tok) return;
-    await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "avisar", tipo, titulo: String(titulo || "").slice(0, 120), corpo: String(corpo || "").slice(0, 300), url: "/" }) });
-  } catch (e) {}
-}
-function montarContextoNegocio(d) {
-  const hoje = hojeISO();
-  const leads = Array.isArray(d.leads) ? d.leads : [];
-  const quentes = leads.filter(l => !l.convertido && (l.temperatura === "QUENTE" || l.quente)).slice(0, 12).map(l => ({ nome: l.nome || "", origem: l.origem || "", diasSemResposta: Math.max(0, diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10))) }));
-  const parados = leads.filter(l => !l.convertido && diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10)) >= 4).slice(0, 12).map(l => ({ nome: l.nome || "", dias: Math.max(0, diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10))) }));
-  const agendaHoje = (Array.isArray(d.agenda) ? d.agenda : []).filter(a => a.data === hoje && a.status !== "Cancelado").slice(0, 20).map(a => ({ hora: a.hora || "", nome: a.nome || "", servico: a.servico || "" }));
-  const avaliacoesPendentes = (Array.isArray(d.reputacao) ? d.reputacao : []).filter(r => !r.respondida).slice(0, 10).map(r => ({ nome: r.nome || "", estrelas: r.nota || 0, trecho: String(r.texto || "").slice(0, 160) }));
-  const mes = hoje.slice(0, 7);
-  const vendasMes = (Array.isArray(d.vendas) ? d.vendas : []).filter(v => String(v.data || "").slice(0, 7) === mes);
-  const receita = vendasMes.reduce((s, v) => s + (Number(v.valor) || 0), 0);
-  const leadsNovos = leads.filter(l => String(l.data || "").slice(0, 7) === mes).length;
-  return {
-    empresa: (d.perfil && d.perfil.empresa) || "",
-    nicho: (d.perfil && d.perfil.nicho) || "",
-    leadsQuentes: quentes,
-    leadsParados: parados,
-    agendaHoje,
-    avaliacoesPendentes,
-    numerosMes: { receita: Math.round(receita), vendas: vendasMes.length, leadsNovos, conversao: leadsNovos ? Math.round((vendasMes.length / leadsNovos) * 100) : 0 },
-    servicos: ((d.perfil && d.perfil.servicos) || []).map(s => (typeof s === "string" ? s : s.nome || "")).filter(Boolean).slice(0, 20),
-  };
 }
 function marcarNotificacoesLidas() { salvarNotificacoes(lerNotificacoes().map(n => ({ ...n, lida: true }))); }
 const CHAVE_AGENDA_CONTEUDO = "elite_planejador_conteudo";
@@ -13409,7 +13025,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "guia" && <Guia onTour={() => setTourOn(true)} />}
     {tab === "mercado" && <Mercado perfil={d.perfil} onConc={() => setConcOpen(true)} />}
     {tab === "conquistas" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Conquistas</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section> : <Conquistas vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} perfil={d.perfil} />}
+    {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} />}
     {tab === "agentes" && (rec ? <Protegida titulo="Agentes & Automações" /> : <EquipeAgentes d={d} setD={setD} email={email} irPara={irPara} />)}
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} />}
     {tab === "notas" && <><Notas notas={d.notas} setNotas={setNotas} /><NotasReuniao d={d} setD={setD} /></>}
@@ -13768,7 +13384,6 @@ function RootApp() {
   const [email, setEmail] = useState(() => { try { const e = localStorage.getItem(SESS) || sessionStorage.getItem(SESS) || ""; return e ? acharConta(lerUsers(), e) : ""; } catch (e) { return ""; } });
   React.useEffect(() => {
     try {
-      if (document.querySelector('link[rel="manifest"]')) return;
       const man = { name: "Elite 360 System AI | Motor de Governança & Neurovendas", short_name: "Elite 360", start_url: location.href.split("#")[0], display: "standalone", background_color: "#050505", theme_color: "#050505", lang: "pt-BR", icons: [{ src: ICON192, sizes: "192x192", type: "image/png", purpose: "any" }, { src: ICON512, sizes: "512x512", type: "image/png", purpose: "any" }] };
       const l = document.createElement("link"); l.rel = "manifest";
       l.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: "application/manifest+json" }));
@@ -13825,7 +13440,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Peça ao sistema", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Peça ao sistema", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }
@@ -13852,14 +13467,10 @@ function App({ email, onLogout }) {
       if (r.waiting && navigator.serviceWorker.controller) setNovaVersao(r);
       r.addEventListener("updatefound", () => { const w = r.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) setNovaVersao(r); }); });
       t = setInterval(() => { r.update().catch(() => {}); }, 3600000);
-      // Permissão já concedida: garante a inscrição push deste aparelho.
-      try { if (typeof Notification !== "undefined" && Notification.permission === "granted") registrarPushServidor(); } catch (e) {}
     }).catch(() => {});
     const rl = () => { if (atualizando.current) window.location.reload(); };
-    const pushMudou = (e) => { if (e.data && e.data.type === "elite-push-mudou") registrarPushServidor(); };
     navigator.serviceWorker.addEventListener("controllerchange", rl);
-    navigator.serviceWorker.addEventListener("message", pushMudou);
-    return () => { clearInterval(t); navigator.serviceWorker.removeEventListener("controllerchange", rl); navigator.serviceWorker.removeEventListener("message", pushMudou); };
+    return () => { clearInterval(t); navigator.serviceWorker.removeEventListener("controllerchange", rl); };
   }, []);
   const aplicarAtualizacao = () => { atualizando.current = true; const w = novaVersao && novaVersao.waiting; if (w) w.postMessage({ type: "SKIP_WAITING" }); else window.location.reload(); };
   React.useEffect(() => {
