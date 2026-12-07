@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.5300">
+<meta name="app-version" content="2026.12.06.5400">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -6669,10 +6669,15 @@ function ranquearVozesFront(vozes) {
     let nota = 0;
     if (/^pt[-_]BR/i.test(lang)) nota += 50; else if (/^pt/i.test(lang)) nota += 30;
     if (/natural|neural|premium|enhanced/i.test(nome)) nota += 30;
+    // Vozes pt-BR conhecidas por soar como gente (5400): no iPhone as
+    // vozes boas se chamam Luciana/Felipe e as robóticas são as de
+    // acessibilidade (Eddy, Flo, Grandma...). Sem isto, o ranking
+    // empatava e a robótica podia vencer a reserva.
+    if (/^pt/i.test(lang) && /luciana|felipe|francisca|maria|antonio|antônio|camila|vitória|vitoria|fernanda|daniel|joana|tiago/i.test(nome)) nota += 22;
+    if (/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|eloquence|compact|espeak|festival|robot/i.test(nome)) nota -= 45;
     if (/google/i.test(nome)) nota += 15;
     if (/microsoft/i.test(nome)) nota += 10;
     if (v.localService) nota += 5;
-    if (/espeak|festival|robot/i.test(nome)) nota -= 40;
     return { name: nome, lang, nota };
   }).sort((a, b) => b.nota - a.nota);
 }
@@ -7288,6 +7293,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 69, v: "2026.12.06.5400", t: "Voz natural do servidor no tour e tela inicial com leads quentes e frios", x: "Correção a partir do uso real: o tour voltou a falar com a voz natural do servidor, não com a voz robótica do aparelho. A causa era uma porta fechada por engano: o diagnóstico lia a voz premium como desligada mesmo com ela ligada, e cada trecho da fala queimava uma ação da cota, então a voz premium morria e o aparelho assumia. Agora a fala inteira nasce numa geração só, com a mesma voz do começo ao fim, pausa e continua no mesmo áudio, e repetir o mesmo Ouvir não gasta cota de novo. O tour pré-carrega a voz de cada passo e ganhou um passo vivo com a novidade de cada versão. E a tela inicial ficou direta: seus números no topo, com conversões do mês, logo abaixo os seus leads separados em quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno, e a conversa logo abaixo. O mercado do dia e o contexto saíram da frente e moram em Mais do seu dia. Nada muda nos seus dados, acessos ou vendas." },
   { id: 68, v: "2026.12.06.5300", t: "Abertura sem tela branca: o painel sempre aparece no celular", x: "Correção a partir do uso real no celular. Ao abrir o sistema, você agora vê na hora a tela de abertura do Elite 360 enquanto o painel carrega, nunca uma tela branca parada. Se algo travar na abertura neste aparelho (conexão lenta ou cache antigo de versões anteriores), o sistema se recupera sozinho: recarrega furando o cache e, se ainda assim não abrir, mostra um botão para recarregar limpando o cache, sem tocar nos seus dados, acessos ou vendas. As atualizações também ficaram mais firmes: cada versão nova invalida o cache da anterior automaticamente, então o celular nunca fica preso numa versão velha. E o token dos cartões de integração agora aparece de verdade: a confirmação do servidor reconhece a sua conta pela sessão deste aparelho, sem depender de sessão de nuvem, então o token do CRM e do Instagram surge no cartão para você copiar e colar na ferramenta. Nada muda nos seus dados, acessos ou vendas." },
   { id: 67, v: "2026.12.06.5200", t: "Integrações com endereço sempre visível e área de Clientes que abre sem travar", x: "Correções a partir da reprova ao vivo. Os cartões de leads do CRM e do Instagram em Integrações agora mostram o endereço do webhook da sua conta e o botão de copiar desde o primeiro instante, com o estado já resolvido: Ligado, aguardando o primeiro lead, ou Recebendo quando o primeiro lead já caiu na sua caixa. Se a confirmação do token falhar, o endereço continua visível e o cartão oferece tentar de novo, sem ficar preso em carregando. E a área de Clientes não trava mais ao abrir: compromissos, notas e avaliações antigos, mesmo incompletos, são organizados antes de desenhar a tela, então Agenda, Notas e Reputação abrem direto, sem o aviso de tela travada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 66, v: "2026.12.06.5100", t: "Atualização que responde na hora, visual de alto padrão e leads do CRM e do Instagram na sua caixa", x: "Três melhorias a partir do uso real. Primeiro: o botão de atualizar agora responde no toque, mostra Atualizando na hora e trava o toque duplo, sem aquela espera em silêncio; a atualização entra em seguida, sem você ficar apertando. Segundo: o sistema inteiro ganhou acabamento de alto padrão em preto e dourado: todo botão reage ao toque, campos acendem em dourado ao focar, telas vazias ficaram elegantes e as esperas mostram brilho de carregamento em vez de parecerem travadas. Terceiro: seus leads chegam sozinhos. Com o mesmo e-mail no Elite 360 System CRM e aqui, quem chama no WhatsApp do CRM cai direto na sua caixa de leads. E o Instagram ganhou duas vias: a automação de Direct que você já usa empurra o lead para a caixa pelo endereço seguro mostrado em Integrações, e os leads da Meta caem na mesma caixa quando a permissão estiver liberada. Cada lead chega com a origem marcada e a próxima ação pronta. Nada muda nos seus dados, acessos ou vendas." },
@@ -7427,21 +7433,37 @@ function Tour({ onFim }) {
   const [ouvindo, setOuvindo] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [prog, setProg] = useState(null);
-  const u = i === TOUR.length - 1;
+  // Tour vivo (5400): o último passo nasce da novidade mais recente,
+  // então o tour acompanha cada versão sem reescrever o roteiro.
+  const passos = [...TOUR, ...passoNovidadeTour()];
+  const u = i === passos.length - 1;
+  // Pré-carga da voz (5400): o áudio premium de cada passo é buscado
+  // ao abrir o tour e fica em cache; ouvir um passo nunca espera a
+  // rede nem cai para a voz do aparelho por lentidão.
+  React.useEffect(() => {
+    let vivo = true;
+    (async () => {
+      for (const p of passos) {
+        if (!vivo) return;
+        try { await buscarAudioPremium(planoFala(p.t + ". " + p.x, "natural").trechos.join(" "), "natural", 25000); } catch (e) {}
+      }
+    })();
+    return () => { vivo = false; };
+  }, []);
   const ouvirPasso = async () => {
     if (ouvindo && !pausado) { pausarFalaUnificada(); setPausado(true); return; }
     if (ouvindo && pausado) { continuarFalaUnificada(); setPausado(false); return; }
     setOuvindo(true); setPausado(false);
-    await falarUnificado(TOUR[i].t + ". " + TOUR[i].x, { diag: { voz: true }, preset: "natural", onProgresso: (atual, total) => setProg({ atual, total }), onFim: () => { setOuvindo(false); setPausado(false); setProg(null); } });
+    await falarUnificado(passos[i].t + ". " + passos[i].x, { diag: { voz: true }, preset: "natural", onProgresso: (atual, total) => setProg({ atual, total }), onFim: () => { setOuvindo(false); setPausado(false); setProg(null); } });
   };
   const pararVoz = () => { pararFalaUnificada(); setOuvindo(false); setPausado(false); setProg(null); };
   const irPasso = (novo) => { pararVoz(); setI(novo); };
   return (
     <Modal onClose={() => {}}>
-      <p className="text-[11px] uppercase tracking-wider text-gray-500">Passo {i + 1} de {TOUR.length}</p>
-      <p className="mt-1 text-base font-extrabold text-[#D4AF37]">{TOUR[i].t}</p>
-      <p className="mt-3 text-sm text-gray-300 leading-relaxed">{TOUR[i].x}</p>
-      <div className="mt-4 flex gap-1.5">{TOUR.map((_, k) => <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k <= i ? NEON : "#27272a" }} />)}</div>
+      <p className="text-[11px] uppercase tracking-wider text-gray-500">Passo {i + 1} de {passos.length}</p>
+      <p className="mt-1 text-base font-extrabold text-[#D4AF37]">{passos[i].t}</p>
+      <p className="mt-3 text-sm text-gray-300 leading-relaxed">{passos[i].x}</p>
+      <div className="mt-4 flex gap-1.5">{passos.map((_, k) => <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k <= i ? NEON : "#27272a" }} />)}</div>
       <div className="mt-4 flex items-center gap-2">
         <button onClick={ouvirPasso} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">🔊 {!ouvindo ? "Ouvir este passo" : pausado ? "Continuar a voz" : "Pausar a voz"}</button>
         {ouvindo && <button onClick={pararVoz} className="rounded-xl border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Parar</button>}
@@ -7456,13 +7478,20 @@ function Tour({ onFim }) {
 }
 
 const TOUR = [
-  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: leads de hoje, vendas e receita do mês, avaliações esperando resposta, compromissos e aprovações. Toque em qualquer número para abrir a tela certa. A conversa fica logo abaixo, pronta para você pedir." },
+  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: leads novos, vendas e conversões do mês, avaliações esperando resposta, compromissos e aprovações. Logo abaixo ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Toque em qualquer número ou lead para abrir a tela certa. A conversa fica logo abaixo, pronta para você pedir." },
   { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde com inteligência, usando os seus números e o seu nicho: se o faturamento caiu, ele diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas. Pergunta conceitual é respondida na hora, sem te mandar para outra tela." },
   { t: "Fale, envie e ouça tudo", x: "Toque no microfone, fale e toque em Enviar: o áudio é transcrito e respondido. Todo botão Ouvir fala o texto inteiro, do começo ao fim, com a mesma voz do sistema. Pausar e continuar retoma do mesmo ponto, sem trocar a voz no meio." },
   { t: "Foto vira arte com antes e depois", x: "Anexe uma foto e peça para editar: o sistema melhora a luz e a cor e mostra o antes e depois aqui na conversa para você aprovar. Dá para abrir no editor profissional com a foto já carregada ou mandar para a Sofia, do Design, preparar a arte com a sua marca." },
   { t: "O time trabalha, você aprova", x: "Rafael, o Diretor, coordena 16 especialistas com nome e cargo: Lia responde leads, Caio cuida do funil, Marina cria conteúdo, Otávio audita a conta com evidência. Eles preparam rascunhos prontos e você aprova em um toque. Nada é enviado, publicado ou cobrado sem a sua aprovação." },
   { t: "Conecte e explore sem medo", x: "Em Conexões, ligue Google, Instagram, WhatsApp e o resto autorizando na página oficial de cada provedor: o sistema configura, testa ao vivo e confirma. E quem ainda não tem conta pode tocar em Explorar sem conta para conhecer o sistema com dados de exemplo, sem compromisso." },
 ];
+// Passo vivo do tour (5400): nasce da novidade mais recente registrada.
+function passoNovidadeTour() {
+  const n = (NOVIDADES || []).slice().sort((a, b) => b.id - a.id)[0];
+  if (!n) return [];
+  const primeiraFrase = String(n.x || "").split(/(?<=[.!?])\s+/)[0] || "";
+  return [{ t: "Novidade desta versão", x: String(n.t || "") + ". " + primeiraFrase + " O detalhe completo fica no sino de Novidades, no topo da tela." }];
+}
 const BASE_SEMANA = [
   { f: "Stories", h: "19h às 21h", a: "Conexão e bastidores" },
   { f: "Reels", h: "12h ou 19h", a: "Educativo e autoridade" },
@@ -7818,7 +7847,9 @@ async function diagnosticoServidor() {
   try {
     const r = await fetch("/api/health");
     const j = await r.json().catch(() => ({}));
-    cacheDiagServidor = r.ok ? { supabase: !!j.supabase, metaToken: !!j.metaToken, youtube: !!j.youtube, metaAds: !!j.metaAds, googleOAuth: !!j.googleOAuth, llm: !!j.llm, gemini: !!j.gemini, claude: !!j.claude, transcricao: !!j.transcricao, fal: !!j.fal, runway: !!j.runway, stock: !!j.stock, canva: !!j.canva, voz: !!j.voz } : null;
+    // Voz premium (5400): o health separa "voz" (legado) de "vozIA";
+    // a porta da voz do servidor abre com qualquer provedor premium.
+    cacheDiagServidor = r.ok ? { supabase: !!j.supabase, metaToken: !!j.metaToken, youtube: !!j.youtube, metaAds: !!j.metaAds, googleOAuth: !!j.googleOAuth, llm: !!j.llm, gemini: !!j.gemini, claude: !!j.claude, transcricao: !!j.transcricao, fal: !!j.fal, runway: !!j.runway, stock: !!j.stock, canva: !!j.canva, voz: !!(j.vozIA || j.voz), vozIA: !!j.vozIA } : null;
   } catch (e) { cacheDiagServidor = null; }
   return cacheDiagServidor;
 }
@@ -10817,11 +10848,17 @@ function numerosDoDia(d, hoje) {
   const followHoje = leads.filter(l => l && l.proxAcaoData === hoje && l.status !== "Fechado" && l.status !== "Perdido").length;
   const tarefasHoje = agendaHoje + followHoje;
   const aprovacoes = ((dd.agentes && dd.agentes.aprovacoes) || []).filter(p => p && (p.estado === "pendente" || p.status === "pendente")).length;
+  // Conversões do mês (5400): leads que viraram cliente neste mês e a
+  // taxa sobre os leads que entraram no mês. Só dos registros reais.
+  const leadsMes = leads.filter(l => l && String(l.data || "").slice(0, 7) === mes);
+  const conversoesMes = leadsMes.filter(l => l.convertido === true).length;
+  const taxaConversaoMes = leadsMes.length ? Math.round((conversoesMes / leadsMes.length) * 100) : 0;
   return {
-    leadsNovosHoje, vendasMes, receitaMes, avaliacoesSemResposta, tarefasHoje, aprovacoes,
+    leadsNovosHoje, vendasMes, receitaMes, avaliacoesSemResposta, tarefasHoje, aprovacoes, conversoesMes, taxaConversaoMes,
     cartoes: [
       { id: "leads", rotulo: "Leads novos hoje", valor: leadsNovosHoje, detalhe: leadsNovosHoje === 1 ? "1 contato novo para atender" : leadsNovosHoje + " contatos novos para atender", tab: "leads" },
       { id: "vendas", rotulo: "Vendas do mês", valor: vendasMes, detalhe: "vendas fechadas neste mês", tab: "motor", receita: receitaMes },
+      { id: "conversoes", rotulo: "Conversões do mês", valor: conversoesMes, detalhe: leadsMes.length ? taxaConversaoMes + "% dos leads do mês viraram cliente" : "nenhum lead entrou neste mês ainda", tab: "leads" },
       { id: "avaliacoes", rotulo: "Avaliações novas", valor: avaliacoesSemResposta, detalhe: avaliacoesSemResposta ? "esperando a sua resposta" : "tudo respondido", tab: "reputacao" },
       { id: "tarefas", rotulo: "Tarefas de hoje", valor: tarefasHoje, detalhe: agendaHoje + " compromisso(s) e " + followHoje + " retorno(s)", tab: "agenda" },
       { id: "aprovacoes", rotulo: "Aprovações esperando", valor: aprovacoes, detalhe: aprovacoes ? "o time preparou para você decidir" : "nada esperando decisão", tab: "agentes" },
@@ -11211,7 +11248,7 @@ function NumerosDoDia({ d, rec, irPara }) {
         <span className="text-[11px] text-gray-500">direto dos seus registros · toque num número para abrir</span>
       </div>
       {n.leadsNovosHoje + n.vendasMes + n.avaliacoesSemResposta + n.tarefasHoje + n.aprovacoes === 0 && <p className="mt-2 text-xs text-gray-400">Comece pela conversa aqui embaixo: anexe uma foto para editar, peça uma arte ou toque em uma sugestão. Os números nascem dos seus registros.</p>}
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {n.cartoes.map(c => (
           <button key={c.id} onClick={() => irPara(c.tab)} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]">
             <p className="text-2xl font-extrabold text-gray-50">{c.valor}</p>
@@ -11219,6 +11256,78 @@ function NumerosDoDia({ d, rec, irPara }) {
             <p className="mt-0.5 text-[10px] text-gray-500">{c.id === "vendas" && !rec && c.receita ? brl(c.receita) + " no mês" : c.detalhe}</p>
           </button>
         ))}
+      </div>
+    </section>
+  );
+}
+// ===== Leads quentes e frios na home (5400) =====
+// Quente: respondeu ou interagiu nas últimas 72h, está em etapa de
+// intenção (Quente, Aguardando Pix), chegou há até 2 dias com
+// mensagem ou de anúncio/canal com intenção, ou acabou de cair na
+// caixa de entrada esperando atendimento. Frio: todo o resto que
+// ainda não virou cliente. Convertido e fechado/perdido ficam fora:
+// já são resultado, não fila de atendimento. Só dados reais da conta.
+function classificarLeadsHome(leads, inbox, agoraMs) {
+  const agora = Number(agoraMs) || Date.now();
+  const H72 = 72 * 3600000, D2 = 48 * 3600000;
+  const tempoDe = (v) => { const t = new Date(v || "").getTime(); return isNaN(t) ? 0 : t; };
+  const itensInbox = Array.isArray(inbox) ? inbox : [];
+  const quentes = [], frios = [];
+  (Array.isArray(leads) ? leads : []).forEach(l => {
+    if (!l || l.convertido === true || l.status === "Fechado" || l.status === "Perdido") return;
+    const ultima = tempoDe(l.ultimaInteracao) || tempoDe(l.data);
+    const etapa = String(l.etapa || "");
+    const origemIntencao = /whats|insta|face|meta|anuncio|anúncio|google|crm|bolten|site/i.test(String(l.origem || ""));
+    const inboxRecente = itensInbox.some(i => i && i.leadId === l.id && !i.lido && agora - tempoDe(i.quando) <= H72);
+    const quente = etapa === "Quente" || etapa === "Aguardando Pix" || inboxRecente || (ultima && agora - ultima <= H72 && !!l.ultimaInteracao) || (tempoDe(l.data) && agora - tempoDe(l.data) <= D2 && (String(l.msg || "").trim() !== "" || origemIntencao));
+    const item = { tipo: "lead", id: l.id, nome: l.nome || "Contato sem nome", origem: l.origem || "", etapa, msg: String(l.msg || "").slice(0, 90), quando: ultima || tempoDe(l.data), lead: l };
+    (quente ? quentes : frios).push(item);
+  });
+  itensInbox.forEach(i => {
+    if (!i || i.leadId || i.lido || i.demo) return;
+    quentes.push({ tipo: "inbox", id: "inbox-" + i.id, nome: i.nome || i.contato || "Contato novo", origem: i.canal || "", etapa: "", msg: String(i.texto || "").slice(0, 90), quando: tempoDe(i.quando), inbox: i });
+  });
+  const porRecencia = (a, b) => (b.quando || 0) - (a.quando || 0);
+  quentes.sort(porRecencia); frios.sort(porRecencia);
+  return { quentes, frios, totalQuentes: quentes.length, totalFrios: frios.length };
+}
+function tempoRelativoLead(ms, agoraMs) {
+  const agora = Number(agoraMs) || Date.now();
+  if (!ms) return "";
+  const dias = Math.floor((agora - ms) / 86400000);
+  if (dias <= 0) return "hoje";
+  if (dias === 1) return "ontem";
+  return "há " + dias + " dias";
+}
+function LeadsQuentesFrios({ d, irPara }) {
+  const r = classificarLeadsHome(d && d.leads, d && d.inbox, Date.now());
+  const linha = (it) => (
+    <button key={it.tipo + "-" + it.id} onClick={() => irPara(it.tipo === "inbox" ? "integ" : "leads")} className="flex w-full items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-left hover:border-[#D4AF37]">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-bold text-gray-100">{it.nome}</span>
+        <span className="block truncate text-[11px] text-gray-500">{[it.origem ? nomeCanal(canalDe(it.origem)) : "", tempoRelativoLead(it.quando), it.msg].filter(Boolean).join(" · ")}</span>
+      </span>
+      {it.etapa && <span className="shrink-0 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">{it.etapa}</span>}
+    </button>
+  );
+  const bloco = (titulo, itens, total, vazio, cor) => (
+    <div className="min-w-0">
+      <p className="text-xs font-extrabold uppercase tracking-wide" style={{ color: cor }}>{titulo} <span className="text-gray-500">({total})</span></p>
+      <div className="mt-2 grid gap-1.5">
+        {itens.length ? itens.slice(0, 5).map(linha) : <p className="rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-[11px] text-gray-500">{vazio}</p>}
+      </div>
+      {total > 5 && <button onClick={() => irPara("leads")} className="mt-2 text-[11px] font-bold text-[#D4AF37]">Ver todos ({total})</button>}
+    </div>
+  );
+  return (
+    <section id="sec-leads-quentes-frios" className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Seus leads agora</h2>
+        <span className="text-[11px] text-gray-500">quente pede atendimento agora · frio pede retorno</span>
+      </div>
+      <div className="mt-3 grid gap-4 md:grid-cols-2">
+        {bloco("Leads quentes", r.quentes, r.totalQuentes, "Nenhum lead quente agora. Quando alguém responder ou chegar de anúncio, aparece aqui.", "#f59e0b")}
+        {bloco("Leads frios", r.frios, r.totalFrios, "Nenhum lead frio esperando. Sua base está em dia.", "#60a5fa")}
       </div>
     </section>
   );
@@ -11620,6 +11729,29 @@ let vozUnificadaAtual = null;
 // retoma o MESMO áudio, na mesma posição, sem gerar de novo. Só para
 // no fim do texto ou quando a pessoa toca em Parar.
 const cacheFalaPremium = new Map();
+// Busca o áudio premium com uma nova tentativa em falha transitória
+// (5400): rede lenta ou soluço do servidor não jogam a fala para a
+// voz do aparelho de primeira. Resposta definitiva do servidor
+// (áudio, navegador:true ou 401) não é repetida.
+async function buscarAudioPremium(textoFala, presetId, timeoutMs) {
+  const chave = presetId + "|inteiro|" + textoFala;
+  const emCache = cacheFalaPremium.get(chave);
+  if (emCache) return { ok: true, j: emCache };
+  let r = null;
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    r = await Promise.race([
+      chamarApiElite("/api/voz-estudio", { action: "falar", texto: textoFala, estilo: presetId }),
+      new Promise(res => setTimeout(() => res(null), timeoutMs || 25000)),
+    ]);
+    if (r && (r.ok || r.status === 401)) break;
+    if (tentativa === 0) await new Promise(res => setTimeout(res, 600));
+  }
+  if (r && r.ok && r.j && (r.j.audioBase64 || r.j.audioUrl)) {
+    cacheFalaPremium.set(chave, r.j);
+    if (cacheFalaPremium.size > 60) cacheFalaPremium.delete(cacheFalaPremium.keys().next().value);
+  }
+  return r;
+}
 async function falarUnificado(texto, opts) {
   const o = opts || {};
   desbloquearAudio();
@@ -11632,8 +11764,37 @@ async function falarUnificado(texto, opts) {
   const chamarFim = () => { if (!estado.fimChamado) { estado.fimChamado = true; if (o.onFim) o.onFim(); } };
   if (!autotesteVozFeito) { autotesteVozFeito = true; rodarAutotesteVoz().catch(() => {}); }
   const progresso = () => { if (o.onProgresso) o.onProgresso(Math.min(estado.idx + 1, estado.total), estado.total); };
-  let premiumDisponivel = !!(o.diag && o.diag.voz) && !(o.diag && o.diag.vozOrcamento === "limite");
+  // Voz do servidor primeiro (5400): a premium só fica fora quando o
+  // diagnóstico diz explicitamente que não há provedor premium ou o
+  // orçamento estourou. Diagnóstico ausente ou parcial nunca fecha a
+  // porta: quem decide é a resposta do servidor, não um palpite.
+  let premiumDisponivel = !(o.diag && o.diag.voz === false && !o.diag.vozIA) && !(o.diag && o.diag.vozOrcamento === "limite");
   if (o.diag && o.diag.vozOrcamento === "limite" && o.onAviso) o.onAviso("A voz premium atingiu o limite deste período: quem fala agora é a voz mais natural do seu aparelho, sem silêncio.");
+  // Fala inteira numa geração só (5400): uma voz do começo ao fim,
+  // pausa e continua no mesmo áudio e uma ação de cota por fala.
+  // A voz do aparelho só entra se o servidor responder que não fala
+  // premium agora ou se a geração falhar de verdade.
+  const textoInteiro = plano.trechos.join(" ");
+  if (premiumDisponivel && textoInteiro.length <= 2400) {
+    try {
+      const r = await buscarAudioPremium(textoInteiro, presetId, 25000);
+      if (estado.cancelado) return { ok: false, via: "cancelado" };
+      while (estado.pausado && !estado.cancelado) await new Promise(res => setTimeout(res, 200));
+      if (estado.cancelado) return { ok: false, via: "cancelado" };
+      const res = resolverFalaPremium(r);
+      if (res.tocar) {
+        let tocou = await tocarTrechoPremium(res.src, estado);
+        if (!tocou && !estado.cancelado) { desbloquearAudio(); tocou = await tocarTrechoPremium(res.src, estado); }
+        if (tocou) { estado.via = "premium"; estado.falou = true; if (o.onVia) o.onVia("premium"); chamarFim(); return { ok: true, via: "premium", trechos: estado.total }; }
+        premiumDisponivel = false;
+      } else if (r && r.ok && r.j && r.j.navegador) {
+        premiumDisponivel = false;
+        if (res.aviso && o.onAviso) o.onAviso(res.aviso);
+      }
+      // Sem resposta definitiva: o laço por trechos abaixo ainda tenta
+      // a premium trecho a trecho antes de qualquer voz do aparelho.
+    } catch (e) {}
+  }
   for (estado.idx = 0; estado.idx < plano.trechos.length; estado.idx++) {
     if (estado.cancelado) return { ok: false, via: "cancelado" };
     while (estado.pausado && !estado.cancelado) await new Promise(r => setTimeout(r, 200));
@@ -11642,13 +11803,7 @@ async function falarUnificado(texto, opts) {
     let tocouTrecho = false;
     if (premiumDisponivel) {
       try {
-        const chaveCacheVoz = presetId + "|" + plano.trechos[estado.idx];
-        const emCacheVoz = cacheFalaPremium.get(chaveCacheVoz);
-        const r = emCacheVoz ? { ok: true, j: emCacheVoz } : await Promise.race([
-          chamarApiElite("/api/voz-estudio", { action: "falar", texto: plano.trechos[estado.idx], estilo: presetId }),
-          new Promise(res => setTimeout(() => res(null), 12000)),
-        ]);
-        if (!emCacheVoz && r && r.ok && r.j && (r.j.audioBase64 || r.j.audioUrl)) { cacheFalaPremium.set(chaveCacheVoz, r.j); if (cacheFalaPremium.size > 60) cacheFalaPremium.delete(cacheFalaPremium.keys().next().value); }
+        const r = await buscarAudioPremium(plano.trechos[estado.idx], presetId, 15000);
         if (estado.cancelado) return { ok: false, via: "cancelado" };
         const res = resolverFalaPremium(r);
         if (res.tocar) {
@@ -11689,9 +11844,17 @@ function tocarTrechoPremium(src, estado) {
       el.src = src;
       const p = el.play();
       if (p && p.then) p.then(() => {}).catch(() => fim(false));
-      // Vigia: se o áudio travar sem terminar, segue para o próximo
-      // trecho em vez de deixar a fala pendurada.
-      setTimeout(() => { if (!resolvido && !estado.pausado) fim(el.ended || el.currentTime > 0); }, 60000);
+      // Vigia de travamento (5400): a fala inteira pode passar de um
+      // minuto, então o vigia olha o relógio do áudio andar, não um
+      // teto fixo. Só desiste se o tempo parar de avançar por 15s sem
+      // pausa: fala longa nunca é cortada no meio.
+      let ultimoTempo = -1, paradoDesde = Date.now();
+      const vigia = setInterval(() => {
+        if (resolvido) { clearInterval(vigia); return; }
+        if (estado.pausado || el.paused) { paradoDesde = Date.now(); ultimoTempo = el.currentTime; return; }
+        if (el.currentTime !== ultimoTempo) { ultimoTempo = el.currentTime; paradoDesde = Date.now(); return; }
+        if (Date.now() - paradoDesde > 15000) { clearInterval(vigia); fim(el.ended || el.currentTime > 0); }
+      }, 3000);
     } catch (e) { resolve(false); }
   });
 }
@@ -20905,15 +21068,16 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {DIAG && nuvemOpen && <NuvemModal email={email} d={d} setD={setD} nuvem={nuvem} onClose={() => setNuvemOpen(false)} />}
     {tab === "hoje" && <>
       <NumerosDoDia d={d} rec={rec} irPara={irPara} />
-      <MercadoDoDia d={d} setD={setD} email={email} irParaSec={irParaSec} />
-      <ContextoMarketing d={d} setD={setD} />
+      <LeadsQuentesFrios d={d} irPara={irPara} />
       <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
       <FilaAcaoDia d={d} rec={rec} irPara={irPara} />
       <SalaDoTime d={d} setD={setD} irPara={irPara} compacto />
       <details className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-        <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">Mais do seu dia (números, saúde e fechamento)</summary>
+        <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">Mais do seu dia (mercado, números, saúde e fechamento)</summary>
         <div className="mt-3">
+          <MercadoDoDia d={d} setD={setD} email={email} irParaSec={irParaSec} />
+          <ContextoMarketing d={d} setD={setD} />
           <Cockpit perfil={d.perfil} vendas={d.vendas} leads={d.leads} agHoje={d.agenda.filter(a => a.data === hojeISO() && a.status === "Agendado").length} rec={rec} onVenda={() => setVm(true)} onPerfil={() => setPerfilOpen(true)} onNicho={() => setNichoOpen(true)} onRel={() => setRel(true)} onAud={() => setAud(true)} />
           <RadarExecucao d={d} rec={rec} irPara={irPara} onPerfil={() => setPerfilOpen(true)} />
           <PainelMetricas d={d} rec={rec} />

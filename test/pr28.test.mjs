@@ -7,7 +7,7 @@ function ok(cond, nome) { if (cond) { passou++; } else { falhou++; console.log("
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-ok(html.includes('content="2026.12.06.5300"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 44,"), "novidade 44 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 44,"), html.indexOf("{ id: 43,"))), "novidade 44 sem preço");
 ok(html.includes('id="sec-estudio-voz"'), "seção do Estúdio existe");
@@ -146,7 +146,7 @@ eq(tts.provedorVozAtivo({ ELEVENLABS_API_KEY: "x", OPENAI_API_KEY: "y" }).id, "e
 eq(tts.provedorVozAtivo({ GEMINI_API_KEY: "x" }).id, "gemini", "com Gemini, Gemini lidera");
 eq(tts.provedorVozAtivo({ DASHSCOPE_API_KEY: "x" }).id, "qwen", "com Qwen, Qwen lidera");
 ok(tts.custoEstimadoVoz("x".repeat(1000), tts.provedorVozAtivo({ OPENAI_API_KEY: "x" })).custoUSD === 0.015, "custo OpenAI por mil caracteres");
-eq(tts.validarPedidoFala("x".repeat(2000), "natural").ok, false, "texto gigante de fala barra");
+eq(tts.validarPedidoFala("x".repeat(2500), "natural").ok, false, "texto gigante de fala barra");
 eq(tts.validarPedidoFala("oi", "natural").ok, true, "texto curto de fala passa");
 const corpoEL = tts.montarCorpoElevenLabs("olá", tts.estiloVozPorId("comercial"));
 eq(corpoEL.model_id, "eleven_multilingual_v2", "ElevenLabs usa o modelo multilíngue");

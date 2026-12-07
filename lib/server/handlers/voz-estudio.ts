@@ -11,7 +11,7 @@
  * com custo declarado antes e realizado registrado depois.
  * Chaves só no servidor; nenhuma aparece na resposta.
  */
-import { usuarioDaSessao } from "../auth";
+import { usuarioDaSessao, usuarioDaSessaoLocal } from "../auth";
 import { cors, type Req, type Res } from "../http";
 import { getStore } from "../store";
 import { avaliarCotaIA, mesUsoIA, usoQueContaCota } from "../uso-ia";
@@ -139,7 +139,12 @@ export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
   try {
-    const u = await usuarioDaSessao(req);
+    // Sessão local assinada primeiro (5400, mesmo caminho do 5300): ela
+    // carrega o e-mail real da conta, e é esse e-mail que amarra plano
+    // e cota. Com a sessão anônima da nuvem na frente, a conta caía em
+    // "sem registro" (40 ações) e a voz premium morria no meio do mês,
+    // jogando o tour para a voz robótica do aparelho.
+    const u = usuarioDaSessaoLocal(req) || (await usuarioDaSessao(req));
     if (!u) return res.status(401).json({ error: "sessão inválida" });
     const email = String((u as any).email || "").toLowerCase();
     const action = String(req.body?.action || "");
@@ -205,11 +210,15 @@ export default async function handler(req: Req, res: Res) {
     const audio = resultado.audio;
     const provedorUsado = resultado.provedor;
     // Cache: repetir o mesmo Ouvir não gasta crédito nem cota de novo.
+    // O registro de uso só entra em geração nova: registrar também o
+    // cache fazia cada trecho repetido queimar uma ação da cota.
     const custoReal = emCache ? { custoUSD: 0, caracteres: 0, detalhe: "cache" } : custoEstimadoVoz(texto, provedorUsado);
 
-    try {
-      await getStore().registrarUsoIA({ email, mes, provedor: provedorUsado.id, modelo: "tts-" + provedorUsado.id, tarefa: previa ? "voz-previa" : "voz-estudio", tokensEntrada: custoReal.caracteres, tokensSaida: 0, custoUSD: custoReal.custoUSD, chavePropria: false });
-    } catch {}
+    if (!emCache) {
+      try {
+        await getStore().registrarUsoIA({ email, mes, provedor: provedorUsado.id, modelo: "tts-" + provedorUsado.id, tarefa: previa ? "voz-previa" : "voz-estudio", tokensEntrada: custoReal.caracteres, tokensSaida: 0, custoUSD: custoReal.custoUSD, chavePropria: false });
+      } catch {}
+    }
 
     return res.status(200).json({
       ok: true,
