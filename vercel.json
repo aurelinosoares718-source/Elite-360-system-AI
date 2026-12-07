@@ -1,1 +1,1 @@
-{"$schema": "https://openapi.vercel.sh/vercel.json", "crons": [{"path": "/api/notify?action=scan_all", "schedule": "0 12 * * *"}], "functions": {"api/[...rota].ts": {"maxDuration": 60}}}
+{"$schema":"https://openapi.vercel.sh/vercel.json","crons":[{"path":"/api/notify?action=scan_all","schedule":"0 12 * * *"}],"functions":{"api/[...rota].ts":{"maxDuration":60}},"rewrites":[{"destination":"/api/leads-externo?canal=bolten","source":"/api/webhooks/bolten"},{"destination":"/api/leads-externo?canal=instagram-automacao","source":"/api/webhooks/instagram-automacao"}]}
