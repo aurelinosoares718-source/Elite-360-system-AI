@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4900">
+<meta name="app-version" content="2026.12.06.5000">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -5456,7 +5456,7 @@ const VOCAB_TIPO = {
 };
 const VOCAB_SUBNICHO = [
   { id: "automotiva", tipo: "servicos", re: /automotiv|detailing|funilaria|oficina/, lugar: "estética automotiva", lugarPrep: "na estética automotiva", profissional: "a equipe da estética", cliente: "Cliente", clientes: "Clientes", servico: "Serviço automotivo", servicos: "Serviços/Detalhes", sessao: "Agendamento do carro", sessoes: "Agendamentos do carro", novo: "Novo agendamento", agendamento: "horário do carro", agendamentoConf: "Horário confirmado", agendar: "agendar o horário do seu carro", agendarBtn: "Agendar horário", venda: "serviço fechado", vendaFeita: "fez o serviço no carro", expCtx: "o serviço no carro", expAdj: "bom", temas: "Negócio Local", hashtags: ["#esteticaautomotiva", "#detailing", "#carro", "#polimento", "#cuidadocomocarro"], prospeccao: { alvos: ["estéticas automotivas", "oficinas e funilarias"], sinais: ["anúncio sem antes e depois", "sem agendamento online"], tom: "visual e direto, falando de antes e depois e do cuidado com o carro" }, conteudo: { angulos: ["antes e depois do carro", "cuidados que mantêm o brilho", "o que observar antes de fechar"] } },
-  { id: "dentista", tipo: "saude", re: /dentist|odont|implante|ortodont|clareamento|canal|protese|pr[oó]tese/, lugar: "consultório", lugarPrep: "no consultório", profissional: "o dentista", agendamento: "avaliação", agendamentoConf: "Avaliação confirmada", agendar: "agendar sua avaliação", agendarBtn: "Agendar avaliação", expCtx: "o atendimento no consultório", expAdj: "bom", temas: "Odontologia", hashtags: ["#odontologia", "#implante", "#sorriso", "#dentista", "#saudebucal"], dores: ["medo de dor no tratamento", "não saber o valor do implante", "adiar e o problema piorar"], prospeccao: { alvos: ["clínicas odontológicas", "dentistas de implante e ortodontia"], sinais: ["anúncio sem avaliação de entrada", "sem condição clara de pagamento"], tom: "seguro e acolhedor, falando de avaliação, conforto e condição clara" }, conteudo: { angulos: ["prevenção contra correção", "mito e verdade do clareamento", "dica de higiene da semana"] } },
+  { id: "dentista", tipo: "saude", re: /dentist|odont|implante|ortodont|clareamento|canal|protese|pr[oó]tese|tomografia|enxerto|protocolo dent/, lugar: "consultório", lugarPrep: "no consultório", profissional: "o dentista", agendamento: "avaliação", agendamentoConf: "Avaliação confirmada", agendar: "agendar sua avaliação", agendarBtn: "Agendar avaliação", expCtx: "o atendimento no consultório", expAdj: "bom", temas: "Odontologia", hashtags: ["#odontologia", "#implante", "#sorriso", "#dentista", "#saudebucal"], dores: ["medo de dor no tratamento", "não saber o valor do implante", "adiar e o problema piorar"], prospeccao: { alvos: ["clínicas odontológicas", "dentistas de implante e ortodontia"], sinais: ["anúncio sem avaliação de entrada", "sem condição clara de pagamento"], tom: "seguro e acolhedor, falando de avaliação, conforto e condição clara" }, conteudo: { angulos: ["prevenção contra correção", "mito e verdade do clareamento", "dica de higiene da semana"] } },
   { id: "harmonizacao", tipo: "saude", re: /harmoniz|botox|preenchimento|bioestimulador/, lugar: "clínica", lugarPrep: "na clínica", profissional: "a especialista", expCtx: "o atendimento", expAdj: "bom", temas: "Clínica Estética", hashtags: ["#harmonizacaofacial", "#estetica", "#autocuidado", "#beleza", "#bemestar"], dores: ["medo de resultado artificial", "não saber qual procedimento é o certo", "preço sem entender o que está incluso"], prospeccao: { alvos: ["clínicas de harmonização", "especialistas em estética facial"], sinais: ["anúncio sem antes e depois autorizado", "sem avaliação de entrada"], tom: "elegante e seguro, falando de naturalidade e avaliação antes de decidir" }, conteudo: { angulos: ["antes e depois com autorização", "naturalidade: o que observar", "mito e verdade do procedimento"] } },
   { id: "salao", tipo: "saude", re: /sal[aã]o|barbearia|depila|sobrancelha|c[ií]lio|manicure|pedicure|cabelo|beleza/, lugar: "salão", lugarPrep: "no salão", profissional: "a equipe do salão", cliente: "Cliente", clientes: "Clientes", servico: "Serviço", servicos: "Serviços/Horários", sessao: "Horário", sessoes: "Horários", novo: "Novo horário", agendamento: "horário", agendamentoConf: "Horário confirmado", ctaSite: "Agendar meu horário", agendar: "agendar seu horário", agendarBtn: "Agendar horário", venda: "horário fechado", vendaFeita: "fez o serviço", expCtx: "o atendimento no salão", expAdj: "bom", temas: "Salão de Beleza & Barbearia", hashtags: ["#salaodebeleza", "#beleza", "#cabelo", "#autocuidado", "#barbearia"], dores: ["não saber qual visual combina", "medo de estragar o cabelo", "horário difícil de conseguir"], prospeccao: { alvos: ["salões de beleza", "barbearias", "estúdios de sobrancelha e cílios"], sinais: ["anúncio sem agendamento online", "sem o trabalho à mostra no perfil"], tom: "leve e visual, falando de transformação, cuidado e horário fácil" }, conteudo: { angulos: ["inspiração de visual", "cuidados em casa", "transformação do dia com autorização"] } },
   { id: "academia", tipo: "saude", re: /academia|pilates|crossfit|personal|muscula|treino/, lugar: "academia", lugarPrep: "na academia", profissional: "o treinador", cliente: "Aluno", clientes: "Alunos", servico: "Treino", servicos: "Treinos/Planos", sessao: "Aula", sessoes: "Aulas", novo: "Nova aula", agendamento: "aula experimental", agendamentoConf: "Aula experimental confirmada", agendar: "agendar sua aula experimental", agendarBtn: "Agendar aula experimental", venda: "matrícula", vendaFeita: "se matriculou", expCtx: "a aula", expAdj: "boa", temas: "Academia", hashtags: ["#treino", "#academia", "#saude", "#musculacao", "#bemestar"], dores: ["começar e desistir no primeiro mês", "vergonha de treinar perto dos outros", "não saber montar o treino"], prospeccao: { alvos: ["academias e estúdios de pilates", "personal trainers"], sinais: ["anúncio sem aula experimental", "sem plano e condição claros"], tom: "motivador e prático, falando de constância, plano e primeira aula" }, conteudo: { angulos: ["treino rápido da semana", "mito e verdade do treino", "aluno real com autorização"] } },
@@ -7212,6 +7212,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 65, v: "2026.12.06.5000", t: "Legenda com palavra inteira e hashtags do seu nicho", x: "Correções a partir da reprova ao vivo. A legenda não parte mais verbo comum: \"Muita gente adia o tratamento\" sai inteiro, nunca \"a dia\"; verbos como adia, agenda, agende e garante são protegidos e a legenda final montada passa pela conferência de palavras inteiras antes de chegar a você, sem tocar em frase válida como \"dia a dia\" ou \"a gente faz\". E hashtag agora é do seu nicho: post de implante não sai mais com hashtag genérica de estética; pelo menos duas hashtags precisam carregar o vocabulário do seu mercado (implante, saúde bucal, odontologia). Se vier genérico, o post é refeito e, persistindo, as hashtags do seu pacote de nicho entram no lugar. As hashtags também ficam sempre na legenda, antes do texto da arte. Nada muda nos seus dados, acessos ou vendas." },
   { id: 64, v: "2026.12.06.4900", t: "Legenda com uma chamada só, conferida no fim", x: "Correção a partir da reprova ao vivo. A chamada de agendamento repetida escapava quando a segunda vinha isolada depois de linha em branco (\"Agende sua avaliação hoje para conhecer o seu plano detalhado.\" e, no parágrafo seguinte, \"Agende sua avaliação.\"). Agora a legenda final montada é conferida inteira, atravessando parágrafos: fica só a primeira chamada de cada objeto (avaliação, visita, consulta, horário, WhatsApp) e a repetida sai, mesmo com o verbo no meio da frase. Se ainda assim sobrar chamada duplicada, a conferência de estrutura recusa o post e ele é refeito antes de chegar a você. Nada muda nos seus dados, acessos ou vendas." },
   { id: 63, v: "2026.12.06.4800", t: "Palavra inteira de verdade e legenda com uma chamada só", x: "Correções a partir da reprova ao vivo. A palavra \"agente\" não é mais partida em \"a gente\": o reparo de espaços agora conhece o vocabulário do sistema (agente, triagem, aprovação, avaliação, tomografia), nunca insere espaço dentro de palavra ao juntar os pedaços da resposta e, se um espaço indevido partir uma palavra, ela volta a ser inteira no contexto certo (\"o agente responsável\"), sem tocar em frase válida como \"a gente faz\". E a legenda do post ficou com uma chamada só: se a chamada de agendamento aparecer repetida (\"Agende sua avaliação hoje...\" e depois \"Agende sua avaliação.\"), fica só a primeira, completa. Nada muda nos seus dados, acessos ou vendas." },
   { id: 62, v: "2026.12.06.4700", t: "Segundo post também nasce com arte nova e legenda conferida no fim", x: "Correções a partir da reprova ao vivo. Pedir outro post com arte (\"cria outro post, agora sobre avaliação com tomografia, com arte\") agora é reconhecido como pedido de post com arte: a arte é gerada do texto do post atual, substitui a arte anterior na conversa e a resposta avisa que a arte foi montada. A arte nova nasce do zero, só com o título, o subtítulo e o rodapé do post atual: arte antiga guardada na sessão nunca entra como foto dentro da arte nova, nem com o título velho no topo. E a legenda passou a ser conferida no fim, já montada, frase a frase: ordem interna do modelo (\"explique etapa por etapa...\") é removida mesmo escondida no meio da legenda ou colada na frase anterior, sem tirar a chamada para o seu cliente agendar. Nada muda nos seus dados, acessos ou vendas." },
@@ -8084,7 +8085,7 @@ const SUBST_ESQ_COLADAS = new Set(["resultado","plano","queda","antes","mensagem
 // Palavra válida nunca é partida (4600): "valoriza" virava "valor
 // iza". O lado direito também precisa ser palavra conhecida, e
 // formas verbais em -iza/-izar e advérbios em -mente ficam inteiros.
-const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizada","valorizado","valorizou","organiza","organizar","organizando","realiza","realizar","realizando","utiliza","utilizar","utilizando","finaliza","finalizar","atualiza","atualizar","prioriza","priorizar","minimiza","maximiza","caracteriza","especializa","centraliza","normaliza","padroniza","digitaliza","automatiza","organização","organizações","realização","utilização","atualização","valorização","casamento","temporal","horário","horários","portal","formal","normal","finalmente","realmente","naturalmente","geralmente","principalmente","especialmente","totalmente","somente","novamente","certamente","provavelmente","diretamente","rapidamente","facilmente","dificilmente","exatamente","claramente","simplesmente","anteriormente","posteriormente","atualmente","recentemente","frequentemente","constante","importante","interessante","durante","seguinte","presente","ausente","recente","frequente","eficiente","suficiente","permanente","transparente","ambiente","paciente","cliente","urgente","evidente","competente","independente","correspondente","agente","agentes","triagem","aprovação","aprovações","responsável","responsáveis","governança","jornada","jornadas","avaliação","avaliações","tomografia","funil","funis","sorriso","sorrisos","mastigar","mastigação","dentadura","dentaduras","acompanhamento","atendimento","atendimentos","fechamentos","agendamentos","orçamento","orçamentos","procedimento","procedimentos","tratamentos","implantes","diagnóstico","diagnósticos","estratégia","estratégias","campanha","campanhas","conversão","conversões","qualificação","qualificações","automação","automações","integração","integrações","operação","operações","resultado","resultados","decisão","decisões","reunião","reuniões","prospecção","prospecções","conteúdo","conteúdos","legenda","legendas","hashtag","hashtags","público","públicos","objeção","objeções","recuperação","recuperações","indicação","indicações","recomendação","recomendações","experiência","experiências","confiança","segurança","qualidade","prioridade","prioridades","oportunidade","oportunidades"]);
+const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizada","valorizado","valorizou","organiza","organizar","organizando","realiza","realizar","realizando","utiliza","utilizar","utilizando","finaliza","finalizar","atualiza","atualizar","prioriza","priorizar","minimiza","maximiza","caracteriza","especializa","centraliza","normaliza","padroniza","digitaliza","automatiza","organização","organizações","realização","utilização","atualização","valorização","casamento","temporal","horário","horários","portal","formal","normal","finalmente","realmente","naturalmente","geralmente","principalmente","especialmente","totalmente","somente","novamente","certamente","provavelmente","diretamente","rapidamente","facilmente","dificilmente","exatamente","claramente","simplesmente","anteriormente","posteriormente","atualmente","recentemente","frequentemente","constante","importante","interessante","durante","seguinte","presente","ausente","recente","frequente","eficiente","suficiente","permanente","transparente","ambiente","paciente","cliente","urgente","evidente","competente","independente","correspondente","agente","agentes","triagem","aprovação","aprovações","responsável","responsáveis","governança","jornada","jornadas","avaliação","avaliações","tomografia","funil","funis","sorriso","sorrisos","mastigar","mastigação","dentadura","dentaduras","acompanhamento","atendimento","atendimentos","fechamentos","agendamentos","orçamento","orçamentos","procedimento","procedimentos","tratamentos","implantes","diagnóstico","diagnósticos","estratégia","estratégias","campanha","campanhas","conversão","conversões","qualificação","qualificações","automação","automações","integração","integrações","operação","operações","resultado","resultados","decisão","decisões","reunião","reuniões","prospecção","prospecções","conteúdo","conteúdos","legenda","legendas","hashtag","hashtags","público","públicos","objeção","objeções","recuperação","recuperações","indicação","indicações","recomendação","recomendações","experiência","experiências","confiança","segurança","qualidade","prioridade","prioridades","oportunidade","oportunidades","adia","adiar","adiando","adiou","adiam","agenda","agende","agendar","agendando","agendou","garante","garantir","garantindo","garantiu","avalia","avaliar","avaliando","acompanha","acompanhar","acompanhando","atrasa","atrasar","aumenta","aumentar","ajuda","ajudar","aprova","aprovar","aceita","aceitar","explica","explicar","mostra","mostrar","resolve","resolver","decide","decidir","começa","começar","retoma","retomar","recupera","recuperar","destrava","destravar","enxerto","enxertos","protocolo","protocolos","odontologia","odontológico","odontológica"]);
 // Palavra partida por espaço indevido volta a ser inteira (4800):
 // "o a gente responsável" -> "o agente responsável", "valor iza"
 // -> "valoriza". Só junta quando a forma junta é palavra conhecida
@@ -8093,6 +8094,13 @@ const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizad
 function juntarPalavrasPartidas(texto) {
   let t = String(texto || "");
   t = t.replace(/\b(o|do|no|ao|pelo|um)\s+a\s+gente\s+(responsável|responsavel|encarregado|designado|da|do|de|que)\b/gi, (_m, art, seg) => art + " agente " + seg);
+  // Verbo partido depois de sujeito (5000): "Muita gente a dia o
+  // tratamento" é "adia", não "a dia". "a" e "dia" são palavras
+  // soltas, então a regra geral nunca juntava. Sujeito + "a" +
+  // fragmento de verbo protegido + objeto = verbo inteiro. "dia a
+  // dia" não tem sujeito antes e fica intacto.
+  const FRAG_VERBO_A = { dia: "adia", genda: "agenda", gende: "agende", valia: "avalia", companha: "acompanha", trasa: "atrasa", umenta: "aumenta", juda: "ajuda", prova: "aprova", ceita: "aceita" };
+  t = t.replace(/\b(gente|pessoa|pessoas|paciente|pacientes|cliente|clientes|ele|ela|quem|você|voce|maioria|público|publico)\s+a\s+(dia|genda|gende|valia|companha|trasa|umenta|juda|prova|ceita)\s+(o|a|um|uma|seu|sua|esse|essa|este|esta|isso|por|para|com|sem)\b/gi, (_m, suj, frag, seg) => suj + " " + FRAG_VERBO_A[String(frag).toLowerCase()] + " " + seg);
   const solta = (w) => FUNC_COLADAS.has(w) || CONTEUDO_COLADAS.has(w) || CONHECIDAS_COLADAS.has(w) || VALIDAS_COLADAS.has(w);
   const tokens = [];
   const re = /[A-Za-zÀ-ÿ]+/g;
@@ -8112,7 +8120,13 @@ function juntarPalavrasPartidas(texto) {
     const b = prox.w.toLowerCase();
     const junta = a + b;
     const juntaConhecida = VALIDAS_COLADAS.has(junta) || CONHECIDAS_COLADAS.has(junta) || CONTEUDO_COLADAS.has(junta);
-    if (juntaConhecida && !(solta(a) && solta(b))) {
+    // Sujeito + "a" + fragmento de verbo protegido junta mesmo com
+    // os dois lados soltos ("gente a dia" -> "gente adia"); sem
+    // sujeito antes ("dia a dia"), nada muda.
+    const prev = tokens[i - 1];
+    const SUJEITOS_VERBO_A = new Set(["gente","pessoa","pessoas","paciente","pacientes","cliente","clientes","ele","ela","quem","você","voce","maioria","público","publico"]);
+    const contextoVerboA = a === "a" && VALIDAS_COLADAS.has(junta) && !!prev && SUJEITOS_VERBO_A.has(prev.w.toLowerCase());
+    if (juntaConhecida && (!(solta(a) && solta(b)) || contextoVerboA)) {
       saida += prox.w.charAt(0).toLowerCase() + prox.w.slice(1);
       cursor = prox.end;
       i++;
@@ -8380,7 +8394,33 @@ function temCTADuplicada(texto) {
   }
   return false;
 }
-function validarEstruturaPost(texto) {
+// Hashtags do nicho (5000): a reprova mostrou post de implante
+// com hashtags genéricas de estética ("#estetica #bemestar
+// #autocuidado #saude #beleza"). Hashtag boa carrega o vocabulário
+// do nicho da conta detectado no próprio post (implante, saúde
+// bucal, odontologia...). Conjunto só genérico não passa: a
+// estrutura recusa, o post é refeito e, se voltar genérico, as
+// hashtags do pacote do nicho substituem as genéricas.
+function hashtagsDoTexto(texto) {
+  return (String(texto || "").match(/#[a-zA-Z0-9_]+/g) || []).map(h => semAcento(h.slice(1)));
+}
+function stemsHashtagsNicho(texto, perfil) {
+  const v = vocabPorTexto(texto || "", perfil || {});
+  const stems = new Set((v.hashtags || []).map(h => semAcento(String(h).replace(/^#/, ""))));
+  if (v.subnicho === "dentista") ["implante", "odontolog", "saudebucal", "dentista", "sorriso", "tomografia", "enxerto", "protocolo"].forEach(s => stems.add(s));
+  return { stems: [...stems].filter(s => s.length >= 4), vocab: v };
+}
+function contarHashtagsNicho(texto, perfil) {
+  const tags = hashtagsDoTexto(texto);
+  if (!tags.length) return 0;
+  const { stems } = stemsHashtagsNicho(texto, perfil);
+  return tags.filter(tag => stems.some(s => tag.includes(s))).length;
+}
+function perfilDaConta(dados) {
+  if (!dados || typeof dados !== "object") return null;
+  return dados.perfil || dados;
+}
+function validarEstruturaPost(texto, dados) {
   const t = String(texto || "");
   const faltam = [];
   const primeira = t.split("\n").map(l => l.trim()).find(Boolean) || "";
@@ -8391,6 +8431,10 @@ function validarEstruturaPost(texto) {
   if (temCTADuplicada(t)) faltam.push("chamada duplicada");
   if (!/(^|\n)\s*#[a-z0-9_]/i.test(t)) faltam.push("hashtags");
   if (hashtagsComEspaco(t)) faltam.push("hashtags com espaco");
+  // Guarda de nicho (5000): com a conta conhecida, menos de 2
+  // hashtags do vocabulário do nicho = conjunto genérico, recusado.
+  const perfilGate = perfilDaConta(dados);
+  if (perfilGate && hashtagsDoTexto(t).length && contarHashtagsNicho(t, perfilGate) < 2) faltam.push("hashtags genericas");
   if (!/TEXTO DA ARTE:/i.test(t)) faltam.push("texto da arte");
   if (temInstrucaoVazada(t)) faltam.push("instrucao vazada");
   if (inicioCortado(t)) faltam.push("inicio cortado");
@@ -8652,6 +8696,47 @@ function textoArteDoPost(post) {
   if (g && g[1].trim()) return apararPalavras(g[1], 120);
   return "";
 }
+// Integridade de palavras na legenda final (5000): a legenda
+// montada passa pelo reparo completo (palavra colada separa,
+// palavra partida junta, verbo protegido nunca quebra) bloco a
+// bloco, sem tocar nas hashtags nem no texto da arte.
+function integridadePalavrasPost(texto) {
+  const saida = [];
+  for (const b of blocosPost(texto)) {
+    if (b.tipo === "gancho") { saida.push(corrigirEspacosTexto(b.texto)); continue; }
+    if (b.tipo === "legenda") { saida.push("LEGENDA:" + (b.linhas.length ? " " + corrigirEspacosTexto(b.linhas.join(" ")) : "")); continue; }
+    if (b.tipo === "paragrafo") { if (b.linhas.length) saida.push(corrigirEspacosTexto(b.linhas.join(" "))); continue; }
+    saida.push(b.texto);
+  }
+  return saida.join("\n\n").trim();
+}
+// Hashtag mora na legenda, antes do TEXTO DA ARTE (5000): bloco de
+// hashtags que veio depois do texto da arte volta para antes dele.
+function moverHashtagsAntesDaArte(texto) {
+  const blocos = blocosPost(texto);
+  const iArte = blocos.findIndex(b => b.tipo === "textoArte");
+  if (iArte < 0) return texto;
+  const depois = blocos.filter((b, i) => b.tipo === "hashtags" && i > iArte);
+  if (!depois.length) return texto;
+  const resto = blocos.filter(b => !depois.includes(b));
+  const jArte = resto.findIndex(b => b.tipo === "textoArte");
+  const ordenados = [...resto.slice(0, jArte), ...depois, ...resto.slice(jArte)];
+  return ordenados.map(b => b.tipo === "legenda" ? "LEGENDA:" + (b.linhas.length ? " " + b.linhas.join(" ") : "") : b.tipo === "paragrafo" ? b.linhas.join(" ") : b.texto).filter(Boolean).join("\n\n").trim();
+}
+// Substituição determinística (5000): se a regeneração voltar com
+// hashtags genéricas, as hashtags do pacote do nicho entram no
+// lugar, uma palavra só, antes do TEXTO DA ARTE.
+function corrigirHashtagsNicho(texto, pedido, d) {
+  const pf = (d && d.perfil) || {};
+  const v = vocabPorTexto(String(pedido || "") + " " + String(texto || ""), pf);
+  const tags = (v.hashtags || []).slice(0, 5);
+  if (!tags.length) return texto;
+  const blocos = blocosPost(texto).filter(b => b.tipo !== "hashtags");
+  const iArte = blocos.findIndex(b => b.tipo === "textoArte");
+  const blocoTags = { tipo: "hashtags", texto: tags.join(" ") };
+  const ordenados = iArte >= 0 ? [...blocos.slice(0, iArte), blocoTags, ...blocos.slice(iArte)] : [...blocos, blocoTags];
+  return ordenados.map(b => b.tipo === "legenda" ? "LEGENDA:" + (b.linhas.length ? " " + b.linhas.join(" ") : "") : b.tipo === "paragrafo" ? b.linhas.join(" ") : b.texto).filter(Boolean).join("\n\n").trim();
+}
 // Post completo é lei: gancho, legenda, chamada, hashtags do nicho e
 // a linha do texto da arte. Se a escrita (IA ou guiada) entregar o
 // post sem hashtags ou sem o texto da arte, a estrutura é restaurada
@@ -8673,6 +8758,11 @@ function garantirEstruturaPost(texto, pedido, d) {
   // legenda final já montada: fica só a primeira de cada objeto,
   // mesmo com a repetida isolada depois de linha em branco.
   if (typeof deduplicarCTA === "function") t = deduplicarCTA(t);
+  // Integridade de palavras na legenda final (5000): palavra
+  // partida ("a dia" por "adia") volta a ser inteira no post
+  // montado, e as hashtags ficam antes do TEXTO DA ARTE.
+  if (typeof integridadePalavrasPost === "function") t = integridadePalavrasPost(t);
+  if (typeof moverHashtagsAntesDaArte === "function") t = moverHashtagsAntesDaArte(t);
   return t;
 }
 function respostaDiretaUmaFrase(texto, d) {
@@ -8758,11 +8848,16 @@ async function responderComCerebro(texto, d, opcoes) {
       // Filtro de instrução vazada na legenda final montada (4700),
       // depois de todas as junções, e só então a validação.
       const postLimpo = deduplicarCTA(removerInstrucoesVazadas(garantirEstruturaPost(honrado, texto, dados)));
-      const val = validarEstruturaPost(postLimpo);
+      const val = validarEstruturaPost(postLimpo, dados);
       if (val.ok) return { texto: postLimpo, origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
       const rPost = await gerarTextoIA({ sistema: sistema + " A versão anterior do post falhou na estrutura (" + val.faltam.join(", ") + "). Entregue o post completo e limpo, em português, começando pelo gancho, com legenda, chamada para agendar, hashtags do nicho e a linha TEXTO DA ARTE. Nada de texto em inglês, nada de referência interna, nada cortado no meio da frase.", usuario, fallback: "", tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: 1600, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
       const post2 = rPost.origem === "ia" && rPost.texto ? deduplicarCTA(garantirEstruturaPost(removerInstrucoesVazadas(limparTextoProvedor(rPost.texto.trim())), texto, dados)) : "";
-      if (post2 && validarEstruturaPost(post2).ok) return { texto: post2, origem: "ia", custoUSD: (r.custoUSD || 0) + (rPost.custoUSD || 0), agenteId };
+      if (post2 && validarEstruturaPost(post2, dados).ok) return { texto: post2, origem: "ia", custoUSD: (r.custoUSD || 0) + (rPost.custoUSD || 0), agenteId };
+      // Hashtags genéricas depois da regeneração (5000): as hashtags
+      // do pacote do nicho substituem as genéricas e o post é
+      // reconferido antes de qualquer queda para o guiado.
+      const post3 = post2 ? corrigirHashtagsNicho(post2, texto, dados) : "";
+      if (post3 && validarEstruturaPost(post3, dados).ok) return { texto: post3, origem: "ia", custoUSD: (r.custoUSD || 0) + (rPost.custoUSD || 0), agenteId };
       return { texto: garantirEstruturaPost(postGuiadoEspecifico(texto, dados), texto, dados), origem: "guiado", avisoGuiado: "Post guiado completo, pronto para revisar", custoUSD: (r.custoUSD || 0) + (rPost.custoUSD || 0), agenteId, motivo: "estrutura_post" };
     }
     return { texto: umaFrase ? honrado : formatarAcaoPrimeiro(honrado), origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
