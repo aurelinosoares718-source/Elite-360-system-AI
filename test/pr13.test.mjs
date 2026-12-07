@@ -214,9 +214,9 @@ const CIFRAO = "R" + "$";
   eq(saude.diagnosticoServidor({ DASHSCOPE_API_KEY: "sk-x" }).voz, true, "health: com DASHSCOPE_API_KEY, voz true");
   eq(saude.diagnosticoServidor({}).voz, false, "health: sem DASHSCOPE_API_KEY, voz false");
   const vazio = saude.diagnosticoServidor({});
-  eq(vazio, { supabase: false, nuvemServidor: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: false, melhoria: false, melhoriaNuvem: false, avisosAutomaticos: false, dominios: true, compraDominio: false, publicacao: false, vozIA: false, estudioVoz: false, midiaProjetos: false }, "health: sem nada configurado, tudo false menos a busca de domínios (com voz)");
+  eq(vazio, { supabase: false, nuvemServidor: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: false, melhoria: false, melhoriaNuvem: false, avisosAutomaticos: false, dominios: true, compraDominio: false, publicacao: false, integracoes: false, skills: false, photoshop: false, photopea: true, editoresPro: true, vozNatural: false, elevenlabs: false }, "health: sem nada configurado, tudo false menos a busca de domínios (com voz)");
   const cheio = saude.diagnosticoServidor({ SUPABASE_URL: "u", SUPABASE_ANON_KEY: "a", META_AD_LIBRARY_TOKEN: "m", YOUTUBE_API_KEY: "y", META_ADS_APP_ID: "i", META_ADS_APP_SECRET: "s", GOOGLE_OAUTH_CLIENT_ID: "g", GOOGLE_OAUTH_CLIENT_SECRET: "h", OPENAI_API_KEY: "o", GEMINI_API_KEY: "ge", ANTHROPIC_API_KEY: "an", RUNWAY_API_KEY: "rw", DEEPGRAM_API_KEY: "d", FAL_KEY: "f", UNSPLASH_ACCESS_KEY: "un", CANVA_CLIENT_ID: "c", CANVA_CLIENT_SECRET: "cs", DASHSCOPE_API_KEY: "sk", HOSTINGER_API_TOKEN: "ht", VERCEL_TOKEN: "vt" });
-  eq(cheio, { supabase: true, nuvemServidor: false, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, gemini: true, claude: true, transcricao: true, fal: true, runway: true, stock: true, canva: true, voz: true, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: true, melhoria: true, melhoriaNuvem: false, avisosAutomaticos: false, dominios: true, compraDominio: true, publicacao: true, vozIA: true, estudioVoz: true, midiaProjetos: true }, "health: com tudo configurado, tudo true (com voz)");
+  eq(cheio, { supabase: true, nuvemServidor: false, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, gemini: true, claude: true, transcricao: true, fal: true, runway: true, stock: true, canva: true, voz: true, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: true, melhoria: true, melhoriaNuvem: false, avisosAutomaticos: false, dominios: true, compraDominio: true, publicacao: true, integracoes: true, skills: true, photoshop: false, photopea: true, editoresPro: true, vozNatural: true, elevenlabs: false }, "health: com tudo configurado, tudo true (com voz)");
 }
 
 // ============ 6. Front: códigos de foto e tribunal guiado ============
@@ -249,7 +249,7 @@ const CIFRAO = "R" + "$";
 {
   ok(typeof roteador.ROTAS.voz === "function", "rotas: /api/voz existe no roteador");
   ok(typeof roteador.ROTAS.tribunal === "function", "rotas: /api/tribunal existe no roteador");
-  eq(Object.keys(roteador.ROTAS).length, 35, "rotas: 35 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; Estúdio soma voz-estudio e midia-projetos)");
+  eq(Object.keys(roteador.ROTAS).length, 36, "rotas: 36 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; integrações soma integracoes, skills e editores-pro)");
   const funcoes = (await import("node:fs")).readdirSync(path.join(raiz, "api")).filter((f) => f.endsWith(".ts"));
   eq(funcoes, ["[...rota].ts", "instagram.ts"], "funções: ainda só o roteador e o webhook do Instagram em api/");
 }
@@ -286,7 +286,7 @@ const CIFRAO = "R" + "$";
   ok(!src.includes("Viver de IA"), "em breve: zero Viver de IA");
   const ids = F.ITENS_EM_BREVE.map(i => i.id);
   ok(!ids.includes("voz-ia"), "em breve: voz-ia saiu do Em breve (agora é real)");
-  for (const id of ["agendamento", "enriquecimento", "assinatura", "edicao-nuvem"]) ok(ids.includes(id), "em breve: " + id + " continua no Em breve");
+  for (const id of ["agendamento", "enriquecimento", "assinatura", "edicao-mac"]) ok(ids.includes(id), "em breve: " + id + " continua no Em breve");
   const nov = F.NOVIDADES.find(n => n.id === 30);
   ok(!!nov, "novidades: id 30 existe");
   ok(!JSON.stringify(nov).includes(CIFRAO) && !JSON.stringify(nov).includes("Viver de IA"), "novidades: id 30 sem preço e sem Viver de IA");
