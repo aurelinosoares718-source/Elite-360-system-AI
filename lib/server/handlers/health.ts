@@ -18,6 +18,7 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
   dominios: boolean; compraDominio: boolean; publicacao: boolean;
   vozIA: boolean; estudioVoz: boolean; midiaProjetos: boolean;
   integracoes: boolean; skills: boolean; photoshop: boolean; photopea: boolean; editoresPro: boolean; vozNatural: boolean; elevenlabs: boolean;
+  ugc: boolean; ugcGeracao: boolean;
 } {
   // Duas camadas de nuvem, separadas de propósito:
   // - supabase: login e sincronização dos dados do próprio usuário (chave pública).
@@ -67,6 +68,10 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     editoresPro: true,
     vozNatural: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
     elevenlabs: !!env.ELEVENLABS_API_KEY,
+    // Construtor de UGC: o construtor (prompt, gancho, portão) trabalha sem
+    // chave; a geração do vídeo depende das rotas de vídeo ligadas.
+    ugc: true,
+    ugcGeracao: !!(String(env.FAL_KEY || "").trim() || String(env.RUNWAY_API_KEY || "").trim()),
   };
 }
 
