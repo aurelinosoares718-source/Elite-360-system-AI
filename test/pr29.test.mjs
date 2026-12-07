@@ -10,7 +10,7 @@ function ok(cond, nome) { total++; if (!cond) { falhas++; console.log("FALHOU:",
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = readFileSync("index.html", "utf8");
-ok(html.includes('content="2026.12.06.3000"'), "versão 2026.12.06.3000");
+ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
 ok(html.includes("{ id: 45,"), "Novidades id 45");
 ok(html.indexOf("{ id: 46,") < html.indexOf("{ id: 45,") && html.indexOf("{ id: 45,") < html.indexOf("{ id: 43,") && html.indexOf("{ id: 43,") < html.indexOf("{ id: 42,"), "Novidades 46 antes da 45, da 43 e da 42");
 ok(!html.includes("Viver de IA"), "sem menção proibida");
@@ -257,7 +257,7 @@ ok(diag.photopea === true && diag.editoresPro === true, "health: editores gráti
 ok(diag.photoshop === false && diag.vozNatural === false, "health fail-closed sem chaves");
 const diag2 = S.diagnosticoServidor({ ADOBE_CLIENT_ID: "a", ADOBE_CLIENT_SECRET: "b", ADOBE_ORG_ID: "c", ELEVENLABS_API_KEY: "e", SUPABASE_URL: "u", SUPABASE_ANON_KEY: "k" });
 ok(diag2.photoshop && diag2.vozNatural && diag2.integracoes && diag2.skills, "health liga com as chaves");
-eq(Object.keys(S.ROTAS).length, 36, "36 rotas");
+eq(Object.keys(S.ROTAS).length, 38, "38 rotas");
 ["integracoes", "skills", "editores-pro"].forEach(r => ok(typeof S.ROTAS[r] === "function", "rota " + r));
 
 // Store isolado

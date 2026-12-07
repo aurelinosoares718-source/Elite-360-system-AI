@@ -51,7 +51,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.06.3000"'), "versão 2026.12.06.3000");
+ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
 ok(html.includes("{ id: 43,"), "novidade 43 registrada");
 const blocoNovi43 = html.slice(html.indexOf("{ id: 43,"), html.indexOf("{ id: 42,"));
 ok(!/R\$\s?\d/.test(blocoNovi43), "novidade 43 sem preço do plano");

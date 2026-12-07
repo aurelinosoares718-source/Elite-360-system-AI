@@ -17,6 +17,7 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
   googlePerformance: boolean; melhoria: boolean; melhoriaNuvem: boolean; avisosAutomaticos: boolean;
   dominios: boolean; compraDominio: boolean; publicacao: boolean;
   integracoes: boolean; skills: boolean; photoshop: boolean; photopea: boolean; editoresPro: boolean; vozNatural: boolean; elevenlabs: boolean;
+  vozIA: boolean; estudioVoz: boolean; midiaProjetos: boolean;
 } {
   // Duas camadas de nuvem, separadas de propósito:
   // - supabase: login e sincronização dos dados do próprio usuário (chave pública).
@@ -63,6 +64,9 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     editoresPro: true,
     vozNatural: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
     elevenlabs: !!env.ELEVENLABS_API_KEY,
+    vozIA: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    estudioVoz: !!env.DEEPGRAM_API_KEY,
+    midiaProjetos: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
   };
 }
 
