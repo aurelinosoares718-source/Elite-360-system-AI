@@ -45,6 +45,26 @@ export function normalizarVideoOutliers(item: any, mediana: number): {
   };
 }
 
+/** Pura, testável: palavras do nicho que um vídeo precisa citar para valer como sinal. */
+export function palavrasDoNicho(termos: string): string[] {
+  const genericas = new Set(["para", "com", "sem", "dos", "das", "que", "video", "videos", "brasil"]);
+  const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return [...new Set(norm(String(termos || "")).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !genericas.has(w)))];
+}
+
+/**
+ * Pura, testável: o vídeo fala do nicho? Título ou descrição precisa
+ * citar ao menos uma palavra do nicho. Busca genérica ("estética")
+ * devolve kpop e bebês: sem essa conferência, sinal real vira ruído.
+ */
+export function videoDoNicho(titulo: string, descricao: string, termos: string): boolean {
+  const palavras = palavrasDoNicho(termos);
+  if (!palavras.length) return false;
+  const norm = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const texto = norm(titulo) + " " + norm(descricao);
+  return palavras.some((w) => texto.includes(w));
+}
+
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
@@ -62,7 +82,7 @@ export default async function handler(req: Req, res: Res) {
       if (!rChave.chave) return res.status(400).json({ error: "a busca de vídeos está a caminho" });
       const data30m = new Date(Date.now() - 30 * 86400000).toISOString();
       const r1m = await fetch(YT_SEARCH + "?key=" + encodeURIComponent(rChave.chave)
-        + "&part=snippet&type=video&order=viewCount&maxResults=" + limiteMercado
+        + "&part=snippet&type=video&order=viewCount&maxResults=10"
         + "&publishedAfter=" + encodeURIComponent(data30m)
         + "&regionCode=BR&relevanceLanguage=pt&q=" + encodeURIComponent(termosMercado));
       const j1m: any = await r1m.json().catch(() => ({}));
@@ -72,7 +92,9 @@ export default async function handler(req: Req, res: Res) {
       const idsM = itensM.map((v: any) => v.id.videoId).join(",");
       const r2m = await fetch(YT_VIDEOS + "?key=" + encodeURIComponent(rChave.chave) + "&part=snippet,statistics&id=" + encodeURIComponent(idsM));
       const j2m: any = await r2m.json().catch(() => ({}));
-      const videosM = (j2m.items || []).filter((v: any) => v?.id).map((v: any) => normalizarVideoOutliers(v, 1)).sort((a: any, b: any) => b.views - a.views);
+      // Só sinal do nicho: vídeo fora do assunto não entra na leitura.
+      // Se nenhum passar, total 0 e o sistema mostra o fallback honesto.
+      const videosM = (j2m.items || []).filter((v: any) => v?.id && videoDoNicho(String(v.snippet?.title || ""), String(v.snippet?.description || ""), termosMercado)).map((v: any) => normalizarVideoOutliers(v, 1)).sort((a: any, b: any) => b.views - a.views).slice(0, limiteMercado);
       return res.status(200).json({ ok: true, total: videosM.length, videos: videosM });
     }
     if (action !== "search") return res.status(400).json({ error: "ação inválida" });

@@ -8,7 +8,7 @@
  * configuração, conta sem confirmar, ou chave que falta.
  */
 import { cors, type Req, type Res } from "../http";
-import { statusPorProvedorLLM, ultimoMotivoLLM } from "../llm";
+import { statusModelosGemini, statusPorProvedorLLM, ultimoMotivoLLM } from "../llm";
 import { orcamentoVozAtual } from "../tts";
 
 /** Pura, testável: só booleans a partir das variáveis de ambiente. */
@@ -83,5 +83,5 @@ export default async function handler(req: Req, res: Res) {
   // Diagnóstico de operação sem segredo: último motivo de falha da IA e
   // estado do orçamento da voz premium (só a palavra do estado).
   const motivo = ultimoMotivoLLM();
-  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, vozOrcamento: orcamentoVozAtual() });
+  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, modelosGemini: statusModelosGemini(), vozOrcamento: orcamentoVozAtual() });
 }

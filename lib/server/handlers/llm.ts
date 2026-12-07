@@ -167,7 +167,7 @@ export default async function handler(req: Req, res: Res) {
       const chaveCache = chaveCacheIA(sistema, usuario, tarefa);
       const emCache = usaCache ? cacheIA.get(chaveCache) : undefined;
       if (emCache && Date.now() - emCache.quando < 60000) return res.status(200).json({ ...emCache.corpo, cache: true });
-      const r = await chamarLLM(process.env, { sistema, usuario, maxTokens: Math.min(maxTokens || 800, 1500), tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria });
+      const r = await chamarLLM(process.env, { sistema, usuario, maxTokens: Math.min(maxTokens || 800, 4096), tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria });
       if (r.erro) return res.status(400).json({ error: r.erro, motivo: r.motivo || "provedor", guiado: true });
       await registrar(r);
       const depois = await contextoCota(email, !!propria);

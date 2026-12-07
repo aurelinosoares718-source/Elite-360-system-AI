@@ -149,7 +149,7 @@ export function montarCorpoLLM(sistema: string, usuario: string, modelo: string,
       { role: "system", content: String(sistema).trim() },
       { role: "user", content: String(usuario).trim() },
     ],
-    max_tokens: Math.max(100, Math.min(1500, maxTokens | 0 || 800)),
+    max_tokens: Math.max(100, Math.min(4096, maxTokens | 0 || 800)),
     temperature: 0.7,
   };
 }
@@ -185,7 +185,7 @@ export function statusPorProvedorLLM(): Record<string, { motivo: string; status:
   try { return (globalThis as any).__eliteLlmPorProvedor || {}; } catch { return {}; }
 }
 export function ultimoMotivoLLM(): { motivo: string; status: number; quando: string } {
-  try { const m = (globalThis as any).__eliteLlmUltimoMotivo; if (m && m.motivo) return { motivo: String(m.motivo), status: Math.max(0, Number(m.status) || 0), quando: String(m.quando || "") }; } catch {}
+  try { const m = (globalThis as any).__eliteLlmUltimoMotivo; if (m && (m.motivo || m.status)) return { motivo: String(m.motivo || ""), status: Math.max(0, Number(m.status) || 0), quando: String(m.quando || "") }; } catch {}
   return { motivo: "", status: 0, quando: "" };
 }
 
@@ -198,8 +198,49 @@ export function ultimoMotivoLLM(): { motivo: string; status: number; quando: str
 export function modelosGemini(env: Record<string, string | undefined>, nivel: NivelIA): string[] {
   const info = catalogoProvedores(env).find((p) => p.id === "gemini");
   const primario = info ? modeloDoNivel(info, nivel) : "gemini-2.5-flash";
-  const cadeia = [primario, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash"];
+  // Só modelos vivos e conferidos na API atual: gemini-3.5-flash não
+  // existe para esta chave (404 garantido) e envenenava o diagnóstico.
+  const cadeia = [primario, "gemini-2.5-flash", "gemini-2.5-flash-lite"];
   return [...new Set(cadeia.map((m) => String(m || "").trim()).filter(Boolean))];
+}
+
+/** Diagnóstico interno: último status por modelo Gemini (só códigos). */
+export function registrarStatusModeloGemini(modelo: string, status: number, motivo: string): void {
+  try {
+    const mapa = (globalThis as any).__eliteGeminiPorModelo || {};
+    mapa[String(modelo || "").slice(0, 60)] = { status: Math.max(0, Number(status) || 0), motivo: String(motivo || "").slice(0, 60), quando: new Date().toISOString() };
+    (globalThis as any).__eliteGeminiPorModelo = mapa;
+  } catch {}
+}
+export function statusModelosGemini(): Record<string, { status: number; motivo: string; quando: string }> {
+  try { return (globalThis as any).__eliteGeminiPorModelo || {}; } catch { return {}; }
+}
+
+/** Pura, testável: motivo de parada que a resposta do provedor declarou. */
+export function motivoParadaIA(provedor: ProvedorIA, j: any): string {
+  if (provedor === "gemini") return String(j?.candidates?.[0]?.finishReason || "").toUpperCase();
+  if (provedor === "claude") return String(j?.stop_reason || "").toUpperCase();
+  return String(j?.choices?.[0]?.finish_reason || "").toUpperCase();
+}
+
+/** Pura, testável: a geração parou por teto de saída (texto cortado)? */
+export function parouPorTetoSaida(provedor: ProvedorIA, j: any): boolean {
+  const m = motivoParadaIA(provedor, j);
+  return m === "MAX_TOKENS" || m === "LENGTH" || m === "MAX_OUTPUT_TOKENS";
+}
+
+/**
+ * Pura, testável: apara um texto cortado no meio da frase até a última
+ * frase completa. Sem frase completa, devolve o texto como veio (quem
+ * chama decide continuar a geração antes de aparar).
+ */
+export function apararFraseCompleta(texto: string): string {
+  const t = String(texto || "").trim();
+  if (!t) return t;
+  if (/[.!?…]["'”’)]?\s*$/.test(t)) return t;
+  const m = t.match(/^[\s\S]*[.!?…]["'”’)]?(?=\s|$)/);
+  if (m && m[0].trim().length >= 20) return m[0].trim();
+  return t;
 }
 
 /** Pura, testável: monta o corpo da chamada ao Gemini (generateContent). */
@@ -216,7 +257,7 @@ export function montarCorpoGemini(sistema: string, usuario: string, maxTokens: n
   return {
     ...(String(sistema || "").trim() ? { systemInstruction: { parts: [{ text: String(sistema).trim() }] } } : {}),
     contents: [{ role: "user", parts: [{ text: String(usuario).trim() }] }],
-    generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, maxTokens | 0 || 800)), temperature: 0.7, ...raciocinio },
+    generationConfig: { maxOutputTokens: Math.max(100, Math.min(4096, maxTokens | 0 || 800)), temperature: 0.7, ...raciocinio },
   };
 }
 
@@ -226,7 +267,7 @@ export function montarCorpoClaude(sistema: string, usuario: string, modelo: stri
 } {
   return {
     model: String(modelo || "claude-3-5-haiku-latest").trim() || "claude-3-5-haiku-latest",
-    max_tokens: Math.max(100, Math.min(1500, maxTokens | 0 || 800)),
+    max_tokens: Math.max(100, Math.min(4096, maxTokens | 0 || 800)),
     system: String(sistema).trim(),
     messages: [{ role: "user", content: String(usuario).trim() }],
   };
@@ -296,7 +337,7 @@ export function estimarTokensTexto(texto: string): number {
  */
 export function custoEstimadoGeracao(modelo: string, sistema: string, usuario: string, maxTokens: number): { tokensEntrada: number; tokensSaida: number; custoUSD: number } {
   const tokensEntrada = estimarTokensTexto(String(sistema || "") + " " + String(usuario || ""));
-  const tokensSaida = Math.max(100, Math.min(1500, maxTokens | 0 || 800));
+  const tokensSaida = Math.max(100, Math.min(4096, maxTokens | 0 || 800));
   return { tokensEntrada, tokensSaida, custoUSD: estimarCustoIA(modelo, tokensEntrada, tokensSaida) };
 }
 
@@ -319,52 +360,83 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
   const modelo = modeloDoNivel(info, pedido.nivel);
   const inicio = Date.now();
   const base: ResultadoIA = { texto: "", erro: "", provedor: info.id, modelo, nivel: pedido.nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 30000);
   const f = fetchImpl || fetch;
+  // Tempo por tentativa: geração longa (post, mercado) pode levar
+  // 60-120s no provedor. Cada tentativa tem o seu próprio relógio:
+  // um relógio único compartilhado abortava a cadeia inteira quando
+  // o primeiro modelo demorava.
+  const comTempo = async (url: string, init: any, ms = 75000) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try { return await f(url, { ...init, signal: ctrl.signal }); }
+    finally { clearTimeout(timer); }
+  };
   try {
     let r: Response;
     if (info.id === "gemini") {
-      // Modelo aposentado responde 404 (e, com chaves novas, às vezes
-      // 401): a cadeia tenta o próximo modelo vivo antes de desistir.
+      // Modelo aposentado ou inexistente responde 404; cota do dia é
+      // por modelo (429 num modelo não significa 429 no outro). A
+      // cadeia tenta o próximo modelo vivo em qualquer falha, e o
+      // diagnóstico registra o status por modelo: uma reserva que
+      // falha não envenena o provedor quando outra responde.
       let ultimoErro: ResultadoIA | null = null;
       for (const modeloTentativa of modelosGemini(process.env, pedido.nivel)) {
-        const rt = await f(GEMINI_URL + encodeURIComponent(modeloTentativa) + ":generateContent", {
+        const rt = await comTempo(GEMINI_URL + encodeURIComponent(modeloTentativa) + ":generateContent", {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
           body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloTentativa)),
-          signal: ctrl.signal,
         });
         const jt: any = await rt.json().catch(() => ({}));
         if (rt.ok) {
-          const textoT = extrairTextoGemini(jt);
+          let textoT = extrairTextoGemini(jt);
+          const usoT = extrairUsoIA("gemini", jt);
+          if (textoT && parouPorTetoSaida("gemini", jt)) {
+            // Cortou no teto de saída: continua de onde parou, uma vez.
+            try {
+              const corpoCont = montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloTentativa);
+              corpoCont.contents = [
+                { role: "user", parts: [{ text: pedido.usuario }] },
+                { role: "model", parts: [{ text: textoT }] },
+                { role: "user", parts: [{ text: "Continue exatamente de onde o texto parou, sem repetir nada do que já foi escrito e sem comentar a continuação." }] },
+              ];
+              const rc = await comTempo(GEMINI_URL + encodeURIComponent(modeloTentativa) + ":generateContent", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
+                body: JSON.stringify(corpoCont),
+              });
+              const jc: any = await rc.json().catch(() => ({}));
+              const cont = rc.ok ? extrairTextoGemini(jc) : "";
+              if (cont) { textoT = (textoT + " " + cont).trim(); const usoC = extrairUsoIA("gemini", jc); usoT.tokensEntrada += usoC.tokensEntrada; usoT.tokensSaida += usoC.tokensSaida; }
+            } catch {}
+            textoT = apararFraseCompleta(textoT);
+          }
           if (textoT) {
-            const usoT = extrairUsoIA("gemini", jt);
+            registrarStatusModeloGemini(modeloTentativa, 200, "");
+            registrarMotivoLLM("", 200);
             return { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, texto: textoT, tokensEntrada: usoT.tokensEntrada, tokensSaida: usoT.tokensSaida, custoUSD: estimarCustoIA(modeloTentativa, usoT.tokensEntrada, usoT.tokensSaida) };
           }
+          registrarStatusModeloGemini(modeloTentativa, rt.status, "gemini_vazio");
           ultimoErro = { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
           continue;
         }
         const motivoT = classificarMotivoErroLLM(rt.status, info.id);
-        registrarMotivoLLM(motivoT, rt.status);
+        registrarStatusModeloGemini(modeloTentativa, rt.status, motivoT);
         ultimoErro = { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, motivo: motivoT, erro: String(jt?.error?.message || jt?.error || "").slice(0, 200) || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
-        if (rt.status === 400 || rt.status === 401 || rt.status === 404) continue;
-        return ultimoErro;
+        continue;
       }
+      if (ultimoErro && ultimoErro.motivo) registrarMotivoLLM(ultimoErro.motivo, Number((statusModelosGemini()[ultimoErro.modelo] || {}).status) || 0);
       return ultimoErro || { ...base, ms: Date.now() - inicio, erro: "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     } else if (info.id === "claude") {
-      r = await f(CLAUDE_URL, {
+      r = await comTempo(CLAUDE_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" },
         body: JSON.stringify(montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, pedido.maxTokens)),
-        signal: ctrl.signal,
       });
     } else {
-      r = await f(OPENAI_URL, {
+      r = await comTempo(OPENAI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave },
         body: JSON.stringify(montarCorpoLLM(pedido.sistema, pedido.usuario, modelo, pedido.maxTokens)),
-        signal: ctrl.signal,
       });
     }
     const j: any = await r.json().catch(() => ({}));
@@ -373,17 +445,17 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
       const detalhe = String(j?.error?.message || j?.error || "").slice(0, 200);
       const motivo = classificarMotivoErroLLM(r.status, info.id); registrarMotivoLLM(motivo, r.status); return { ...base, motivo, erro: detalhe || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     }
-    const texto = info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
+    let texto = info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
+    if (texto && parouPorTetoSaida(info.id, j)) texto = apararFraseCompleta(texto);
     const uso = extrairUsoIA(info.id, j);
     base.tokensEntrada = uso.tokensEntrada;
     base.tokensSaida = uso.tokensSaida;
     base.custoUSD = estimarCustoIA(modelo, uso.tokensEntrada, uso.tokensSaida);
     if (!texto) return { ...base, erro: "o provedor de IA devolveu uma resposta vazia" };
+    registrarMotivoLLM("", 200);
     return { ...base, texto };
   } catch {
     return { ...base, ms: Date.now() - inicio, erro: "não foi possível falar com o provedor de IA agora. Tente de novo." };
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -458,16 +530,26 @@ async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: {
   let mensagensOpenAI: any[] = [{ role: "system", content: sistema }, { role: "user", content: pedido.usuario }];
   let mensagensClaude: any[] = [{ role: "user", content: pedido.usuario }];
   let conteudosGemini: any[] = [{ role: "user", parts: [{ text: pedido.usuario }] }];
+  // O agente usa a mesma cadeia de modelos vivos do caminho simples:
+  // um modelo aposentado (404) não derruba o agente inteiro.
+  let modeloGeminiAtivo = modelo;
   try {
     for (let rodada = 0; rodada < 3; rodada++) {
       base.rodadas = rodada + 1;
       let r: any;
       if (info.id === "gemini") {
-        r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: conteudosGemini, tools: ferramentasGemini(), generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), temperature: 0.7, ...(/^gemini-2\.5/.test(modelo) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
+        let ultimoStatus = 0;
+        for (const mt of modelosGemini(process.env, pedido.nivel)) {
+          r = await f(GEMINI_URL + encodeURIComponent(mt) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: conteudosGemini, tools: ferramentasGemini(), generationConfig: { maxOutputTokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), temperature: 0.7, ...(/^gemini-2\.5/.test(mt) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
+          ultimoStatus = Number(r.status) || 0;
+          if (r.ok) { modeloGeminiAtivo = mt; base.modelo = mt; registrarStatusModeloGemini(mt, 200, ""); break; }
+          registrarStatusModeloGemini(mt, ultimoStatus, classificarMotivoErroLLM(ultimoStatus, "gemini"));
+        }
+        if (!r || !r.ok) return { ...base, ms: Date.now() - inicio, motivo: classificarMotivoErroLLM(ultimoStatus, "gemini"), erro: "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
       } else if (info.id === "claude") {
-        r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model: modelo, max_tokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), system: sistema, messages: mensagensClaude, tools: ferramentasClaude() }) });
+        r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model: modelo, max_tokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), system: sistema, messages: mensagensClaude, tools: ferramentasClaude() }) });
       } else {
-        r = await f(OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ model: modelo, messages: mensagensOpenAI, tools: ferramentasOpenAI(), max_tokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), temperature: 0.7 }) });
+        r = await f(OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ model: modelo, messages: mensagensOpenAI, tools: ferramentasOpenAI(), max_tokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), temperature: 0.7 }) });
       }
       const j: any = await r.json().catch(() => ({}));
       if (!r.ok) return { ...base, ms: Date.now() - inicio, erro: String(j?.error?.message || j?.error || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar.").slice(0, 200) };
@@ -477,6 +559,7 @@ async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: {
       const chamadas = extrairChamadasFerramenta(info.id, j);
       if (!chamadas.length) {
         base.texto = info.id === "gemini" ? extrairTextoGemini(j) : info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
+        if (base.texto && parouPorTetoSaida(info.id, j)) base.texto = apararFraseCompleta(base.texto);
         base.ms = Date.now() - inicio;
         base.custoUSD = estimarCustoIA(modelo, base.tokensEntrada, base.tokensSaida);
         if (!base.texto) return { ...base, erro: "o provedor de IA devolveu uma resposta vazia" };
@@ -577,11 +660,18 @@ export async function chamarLLMStream(env: Record<string, string | undefined>, p
   const modelo = modeloDoNivel(info, nivel);
   const inicio = Date.now();
   const f = fetchImpl || fetch;
-  const maxTokens = Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800));
+  const maxTokens = Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800));
   try {
     let r: any;
+    let modeloStream = modelo;
     if (info.id === "gemini") {
-      r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":streamGenerateContent?alt=sse", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, maxTokens, modelo)) });
+      // Fluxo também caminha a cadeia de modelos vivos: 404 ou 429 num
+      // modelo tenta o próximo antes de qualquer reserva guiada.
+      for (const mt of modelosGemini(process.env, nivel)) {
+        r = await f(GEMINI_URL + encodeURIComponent(mt) + ":streamGenerateContent?alt=sse", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, maxTokens, mt)) });
+        if (r.ok && r.body) { modeloStream = mt; registrarStatusModeloGemini(mt, 200, ""); break; }
+        registrarStatusModeloGemini(mt, Number(r.status) || 0, classificarMotivoErroLLM(Number(r.status) || 0, "gemini"));
+      }
     } else if (info.id === "claude") {
       r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true }) });
     } else {
@@ -619,7 +709,7 @@ export async function chamarLLMStream(env: Record<string, string | undefined>, p
     texto = texto.trim();
     if (!texto) return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
     if (!uso.tokensEntrada && !uso.tokensSaida) uso = { tokensEntrada: estimarTokensTexto(pedido.sistema + " " + pedido.usuario), tokensSaida: estimarTokensTexto(texto) };
-    return { texto, erro: "", provedor: info.id, modelo, nivel, tokensEntrada: uso.tokensEntrada, tokensSaida: uso.tokensSaida, custoUSD: estimarCustoIA(modelo, uso.tokensEntrada, uso.tokensSaida), ms: Date.now() - inicio };
+    return { texto, erro: "", provedor: info.id, modelo: modeloStream, nivel, tokensEntrada: uso.tokensEntrada, tokensSaida: uso.tokensSaida, custoUSD: estimarCustoIA(modeloStream, uso.tokensEntrada, uso.tokensSaida), ms: Date.now() - inicio };
   } catch {
     return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, erro: "não foi possível falar com o provedor de IA agora. Tente de novo." };
   }
