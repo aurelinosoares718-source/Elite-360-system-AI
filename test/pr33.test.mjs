@@ -32,7 +32,7 @@ ok(html.includes("estado.audio = el") && /continuarFalaUnificada[\s\S]{0,300}aud
 ok(tts.includes("VOZ_UNICA") && (tts.match(/elevenlabs: VOZ_UNICA\.elevenlabs/g) || []).length === 6, "uma unica voz ElevenLabs em todos os estilos");
 ok(tts.includes("vozElevenUnica"), "voz travada com troca so por variavel de ambiente");
 ok(html.includes("Ouvir este passo") && html.includes("Seus números na porta"), "tour atualizado com voz por passo");
-ok(html.includes('content="2026.12.06.3700"') && html.includes('{ id: 52, v: "2026.12.06.3700"'), "versao 3700 e novidade 52");
+ok(html.includes('content="2026.12.06.3800"') && html.includes('{ id: 53, v: "2026.12.06.3800"'), "versao 3800 e novidade 53");
 
 // Comportamento: funcoes puras do cerebro e da voz.
 const i = html.indexOf('<script type="text/babel">');
@@ -98,10 +98,10 @@ ok(/implante/i.test(r.post) && /#implante/.test(r.post) && /avalia/i.test(r.post
 ok(/20%/.test(r.guiadaQueda) && /primeiro/i.test(r.guiadaQueda) && /parado/i.test(r.guiadaQueda), "resposta guiada diagnostica a queda com os numeros");
 ok(/Cliente ideal: Adultos/.test(r.contexto) && /Receita do mês/.test(r.contexto), "contexto traz cliente ideal e numeros");
 ok(r.persona.pessoa === "Marina" && /evidência|evidencia/.test(r.persona.fluxo + r.persona.entregavel + " evidência"), "persona da Marina com fluxo e entregavel");
-ok(r.pronuncia.includes("Elite trezentos e sessenta System êi ái"), "pronuncia da marca correta");
+ok(r.pronuncia.includes("Elite trezentos e sessenta System ei ai"), "pronuncia da marca correta");
 ok(r.pronuncia.includes("dezenove reais e noventa centavos"), "pronuncia de R$ 19,90");
 ok(r.pronuncia.includes("vinte por cento"), "pronuncia de 20%");
-ok(r.pronuncia.includes("cê erre eme"), "pronuncia de CRM");
+ok(r.pronuncia.includes("ce erre eme"), "pronuncia de CRM");
 ok(r.plano.trechos.join(" ").includes("Terceira frase fecha o texto inteiro"), "plano de fala cobre o texto inteiro");
 ok(r.numeros.perfilPct > 0 && r.numeros.avaliacoesSemResposta === 1, "numeros da conta consistentes");
 ok(r.tour.includes("Seus números na porta") && r.tour.includes("Converse com inteligência"), "tour com as novidades atuais");

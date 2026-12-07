@@ -73,14 +73,34 @@ export function montarPedidoGemini(texto: string, preset: PresetVoz): { url: str
   };
 }
 
+/** Pura: saneador do texto falado. A voz só recebe palavra falável: sem
+ * markdown, entidades, símbolos que a voz soletra, emojis ou marcas
+ * combinantes soltas. Acento dentro de palavra normal fica. */
+export function limparTextoFaladoServidor(texto: string): string {
+  let t = String(texto || "").normalize("NFC");
+  t = t.replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, "$1");
+  t = t.replace(/&amp;/gi, " e ").replace(/&lt;/gi, " ").replace(/&gt;/gi, " ").replace(/&quot;/gi, " ").replace(/&#39;|&apos;/gi, " ").replace(/&nbsp;/gi, " ").replace(/&[a-z]+;/gi, " ");
+  t = t.replace(/<[^>]+>/g, " ");
+  t = t.replace(/\s&\s/g, " e ").replace(/&/g, " ");
+  t = t.replace(/[*_`#~^´`¨¸]/g, " ");
+  t = t.replace(/[\u0300-\u036F]/g, "");
+  t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{FE0F}]/gu, " ");
+  t = t.replace(/…/g, ". ").replace(/[—–]/g, ", ").replace(/·/g, ", ").replace(/•/g, ", ");
+  t = t.replace(/@/g, " ").replace(/\//g, ", ").replace(/\\/g, ", ").replace(/\+/g, " mais ").replace(/=/g, " ");
+  t = t.replace(/["“”«»]/g, " ").replace(/['‘’]/g, " ");
+  t = t.replace(/\$/g, " ").replace(/%/g, " por cento ").replace(/[()\[\]{}<>|]/g, " ");
+  t = t.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").replace(/([.,!?;:])(\S)/g, "$1 $2").replace(/([.,!?;:])\s*([.,!?;:])/g, "$1").trim();
+  return t;
+}
+
 /** Pura: prepara o texto para soar humano (pausas naturais, sem siglas soletradas). */
 export function prepararTextoFalado(texto: string, preset: PresetVoz): string {
   let t = String(texto || "").trim().replace(/\s+/g, " ");
   t = t.replace(/([.!?])\s+/g, "$1 ").replace(/,\s+/g, ", ");
   // Siglas comuns faladas por extenso para não soar robótico.
-  const trocas: [RegExp, string][] = [[/Elite\s*360\s*System\s*AI/gi, "Elite trezentos e sessenta System êi ái"], [/Elite\s*360/gi, "Elite trezentos e sessenta"], [/\bAI\b/g, "êi ái"], [/\bCRM\b/g, "cê erre eme"], [/\bIA\b/g, "inteligência artificial"], [/\bBI\b/g, "bê i"], [/\bPix\b/gi, "Pix"]];
+  const trocas: [RegExp, string][] = [[/Elite\s*360\s*System\s*AI/gi, "Elite trezentos e sessenta System ei ai"], [/Elite\s*360/gi, "Elite trezentos e sessenta"], [/\bAI\b/g, "ei ai"], [/\bCRM\b/g, "ce erre eme"], [/\bIA\b/g, "inteligência artificial"], [/\bBI\b/g, "be i"], [/\bUGC\b/g, "u ge ce"], [/\bPix\b/gi, "Pix"]];
   for (const [re, sub] of trocas) t = t.replace(re, sub);
-  if (preset.pausaMs >= 300) t = t.replace(/([.!?])\s+/g, "$1 … ");
+  t = limparTextoFaladoServidor(t);
   return t.slice(0, 2500);
 }
 

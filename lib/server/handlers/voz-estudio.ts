@@ -23,6 +23,7 @@ import {
   estiloVozPorId,
   extrairAudioGemini,
   frasePreviaVoz,
+  limparTextoFaladoServidor,
   montarCorpoElevenLabs,
   montarCorpoGemini,
   montarCorpoOpenAI,
@@ -162,7 +163,7 @@ export default async function handler(req: Req, res: Res) {
     const previa = action === "previa";
     if (action !== "falar" && action !== "estimar" && !previa) return res.status(400).json({ error: "ação inválida" });
     const estilo = estiloVozPorId(req.body?.estilo);
-    const texto = previa ? frasePreviaVoz(estilo, String(req.body?.empresa || "")) : String(req.body?.texto || "");
+    const texto = limparTextoFaladoServidor(previa ? frasePreviaVoz(estilo, String(req.body?.empresa || "")) : String(req.body?.texto || ""));
     const v = validarPedidoFala(texto, estilo.id);
     if (!v.ok) return res.status(400).json({ error: v.erro });
     const est = custoEstimadoVoz(texto, provedor);
