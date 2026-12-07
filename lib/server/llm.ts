@@ -38,7 +38,7 @@ export function catalogoProvedores(env: Record<string, string | undefined>): Pro
   const t = (v: string | undefined, padrao: string) => String(v || "").trim() || padrao;
   return [
     { id: "openai", nome: "OpenAI", modeloBarato: t(env.OPENAI_MODEL_BARATO, "gpt-4o-mini"), modeloPadrao: t(env.OPENAI_MODEL, MODELO_PADRAO), modeloForte: t(env.OPENAI_MODEL_FORTE, "gpt-4o") },
-    { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-2.0-flash"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-2.0-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-2.5-flash") },
+    { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-2.5-flash-lite"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-2.5-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-2.5-flash") },
     { id: "claude", nome: "Claude", modeloBarato: t(env.ANTHROPIC_MODEL_BARATO, "claude-3-5-haiku-latest"), modeloPadrao: t(env.ANTHROPIC_MODEL, "claude-3-5-haiku-latest"), modeloForte: t(env.ANTHROPIC_MODEL_FORTE, "claude-sonnet-4-5") },
   ];
 }
@@ -108,7 +108,8 @@ export function escolherProvedor(env: Record<string, string | undefined>, pedido
     const achado = disponiveis.find((p) => p.id === rota);
     if (achado) return achado;
   }
-  return disponiveis[0] || null;
+  const naCadeia = CADEIA_PROVEDORES.map((id) => disponiveis.find((p) => p.id === id)).find(Boolean);
+  return naCadeia || disponiveis[0] || null;
 }
 
 /**
@@ -116,11 +117,26 @@ export function escolherProvedor(env: Record<string, string | undefined>, pedido
  * primeiro; os demais disponíveis entram como reserva, para uma falha
  * (limite, queda) nunca deixar a escrita muda quando há outro cérebro.
  */
+/**
+ * Cadeia de cérebros do sistema: Gemini primeiro (nível gratuito),
+ * depois OpenAI e Claude quando as chaves existirem no servidor.
+ * Provedor sem chave simplesmente não entra na cadeia, e o modo
+ * guiado continua respondendo: nenhum cérebro fora do ar deixa a
+ * conversa muda.
+ */
+export const CADEIA_PROVEDORES: ProvedorIA[] = ["gemini", "openai", "claude"];
+
 export function ordemProvedoresLLM(env: Record<string, string | undefined>, pedido: { provedor?: unknown; rotaPreferida?: unknown; chavePropriaProvedor?: unknown }): ProvedorInfo[] {
   const disponiveis = provedoresDisponiveis(env);
-  const escolhido = escolherProvedor(env, pedido);
-  if (!escolhido) return disponiveis;
-  return [escolhido, ...disponiveis.filter((p) => p.id !== escolhido.id)];
+  const naCadeia = CADEIA_PROVEDORES.map((id) => disponiveis.find((p) => p.id === id)).filter(Boolean) as ProvedorInfo[];
+  const resto = disponiveis.filter((p) => !CADEIA_PROVEDORES.includes(p.id));
+  const ordenados = [...naCadeia, ...resto];
+  const explicito = String(pedido.chavePropriaProvedor || pedido.provedor || "").trim();
+  if (explicito) {
+    const achado = ordenados.find((p) => p.id === explicito);
+    if (achado) return [achado, ...ordenados.filter((p) => p.id !== achado.id)];
+  }
+  return ordenados;
 }
 
 /** Pura, testável: monta o corpo da chamada à OpenAI (chat/completions). */
@@ -149,24 +165,58 @@ export function classificarMotivoErroLLM(status: number, provedor: string): stri
   return p + "_erro";
 }
 /** Diagnóstico interno: último motivo de falha da IA (só o código, nunca segredo). */
-export function registrarMotivoLLM(motivo: string): void {
-  try { (globalThis as any).__eliteLlmUltimoMotivo = { motivo: String(motivo || "").slice(0, 60), quando: new Date().toISOString() }; } catch {}
+export function registrarMotivoLLM(motivo: string, status?: number): void {
+  try {
+    const m = String(motivo || "").slice(0, 60);
+    const st = Math.max(0, Number(status) || 0);
+    const quando = new Date().toISOString();
+    (globalThis as any).__eliteLlmUltimoMotivo = { motivo: m, status: st, quando };
+    const provedor = m.split("_")[0];
+    if (["gemini", "openai", "claude"].includes(provedor)) {
+      const mapa = (globalThis as any).__eliteLlmPorProvedor || {};
+      mapa[provedor] = { motivo: m, status: st, quando };
+      (globalThis as any).__eliteLlmPorProvedor = mapa;
+    }
+  } catch {}
 }
-export function ultimoMotivoLLM(): { motivo: string; quando: string } {
-  try { const m = (globalThis as any).__eliteLlmUltimoMotivo; if (m && m.motivo) return { motivo: String(m.motivo), quando: String(m.quando || "") }; } catch {}
-  return { motivo: "", quando: "" };
+
+/** Diagnóstico interno: último status por provedor (só códigos, nunca segredo). */
+export function statusPorProvedorLLM(): Record<string, { motivo: string; status: number; quando: string }> {
+  try { return (globalThis as any).__eliteLlmPorProvedor || {}; } catch { return {}; }
+}
+export function ultimoMotivoLLM(): { motivo: string; status: number; quando: string } {
+  try { const m = (globalThis as any).__eliteLlmUltimoMotivo; if (m && m.motivo) return { motivo: String(m.motivo), status: Math.max(0, Number(m.status) || 0), quando: String(m.quando || "") }; } catch {}
+  return { motivo: "", status: 0, quando: "" };
+}
+
+/**
+ * Pura, testável: cadeia de modelos Gemini. O gemini-2.0-flash foi
+ * aposentado pelo provedor (404 em modelo aposentado), então o padrão
+ * é a geração 2.5, com reservas vivas para a aposentadoria de um
+ * modelo nunca derrubar o cérebro inteiro.
+ */
+export function modelosGemini(env: Record<string, string | undefined>, nivel: NivelIA): string[] {
+  const info = catalogoProvedores(env).find((p) => p.id === "gemini");
+  const primario = info ? modeloDoNivel(info, nivel) : "gemini-2.5-flash";
+  const cadeia = [primario, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash"];
+  return [...new Set(cadeia.map((m) => String(m || "").trim()).filter(Boolean))];
 }
 
 /** Pura, testável: monta o corpo da chamada ao Gemini (generateContent). */
-export function montarCorpoGemini(sistema: string, usuario: string, maxTokens: number): {
+export function montarCorpoGemini(sistema: string, usuario: string, maxTokens: number, modelo?: string): {
   systemInstruction?: { parts: { text: string }[] };
   contents: { role: string; parts: { text: string }[] }[];
-  generationConfig: { maxOutputTokens: number; temperature: number };
+  generationConfig: { maxOutputTokens: number; temperature: number; thinkingConfig?: { thinkingBudget: number } };
 } {
+  const m = String(modelo || "").trim();
+  // Modelos 2.5 gastam o teto de saída com raciocínio interno: sem
+  // desligar, respostas curtas voltam vazias. Modelos 3.x usam outro
+  // campo, então neles nenhum campo de raciocínio é enviado.
+  const raciocinio = /^gemini-2\.5/.test(m) ? { thinkingConfig: { thinkingBudget: 0 } } : {};
   return {
     ...(String(sistema || "").trim() ? { systemInstruction: { parts: [{ text: String(sistema).trim() }] } } : {}),
     contents: [{ role: "user", parts: [{ text: String(usuario).trim() }] }],
-    generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, maxTokens | 0 || 800)), temperature: 0.7 },
+    generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, maxTokens | 0 || 800)), temperature: 0.7, ...raciocinio },
   };
 }
 
@@ -219,7 +269,9 @@ export function extrairUsoIA(provedor: ProvedorIA, j: any): { tokensEntrada: num
 export const CUSTOS_IA: Record<string, { entrada: number; saida: number }> = {
   "gpt-4o-mini": { entrada: 0.15, saida: 0.6 },
   "gpt-4o": { entrada: 2.5, saida: 10 },
-  "gemini-2.0-flash": { entrada: 0.1, saida: 0.4 },
+  "gemini-2.5-flash": { entrada: 0.3, saida: 2.5 },
+  "gemini-2.5-flash-lite": { entrada: 0.1, saida: 0.4 },
+  "gemini-3.5-flash": { entrada: 0.5, saida: 3 },
   "gemini-2.5-pro": { entrada: 1.25, saida: 10 },
   "claude-3-5-haiku-latest": { entrada: 0.8, saida: 4 },
   "claude-sonnet-4-5": { entrada: 3, saida: 15 },
@@ -273,12 +325,33 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
   try {
     let r: Response;
     if (info.id === "gemini") {
-      r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":generateContent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-        body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens)),
-        signal: ctrl.signal,
-      });
+      // Modelo aposentado responde 404 (e, com chaves novas, às vezes
+      // 401): a cadeia tenta o próximo modelo vivo antes de desistir.
+      let ultimoErro: ResultadoIA | null = null;
+      for (const modeloTentativa of modelosGemini(process.env, pedido.nivel)) {
+        const rt = await f(GEMINI_URL + encodeURIComponent(modeloTentativa) + ":generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
+          body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloTentativa)),
+          signal: ctrl.signal,
+        });
+        const jt: any = await rt.json().catch(() => ({}));
+        if (rt.ok) {
+          const textoT = extrairTextoGemini(jt);
+          if (textoT) {
+            const usoT = extrairUsoIA("gemini", jt);
+            return { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, texto: textoT, tokensEntrada: usoT.tokensEntrada, tokensSaida: usoT.tokensSaida, custoUSD: estimarCustoIA(modeloTentativa, usoT.tokensEntrada, usoT.tokensSaida) };
+          }
+          ultimoErro = { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
+          continue;
+        }
+        const motivoT = classificarMotivoErroLLM(rt.status, info.id);
+        registrarMotivoLLM(motivoT, rt.status);
+        ultimoErro = { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, motivo: motivoT, erro: String(jt?.error?.message || jt?.error || "").slice(0, 200) || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
+        if (rt.status === 400 || rt.status === 401 || rt.status === 404) continue;
+        return ultimoErro;
+      }
+      return ultimoErro || { ...base, ms: Date.now() - inicio, erro: "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     } else if (info.id === "claude") {
       r = await f(CLAUDE_URL, {
         method: "POST",
@@ -298,9 +371,9 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
     base.ms = Date.now() - inicio;
     if (!r.ok) {
       const detalhe = String(j?.error?.message || j?.error || "").slice(0, 200);
-      const motivo = classificarMotivoErroLLM(r.status, info.id); registrarMotivoLLM(motivo); return { ...base, motivo, erro: detalhe || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
+      const motivo = classificarMotivoErroLLM(r.status, info.id); registrarMotivoLLM(motivo, r.status); return { ...base, motivo, erro: detalhe || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     }
-    const texto = info.id === "gemini" ? extrairTextoGemini(j) : info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
+    const texto = info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
     const uso = extrairUsoIA(info.id, j);
     base.tokensEntrada = uso.tokensEntrada;
     base.tokensSaida = uso.tokensSaida;
@@ -390,7 +463,7 @@ async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: {
       base.rodadas = rodada + 1;
       let r: any;
       if (info.id === "gemini") {
-        r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: conteudosGemini, tools: ferramentasGemini(), generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), temperature: 0.7 } }) });
+        r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: conteudosGemini, tools: ferramentasGemini(), generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), temperature: 0.7, ...(/^gemini-2\.5/.test(modelo) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
       } else if (info.id === "claude") {
         r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model: modelo, max_tokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), system: sistema, messages: mensagensClaude, tools: ferramentasClaude() }) });
       } else {
@@ -438,9 +511,15 @@ export async function chamarAgenteIA(env: Record<string, string | undefined>, pe
   if (!info) return vazio;
   const v = validarPedidoLLM(pedido.sistema, pedido.usuario);
   if (!v.ok) { registrarMotivoLLM("pedido_invalido"); return { ...vazio, erro: v.erro, motivo: "pedido_invalido", provedor: info.id, modelo: modeloDoNivel(info, nivel) }; }
-  const chave = pedido.chavePropria && pedido.chavePropria.provedor === info.id ? String(pedido.chavePropria.chave || "").trim() : chaveCentralizada(env, info.id);
-  if (!chave) return { ...vazio, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
-  return chamarComFerramentas(info, chave, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel, contexto: pedido.contexto || {} }, fetchImpl);
+  let ultimoAgente: ResultadoAgenteIA | null = null;
+  for (const alvo of ordemProvedoresLLM(env, { provedor: pedido.provedor, rotaPreferida: pedido.rotaPreferida, chavePropriaProvedor: pedido.chavePropria ? pedido.chavePropria.provedor : "" })) {
+    const chaveAlvo = pedido.chavePropria && pedido.chavePropria.provedor === alvo.id ? String(pedido.chavePropria.chave || "").trim() : chaveCentralizada(env, alvo.id);
+    if (!chaveAlvo) continue;
+    const r = await chamarComFerramentas(alvo, chaveAlvo, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel, contexto: pedido.contexto || {} }, fetchImpl);
+    if (r.texto) return r;
+    ultimoAgente = r;
+  }
+  return ultimoAgente || { ...vazio, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
 }
 
 /** Pura, testável: delta de texto de uma linha SSE da OpenAI. */
@@ -502,7 +581,7 @@ export async function chamarLLMStream(env: Record<string, string | undefined>, p
   try {
     let r: any;
     if (info.id === "gemini") {
-      r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":streamGenerateContent?alt=sse", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, maxTokens)) });
+      r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":streamGenerateContent?alt=sse", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, maxTokens, modelo)) });
     } else if (info.id === "claude") {
       r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true }) });
     } else {
@@ -510,7 +589,13 @@ export async function chamarLLMStream(env: Record<string, string | undefined>, p
     }
     if (!r.ok || !r.body) {
       const j: any = r.json ? await r.json().catch(() => ({})) : {};
-      return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, erro: String(j?.error?.message || j?.error || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar.").slice(0, 200) };
+      const motivoS = classificarMotivoErroLLM(Number(r.status) || 0, info.id);
+      registrarMotivoLLM(motivoS, Number(r.status) || 0);
+      // O fluxo falhou neste cérebro: a cadeia tenta os outros e
+      // entrega o texto inteiro como um pedaço só, sem travar a tela.
+      const reserva = await chamarLLM(env, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens, tarefa: pedido.tarefa, chavePropria: pedido.chavePropria }, fetchImpl);
+      if (reserva.texto) { onDelta(reserva.texto); return reserva; }
+      return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, motivo: motivoS, erro: String(j?.error?.message || j?.error || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar.").slice(0, 200) };
     }
     const leitor = r.body.getReader();
     const decodificador = new TextDecoder();
