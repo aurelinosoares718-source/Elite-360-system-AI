@@ -65,9 +65,9 @@ export function validarPedidoLLM(sistema: unknown, usuario: unknown): { ok: bool
   const s = String(sistema || "").trim();
   const u = String(usuario || "").trim();
   if (s.length < 1) return { ok: false, erro: "informe a instrução" };
-  if (s.length > 2000) return { ok: false, erro: "instrução grande demais" };
+  if (s.length > 4000) return { ok: false, erro: "instrução grande demais" };
   if (u.length < 1) return { ok: false, erro: "informe o texto para trabalhar" };
-  if (u.length > 6000) return { ok: false, erro: "texto grande demais" };
+  if (u.length > 9000) return { ok: false, erro: "texto grande demais" };
   return { ok: true, erro: "" };
 }
 
@@ -75,7 +75,7 @@ export function validarPedidoLLM(sistema: unknown, usuario: unknown): { ok: bool
 export function nivelDaTarefa(tarefa: unknown): NivelIA {
   const t = String(tarefa || "").trim().toLowerCase();
   if (["classificacao", "classificar", "triagem", "etiqueta", "etiquetar", "resumo-curto", "intencao", "extrair"].includes(t)) return "barata";
-  if (["estrategia", "analise", "roteiro-longo", "site", "oferta", "auditoria", "pesquisa"].includes(t)) return "forte";
+  if (["estrategia", "analise", "roteiro-longo", "site", "oferta", "auditoria", "pesquisa", "diagnostico"].includes(t)) return "forte";
   return "padrao";
 }
 

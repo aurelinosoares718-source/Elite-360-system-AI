@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.3500">
+<meta name="app-version" content="2026.12.06.3600">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -1046,7 +1046,7 @@ function Auth({ onLogin, onDemo }) {
         if (r.estado === "naoconfirmado") { setErr("Confirme o seu e-mail pelo link que enviamos e tente entrar novamente."); setBusy(false); return; }
         if (r.estado === "inexistente") {
           const u0 = users[em];
-          if (u0 && (await hashSenha(senha, u0.salt)) === u0.hash) { try { await nuvemEntrar(em, senha); } catch (e) {} SENHA_TMP = ""; fim(em); setBusy(false); return; }
+          if (u0 && (await hashSenha(senha, u0.salt)) === u0.hash) { try { await nuvemEntrar(em, senha); } catch (e) {} SENHA_TMP = ""; garantirSessaoNuvem(em, senha); fim(em); setBusy(false); return; }
           setErr("E-mail ou senha incorretos. Confira os dados ou crie a sua conta."); setBusy(false); return;
         }
         if (r.estado === "senha") { const n = falhas.n + 1; setFalhas({ n: n >= 5 ? 0 : n, ate: n >= 5 ? Date.now() + 30000 : 0 }); setErr(n >= 5 ? "Muitas tentativas. Aguarde 30 segundos." : "E-mail ou senha incorretos."); setBusy(false); return; }
@@ -1074,11 +1074,11 @@ function Auth({ onLogin, onDemo }) {
         fresh2[em] = { ...(fresh2[em] || u), salt, hash: novoHash };
         localStorage.setItem(USERS, JSON.stringify(fresh2));
         setFalhas({ n: 0, ate: 0 });
-        fim(em); setBusy(false); return;
+        garantirSessaoNuvem(em, senha); fim(em); setBusy(false); return;
       }
       if (modo === "criar" && users[em]) {
         const u0 = users[em];
-        if (senha && (await hashSenha(senha, u0.salt)) === u0.hash) { setFalhas({ n: 0, ate: 0 }); fim(em); setBusy(false); return; }
+        if (senha && (await hashSenha(senha, u0.salt)) === u0.hash) { setFalhas({ n: 0, ate: 0 }); garantirSessaoNuvem(em, senha); fim(em); setBusy(false); return; }
         setSenha(""); setErr(""); setInfo(DUP_MSG); setBusy(false); return;
       }
       if (senha.length < 6) { setErr("A senha deve ter pelo menos 6 caracteres."); setBusy(false); return; }
@@ -1125,7 +1125,7 @@ function Auth({ onLogin, onDemo }) {
             }
           } catch (e) {}
         }
-        fim(em); setBusy(false); return;
+        garantirSessaoNuvem(em, senha); fim(em); setBusy(false); return;
       }
       const u = users[em];
       if (!u || (await hashSenha(senha, u.salt)) !== u.hash) {
@@ -1135,6 +1135,7 @@ function Auth({ onLogin, onDemo }) {
         setBusy(false); return;
       }
       setFalhas({ n: 0, ate: 0 });
+      garantirSessaoNuvem(em, senha);
       fim(em);
     } catch (e) { setErr(e && e.message === "sem-crypto" ? "Este navegador não permite autenticação segura (use HTTPS)." : "Não foi possível salvar a conta neste navegador."); }
     setBusy(false);
@@ -1221,7 +1222,7 @@ function perfilNegocioCompleto(perfil) {
     ["empresa", "Nome da empresa", !!String(pf.empresa || "").trim()],
     ["nicho", "Nicho", !!String(pf.nicho || "").trim()],
     ["posicionamento", "Posicionamento", !!String(ng.posicionamento || "").trim()],
-    ["publico", "Público ideal", !!String(ng.publico || "").trim()],
+    ["publico", "Público ideal", !!String(ng.publico || (ng.briefing && ng.briefing.publico) || pf.cliente || "").trim()],
     ["pilares", "Pilares de conteúdo", !!String(ng.pilares || "").trim()],
     ["regras", "Regras de atendimento", !!String(ng.regras || "").trim()],
     ["faq", "Perguntas frequentes", !!String(ng.faq || "").trim()],
@@ -5281,8 +5282,34 @@ const chaveBibliotecaSalvos = (email) => "elite_biblioteca_salvos_" + String(ema
 const chaveProspectos = (email) => "elite_prospectos_" + String(email || "").toLowerCase();
 const chaveOfertasModeladas = (email) => "elite_ofertas_modeladas_" + String(email || "").toLowerCase();
 // Token da sessão da nuvem, para chamar as APIs do servidor com a sessão do usuário.
+let tentouSessaoAnonima = false;
 async function tokenSessao() {
-  try { const sb = await nuvemClient(); const ses = (await sb.auth.getSession()).data.session; return (ses && ses.access_token) || ""; } catch (e) { return ""; }
+  try {
+    const sb = await nuvemClient();
+    let ses = (await sb.auth.getSession()).data.session;
+    if (ses && ses.access_token) return ses.access_token;
+    // Conta local (sem login na nuvem) também merece inteligência: uma
+    // sessão anônima da nuvem dá identidade ao servidor para medir cota
+    // e custo, sem pedir senha nem mexer nos dados do aparelho.
+    if (!tentouSessaoAnonima && sb.auth.signInAnonymously) {
+      tentouSessaoAnonima = true;
+      try { const r = await sb.auth.signInAnonymously(); ses = r && r.data && r.data.session; if (ses && ses.access_token) return ses.access_token; } catch (e) {}
+    }
+    return "";
+  } catch (e) { return ""; }
+}
+// Depois do login/cadastro local com a senha em mãos, estabelece a
+// sessão da nuvem em segundo plano (mesma conta), para a inteligência
+// e a sincronização funcionarem sem pedir nada de novo. Falha em
+// silêncio: a conta local continua valendo e nada muda nos dados.
+async function garantirSessaoNuvem(email, senha) {
+  try {
+    const sb = await nuvemClient();
+    const ses = (await sb.auth.getSession()).data.session;
+    if (ses && ses.access_token && ses.user && !ses.user.is_anonymous) return;
+    const r = await sb.auth.signInWithPassword({ email, password: senha });
+    if (r.error) { try { await sb.auth.signUp({ email, password: senha }); } catch (e) {} }
+  } catch (e) {}
 }
 const ROT = {
   saude: { seg: "estetica", cliente: "Paciente", clientes: "Pacientes", servico: "Tratamento", servicos: "Tratamentos/Sessões", sessao: "Sessão", sessoes: "Sessões", novo: "Nova sessão" },
@@ -6367,11 +6394,52 @@ const PRESETS_VOZ_FRONT = [
   { id: "animada", nome: "Animada", ritmo: 1.1, pausaMs: 180 },
 ];
 function presetVozFront(id) { return PRESETS_VOZ_FRONT.find(p => p.id === String(id || "")) || PRESETS_VOZ_FRONT[0]; }
-function prepararTextoFaladoFront(texto, preset) {
-  let t = String(texto || "").trim().replace(/\s+/g, " ");
+// Camada de pronúncia (3600): o texto exibido nunca muda; só a fala
+// recebe a forma pronunciável. "AI" vira "êi ái", a marca é falada por
+// extenso, valores e percentuais saem como gente fala.
+function numeroPorExtenso(n) {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  const un = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"];
+  const dz = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+  const ct = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos"];
+  const ate999 = (x) => {
+    if (x === 100) return "cem";
+    const c = Math.floor(x / 100), r = x % 100;
+    const partes = [];
+    if (c) partes.push(ct[c]);
+    if (r) partes.push(r < 20 ? un[r] : dz[Math.floor(r / 10)] + (r % 10 ? " e " + un[r % 10] : ""));
+    return partes.join(" e ") || "zero";
+  };
+  if (n < 1000) return ate999(n);
+  const mil = Math.floor(n / 1000), resto = n % 1000;
+  const cabeca = mil === 1 ? "mil" : ate999(mil) + " mil";
+  return resto ? cabeca + (resto < 100 ? " e " : " ") + ate999(resto) : cabeca;
+}
+function normalizarPronuncia(texto) {
+  let t = String(texto || "").replace(/\s+/g, " ").trim();
+  t = t.replace(/Elite\s*360\s*System\s*AI/gi, "Elite trezentos e sessenta System êi ái");
+  t = t.replace(/Elite\s*360/gi, "Elite trezentos e sessenta");
+  t = t.replace(/\bAI\b/g, "êi ái");
   t = t.replace(/\bIA\b/g, "inteligência artificial");
+  t = t.replace(/\bCRM\b/g, "cê erre eme");
+  t = t.replace(/\bBI\b/g, "bê i");
+  t = t.replace(/\bUGC\b/g, "u gê cê");
+  t = t.replace(/R\$\s*([\d.]+)(?:,(\d{1,2}))?/g, (m, intParte, cent) => {
+    const reais = Number(String(intParte).replace(/\./g, "")) || 0;
+    const centavos = cent ? Number(String(cent).padEnd(2, "0")) : 0;
+    let s = numeroPorExtenso(reais) + (reais === 1 ? " real" : " reais");
+    if (centavos) s += " e " + numeroPorExtenso(centavos) + (centavos === 1 ? " centavo" : " centavos");
+    return s;
+  });
+  t = t.replace(/(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d+))?\s*%/g, (m, intParte, dec) => numeroPorExtenso(Number(String(intParte).replace(/\./g, "")) || 0) + (dec ? " vírgula " + numeroPorExtenso(Number(dec) || 0) : "") + " por cento");
+  t = t.replace(/\b360\b/g, "trezentos e sessenta");
+  t = t.replace(/\b(\d{1,4})\b/g, (m, n) => numeroPorExtenso(Number(n) || 0));
+  return t;
+}
+function prepararTextoFaladoFront(texto, preset) {
+  let t = normalizarPronuncia(texto);
   if ((preset && preset.pausaMs) >= 300) t = t.replace(/([.!?])\s+/g, "$1 … ");
-  return t.slice(0, 2500);
+  return t;
 }
 function ranquearVozesFront(vozes) {
   return (vozes || []).map(v => {
@@ -6616,6 +6684,7 @@ function intencaoChat(texto) {
   if (/bombando|viral|o que esta funcionando|pesquisa.*nicho|conteudo.*nicho|ideias? de (post|conteudo)|o que postar/.test(t)) return "pesquisar-conteudo";
   if (/cria(r)? (meu |o meu |um )?site|faz(er)? (meu |o meu |um )?site|quero um site|site para (minha|a minha) empresa/.test(t)) return "criar-site";
   if (intencaoEditarFoto(texto)) return "editar-foto";
+  if (/(cria|faz|monta|escreve)(r)? (um |uma )?(post|legenda|conteudo|texto para o instagram|texto pro instagram)/.test(t) || /post para|legenda para/.test(t)) return "criar-post";
   if (/cria(r)? (uma )?(foto|arte|imagem)|faz(er)? (uma )?(arte|foto|imagem)/.test(t)) return "criar-foto";
   if (/\bugc\b|video caseiro|video de cliente|depoimento em video|video de depoimento/.test(t)) return "criar-ugc";
   if (/cria(r)? (um )?video|faz(er)? (um )?video/.test(t)) return "criar-video";
@@ -6835,6 +6904,7 @@ const rotaFalaUGCFront = (dg) => {
 };
 
 const NOVIDADES = [
+  { id: 51, v: "2026.12.06.3600", t: "Conversa com inteligência de verdade e voz que fala tudo", x: "A conversa agora responde com inteligência usando os seus números e o seu nicho: se o faturamento caiu, o sistema diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas; pergunta conceitual é respondida na hora. Os rascunhos do time também nascem escritos com IA, com os seus fatos, prontos para você aprovar. E a voz foi refeita: uma única voz em todo o sistema, que fala o texto inteiro do começo ao fim, pausa e continua do mesmo ponto sem trocar a voz, e pronuncia certo o nome do sistema, valores e percentuais. O tour foi atualizado com tudo isso. Nada muda nos seus dados, acessos ou vendas." },
   { id: 50, v: "2026.12.06.3500", t: "Correção: tela inicial após criar conta", x: "Corrigimos uma falha que podia deixar a tela inicial vazia logo depois de criar a conta. Agora a entrada abre normalmente, com seus números no topo e a conversa pronta. E o sistema ganhou uma rede de segurança: se alguma tela falhar, ele mostra um caminho simples para recarregar ou voltar para a entrada, sem perder seus dados. Nada muda nos seus dados, acessos ou vendas." },
   { id: 49, v: "2026.12.06.3400", t: "Microfone que funciona, voz que nunca fica muda e foto que chega ao editor", x: "Correções profundas a partir do uso real. O microfone agora funciona no iPhone: o sistema confere a permissão antes, grava no formato certo para transcrever e, se algo bloquear, explica o caminho exato no seu navegador (Ajustes do iPhone, cadeado do Chrome) com botão de tentar de novo e o campo de texto sempre à mão. Gravando virou dourado, com ondas e cronômetro: vermelho só para erro de verdade. A voz nunca fica muda: o Ouvir tenta a voz premium, cai para a voz mais natural do aparelho se ela não responder e avisa na tela quando isso acontece; em O que está ligado, o cartão da voz mostra o teste de som deste aparelho com botão para testar agora. A foto anexada no chat agora chega ao editor: peça \"edita essa foto\" que o sistema melhora luz, cor e contraste e mostra o antes e depois para você aprovar, abrir no editor profissional com a foto carregada ou mandar para a Sofia, do Design. O editor também aceita foto enviada do aparelho, e o vídeo anexado abre carregado no Estúdio. E a tela inicial ganhou Seu dia em números no topo: leads novos, vendas do mês, avaliações, tarefas e aprovações dos seus registros, tocáveis, com a conversa logo abaixo. A conversa agora entrega resultado na hora: arte montada, roteiro de vídeo, estado das conexões e o esqueleto do seu site aparecem na conversa, e falar no chat já envia a mensagem. Navegação com nomes claros e áreas extras atrás de Mais, anexos com limite declarado, PDF lido de verdade e rodapé comercial recolhido. A entrada ficou mais simples e segura, com medidor de força da senha e o botão Explorar sem conta para conhecer o sistema com dados de exemplo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 48, v: "2026.12.06.3300", t: "Construtor de UGC: vídeo com cara de pessoa comum", x: "Novo Construtor de UGC em Conteúdo (ou peça na conversa: “faz um UGC do meu produto”). Você escolhe quem aparece entre personas do seu nicho, o estilo da fala (indicação de amiga, reação ou mostrando o produto) e onde vai publicar. A frase que a pessoa fala nasce curta, com até 18 palavras, na língua do seu nicho e com a evidência do radar quando ela existe; a sua oferta entra só como contexto e a fala só afirma o que a oferta prova. O portão de autenticidade confere o vídeo antes de gerar (selfie na mão, luz natural, sem legenda, sem logo, sem filtro, sem linguagem de anúncio) e barra o que parecer propaganda, dizendo o ajuste em palavras simples. O custo aparece declarado antes de gerar e nada é publicado sem você assistir e aprovar: cada vídeo fica guardado com o recibo do prompt, da persona e da evidência que geraram ele." },
@@ -6953,25 +7023,40 @@ function celebrar(som) {
 
 function Tour({ onFim }) {
   const [i, setI] = useState(0);
+  const [ouvindo, setOuvindo] = useState(false);
+  const [prog, setProg] = useState(null);
   const u = i === TOUR.length - 1;
+  const ouvirPasso = async () => {
+    if (ouvindo) { pararFalaUnificada(); setOuvindo(false); setProg(null); return; }
+    setOuvindo(true);
+    await falarUnificado(TOUR[i].t + ". " + TOUR[i].x, { diag: { voz: true }, preset: "natural", onProgresso: (atual, total) => setProg({ atual, total }), onFim: () => { setOuvindo(false); setProg(null); } });
+  };
+  const irPasso = (novo) => { pararFalaUnificada(); setOuvindo(false); setProg(null); setI(novo); };
   return (
     <Modal onClose={() => {}}>
       <p className="text-[11px] uppercase tracking-wider text-gray-500">Passo {i + 1} de {TOUR.length}</p>
       <p className="mt-1 text-base font-extrabold text-[#D4AF37]">{TOUR[i].t}</p>
       <p className="mt-3 text-sm text-gray-300 leading-relaxed">{TOUR[i].x}</p>
       <div className="mt-4 flex gap-1.5">{TOUR.map((_, k) => <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k <= i ? NEON : "#27272a" }} />)}</div>
-      <div className="mt-5 flex gap-2">
-        <button onClick={onFim} className="flex-1 rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Pular</button>
-        <button onClick={() => (u ? onFim() : setI(i + 1))} className="flex-1 rounded-xl py-2.5 text-sm font-extrabold text-black" style={{ background: NEON }}>{u ? "Concluir" : "Próximo"}</button>
+      <div className="mt-4 flex items-center gap-2">
+        <button onClick={ouvirPasso} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">🔊 {ouvindo ? "Parar a voz" : "Ouvir este passo"}</button>
+        {prog && prog.total > 1 && <span className="text-[11px] text-gray-400">parte {prog.atual} de {prog.total}</span>}
+      </div>
+      <div className="mt-4 flex gap-2">
+        <button onClick={() => { pararFalaUnificada(); onFim(); }} className="flex-1 rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Pular</button>
+        <button onClick={() => (u ? (pararFalaUnificada(), onFim()) : irPasso(i + 1))} className="flex-1 rounded-xl py-2.5 text-sm font-extrabold text-black" style={{ background: NEON }}>{u ? "Concluir" : "Próximo"}</button>
       </div>
     </Modal>
   );
 }
 
 const TOUR = [
-  { t: "Converse com o sistema", x: "A tela inicial é uma conversa: escreva ou fale o que você quer, anexe foto, vídeo ou arquivo, e o sistema pesquisa, cria e mostra o resultado aqui mesmo. As telas detalhadas continuam a um toque, organizadas em Hoje, Conteúdo, Vendas, Clientes, Time e Conexões." },
-  { t: "Aprove só o que importa", x: "O time de agentes trabalha sozinho nas tarefas internas e registra tudo no feed de trabalho. Você só é chamado quando algo vai sair do sistema: enviar, publicar, gastar ou apagar. Cada cartão diz em palavras simples o que vai acontecer, mostra a prévia exata e tem dois botões: Fazer e Ajustar." },
-  { t: "Conecte suas contas em um toque", x: "Em Conexões, peça por voz ou toque para ligar Google, Instagram, WhatsApp e o resto: o sistema abre a página oficial, configura, testa e confirma falando. O conteúdo nasce de pesquisa do seu nicho, com a evidência citada em cada pauta." },
+  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: leads de hoje, vendas e receita do mês, avaliações esperando resposta, compromissos e aprovações. Toque em qualquer número para abrir a tela certa. A conversa fica logo abaixo, pronta para você pedir." },
+  { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde com inteligência, usando os seus números e o seu nicho: se o faturamento caiu, ele diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas. Pergunta conceitual é respondida na hora, sem te mandar para outra tela." },
+  { t: "Fale, envie e ouça tudo", x: "Toque no microfone, fale e toque em Enviar: o áudio é transcrito e respondido. Todo botão Ouvir fala o texto inteiro, do começo ao fim, com a mesma voz do sistema. Pausar e continuar retoma do mesmo ponto, sem trocar a voz no meio." },
+  { t: "Foto vira arte com antes e depois", x: "Anexe uma foto e peça para editar: o sistema melhora a luz e a cor e mostra o antes e depois aqui na conversa para você aprovar. Dá para abrir no editor profissional com a foto já carregada ou mandar para a Sofia, do Design, preparar a arte com a sua marca." },
+  { t: "O time trabalha, você aprova", x: "Rafael, o Diretor, coordena 16 especialistas com nome e cargo: Lia responde leads, Caio cuida do funil, Marina cria conteúdo, Otávio audita a conta com evidência. Eles preparam rascunhos prontos e você aprova em um toque. Nada é enviado, publicado ou cobrado sem a sua aprovação." },
+  { t: "Conecte e explore sem medo", x: "Em Conexões, ligue Google, Instagram, WhatsApp e o resto autorizando na página oficial de cada provedor: o sistema configura, testa ao vivo e confirma. E quem ainda não tem conta pode tocar em Explorar sem conta para conhecer o sistema com dados de exemplo, sem compromisso." },
 ];
 const BASE_SEMANA = [
   { f: "Stories", h: "19h às 21h", a: "Conexão e bastidores" },
@@ -7339,7 +7424,7 @@ async function mensagemErroNuvem(status, erro, prefixo) {
 // escrito de verdade (origem "ia"). Sem ela, vale o modelo guiado (origem
 // "guiado"), sempre marcado como modelo. A resposta é sempre para revisar
 // antes de usar. Nada é enviado ou publicado aqui.
-async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, perfil, onDelta }) {
+async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, perfil, onDelta, maxTokens }) {
   const fb = String(fallback || "");
   // A instrução de nicho entra em toda escrita com IA: o texto sai na
   // língua do mercado do cliente, nunca na de outro nicho.
@@ -7349,11 +7434,11 @@ async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rota
     const diag = await diagnosticoServidor();
     if (diag && diag.llm === false) return { texto: fb, origem: "guiado", aviso: "A escrita com IA está a caminho: vale o modelo guiado, pronto para revisar." };
     const tok = await tokenSessao();
-    if (!tok) return { texto: fb, origem: "guiado", aviso: "Entre com a sua conta da nuvem para escrever com IA." };
+    if (!tok) return { texto: fb, origem: "guiado", aviso: "A inteligência está ligando: vale a resposta guiada com os seus números." };
     // Fluxo ao vivo: o texto aparece enquanto a IA escreve. Se o fluxo
     // não estiver disponível, cai para a chamada completa de sempre.
     try {
-      const rs = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "stream", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
+      const rs = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "stream", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "", maxTokens: maxTokens || 800 }) });
       if (rs.ok && rs.body && rs.body.getReader) {
         const leitor = rs.body.getReader();
         const dec = new TextDecoder();
@@ -7379,7 +7464,7 @@ async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rota
         if (erroFluxo) return { texto: fb, origem: "guiado", aviso: erroFluxo, cota: null };
       }
     } catch (e) {}
-    const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
+    const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "", maxTokens: maxTokens || 800 }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.texto) return { texto: fb, origem: "guiado", aviso: j.error || "Não foi possível escrever com IA agora: vale o modelo guiado.", cotaEsgotada: !!j.cotaEsgotada, cota: j.cota || null };
     return { texto: String(j.texto), origem: "ia", aviso: "", provedor: j.provedor || "", modelo: j.modelo || "", nivel: j.nivel || "", custoUSD: Number(j.custoUSD) || 0, tokensEntrada: Number(j.tokensEntrada) || 0, tokensSaida: Number(j.tokensSaida) || 0, cota: j.cota || null };
@@ -7390,6 +7475,214 @@ function seloIA(origem, provedor) {
   const nomes = { openai: "OpenAI", gemini: "Gemini", claude: "Claude" };
   const nome = nomes[provedor] || "";
   return "Gerado com IA" + (nome ? " (" + nome + ")" : "") + " · revise antes de usar";
+}
+// ===== Cérebro da conversa (3600): toda mensagem livre passa pela IA =====
+// A conversa responde com o cérebro (Gemini primeiro) usando o contexto
+// real da conta. A rota continua existindo para anexar o cartão da tela
+// certa e escolher o agente que assina a resposta, mas a RESPOSTA é
+// sempre composta pela IA. Sem IA disponível, vale a resposta guiada
+// inteligente: ela usa os números da conta e responde a pergunta de
+// verdade, marcada com honestidade. Nunca recibo de distribuição seco,
+// nunca silêncio.
+function clienteIdealDaConta(perfil) {
+  const pf = perfil || {}, ng = pf.negocio || {};
+  return String(ng.publico || (ng.briefing && ng.briefing.publico) || pf.cliente || "").trim();
+}
+function numerosContaIA(d) {
+  const dados = d || {}, hoje = hojeISO(), mes = hoje.slice(0, 7);
+  const leads = Array.isArray(dados.leads) ? dados.leads : [];
+  const vendas = Array.isArray(dados.vendas) ? dados.vendas : [];
+  const vendasMes = vendas.filter(v => String(v.data || "").slice(0, 7) === mes);
+  const receitaMes = vendasMes.reduce((s, v) => s + (Number(v.valor) || 0), 0);
+  const leadsNovosHoje = leads.filter(l => String(l.data || "").slice(0, 10) === hoje).length;
+  const leadsMes = leads.filter(l => String(l.data || "").slice(0, 7) === mes).length;
+  const al = alertasLeads(leads, hoje);
+  const avaliacoesSemResposta = (Array.isArray(dados.reputacao) ? dados.reputacao : []).filter(r => r && !r.respondida).length;
+  const tarefasHoje = (Array.isArray(dados.agenda) ? dados.agenda : []).filter(a => a && a.data === hoje && a.status !== "Cancelado").length;
+  const aprovacoesPendentes = normAgentes(dados.agentes).aprovacoes.filter(p => p.estado === "pendente").length;
+  const completo = perfilNegocioCompleto(dados.perfil || {});
+  return { receitaMes: Math.round(receitaMes), vendasMes: vendasMes.length, leadsNovosHoje, leadsMes, leadsParados: al.parados.length, leadsSemProximaAcao: al.semAcaoManual.length, quentesSemResposta: al.quentesSemResposta.length, avaliacoesSemResposta, tarefasHoje, aprovacoesPendentes, perfilPct: completo.pct, perfilFaltantes: completo.faltantes.slice(0, 3) };
+}
+function contextoContaIA(d) {
+  const dados = d || {}, pf = dados.perfil || {}, n = numerosContaIA(dados);
+  const linhas = [
+    "Empresa: " + (String(pf.empresa || "").trim() || "não informada"),
+    "Nicho: " + (String(pf.nicho || "").trim() || "não informado"),
+    "Cliente ideal: " + (clienteIdealDaConta(pf) || "não informado"),
+    "Receita do mês: R$ " + n.receitaMes + " em " + n.vendasMes + " venda(s)",
+    "Leads: " + n.leadsNovosHoje + " hoje, " + n.leadsMes + " no mês, " + n.leadsParados + " parados há 4+ dias, " + n.quentesSemResposta + " quentes sem resposta, " + n.leadsSemProximaAcao + " sem próxima ação",
+    "Avaliações sem resposta: " + n.avaliacoesSemResposta,
+    "Compromissos hoje: " + n.tarefasHoje,
+    "Aprovações esperando decisão: " + n.aprovacoesPendentes,
+    "Perfil do negócio: " + n.perfilPct + "% completo" + (n.perfilFaltantes.length ? " (faltam: " + n.perfilFaltantes.join(", ") + ")" : ""),
+  ];
+  return linhas.join("\n");
+}
+// Padrão de persona do time (lote 45, item 554): cada agente assina com
+// persona, fluxo de trabalho e entregável. É o antídoto contra o texto
+// genérico: a IA escreve como aquele agente, com o critério dele.
+const PERSONA_AGENTES = {
+  diretor: { fluxo: "recebe o pedido, decide quem executa, cobra evidência e consolida o resultado para aprovação", entregavel: "decisão clara com o próximo passo e quem faz o quê" },
+  respostas: { fluxo: "lê o lead quente, identifica a intenção (preço, interesse, dúvida) e escreve a resposta com próximo passo", entregavel: "resposta pronta para aprovar e enviar, na voz do negócio" },
+  funil: { fluxo: "varre próximas ações vencidas e leads parados, propõe o passo certo com prazo para cada um", entregavel: "lista de retomadas com ação e prazo, nenhum lead sem próximo passo" },
+  conteudo: { fluxo: "parte da evidência do nicho (o que está funcionando), escolhe o ângulo pela dor do cliente ideal e escreve gancho, legenda e chamada", entregavel: "post completo: gancho forte, legenda específica, chamada única e hashtags do nicho" },
+  cobranca: { fluxo: "acompanha vencimentos e escreve a cobrança educada com o próximo passo", entregavel: "mensagem de cobrança firme e educada, pronta para aprovar" },
+  prospeccao: { fluxo: "encontra quem esfriou, separa quem disse não e prepara a retomada leve", entregavel: "retomada curta que reabre a conversa sem insistir" },
+  suporte: { fluxo: "lê a avaliação, agradece nas boas e resolve nas ruins com canal direto", entregavel: "resposta pública pronta para aprovar antes de publicar" },
+  "seo-local": { fluxo: "cuida do perfil do Google: avaliações, horários, fotos e novidade da semana", entregavel: "plano da semana do Google com texto de novidade pronto" },
+  social: { fluxo: "monta o plano social da semana no ritmo do nicho e entrega a legenda de hoje", entregavel: "plano semanal com tema, formato e gancho por dia" },
+  ads: { fluxo: "lê os números antes de opinar: o que funciona, o que cansou, onde a verba está presa", entregavel: "leitura da conta com um anúncio novo em rascunho" },
+  copy: { fluxo: "escreve ganchos curtos com ângulos diferentes, sem promessa vazia", entregavel: "cinco ganchos prontos, um por ângulo" },
+  email: { fluxo: "escreve o e-mail de reativação para quem já conhece o negócio, com consentimento", entregavel: "e-mail com assunto, corpo curto e um único próximo passo" },
+  captacao: { fluxo: "cria a isca e o roteiro de qualificação que transforma curioso em lead", entregavel: "isca com promessa clara e 3 perguntas de qualificação" },
+  juridico: { fluxo: "triagem verde, amarelo e vermelho das cláusulas, com o motivo de cada uma", entregavel: "triagem de cláusulas para revisar com um advogado" },
+  operacoes: { fluxo: "transforma a rotina em POP com objetivo, passos numerados e responsável", entregavel: "POP claro e o gargalo apontado com base nos registros" },
+  design: { fluxo: "aplica o design system da marca: cores, tipografia, espaçamento e regras fixas das artes", entregavel: "arte no padrão da marca, com o nome da empresa no rodapé" },
+  melhoria: { fluxo: "audita a conta com evidência: leads parados, avaliações, automações, conteúdo, números e cota; ordena por impacto", entregavel: "plano de melhoria com a evidência de cada ponto e rascunhos prontos para aprovar" },
+};
+function personaDoAgente(agenteId) {
+  const base = agenteId === "diretor" ? DIRETOR_TIME : (AGENTES.find(a => a.id === agenteId) || DIRETOR_TIME);
+  const extra = PERSONA_AGENTES[base.id] || PERSONA_AGENTES.diretor;
+  return { id: base.id, pessoa: base.pessoa, cargo: base.cargo, personalidade: base.personalidade, fluxo: extra.fluxo, entregavel: extra.entregavel, criterio: base.criterio || "" };
+}
+function sistemaCerebroChat(d, agenteId) {
+  const p = personaDoAgente(agenteId || "diretor");
+  return "Você é " + p.pessoa + ", " + p.cargo + " do time Elite 360 System AI, respondendo dentro do sistema de governança e vendas do cliente. Sua personalidade: " + p.personalidade + ". Seu fluxo: " + p.fluxo + ". Seu entregável: " + p.entregavel + "." +
+    " Regras invioláveis: responda em português brasileiro, direto, humano e específico, usando SOMENTE os fatos do contexto da conta; nunca invente números, clientes, preços, prazos, garantias ou depoimentos; se o cliente relata um problema (queda, perda, dificuldade), reconheça o problema pelo nome e pelo tamanho antes de qualquer diagnóstico; perguntas conceituais (o que é, como funciona, por que) são respondidas direto, na hora, sem mandar para outra tela; toda resposta termina com UM próximo passo concreto que o cliente pode fazer agora; nada é enviado, publicado ou cobrado sem a aprovação dele; sem travessão; frases curtas; no máximo 180 palavras, salvo quando o pedido é criar um texto (post, legenda, roteiro), aí entregue o texto completo e pronto para revisar.";
+}
+function ehPerguntaConceitual(texto) {
+  const t = semAcento(texto);
+  return /^(o que e|o que significa|explica|explique|me explica|como funciona|por que|porque|qual a diferenca|o que quer dizer|define|definicao)/.test(t) || /\bo que e\b|\bcomo funciona\b|\bme explica\b/.test(t);
+}
+function detectarQuedaReceita(texto) {
+  const t = semAcento(texto);
+  const m = t.match(/(caiu|cai|queda|diminuiu|reduziu|baixou|perdi|perdendo)[^0-9]{0,30}(\d{1,3})\s*%/) || t.match(/(\d{1,3})\s*%[^.]{0,30}(caiu|queda|menos|a menos)/);
+  if (m) return Number(m[2] || m[1]) || null;
+  if (/faturamento|receita|vendas? (caiu|caindo|diminuiu|baixou)|caiu.*venda|sem vender|nao estou vendendo/.test(t)) return 0;
+  return null;
+}
+const CONCEITOS_GOVERNANCA = {
+  "governanca de vendas": "Governança de vendas é o sistema que organiza, acompanha e cobra cada etapa da venda: quem entra, quem responde, qual o próximo passo e o que foi aprovado. Na prática, nada fica parado sem dono nem prazo, e toda decisão importante passa pela sua aprovação com evidência.",
+  "governanca": "Governança é o conjunto de regras, responsáveis e conferências que mantém a operação sob controle: cada tarefa tem dono, prazo e prova de que foi feita.",
+  "funil": "Funil é o caminho que o cliente percorre até comprar: descobre você, conversa, recebe a proposta e decide. Cada etapa precisa de um próximo passo com prazo, senão o lead esfria parado.",
+  "follow-up": "Follow-up é o retorno combinado com o lead depois do primeiro contato. Sem follow-up com prazo, o interessado esfria e compra de quem lembrou dele.",
+  "follow up": "Follow-up é o retorno combinado com o lead depois do primeiro contato. Sem follow-up com prazo, o interessado esfria e compra de quem lembrou dele.",
+  "ticket medio": "Ticket médio é o valor médio de cada venda: receita do período dividida pelo número de vendas. Subir o ticket médio é vender mais para quem já compra, sem depender só de cliente novo.",
+  "cac": "CAC é o custo para conquistar um cliente: tudo que você gastou para atrair dividido pelos clientes que fecharam. Se o CAC passa do lucro da venda, a campanha dá prejuízo.",
+  "ltv": "LTV é quanto um cliente deixa na sua empresa ao longo do tempo. Cliente que volta e indica vale mais do que cliente de uma compra só.",
+  "prova social": "Prova social é a evidência de que outras pessoas confiaram e aprovaram: avaliações, resultados e bastidores reais, sempre com autorização. Ela reduz o medo de quem está decidindo.",
+  "trafego pago": "Tráfego pago é anúncio: você paga para aparecer para o público certo. Ele só funciona com página ou conversa que converte, senão vira clique sem venda.",
+  "cta": "CTA é a chamada para ação: a frase que diz exatamente o próximo passo, como agendar a avaliação. Um CTA por peça, direto e sem rodeio.",
+  "copy": "Copy é o texto que vende: gancho que prende, dor nomeada, solução clara e chamada única. Copy boa não promete o que a entrega não prova.",
+  "lead": "Lead é a pessoa que demonstrou interesse e deixou um contato. Lead sem próxima ação com prazo vira contato esquecido.",
+  "conversao": "Conversão é a virada de uma etapa para a próxima: curioso vira lead, lead vira cliente. Medir a conversão mostra onde o funil está vazando.",
+};
+function explicarConceito(texto, d) {
+  const t = semAcento(texto);
+  for (const chave of Object.keys(CONCEITOS_GOVERNANCA)) { if (t.includes(chave)) return CONCEITOS_GOVERNANCA[chave]; }
+  const m = t.match(/(?:o que e|o que significa|explica|explique|me explica|como funciona|o que quer dizer)\s+(?:o |a |um |uma )?(.{3,60})/);
+  const termo = m ? m[1].replace(/[?.!]+$/, "").trim() : "";
+  const v = vocabNicho((d && d.perfil) || {});
+  if (termo) return "Sobre \"" + termo + "\": no seu negócio, isso se traduz em uma coisa prática: " + v.cliente.toLowerCase() + " entendendo o próximo passo sem esforço e você enxergando onde cada contato está. Se quiser, eu aplico isso ao seu caso agora: diga \"aplica no meu negócio\" que eu monto o passo a passo com os seus números.";
+  return "";
+}
+function vocabPorTexto(texto, perfil) {
+  const t = String(texto || "").toLowerCase();
+  for (const s of VOCAB_SUBNICHO) { if (s.re.test(t)) { const pf = { ...(perfil || {}), nicho: String((perfil && perfil.nicho) || "") + " " + t }; return vocabNicho(pf); } }
+  return vocabNicho(perfil || {});
+}
+function postGuiadoEspecifico(texto, d) {
+  const pf = (d && d.perfil) || {};
+  const v = vocabPorTexto(texto, pf);
+  const ideal = clienteIdealDaConta(pf) || v.cliente.toLowerCase() + " que quer resolver sem enrolação";
+  const dor = (v.dores && v.dores[0]) || "não saber por onde começar";
+  const angulo = (v.conteudo && v.conteudo.angulos && v.conteudo.angulos[0]) || "o que observar antes de decidir";
+  const tema = String(texto || "").replace(/cria(r)?|faz(er)?|monta(r)?|um post|post para|post de|legenda para|conteudo para/gi, "").trim().replace(/\s+/g, " ");
+  const gancho = v.subnicho === "dentista" && /implante/.test(semAcento(texto))
+    ? "Dentadura soltando na hora de comer? O implante devolve a mordida firme, sem medo de sorrir."
+    : "Você não precisa conviver com " + dor + ".";
+  const corpo = v.subnicho === "dentista" && /implante/.test(semAcento(texto))
+    ? "Muita gente adia o implante por medo da cirurgia ou por achar que o valor é inalcançável. Na avaliação, a gente examina, explica cada etapa com calma e mostra a condição real, sem surpresa. Voltar a mastigar e sorrir sem constrangimento começa com um passo simples."
+    : "Para " + ideal + ", o caminho começa com " + angulo + ". Aqui, cada etapa é explicada antes de você decidir, sem pressão e sem promessa vazia.";
+  const cta = "Chame no WhatsApp e " + v.agendar + ".";
+  const hashtags = (v.hashtags || []).join(" ");
+  const arte = v.subnicho === "dentista" && /implante/.test(semAcento(texto)) ? "Volte a sorrir sem medo" : "Comece pelo passo certo";
+  return "Post pronto para revisar" + (tema ? " (" + tema + ")" : "") + ":\n\nGANCHO: " + gancho + "\n\nLEGENDA:\n" + corpo + "\n\n" + cta + "\n\n" + hashtags + "\n\nTEXTO DA ARTE: " + arte;
+}
+function respostaGuiadaInteligente(texto, d, rota) {
+  const dados = d || {}, n = numerosContaIA(dados), v = vocabNicho(dados.perfil || {});
+  const queda = detectarQuedaReceita(texto);
+  if (queda !== null) {
+    const passos = [];
+    if (n.leadsParados > 0) passos.push("1. Hoje mesmo: retome os " + n.leadsParados + " lead(s) parados há 4+ dias. O time já prepara a retomada leve para você aprovar em um toque.");
+    if (n.quentesSemResposta > 0) passos.push((passos.length + 1) + ". Responda os " + n.quentesSemResposta + " lead(s) quentes sem resposta: lead quente esperando é venda escapando.");
+    if (n.avaliacoesSemResposta > 0) passos.push((passos.length + 1) + ". Responda as " + n.avaliacoesSemResposta + " avaliação(ões) pendentes: reputação parada trava quem está decidindo agora.");
+    passos.push((passos.length + 1) + ". Chame clientes antigos com uma oferta de retorno simples: quem já comprou decide mais rápido do que cliente novo.");
+    passos.push((passos.length + 1) + ". Confira o funil: todo lead aberto precisa de próxima ação com prazo. Sem isso, a queda se repete no mês que vem.");
+    return "Uma queda" + (queda > 0 ? " de " + queda + "%" : "") + " no faturamento quase nunca é falta de gente: é vazamento no caminho entre o interesse e o fechamento. Nos seus números de agora: R$ " + n.receitaMes + " no mês em " + n.vendasMes + " venda(s), " + n.leadsMes + " lead(s) no mês e " + n.leadsParados + " parado(s).\n\nO que fazer primeiro, nesta ordem:\n" + passos.join("\n") + "\n\nQuer que eu rode a varredura do time agora? Ela prepara as retomadas e respostas para você só aprovar.";
+  }
+  if (ehPerguntaConceitual(texto)) {
+    const exp = explicarConceito(texto, dados);
+    if (exp) return exp + "\n\nQuer que eu aplique isso ao seu negócio com os seus números? É só dizer \"aplica no meu negócio\".";
+  }
+  if (/\bpost\b|legenda|conteudo para|texto para o instagram/.test(semAcento(texto))) return postGuiadoEspecifico(texto, dados);
+  const recs = recomendacoesConfiguracao(dados);
+  const rec = recs[0];
+  return "Entendi. Olhando os seus números agora (R$ " + n.receitaMes + " no mês, " + n.leadsMes + " lead(s) no mês, " + n.avaliacoesSemResposta + " avaliação(ões) sem resposta), o passo que mais destrava é: " + (rec ? rec.titulo.toLowerCase() + " (" + rec.motivo + ")" : "rodar a varredura do time para preparar as retomadas e respostas") + ".\n\nQuer que eu execute isso com o time agora e deixe tudo pronto para a sua aprovação?";
+}
+const cacheCerebro = new Map();
+async function responderComCerebro(texto, d, opcoes) {
+  const o = opcoes || {};
+  const dados = d || {};
+  const rota = o.rota || rotearPedido(texto, dados);
+  const agenteId = o.agenteId || (rota && rota.agente) || "diretor";
+  const sistema = sistemaCerebroChat(dados, agenteId);
+  const fatosAcao = o.fatosAcao ? "\n\nFATOS DO QUE JÁ FOI FEITO (use só estes fatos, sem inventar):\n" + o.fatosAcao : "";
+  const usuario = "CONTEXTO DA CONTA:\n" + contextoContaIA(dados) + fatosAcao + "\n\nPEDIDO DO CLIENTE:\n" + String(texto || "");
+  const chaveCache = sistema.length + ":" + usuario;
+  const emCache = cacheCerebro.get(chaveCache);
+  if (emCache && Date.now() - emCache.quando < 60000) return emCache.valor;
+  const fallback = o.fallback || respostaGuiadaInteligente(texto, dados, rota);
+  const r = await gerarTextoIA({ sistema, usuario, fallback, tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: o.maxTokens || 700 });
+  let valor;
+  if (r.origem === "ia" && r.texto && r.texto.trim()) {
+    valor = { texto: r.texto.trim(), origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
+  } else {
+    valor = { texto: fallback + "\n\n(Inteligência completa indisponível neste momento: resposta guiada com os seus números, pronta para revisar.)", origem: "guiado", custoUSD: 0, agenteId };
+  }
+  cacheCerebro.set(chaveCache, { quando: Date.now(), valor });
+  if (cacheCerebro.size > 40) cacheCerebro.delete(cacheCerebro.keys().next().value);
+  return valor;
+}
+// Rascunhos do time com IA: depois da varredura, os textos pendentes
+// são reescritos pelo cérebro com a persona do agente e os fatos da
+// conta. Recibos, conferente e aprovações continuam iguais; sem IA,
+// o rascunho guiado permanece e nada trava.
+async function reescreverRascunhosComIA(dados) {
+  const d = dados || {};
+  const ag = normAgentes(d.agentes);
+  const pendentes = ag.aprovacoes.filter(p => p.estado === "pendente" && p.texto && String(p.texto).trim().length > 30 && !p.origemIA);
+  if (!pendentes.length) return { dados: d, reescritos: 0, custoUSD: 0 };
+  const porAgente = {};
+  pendentes.forEach(p => { const k = p.agente || "diretor"; porAgente[k] = porAgente[k] || []; if (porAgente[k].length < 3) porAgente[k].push(p); });
+  const agentesAlvo = Object.keys(porAgente).slice(0, 3);
+  const textosNovos = {};
+  let custoTotal = 0;
+  for (const agenteId of agentesAlvo) {
+    const lista = porAgente[agenteId];
+    const persona = personaDoAgente(agenteId === "automacao" ? "respostas" : agenteId);
+    const sistema = "Você é " + persona.pessoa + ", " + persona.cargo + ". " + persona.personalidade + ". Fluxo: " + persona.fluxo + ". Reescreva cada rascunho abaixo para ficar específico, humano e pronto para aprovar, usando SOMENTE os fatos do contexto. Nunca invente preço, prazo, garantia, resultado ou depoimento. Mantenha o objetivo de cada texto e o próximo passo. Sem travessão. Devolva SOMENTE os textos reescritos, na mesma ordem, separados por uma linha com ---, sem comentários.";
+    const usuario = "CONTEXTO DA CONTA:\n" + contextoContaIA(d) + "\n\nRASCUNHOS:\n" + lista.map((p, i) => "[" + (i + 1) + "] " + p.titulo + " (" + (p.contexto || "") + ")\n" + p.texto).join("\n\n---\n\n");
+    const r = await gerarTextoIA({ sistema, usuario, fallback: "", tarefa: "conteudo", perfil: d.perfil, maxTokens: 1200 });
+    if (r.origem !== "ia" || !r.texto) continue;
+    custoTotal += r.custoUSD || 0;
+    const partes = r.texto.split(/\n?---\n?/).map(s => s.trim()).filter(Boolean);
+    lista.forEach((p, i) => { if (partes[i] && partes[i].length > 30) textosNovos[p.id] = partes[i]; });
+  }
+  const qtd = Object.keys(textosNovos).length;
+  if (!qtd) return { dados: d, reescritos: 0, custoUSD: custoTotal };
+  const aprovacoes = ag.aprovacoes.map(p => textosNovos[p.id] ? { ...p, texto: textosNovos[p.id], origemIA: true } : p);
+  return { dados: { ...d, agentes: { ...ag, aprovacoes } }, reescritos: qtd, custoUSD: custoTotal };
 }
 // Declara o custo estimado antes de gerar (parte 3): pede a estimativa ao
 // servidor e devolve a faixa pronta para mostrar. Sem servidor, estima no
@@ -9598,38 +9891,106 @@ async function rodarAutotesteVoz() {
 // aparelho com ritmo humano (pausas entre frases, velocidade do preset).
 // Nenhuma tela chama a voz do navegador por fora deste motor.
 let vozUnificadaAtual = null;
+// Voz única e texto inteiro (3600): o texto é partido em trechos nas
+// fronteiras de frase e TODOS os trechos são falados em fila, com a
+// mesma voz do começo ao fim. A troca de provedor só acontece entre
+// trechos, em falha dura antes de o trecho começar; pausar e continuar
+// retoma o MESMO áudio, na mesma posição, sem gerar de novo. Só para
+// no fim do texto ou quando a pessoa toca em Parar.
 async function falarUnificado(texto, opts) {
   const o = opts || {};
   desbloquearAudio();
   pararFalaUnificada();
   const presetId = o.preset || "natural";
   const plano = planoFala(texto, presetId);
-  if (!plano.trechos.length) return { ok: false, via: "vazio" };
-  const estado = { cancelado: false, pausado: false, idx: 0, audio: null, via: "navegador", falou: false };
+  if (!plano.trechos.length) { if (o.onFim) o.onFim(); return { ok: false, via: "vazio" }; }
+  const estado = { cancelado: false, pausado: false, idx: 0, audio: null, via: "", falou: false, total: plano.trechos.length, fimChamado: false };
   vozUnificadaAtual = estado;
+  const chamarFim = () => { if (!estado.fimChamado) { estado.fimChamado = true; if (o.onFim) o.onFim(); } };
   if (!autotesteVozFeito) { autotesteVozFeito = true; rodarAutotesteVoz().catch(() => {}); }
-  if (o.diag && o.diag.voz) {
-    try {
-      const r = await Promise.race([
-        chamarApiElite("/api/voz-estudio", { action: "falar", texto: plano.trechos.join(" ").slice(0, 900), estilo: presetId }),
-        new Promise(res => setTimeout(() => res(null), 9000)),
-      ]);
-      if (estado.cancelado) return { ok: false, via: "cancelado" };
-      const res = resolverFalaPremium(r);
-      if (res.tocar) {
-        const tocou = await tocarAudioCompartilhado(res.src, estado, () => { if (o.onFim) o.onFim(); });
+  const progresso = () => { if (o.onProgresso) o.onProgresso(Math.min(estado.idx + 1, estado.total), estado.total); };
+  let premiumDisponivel = !!(o.diag && o.diag.voz);
+  for (estado.idx = 0; estado.idx < plano.trechos.length; estado.idx++) {
+    if (estado.cancelado) return { ok: false, via: "cancelado" };
+    while (estado.pausado && !estado.cancelado) await new Promise(r => setTimeout(r, 200));
+    if (estado.cancelado) return { ok: false, via: "cancelado" };
+    progresso();
+    let tocouTrecho = false;
+    if (premiumDisponivel) {
+      try {
+        const r = await Promise.race([
+          chamarApiElite("/api/voz-estudio", { action: "falar", texto: plano.trechos[estado.idx], estilo: presetId }),
+          new Promise(res => setTimeout(() => res(null), 12000)),
+        ]);
         if (estado.cancelado) return { ok: false, via: "cancelado" };
-        if (tocou) { estado.via = "premium"; estado.falou = true; if (o.onVia) o.onVia("premium"); return { ok: true, via: "premium" }; }
-      }
-      if (res.aviso && o.onAviso) o.onAviso(res.aviso);
-    } catch (e) { /* cai para a voz do aparelho, sem silencio */ }
+        const res = resolverFalaPremium(r);
+        if (res.tocar) {
+          tocouTrecho = await tocarTrechoPremium(res.src, estado);
+          if (tocouTrecho) { estado.via = "premium"; estado.falou = true; if (o.onVia) o.onVia("premium"); }
+        }
+        if (!tocouTrecho) {
+          // Falha dura antes de o trecho soar: o restante segue na voz
+          // do aparelho, sem trocar de voz no meio de um trecho.
+          premiumDisponivel = false;
+          if (res.aviso && o.onAviso) o.onAviso(res.aviso);
+        }
+      } catch (e) { premiumDisponivel = false; }
+    }
+    if (estado.cancelado) return { ok: false, via: "cancelado" };
+    if (!tocouTrecho) {
+      const okNav = await falarTrechoNavegador(estado, plano.trechos[estado.idx], plano);
+      if (okNav) { estado.via = "navegador"; estado.falou = true; if (o.onVia) o.onVia("navegador"); }
+      else if (!estado.falou && estado.idx === plano.trechos.length - 1) { /* ultima tentativa abaixo */ }
+    }
   }
-  const okNav = await falarTrechosNavegador(estado, plano, o);
   if (estado.cancelado) return { ok: false, via: "cancelado" };
-  if (okNav) { if (o.onVia) o.onVia("navegador"); return { ok: true, via: "navegador" }; }
+  chamarFim();
+  if (estado.falou) return { ok: true, via: estado.via || "navegador", trechos: estado.total };
   if (o.onErro) o.onErro("O som não saiu neste navegador agora. Confira o volume do aparelho e toque em Ouvir de novo: o sistema tenta outra vez na hora.");
-  if (o.onFim) o.onFim();
   return { ok: false, via: "sem-voz" };
+}
+function tocarTrechoPremium(src, estado) {
+  return new Promise((resolve) => {
+    try {
+      if (!audioElCompartilhado) { audioElCompartilhado = new Audio(); audioElCompartilhado.setAttribute("playsinline", ""); }
+      const el = audioElCompartilhado;
+      estado.audio = el;
+      let resolvido = false;
+      const fim = (ok) => { if (!resolvido) { resolvido = true; resolve(ok); } };
+      el.onended = () => fim(true);
+      el.onerror = () => fim(false);
+      el.src = src;
+      const p = el.play();
+      if (p && p.then) p.then(() => {}).catch(() => fim(false));
+      // Vigia: se o áudio travar sem terminar, segue para o próximo
+      // trecho em vez de deixar a fala pendurada.
+      setTimeout(() => { if (!resolvido && !estado.pausado) fim(el.ended || el.currentTime > 0); }, 60000);
+    } catch (e) { resolve(false); }
+  });
+}
+async function falarTrechoNavegador(estado, trecho, plano) {
+  if (!("speechSynthesis" in window)) return false;
+  const vozes = await vozesProntas();
+  const escolhida = escolherVozNatural(vozes);
+  return new Promise((resolve) => {
+    let tentativas = 0, resolvido = false;
+    const fim = (ok) => { if (!resolvido) { resolvido = true; resolve(ok); } };
+    const falar = () => {
+      if (estado.cancelado) { fim(false); return; }
+      const u = new SpeechSynthesisUtterance(trecho);
+      if (escolhida) { u.voice = escolhida; u.lang = escolhida.lang || "pt-BR"; } else u.lang = "pt-BR";
+      u.rate = plano.ritmo; u.pitch = 1;
+      u.onend = () => setTimeout(() => fim(true), plano.pausaMs);
+      u.onerror = (e) => {
+        const cod = String((e && e.error) || "");
+        if (cod === "interrupted" || cod === "canceled") { fim(estado.pausado ? true : false); return; }
+        if (tentativas < 1) { tentativas++; desbloquearAudio(); setTimeout(falar, 150); return; }
+        fim(false);
+      };
+      try { window.speechSynthesis.speak(u); } catch (e) { fim(false); }
+    };
+    falar();
+  });
 }
 function vozesProntas() {
   return new Promise((resolve) => {
@@ -9700,15 +10061,17 @@ function continuarFalaUnificada() {
 function BotaoOuvir({ texto, perfil, diag, rotulo }) {
   const [estado, setEstado] = useState("parado");
   const [nota, setNota] = useState("");
+  const [prog, setProg] = useState(null);
   const ouvir = async () => {
     desbloquearAudio();
     if (estado === "falando") { pausarFalaUnificada(); setEstado("pausado"); return; }
     if (estado === "pausado") { continuarFalaUnificada(); setEstado("falando"); return; }
-    setNota("");
+    setNota(""); setProg(null);
     setEstado("falando");
     const r = await falarUnificado(texto, {
-      diag,
-      onFim: () => setEstado("parado"),
+      diag: diag || { voz: true },
+      onFim: () => { setEstado("parado"); setProg(null); },
+      onProgresso: (atual, total) => setProg({ atual, total }),
       onVia: (via) => { if (via === "navegador") setNota("voz do aparelho"); },
       onAviso: (av) => { if (av) setNota(av); },
       onErro: (msg) => { setNota(msg); setEstado("parado"); },
@@ -9718,7 +10081,8 @@ function BotaoOuvir({ texto, perfil, diag, rotulo }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <button onClick={ouvir} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-semibold text-gray-200 hover:border-[#D4AF37]">🔊 {estado === "falando" ? "Pausar" : estado === "pausado" ? "Continuar" : (rotulo || "Ouvir")}</button>
-      {estado !== "parado" && <button onClick={() => { pararFalaUnificada(); setEstado("parado"); }} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-300">Parar</button>}
+      {estado !== "parado" && <button onClick={() => { pararFalaUnificada(); setEstado("parado"); setProg(null); }} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-300">Parar</button>}
+      {prog && prog.total > 1 && <span className="text-[10px] text-gray-400">parte {prog.atual} de {prog.total}</span>}
       {nota && <span className={"text-[10px] " + (nota === "voz do aparelho" ? "text-gray-500" : "text-amber-300")}>{nota}</span>}
     </span>
   );
@@ -11179,9 +11543,10 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
     const rt = vocabNicho(perfil);
     const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: rt.ctaSite };
     const guiadas = (LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c, legObj));
-    const sistema = "Você escreve 3 legendas para Instagram, em português, para o nicho do negócio, com o objetivo " + legObj + ". Separe as 3 legendas com ---. Tom direto, sem prometer resultado. Nunca invente preço, prazo, garantia ou resultado. A chamada de venda só entra se o objetivo for converter.";
-    const usuario = "Tema: " + t + ". Público: " + L.pub + ". Negócio: " + rt.servico + ". Nicho: " + (perfil.nicho || "") + ".";
-    const r = await gerarTextoIA({ sistema, usuario, fallback: guiadas.join("\n---\n"), perfil });
+    const personaMarina = personaDoAgente("conteudo");
+    const sistema = "Você é " + personaMarina.pessoa + ", " + personaMarina.cargo + ". " + personaMarina.personalidade + ". Fluxo: " + personaMarina.fluxo + ". Escreva 3 legendas para Instagram em português brasileiro, objetivo " + legObj + ", separadas com ---. Cada legenda: gancho específico na primeira linha (dor ou desejo real do cliente ideal, nunca frase genérica nem repetir o tema), corpo curto com um ângulo concreto do serviço, chamada única e as hashtags do nicho informadas. Nunca invente preço, prazo, garantia, resultado ou depoimento. A chamada de venda só entra se o objetivo for converter. Sem travessão.";
+    const usuario = "CONTEXTO DA CONTA:\n" + contextoContaIA(d || { perfil }) + "\n\nTema: " + t + ". Público: " + L.pub + ". Serviço: " + rt.servico + ". Nicho: " + (perfil.nicho || "") + ". Dores do cliente: " + (rt.dores || []).join("; ") + ". Ângulos que funcionam: " + ((rt.conteudo && rt.conteudo.angulos) || []).join("; ") + ". Hashtags do nicho: " + (rt.hashtags || []).join(" ") + ". Chamada: " + rt.agendar + ".";
+    const r = await gerarTextoIA({ sistema, usuario, fallback: guiadas.join("\n---\n"), perfil, tarefa: "conteudo", maxTokens: 900 });
     const partes = r.texto.split(/\n?---\n?/).map(s => s.trim()).filter(Boolean);
     setLegGeradas(partes.length >= 1 ? partes.slice(0, 3) : guiadas);
     setLegOrigem(r.origem); setLegAviso(r.aviso); setLegOcupado(false);
@@ -12740,7 +13105,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
   };
   const responder = (textoResp, cartao) => {
     empurrar([{ id: "m" + Date.now() + Math.random().toString(36).slice(2, 6), de: "sistema", texto: textoResp, quando: new Date().toISOString(), cartao: cartao || null }]);
-    if (normChatElite(d.chatElite).responderFalando) falarUnificado(textoResp.slice(0, 700), { diag: { voz: true }, preset: "natural" });
+    if (normChatElite(d.chatElite).responderFalando) falarUnificado(textoResp, { diag: { voz: true }, preset: "natural" });
   };
   const pesquisarConteudo = async () => {
     setBusy(true);
@@ -12760,16 +13125,21 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     if (!pautas.length) { responder("Pesquisei o seu nicho e não achei evidência forte agora. Sem evidência eu não invento pauta genérica: tente de novo em alguns minutos ou defina a sua oferta no perfil para eu trabalhar com ângulo de oferta.", { tipo: "abrir", titulo: "Abrir Conteúdo", detalhe: "Veja as pautas e o calendário na tela de conteúdo.", tab: "conteudo", sec: "sec-conteudo" }); return; }
     responder("Pesquisei o que está provando no seu nicho e montei " + pautas.length + " pauta(s) com evidência:\n\n" + pautas.map((p, i) => (i + 1) + ". " + p.tema + "\nGancho: " + p.gancho + (p.evidencia ? "\nEvidência: " + p.evidencia.prova + " · " + p.evidencia.titulo : "\nÂngulo: oferta do seu perfil")).join("\n\n") + "\n\nO calendário da semana já nasce dessas pautas na tela de Conteúdo.", { tipo: "abrir", titulo: "Ver no calendário de conteúdo", detalhe: "Pautas com evidência e calendário preenchido pela pesquisa.", tab: "conteudo", sec: "sec-conteudo" });
   };
-  const rodarTime = () => {
+  const rodarTime = async () => {
+    setBusy(true);
     let dados = { ...d };
     const r = rodarCadeiaAgentes(dados, hoje);
     dados = r.dados;
     if (melhoriaDevida(dados, hoje)) { const m = rodarMelhoria(dados, hoje, {}); dados = m.dados; }
     const auto = autoAprovarInternas(dados, hoje);
     dados = { ...auto.dados, timeAuto: { ultima: hoje } };
+    const reescrita = await reescreverRascunhosComIA(dados).catch(() => ({ dados, reescritos: 0, custoUSD: 0 }));
+    dados = reescrita.dados;
+    if (reescrita.custoUSD) registrarUsoLocalIA(setD, reescrita.custoUSD);
     setD(dados);
+    setBusy(false);
     const pend = normAgentes(dados.agentes).aprovacoes.filter(p => p.estado === "pendente").length;
-    responder("Varredura do time feita. " + auto.aplicadas.length + " trabalho(s) interno(s) já aplicado(s) e registrado(s) na Sala do time. " + (pend ? pend + " item(ns) precisam da sua decisão, cada um dizendo o que vai acontecer e com a prévia exata." : "Nada esperando a sua decisão agora."), { tipo: "abrir", titulo: "Abrir a Sala do time", detalhe: "Prova de trabalho de cada agente, com nome e cargo.", tab: "agentes", sec: "sec-agentes" });
+    responder("Varredura do time feita. " + auto.aplicadas.length + " trabalho(s) interno(s) já aplicado(s) e registrado(s) na Sala do time. " + (reescrita.reescritos ? reescrita.reescritos + " rascunho(s) escritos com IA, com os seus fatos, prontos para revisar. " : "") + (pend ? pend + " item(ns) precisam da sua decisão, cada um dizendo o que vai acontecer e com a prévia exata." : "Nada esperando a sua decisão agora."), { tipo: "abrir", titulo: "Abrir a Sala do time", detalhe: "Prova de trabalho de cada agente, com nome e cargo.", tab: "agentes", sec: "sec-agentes" });
   };
   const tratarLink = async (url) => {
     setBusy(true);
@@ -12899,9 +13269,24 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     if (intencao === "pesquisar-conteudo") { await pesquisarConteudo(); return; }
     if (intencao === "time") { rodarTime(); return; }
     if (intencao === "link" && urlMatch) { await tratarLink(urlMatch[0]); return; }
+    if (intencao === "criar-post") {
+      setBusy(true);
+      const cerebroPost = await responderComCerebro(t, d, { agenteId: "conteudo", tarefa: "conteudo", maxTokens: 900, fallback: postGuiadoEspecifico(t, d) });
+      if (cerebroPost.origem === "ia") registrarUsoLocalIA(setD, cerebroPost.custoUSD);
+      const artePost = await montarArteInline(t, d.perfil).catch(() => "");
+      setBusy(false);
+      if (artePost) { setArteInline(artePost); guardarFotoPendente({ dataUrl: artePost, nome: "arte-post.jpg" }); }
+      responder(cerebroPost.texto + (artePost ? "\n\nMontei também a arte aqui embaixo, com a sua marca: baixe, refine no editor ou mande para a Sofia, do Design." : "\n\nPara a arte desse post, toque no cartão e gere com a sua identidade."), { tipo: "abrir", titulo: "Abrir o Planejador de Conteúdo", detalhe: "Ajuste, agende e gere variações do post.", tab: "conteudo", sec: "sec-planejador" });
+      return;
+    }
     if (intencao === "criar-site") {
       const rs = resumoSiteInline(d.perfil);
-      responder("Seu site nasce assim:\n\n" + rs.titulo + "\n" + rs.secoes.map((x, i) => (i + 1) + ". " + x).join("\n") + "\n\nNo Construtor de Site ele é montado com a sua marca, passa pelo portão anti-amador e você aprova o domínio com preço real antes de publicar.", { tipo: "abrir", titulo: "Abrir o Construtor de Site", detalhe: "Monte, aprove o domínio e publique.", tab: "crescer", sec: "sec-site" });
+      const fatosSite = "Esqueleto do site montado: " + rs.titulo + ". Seções: " + rs.secoes.join(", ") + ". No Construtor de Site ele é montado com a marca, passa pelo portão anti-amador e o domínio é aprovado com preço real antes de publicar.";
+      setBusy(true);
+      const cerebroSite = await responderComCerebro(t, d, { agenteId: "design", tarefa: "site", fatosAcao: fatosSite, fallback: "Seu site nasce assim:\n\n" + rs.titulo + "\n" + rs.secoes.map((x, i) => (i + 1) + ". " + x).join("\n") + "\n\nNo Construtor de Site ele é montado com a sua marca, passa pelo portão anti-amador e você aprova o domínio com preço real antes de publicar." });
+      if (cerebroSite.origem === "ia") registrarUsoLocalIA(setD, cerebroSite.custoUSD);
+      setBusy(false);
+      responder(cerebroSite.texto, { tipo: "abrir", titulo: "Abrir o Construtor de Site", detalhe: "Monte, aprove o domínio e publique.", tab: "crescer", sec: "sec-site" });
       return;
     }
     if (intencao === "editar-foto") {
@@ -12938,18 +13323,28 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     }
     setBusy(true);
     const rota = rotearPedido(t, d);
-    if (rota && rota.encaixa) {
-      const r = await gerarTextoIA({ sistema: "Você é o sistema de governança e vendas da empresa " + (d.perfil.empresa || "") + " (" + (d.perfil.nicho || "") + "). Responda em português, direto e humano, com um próximo passo claro. Nunca invente números, clientes ou depoimentos.", usuario: t, fallback: "Entendi. " + (rota.departamento ? "Isso é trabalho de " + rota.departamento + ". " : "") + "Preparei o caminho: toque no cartão abaixo para abrir a tela certa, ou peça \"roda a varredura do time\" que o time executa e registra tudo.", perfil: d.perfil });
-      if (r.origem === "ia") registrarUsoLocalIA(setD, r.custoUSD);
+    const conceitual = ehPerguntaConceitual(t);
+    const queda = detectarQuedaReceita(t);
+    const pedeTime = /\b(manda|pede|distribui|aciona|faz o time|time faz|agentes? (faz|fazem|execut))/i.test(t) && !conceitual;
+    if (pedeTime) {
+      const cmd = executarComando(d, t, hoje);
+      setD(cmd.dados);
+      const pend = normAgentes(cmd.dados.agentes).aprovacoes.filter(p => p.estado === "pendente").length;
+      const fatosTime = "Pedido distribuído: " + cmd.comando.distribuicao.map(x => (pessoaDoAgente(x.agente).pessoa) + " (" + x.recibo + ")").join("; ") + ". Aprovações pendentes: " + pend + ".";
+      const cerebroTime = await responderComCerebro(t, cmd.dados, { agenteId: "diretor", tarefa: "conversa", fatosAcao: fatosTime, fallback: "Distribuí o pedido para o time: " + cmd.comando.distribuicao.map(x => (pessoaDoAgente(x.agente).pessoa) + " (" + x.recibo + ")").join("; ") + ". " + (pend ? pend + " item(ns) esperando a sua decisão na Sala do time." : "Nada esperando decisão: o trabalho interno já ficou registrado.") });
+      if (cerebroTime.origem === "ia") registrarUsoLocalIA(setD, cerebroTime.custoUSD);
       setBusy(false);
-      responder(r.texto, rota.tab ? { tipo: "abrir", titulo: "Abrir a tela certa", detalhe: rota.departamento || "Detalhe do pedido", tab: rota.tab, sec: rota.sec || "" } : null);
+      responder(cerebroTime.texto, { tipo: "abrir", titulo: "Abrir a Sala do time", detalhe: "Veja o que cada agente fez.", tab: "agentes", sec: "sec-agentes" });
       return;
     }
-    const cmd = executarComando(d, t, hoje);
-    setD(cmd.dados);
+    // Cérebro sempre: a rota só escolhe o agente que assina e o cartão.
+    // Pergunta conceitual responde direto; queda de receita vira
+    // diagnóstico com os números da conta. Nada de recibo seco.
+    const cerebro = await responderComCerebro(t, d, { rota, tarefa: queda !== null ? "diagnostico" : conceitual ? "conversa" : "conversa", maxTokens: queda !== null ? 900 : 700 });
+    if (cerebro.origem === "ia") registrarUsoLocalIA(setD, cerebro.custoUSD);
     setBusy(false);
-    const pend = normAgentes(cmd.dados.agentes).aprovacoes.filter(p => p.estado === "pendente").length;
-    responder("Distribuí o pedido para o time: " + cmd.comando.distribuicao.map(x => (pessoaDoAgente(x.agente).pessoa) + " (" + x.recibo + ")").join("; ") + ". " + (pend ? pend + " item(ns) esperando a sua decisão na Sala do time." : "Nada esperando decisão: o trabalho interno já ficou registrado."), { tipo: "abrir", titulo: "Abrir a Sala do time", detalhe: "Veja o que cada agente fez.", tab: "agentes", sec: "sec-agentes" });
+    const cartao = conceitual ? null : (rota && rota.encaixa && rota.tab ? { tipo: "abrir", titulo: "Abrir a tela certa", detalhe: rota.departamento || "Detalhe do pedido", tab: rota.tab, sec: rota.sec || "" } : null);
+    responder(cerebro.texto, cartao);
   };
   const falar = chat.responderFalando;
   return (
@@ -15780,7 +16175,7 @@ function Guia({ onTour }) {
         ) : (
           <div><p className="text-sm text-gray-300">A narração por voz não é suportada neste navegador. Você pode ler o guia completo abaixo.</p><button onClick={onTour} className="mt-3 rounded-xl border border-[#27272a] px-4 py-3 text-sm text-gray-300">Rever o tour de boas-vindas</button></div>
         )}
-        {estado !== "idle" && <p className="mt-3 text-xs text-[#EAB308]">{estado === "pausado" ? "Narração pausada." : "Lendo agora: " + ((segs[lendo] || {}).titulo || "")}</p>}
+        {estado !== "idle" && <p className="mt-3 text-xs text-[#EAB308]">{estado === "pausado" ? "Narração pausada na seção " + (lendo + 1) + " de " + segs.length + ". Continuar retoma do mesmo ponto, com a mesma voz." : "Lendo agora a seção " + (lendo + 1) + " de " + segs.length + ": " + ((segs[lendo] || {}).titulo || "")}</p>}
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {segs.map((sg, i) => (

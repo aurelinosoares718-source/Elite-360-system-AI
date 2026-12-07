@@ -61,7 +61,7 @@ export function montarPedidoEleven(texto: string, vozId: string, preset: PresetV
 export function montarPedidoOpenAI(texto: string, preset: PresetVoz): { url: string; corpo: Record<string, unknown> } {
   return {
     url: "https://api.openai.com/v1/audio/speech",
-    corpo: { model: "gpt-4o-mini-tts", voice: preset.id === "narrador" ? "onyx" : preset.id === "comercial" ? "nova" : "alloy", input: String(texto || "").trim().slice(0, 2000), instructions: "Fale em português brasileiro, tom " + preset.nome.toLowerCase() + ", ritmo natural de conversa, sem som de robô.", response_format: "mp3", speed: preset.ritmo },
+    corpo: { model: "gpt-4o-mini-tts", voice: "nova", input: String(texto || "").trim().slice(0, 2000), instructions: "Fale em português brasileiro, tom " + preset.nome.toLowerCase() + ", ritmo natural de conversa, sem som de robô.", response_format: "mp3", speed: preset.ritmo },
   };
 }
 
@@ -69,7 +69,7 @@ export function montarPedidoOpenAI(texto: string, preset: PresetVoz): { url: str
 export function montarPedidoGemini(texto: string, preset: PresetVoz): { url: string; corpo: Record<string, unknown> } {
   return {
     url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
-    corpo: { contents: [{ parts: [{ text: "Diga em português brasileiro, com voz " + preset.nome.toLowerCase() + " e ritmo natural: " + String(texto || "").trim().slice(0, 1500) }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: preset.id === "narrador" ? "Charon" : "Kore" } } } } },
+    corpo: { contents: [{ parts: [{ text: "Diga em português brasileiro, com voz " + preset.nome.toLowerCase() + " e ritmo natural: " + String(texto || "").trim().slice(0, 1500) }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } } },
   };
 }
 
@@ -78,7 +78,7 @@ export function prepararTextoFalado(texto: string, preset: PresetVoz): string {
   let t = String(texto || "").trim().replace(/\s+/g, " ");
   t = t.replace(/([.!?])\s+/g, "$1 ").replace(/,\s+/g, ", ");
   // Siglas comuns faladas por extenso para não soar robótico.
-  const trocas: [RegExp, string][] = [[/\bCRM\b/g, "C R M"], [/\bIA\b/g, "inteligência artificial"], [/\bBI\b/g, "B I"], [/\bPix\b/gi, "Pix"]];
+  const trocas: [RegExp, string][] = [[/Elite\s*360\s*System\s*AI/gi, "Elite trezentos e sessenta System êi ái"], [/Elite\s*360/gi, "Elite trezentos e sessenta"], [/\bAI\b/g, "êi ái"], [/\bCRM\b/g, "cê erre eme"], [/\bIA\b/g, "inteligência artificial"], [/\bBI\b/g, "bê i"], [/\bPix\b/gi, "Pix"]];
   for (const [re, sub] of trocas) t = t.replace(re, sub);
   if (preset.pausaMs >= 300) t = t.replace(/([.!?])\s+/g, "$1 … ");
   return t.slice(0, 2500);

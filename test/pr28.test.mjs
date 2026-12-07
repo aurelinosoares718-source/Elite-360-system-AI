@@ -7,7 +7,7 @@ function ok(cond, nome) { if (cond) { passou++; } else { falhou++; console.log("
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-ok(html.includes('content="2026.12.06.3500"'), "versão 2026.12.06.3500");
+ok(html.includes('content="2026.12.06.3600"'), "versão 2026.12.06.3600");
 ok(html.includes("{ id: 44,"), "novidade 44 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 44,"), html.indexOf("{ id: 43,"))), "novidade 44 sem preço");
 ok(html.includes('id="sec-estudio-voz"'), "seção do Estúdio existe");
@@ -138,7 +138,7 @@ const midiaHandler = await import("./_tmp_pr27/handlers/midia-projetos.js");
 const health = await import("./_tmp_pr27/handlers/health.js");
 
 eq(tts.ESTILOS_VOZ.length, 6, "servidor: seis estilos de voz");
-eq(tts.estiloVozPorId("narrador").openai, "fable", "narrador usa voz de história no OpenAI");
+eq(tts.estiloVozPorId("narrador").openai, "nova", "voz unica: narrador usa a mesma voz do sistema no OpenAI");
 eq(tts.escadaVoz({}).length, 5, "escada tem cinco degraus");
 eq(tts.provedorVozAtivo({}).id, "navegador", "sem chaves, a voz ativa é o navegador");
 eq(tts.provedorVozAtivo({ OPENAI_API_KEY: "x" }).id, "openai", "com OpenAI, OpenAI lidera");

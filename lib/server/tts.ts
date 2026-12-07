@@ -27,15 +27,27 @@ export interface EstiloVoz {
   qwen: string;
 }
 
+/**
+ * VOZ ÚNICA do sistema (3600): uma só voz por provedor para tour, chat,
+ * agentes e Estúdio. Os estilos mudam só tom e ritmo, nunca a voz.
+ * Trocar a voz do sistema é trocar esta constante (ou ELEVENLABS_VOICE_ID).
+ */
+export const VOZ_UNICA = { elevenlabs: "EXAVITQu4vr4xnSDxMaL", openai: "nova", gemini: "Aoede", qwen: "Cherry" } as const;
+
 /** Catálogo de estilos de voz do Estúdio. Puro, testável. */
 export const ESTILOS_VOZ: EstiloVoz[] = [
-  { id: "natural", nome: "Natural", desc: "Conversa do dia a dia, como uma pessoa falando com você", tom: 1.0, ritmo: 1.0, elevenlabs: "EXAVITQu4vr4xnSDxMaL", openai: "nova", gemini: "Aoede", qwen: "Cherry" },
-  { id: "locutor", nome: "Locutor", desc: "Voz de rádio e anúncio, firme e presente", tom: 0.85, ritmo: 0.98, elevenlabs: "pNInz6obpgDQGcFmaJgB", openai: "onyx", gemini: "Charon", qwen: "Ryan" },
-  { id: "animado", nome: "Animado", desc: "Energia alta para ofertas e chamadas", tom: 1.15, ritmo: 1.08, elevenlabs: "IKne3meq5aSn9XLyUdCD", openai: "shimmer", gemini: "Puck", qwen: "Ethan" },
-  { id: "calmo", nome: "Calmo", desc: "Suave e acolhedor, para cuidar e explicar", tom: 0.95, ritmo: 0.9, elevenlabs: "21m00Tcm4TlvDq8ikWAM", openai: "sage", gemini: "Leda", qwen: "Serena" },
-  { id: "comercial", nome: "Comercial", desc: "Direto e confiante, feito para vender", tom: 1.05, ritmo: 1.02, elevenlabs: "ErXwobaYiN019PkySvjV", openai: "alloy", gemini: "Kore", qwen: "Maia" },
-  { id: "narrador", nome: "Narrador", desc: "Tom de documentário para contar histórias", tom: 0.8, ritmo: 0.92, elevenlabs: "VR6AewLTigWG4xSOukaG", openai: "fable", gemini: "Orus", qwen: "Kai" },
+  { id: "natural", nome: "Natural", desc: "Conversa do dia a dia, como uma pessoa falando com você", tom: 1.0, ritmo: 1.0, elevenlabs: VOZ_UNICA.elevenlabs, openai: VOZ_UNICA.openai, gemini: VOZ_UNICA.gemini, qwen: VOZ_UNICA.qwen },
+  { id: "locutor", nome: "Locutor", desc: "Voz de rádio e anúncio, firme e presente", tom: 0.85, ritmo: 0.98, elevenlabs: VOZ_UNICA.elevenlabs, openai: VOZ_UNICA.openai, gemini: VOZ_UNICA.gemini, qwen: VOZ_UNICA.qwen },
+  { id: "animado", nome: "Animado", desc: "Energia alta para ofertas e chamadas", tom: 1.15, ritmo: 1.08, elevenlabs: VOZ_UNICA.elevenlabs, openai: VOZ_UNICA.openai, gemini: VOZ_UNICA.gemini, qwen: VOZ_UNICA.qwen },
+  { id: "calmo", nome: "Calmo", desc: "Suave e acolhedor, para cuidar e explicar", tom: 0.95, ritmo: 0.9, elevenlabs: VOZ_UNICA.elevenlabs, openai: VOZ_UNICA.openai, gemini: VOZ_UNICA.gemini, qwen: VOZ_UNICA.qwen },
+  { id: "comercial", nome: "Comercial", desc: "Direto e confiante, feito para vender", tom: 1.05, ritmo: 1.02, elevenlabs: VOZ_UNICA.elevenlabs, openai: VOZ_UNICA.openai, gemini: VOZ_UNICA.gemini, qwen: VOZ_UNICA.qwen },
+  { id: "narrador", nome: "Narrador", desc: "Tom de documentário para contar histórias", tom: 0.8, ritmo: 0.92, elevenlabs: VOZ_UNICA.elevenlabs, openai: VOZ_UNICA.openai, gemini: VOZ_UNICA.gemini, qwen: VOZ_UNICA.qwen },
 ];
+
+/** Pura: voz ElevenLabs travada (env pode trocar a voz do sistema). */
+export function vozElevenUnica(env: Record<string, string | undefined>): string {
+  return String(env.ELEVENLABS_VOICE_ID || "").trim() || VOZ_UNICA.elevenlabs;
+}
 
 export const LIMITE_TEXTO_VOZ = 1200;
 
