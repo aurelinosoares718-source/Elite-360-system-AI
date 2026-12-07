@@ -110,11 +110,24 @@ const I = {
 };
 
 const NICHOS = {
-  saude: { label: "Clínicas / Saúde", lugar: "clínica", ag: "avaliação" },
-  salao: { label: "Salão de Beleza / Estética", lugar: "espaço", ag: "horário" },
-  servicos: { label: "Serviços", lugar: "empresa", ag: "reunião" },
-  comercio: { label: "Comércio Geral", lugar: "loja", ag: "visita" },
+  saude: { label: "Clínicas / Saúde", lugar: "clínica", ag: "avaliação", agArt: "a avaliação", agCap: "A avaliação", vagas: "vagas de avaliação", melhor: "o melhor horário de avaliação" },
+  salao: { label: "Salão de Beleza / Estética", lugar: "espaço", ag: "horário", agArt: "o horário", agCap: "O horário", vagas: "horários", melhor: "o melhor horário" },
+  imob: { label: "Imobiliária", lugar: "imobiliária", ag: "visita", agArt: "a visita", agCap: "A visita", vagas: "horários de visita", melhor: "o melhor horário de visita" },
+  info: { label: "Infoprodutos / Cursos", lugar: "página do curso", ag: "vaga", agArt: "a vaga", agCap: "A vaga", vagas: "vagas", melhor: "a melhor vaga" },
+  servicos: { label: "Serviços", lugar: "empresa", ag: "reunião", agArt: "a reunião", agCap: "A reunião", vagas: "vagas de reunião", melhor: "o melhor horário de reunião" },
+  comercio: { label: "Comércio Geral", lugar: "loja", ag: "visita", agArt: "a visita", agCap: "A visita", vagas: "horários de visita", melhor: "o melhor horário de visita" },
 };
+// O gerador de mensagens abre no nicho do perfil: quem é de imobiliária
+// não cai em "Clínicas / Saúde". O seletor continua livre para trocar.
+function nichoMotorDoPerfil(perfil) {
+  const v = vocabNicho(perfil || {});
+  if (v.subnicho === "salao") return "salao";
+  if (v.tipo === "saude") return "saude";
+  if (v.tipo === "imob") return "imob";
+  if (v.tipo === "info") return "info";
+  if (v.tipo === "produto") return "comercio";
+  return "servicos";
+}
 const SIT = ["Perguntou Preço", "Sumiu no Vácuo", "Achou Caro / Vou Pensar", "Hesitou no Agendamento", "Reativação de Base"];
 
 // Analisa o texto livre por palavras-chave e devolve situação + sinais extras
@@ -147,12 +160,12 @@ function gerar(nichoK, sit, tom, nome, servico, terceiro) {
   const dec = terceiro ? `\n\nE se ajudar, posso te mandar um resumo bem direto para você mostrar a quem vai decidir junto com você. Assim todo mundo avalia com clareza. 📩` : "";
   const T = [
     [
-      [`${oi}\n\nSobre ${s}: o valor depende do seu caso, e consigo te passar o número exato agora.\n\nTenho ${n.ag === "horário" ? "horários" : "vagas de " + n.ag} abertos essa semana. Prefere manhã ou tarde? 📅${dec}`, "Gatilho aplicado: Clareza + escolha binária (manhã ou tarde) para reduzir a fricção da decisão."],
+      [`${oi}\n\nSobre ${s}: o valor depende do seu caso, e consigo te passar o número exato agora.\n\nTenho ${n.vagas} abertos essa semana. Prefere manhã ou tarde? 📅${dec}`, "Gatilho aplicado: Clareza + escolha binária (manhã ou tarde) para reduzir a fricção da decisão."],
       [`${oi}\n\nAntes de falar de valor, quero entender o que você busca com ${s}. Qual resultado seria ideal para você? 🎯\n\nNa ${n.lugar}, cada caso é personalizado, e é isso que muda o resultado final. Com essa resposta eu te passo o investimento certo, sem número genérico.${dec}`, "Gatilho aplicado: Autoridade + reciprocidade + pergunta aberta antes do preço (ancoragem de valor)."],
       [`${oi}\n\nVi que você perguntou sobre ${s}. Os valores variam por caso e prefiro te passar o correto. 🙂\n\nSe fizer sentido, te explico em 2 minutinhos. Pode ser?${dec}`, "Gatilho aplicado: Curiosidade + baixa pressão com micro compromisso."],
     ],
     [
-      [`${oi}\n\nPassando para saber se ainda faz sentido avançarmos com ${s}. Tenho ${n.ag === "horário" ? "horários" : "vagas"} nesta semana. Responde "SIM" que eu já reservo para você. ✅`, "Gatilho aplicado: Call to action de uma palavra + urgência leve."],
+      [`${oi}\n\nPassando para saber se ainda faz sentido avançarmos com ${s}. Tenho ${n.vagas} nesta semana. Responde "SIM" que eu já reservo para você. ✅`, "Gatilho aplicado: Call to action de uma palavra + urgência leve."],
       [`${oi}\n\nSei que a rotina corre! Resumindo o que você recebe em ${s}: acompanhamento próximo, ${n.lugar} com atenção dedicada e resultado pensado para o seu caso. ✨\n\nO que ficou como maior dúvida? Te ajudo agora. 💬`, "Gatilho aplicado: Reciprocidade + prova de autoridade + pergunta aberta."],
       [`${oi}\n\nSem pressa, viu? Só não quis deixar sua conversa sem retorno. 😊\n\nSe ainda tiver interesse em ${s}, é só me dar um oi. Se não for o momento, tudo bem também! 🤝`, "Gatilho aplicado: Remoção de pressão (evita reatância) + porta aberta."],
     ],
@@ -164,22 +177,22 @@ function gerar(nichoK, sit, tom, nome, servico, terceiro) {
     [
       [`${oi}\n\nPara facilitar: tenho ${n.ag === "horário" ? "dois horários" : "duas opções"} livres, amanhã às 10h ou quinta às 15h. Qual fica melhor para você? 📅`, "Gatilho aplicado: Escolha induzida (A ou B), que elimina o talvez."],
       [`${oi}\n\nUma dica de quem atende muita gente: quem marca ${s} logo costuma ter mais tranquilidade e melhor resultado. ✨\n\nSe surgir imprevisto, remarcamos sem custo. Qual dia da semana é mais tranquilo para você?`, "Gatilho aplicado: Redução de risco + autoridade + pergunta aberta."],
-      [`${oi}\n\nQuando você decidir, é só me chamar que eu encaixo o melhor ${n.ag} possível. 😊 As próximas datas estão ficando mais disputadas. Quer que eu deixe uma anotada como opção?`, "Gatilho aplicado: Escassez elegante + sensação de controle."],
+      [`${oi}\n\nQuando você decidir, é só me chamar que eu encaixo ${n.melhor} possível. 😊 As próximas datas estão ficando mais disputadas. Quer que eu deixe uma anotada como opção?`, "Gatilho aplicado: Escassez elegante + sensação de controle."],
     ],
     [
-      [`${oi}\n\nFaz um tempo que não nos falamos! Abrimos ${n.ag === "horário" ? "horários" : "vagas"} especiais para ${s} esta semana. Quer garantir o seu? 📅`, "Gatilho aplicado: Novidade + call to action direto."],
+      [`${oi}\n\nFaz um tempo que não nos falamos! Abrimos ${n.vagas} especiais para ${s} esta semana. Quer garantir o seu? 📅`, "Gatilho aplicado: Novidade + call to action direto."],
       [`${oi}\n\nSentimos sua falta por aqui! 💛 Desde a última vez, evoluímos bastante e temos novidades em ${s} que acho que você vai gostar.\n\nPosso te contar o que mudou? E como você tem estado?`, "Gatilho aplicado: Reciprocidade + pertencimento + pergunta aberta."],
       [`${oi}\n\nLembrei de você hoje e quis saber como está. 😊 Se um dia quiser retomar ${s}, tenho um cantinho reservado para você. Sem compromisso! 🤝`, "Gatilho aplicado: Afeto + baixa pressão + curiosidade."],
     ],
   ];
   const T2 = [
     [
-      [`${oi}\n\nPosso te passar o valor de ${s} agora, e já te mostro o que está incluso. ✅\n\nO ${n.ag} dá para encaixar ainda esta semana. Qual dia fica melhor para você? 📅${dec}`, "Gatilho aplicado: Clareza + pergunta de escolha de dia (compromisso pequeno)."],
+      [`${oi}\n\nPosso te passar o valor de ${s} agora, e já te mostro o que está incluso. ✅\n\n${n.agCap} dá para encaixar ainda esta semana. Qual dia fica melhor para você? 📅${dec}`, "Gatilho aplicado: Clareza + pergunta de escolha de dia (compromisso pequeno)."],
       [`${oi}\n\nQuero te passar o investimento certo de ${s}, e para isso preciso saber duas coisas: o que você espera de resultado e quando gostaria de começar. 🎯\n\nCom isso eu monto uma proposta sob medida na ${n.lugar}.${dec}`, "Gatilho aplicado: Diagnóstico antes do preço + personalização."],
       [`${oi}\n\nObrigado pelo interesse em ${s}! 🙂 Os valores dependem de cada caso e prefiro te dar a informação certa.\n\nMe conta rapidinho o que você procura que eu te respondo ainda hoje.${dec}`, "Gatilho aplicado: Reciprocidade + compromisso de resposta rápida."],
     ],
     [
-      [`${oi}\n\nVoltei por aqui para saber se você ainda quer seguir com ${s}. Posso reservar um ${n.ag} para você ainda esta semana. Quer que eu reserve? ✅`, "Gatilho aplicado: Pergunta fechada + reserva sem esforço."],
+      [`${oi}\n\nVoltei por aqui para saber se você ainda quer seguir com ${s}. Posso reservar ${n.agArt} para você ainda esta semana. Quer que eu reserve? ✅`, "Gatilho aplicado: Pergunta fechada + reserva sem esforço."],
       [`${oi}\n\nSei que o dia a dia é corrido. 😊 Deixei separado o que combinamos sobre ${s}.\n\nSe quiser retomar, me diga qual período fica melhor e eu organizo tudo para você. 💬`, "Gatilho aplicado: Empatia + facilidade de retomada."],
       [`${oi}\n\nNão quero te incomodar, só garantir que você recebeu minha mensagem sobre ${s}. 🙂\n\nSe ainda fizer sentido, é só responder aqui. Se não for o momento, sem problema! 🤝`, "Gatilho aplicado: Baixa pressão + porta aberta."],
     ],
@@ -191,7 +204,7 @@ function gerar(nichoK, sit, tom, nome, servico, terceiro) {
     [
       [`${oi}\n\nPara facilitar: tenho ${n.ag === "horário" ? "horários" : "opções"} amanhã de manhã ou na quinta à tarde. Qual combina mais com você? 📅`, "Gatilho aplicado: Escolha induzida (A ou B)."],
       [`${oi}\n\nSe surgir algum imprevisto, remarcamos sem custo. ✨ Isso ajuda a marcar ${s} com mais tranquilidade.\n\nQual dia da semana costuma ser melhor para você?`, "Gatilho aplicado: Redução de risco + pergunta aberta."],
-      [`${oi}\n\nQuando você decidir sobre ${s}, é só me chamar que eu encaixo o melhor ${n.ag} possível. 😊 Quer que eu deixe uma data anotada como opção?`, "Gatilho aplicado: Controle do cliente + opção reservada."],
+      [`${oi}\n\nQuando você decidir sobre ${s}, é só me chamar que eu encaixo ${n.melhor} possível. 😊 Quer que eu deixe uma data anotada como opção?`, "Gatilho aplicado: Controle do cliente + opção reservada."],
     ],
     [
       [`${oi}\n\nFaz um tempo que não nos falamos! Que tal retomar ${s}? Tenho ${n.ag === "horário" ? "horários" : "opções"} esta semana. 📅`, "Gatilho aplicado: Retomada direta + convite simples."],
@@ -322,7 +335,7 @@ function Motor() {
   const perfil = React.useContext(PerfilCtx) || {};
   const [ocr, setOcr] = useState("");
   const [txt, setTxt] = useState("");
-  const [nicho, setNicho] = useState("saude");
+  const [nicho, setNicho] = useState(() => nichoMotorDoPerfil(perfil));
   const [sit, setSit] = useState("");
   const [tom, setTom] = useState("n");
   const [nome, setNome] = useState("");
@@ -1297,7 +1310,8 @@ function textoResumoRelatorio(rel, perfil) {
   const receitaTxt = a.receita.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " reais";
   const sinal = (n) => n > 0 ? "subiu " + n + " por cento" : n < 0 ? "caiu " + Math.abs(n) + " por cento" : "ficou igual";
   let t = "Relatório de " + nomeMesPT(rel.mes) + " da " + empresa + ". ";
-  t += "Foram " + a.leads + " leads novos, " + a.agendamentos + " agendamentos e " + a.vendas + " vendas fechadas, com receita de " + receitaTxt + ". ";
+  const voc = typeof vocabNicho === "function" ? vocabNicho(perfil || {}) : null;
+  t += "Foram " + a.leads + " leads novos, " + a.agendamentos + " " + (voc ? voc.sessoes.toLowerCase() : "agendamentos") + " e " + a.vendas + " vendas fechadas, com receita de " + receitaTxt + ". ";
   t += "A conversão ficou em " + a.conversao + " por cento. ";
   t += "Comparado ao mês anterior, a receita " + sinal(v.receita) + " e as vendas " + sinal(v.vendas) + ".";
   return t.slice(0, 600);
@@ -1340,9 +1354,11 @@ function resumoSemanal(d, hoje) {
   if (al.parados.length) bloqueios.push(al.parados.length + " lead(s) parado(s) há 4 dias ou mais.");
   const pendSem = pendenciasVencidas(dados, h);
   if (pendSem.length) bloqueios.push(pendSem.length + " pendência(s) do livro com revisão vencida: " + pendSem[0].titulo);
-  if (atual.faltas > 0) bloqueios.push(atual.faltas + " falta(s) em atendimentos nesta semana.");
+  const v = typeof vocabNicho === "function" ? vocabNicho(pf) : null;
+  const ses = v ? v.sessoes.toLowerCase() : "atendimentos";
+  if (atual.faltas > 0) bloqueios.push(atual.faltas + " falta(s) em " + ses + " nesta semana.");
   const riscos = [];
-  if (atual.agendamentos > 0 && atual.faltas / atual.agendamentos >= 0.34) riscos.push("Faltas altas: " + atual.faltas + " de " + atual.agendamentos + " agendamentos da semana. Confirme os atendimentos na véspera.");
+  if (atual.agendamentos > 0 && atual.faltas / atual.agendamentos >= 0.34) riscos.push("Faltas altas: " + atual.faltas + " de " + atual.agendamentos + " " + ses + " da semana. Confirme " + ses + " na véspera.");
   if (anterior.receita > 0 && atual.receita < anterior.receita) riscos.push("Receita da semana abaixo da anterior (" + Math.round((atual.receita - anterior.receita) / anterior.receita * 100) + "%). Priorize os leads quentes e os follow-ups.");
   if (meta > 0 && pctMeta < pctMes) riscos.push("Meta do mês abaixo do ritmo: " + pctMeta + "% da meta com " + pctMes + "% do mês decorrido.");
   if (al.parados.length >= 3) riscos.push(al.parados.length + " leads parados: sem reativação, viram perda silenciosa.");
@@ -1350,9 +1366,9 @@ function resumoSemanal(d, hoje) {
   if (!meta) faltam.push("Meta do mês não definida: defina no perfil para a comparação com as metas aparecer aqui.");
   if (!(Array.isArray(dados.leads) && dados.leads.length)) faltam.push("Nenhum lead registrado ainda: cadastre os primeiros contatos para o resumo ter o que medir.");
   if (!(Array.isArray(dados.vendas) && dados.vendas.length)) faltam.push("Nenhuma venda registrada ainda: registre as vendas para a receita entrar no resumo.");
-  if (!(Array.isArray(dados.agenda) && dados.agenda.length)) faltam.push("Nenhum agendamento registrado: use a Agenda para os atendimentos entrarem no resumo.");
+  if (!(Array.isArray(dados.agenda) && dados.agenda.length)) faltam.push("Nenhum " + (v ? v.agendamento : "agendamento") + " registrado: use a Agenda para " + ses + " entrarem no resumo.");
   const receitaTxt = atual.receita.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " reais";
-  let executivo = "Nos últimos 7 dias: " + atual.leads + " lead(s) novo(s), " + atual.concluidos + " atendimento(s) concluído(s), " + atual.vendas + " venda(s) fechada(s) e receita de " + receitaTxt + ".";
+  let executivo = "Nos últimos 7 dias: " + atual.leads + " lead(s) novo(s), " + atual.concluidos + " " + ses + " concluído(s), " + atual.vendas + " venda(s) fechada(s) e receita de " + receitaTxt + ".";
   if (anterior.receita > 0) executivo += " Receita " + (atual.receita >= anterior.receita ? "acima" : "abaixo") + " da semana anterior.";
   if (meta > 0) executivo += " A meta do mês está em " + pctMeta + "% com " + pctMes + "% do mês decorrido (" + metaInfo.ritmo + ").";
   return { inicio: jan.inicio, fim: jan.fim, atual, anterior, executivo, bloqueios, proximasAcoes, meta: metaInfo, riscos, faltam };
@@ -1420,22 +1436,24 @@ const agentePorId = (id) => AGENTES.find(a => a.id === id) || null;
 const primeiroNome = (n) => (String(n || "").trim().split(/\s+/)[0] || "tudo bem");
 function rascunhoRespostaLead(l, perfil) {
   const n = primeiroNome(l.nome), sv = l.serv ? " sobre " + l.serv : "";
+  const v = vocabNicho(perfil || {});
   const int = intencaoLead(l), dias = diasDesde(l.data);
   const empresa = String((perfil && perfil.empresa) || "").trim();
   const ass = empresa ? "\n\n" + empresa : "";
   if (int === "preco") return "Oi, " + n + "! Obrigado por perguntar" + sv + ". Para te passar a condição certa, me conta rapidinho o que você pretende resolver? Com isso eu te envio as opções e já combinamos um prazo para você decidir com calma." + ass;
-  if (int === "interessado") return "Oi, " + n + "! Que bom que você quer seguir" + sv + ". Posso te passar agora os próximos passos e já deixamos tudo combinado? Me confirma o melhor horário para a gente fechar." + ass;
+  if (int === "interessado") return "Oi, " + n + "! Que bom que você quer seguir" + sv + ". Posso te passar agora os próximos passos e já deixamos tudo combinado? Me confirma o melhor horário para " + v.agendar + "." + ass;
   if (int === "depois") return "Oi, " + n + "! Passando para saber se ficou alguma dúvida" + sv + ". Se ajudar, eu te explico como funciona em 2 minutos e você decide sem pressa. Faz sentido?" + ass;
   if (dias <= 0) return "Oi, " + n + "! Tudo bem? Recebi o seu contato" + sv + " e queria entender melhor o que você procura. Pode me contar um pouco?" + ass;
-  if (dias <= 3) return "Oi, " + n + "! Passando para continuar a nossa conversa" + sv + ". Posso te ajudar a dar o próximo passo ainda hoje?" + ass;
+  if (dias <= 3) return "Oi, " + n + "! Passando para continuar a nossa conversa" + sv + ". Posso te ajudar a " + v.agendar + " ainda hoje?" + ass;
   return "Oi, " + n + "! Faz alguns dias que conversamos" + sv + ". Ainda faz sentido para você? Se preferir, me conta o que mudou e eu te ajudo com a melhor opção." + ass;
 }
 function rascunhoAvaliacao(r, perfil) {
   const n = primeiroNome(r.autor || r.nome || "");
   const empresa = String((perfil && perfil.empresa) || "").trim();
-  if ((r.nota || 0) >= 4) return "Obrigado pela avaliação" + (n !== "tudo bem" ? ", " + n : "") + "! Ficamos muito felizes em saber que a sua experiência foi boa. Conte sempre com a gente" + (empresa ? " aqui na " + empresa : "") + ".";
-  if ((r.nota || 0) === 3) return "Obrigado por compartilhar a sua experiência" + (n !== "tudo bem" ? ", " + n : "") + ". Queremos melhorar: se puder, nos conte o que faltou para ser nota máxima. Sua opinião ajuda a gente a evoluir.";
-  return "Sentimos muito pela sua experiência" + (n !== "tudo bem" ? ", " + n : "") + ". Isso não é o padrão que buscamos. Pode nos chamar no WhatsApp para entendermos o que aconteceu e resolvermos? Queremos corrigir isso com você.";
+  const v = vocabNicho(perfil || {});
+  if ((r.nota || 0) >= 4) return "Obrigado pela avaliação" + (n !== "tudo bem" ? ", " + n : "") + "! Ficamos muito felizes em saber que " + v.expCtx + " foi " + v.expAdj + ". Conte sempre com a gente" + (empresa ? " aqui na " + empresa : "") + ".";
+  if ((r.nota || 0) === 3) return "Obrigado por compartilhar como foi " + v.expCtx + (n !== "tudo bem" ? ", " + n : "") + ". Queremos melhorar: se puder, nos conte o que faltou para ser nota máxima. Sua opinião ajuda a gente a evoluir.";
+  return "Sentimos muito que " + v.expCtx + " não tenha sido " + v.expAdj + " como deveria" + (n !== "tudo bem" ? ", " + n : "") + ". Isso não é o padrão que buscamos. Pode nos chamar no WhatsApp para entendermos o que aconteceu e resolvermos? Queremos corrigir isso com você.";
 }
 function executarAgente(agenteId, d, hoje, extras) {
   const dados = d || {}, pf = dados.perfil || {}, h = hoje || hojeISO();
@@ -1495,7 +1513,7 @@ function executarAgente(agenteId, d, hoje, extras) {
     entrega.recomendacoes.push("Confira no Google: horários atualizados, fotos recentes do espaço e da equipe, e os serviços com descrição clara.");
     if (pend) entrega.recomendacoes.push("Responda as " + pend + " avaliações pendentes: perfil ativo responde todo mundo.");
     if (pn.faltantes.length) entrega.recomendacoes.push("Complete no perfil do negócio: " + pn.faltantes.slice(0, 3).join(", ") + ".");
-    ras("post-google", "Novidade da semana no Google", "Novidade da semana aqui na " + (String(pf.empresa || "nossa empresa").trim() || "nossa empresa") + ": estamos com a agenda aberta e prontos para te atender. Chama a gente e garante o seu horário!", "Post do perfil do Google", "", "seo-semana");
+    ras("post-google", "Novidade da semana no Google", "Novidade da semana aqui na " + (String(pf.empresa || "nossa empresa").trim() || "nossa empresa") + ": estamos com a agenda aberta e prontos para te atender. Chama a gente para " + vocabNicho(pf).agendar + "!", "Post do perfil do Google", "", "seo-semana");
   } else if (agenteId === "social") {
     const cal = calendarioSemana(pf, h);
     entrega.fatos.push("Plano da semana pronto: " + cal.dias.filter(x => !x.descanso).length + " posts e 1 dia de descanso.");
@@ -1941,22 +1959,23 @@ function legendaDaPauta(pauta, perfil) {
 }
 function ganchosCopy(perfil) {
   const pf = perfil || {};
-  const rt = ROT[pf.nichoTipo] || ROT.outros;
+  const rt = vocabNicho(pf);
   const sv = rt.servico.toLowerCase();
   const L = leituraCliente(pf.cliente);
+  const anguloNicho = (rt.conteudo.angulos[0] || "bastidor do trabalho");
   return [
     { angulo: "Erro comum", texto: "O erro que trava quem procura " + sv + " (e quase ninguém percebe)" },
     { angulo: "Curiosidade", texto: "Você sabe o que realmente decide o resultado em " + sv + "?" },
     { angulo: "Número concreto", texto: "3 coisas para observar antes de decidir sobre " + sv },
-    { angulo: "Bastidor", texto: "Por trás de " + sv + ": o que a gente faz antes de te atender" },
+    { angulo: "Bastidor", texto: anguloNicho.charAt(0).toUpperCase() + anguloNicho.slice(1) + ": o que a gente faz antes de te atender" },
     { angulo: "Pergunta direta", texto: L.pub.charAt(0).toUpperCase() + L.pub.slice(1) + ": qual é a sua maior dúvida sobre " + sv + " hoje?" },
   ];
 }
 function anuncioNovoTexto(perfil) {
   const pf = perfil || {};
-  const rt = ROT[pf.nichoTipo] || ROT.outros;
+  const v = vocabNicho(pf);
   const empresa = String(pf.empresa || "a gente").trim() || "a gente";
-  return "Procurando " + rt.servico.toLowerCase() + " com atendimento de verdade? Na " + empresa + ", você fala com quem entende do assunto e recebe a orientação certa antes de decidir. Chama no WhatsApp e garante o seu horário desta semana.";
+  return "Procurando " + v.servico.toLowerCase() + " com atendimento de verdade? Na " + empresa + ", você fala com quem entende do assunto e recebe a orientação certa antes de decidir. Chama no WhatsApp para " + v.agendar + " ainda esta semana.";
 }
 function emailReativacaoTexto(perfil) {
   const pf = perfil || {};
@@ -1965,7 +1984,7 @@ function emailReativacaoTexto(perfil) {
 }
 function captacaoTexto(perfil) {
   const pf = perfil || {};
-  const rt = ROT[pf.nichoTipo] || ROT.outros;
+  const rt = vocabNicho(pf);
   const empresa = String(pf.empresa || "").trim();
   return "Isca: Guia rápido \"Antes de decidir sobre " + rt.servico.toLowerCase() + ": o que observar\" (PDF curto ou carrossel salvo).\n\nRoteiro de qualificação (3 perguntas):\n1. O que você procura resolver hoje? (entende a dor)\n2. Você já tentou alguma solução antes? (entende o histórico)\n3. Para quando você quer resolver? (entende a urgência)\n\nPróximo passo de cada resposta: dor clara + urgência = convite para conversa; dor clara sem urgência = enviar a isca e combinar retorno; sem dor clara = conteúdo educativo e nova pergunta em 7 dias." + (empresa ? "\n\n" + empresa : "");
 }
@@ -1973,11 +1992,12 @@ function captacaoTexto(perfil) {
 const hashtagsNicho = (perfil) => vocabNicho(perfil || {}).hashtags;
 function raioXPerfil(entradas, perfil) {
   const e = entradas || {}, pf = perfil || {};
-  const nota = (v) => Math.max(0, Math.min(10, Math.round(Number(v) || 0)));
+  const v = vocabNicho(pf);
+  const nota = (v2) => Math.max(0, Math.min(10, Math.round(Number(v2) || 0)));
   const areas = [
     { id: "bio", nome: "Bio", nota: nota(e.bio), dica: "A bio precisa dizer o que você faz, para quem e o próximo passo, em 3 linhas." },
     { id: "fotoNome", nome: "Foto e nome", nota: nota(e.fotoNome), dica: "Foto de rosto ou logo legível e nome buscável (o que você faz + cidade, se for local)." },
-    { id: "destaques", nome: "Destaques", nota: nota(e.destaques), dica: "Destaques organizados: serviços, depoimentos, dúvidas frequentes e como agendar." },
+    { id: "destaques", nome: "Destaques", nota: nota(e.destaques), dica: "Destaques organizados: " + v.servicos.toLowerCase() + ", depoimentos, dúvidas frequentes e como " + v.agendar + "." },
     { id: "conteudo", nome: "Conteúdo", nota: nota(e.conteudo), dica: "Conteúdo que educa e prova: bastidor, caso real com autorização e respostas às dúvidas." },
     { id: "frequencia", nome: "Frequência", nota: nota(e.frequencia), dica: "Constância vence intensidade: 3 posts por semana bem feitos valem mais que 10 num dia só." },
   ];
@@ -1985,8 +2005,8 @@ function raioXPerfil(entradas, perfil) {
   const bloqueios = areas.slice().sort((a, b) => a.nota - b.nota).slice(0, 3);
   const empresa = String(pf.empresa || "Sua empresa").trim() || "Sua empresa";
   const pos = String((pf.negocio && pf.negocio.posicionamento) || "").trim();
-  const rt = ROT[pf.nichoTipo] || ROT.outros;
-  const ctasBio = ["Chama no direct para agendar", "Toque no link e fale com a gente", "Horários da semana nos stories", "Me chama no WhatsApp", "Agende pelo link da bio"];
+  const rt = v;
+  const ctasBio = ["Chama no direct para " + v.agendar, "Toque no link e fale com a gente", v.sessoes + " da semana nos stories", "Me chama no WhatsApp", v.agendarBtn + " pelo link da bio"];
   const linhasBio = [
     [empresa, pos || rt.servicos + " com atendimento personalizado"],
     [rt.servicos + " | " + empresa, "Atendimento com hora marcada"],
@@ -2013,10 +2033,10 @@ function raioXPerfil(entradas, perfil) {
 function posicionamentoPublico(perfil) {
   const pf = perfil || {}, ng = pf.negocio || {};
   const empresa = String(pf.empresa || "Sua empresa").trim() || "Sua empresa";
-  const rt = ROT[pf.nichoTipo] || ROT.outros;
+  const rt = vocabNicho(pf);
   const L = leituraCliente(pf.cliente);
   const frase = String(ng.posicionamento || "").trim() || (empresa + " ajuda " + L.pub + " a resolver " + rt.servico.toLowerCase() + " com atendimento personalizado e acompanhamento de verdade.");
-  const dores = { saude: ["medo de resultado artificial", "não saber qual procedimento é o certo", "preço sem entender o que está incluso"], imob: ["medo de errar na compra", "não entender os custos reais", "perder tempo com imóvel fora do perfil"], info: ["começar e não terminar", "não saber por onde começar", "medo de investir e não aplicar"], servicos: ["não ter tempo para organizar", "medo de contratar errado", "não saber o custo real do problema"], produto: ["comprar e se arrepender", "não saber qual modelo serve", "demora na entrega"], outros: ["não saber por onde começar", "medo de decidir errado", "falta de tempo"] }[pf.nichoTipo] || ["não saber por onde começar", "medo de decidir errado", "falta de tempo"];
+  const dores = rt.dores;
   const desejos = ["resolver com segurança", "ser bem atendido do início ao fim", "ver o próximo passo claro"];
   const objecoes = ["\"Está caro\": mostrar o que está incluso antes do valor", "\"Vou pensar\": combinar uma data de retorno", "\"Depois eu vejo\": mostrar o custo de adiar"];
   const pilaresBase = String(ng.pilares || "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
@@ -2058,7 +2078,7 @@ function calendarioSemana(perfil, inicioISO) {
 function carrosselPronto(perfil, tema) {
   const pf = perfil || {};
   const t = String(tema || "").trim() || (temasDe(pf) || TEMAS_GENERICO)[0];
-  const rt = ROT[pf.nichoTipo] || ROT.outros;
+  const rt = vocabNicho(pf);
   const empresa = String(pf.empresa || "").trim();
   const capas = ["O que ninguém te conta sobre " + t.toLowerCase(), "Antes de decidir sobre " + t.toLowerCase() + ", veja isto", t + ": o guia rápido"];
   const slides = [
@@ -2067,7 +2087,7 @@ function carrosselPronto(perfil, tema) {
     { etapa: "Interesse", texto: "O que observar: quem atende, como funciona o processo e o que acontece depois." },
     { etapa: "Desejo", texto: "Imagine decidir com clareza: orientação certa, sem pressa e sem promessa exagerada." },
     { etapa: "Desejo", texto: "[dado real aqui: caso ou bastidor autorizado da sua empresa]" },
-    { etapa: "Ação", texto: "Quer entender o seu caso? Me chama no direct e a gente conversa." },
+    { etapa: "Ação", texto: "Quer entender o seu caso? Me chama no direct para " + rt.agendar + "." },
   ];
   const legenda = capas[0] + ".\n\nArrasta para o lado e veja o passo a passo. " + (empresa ? "Aqui na " + empresa + ", " : "") + "a gente explica tudo antes de você decidir, sem pressa e sem promessa exagerada.\n\n" + hashtagsNicho(pf).join(" ") + "\n\nMe conta nos comentários: qual é a sua maior dúvida sobre " + rt.servico.toLowerCase() + "?";
   const texto = "CARROSSEL PRONTO (AIDA) · " + t + "\n\n3 opções de capa:\n" + capas.map((c, i) => (i + 1) + ". " + c).join("\n") + "\n\nSlides (máximo de 30 palavras cada):\n" + slides.map((s, i) => "Slide " + (i + 2) + " · " + s.etapa + ": " + s.texto).join("\n") + "\n\nLegenda completa:\n" + legenda;
@@ -2187,7 +2207,7 @@ const ANGULOS_BATALHA = [
 function versoesBatalha(tipo, base, perfil, voz) {
   const pf = perfil || {}, v = voz || {};
   const empresa = String(pf.empresa || "").trim();
-  const serv = ((ROT[pf.nichoTipo] || ROT.outros).servico || "atendimento").toLowerCase();
+  const serv = (vocabNicho(pf).servico || "atendimento").toLowerCase();
   const b = String(base || "").trim();
   const gosto = v.gosto || {};
   const pref = gosto.anguloPreferido || "";
@@ -2320,7 +2340,7 @@ function angulosAnuncio(perfil, entrevista) {
   const oferta = String(en.oferta || "atendimento personalizado").trim();
   const prova = String(en.prova || "").trim();
   const prazo = String(en.prazoReal || "").trim();
-  const serv = ((ROT[pf.nichoTipo] || ROT.outros).servico || "atendimento").toLowerCase();
+  const serv = (vocabNicho(pf).servico || "atendimento").toLowerCase();
   const base = [
     { angulo: "Dor", publico: publico + " que já sente o problema", texto: "Cansou de adiar " + serv + "? Na " + empresa + ", o primeiro passo é simples: " + oferta + ". Chama no WhatsApp e a gente combina o melhor horário." },
     { angulo: "Curiosidade", publico: publico + " que ainda não conhece você", texto: "Você sabe o que realmente decide o resultado em " + serv + "? A gente te mostra antes de você decidir qualquer coisa. Chama no WhatsApp." },
@@ -3033,10 +3053,15 @@ function semAcento(s) {
 }
 function rotearPedido(texto, d) {
   const t = semAcento(texto);
+  const v = vocabNicho((d && d.perfil) || {});
+  const sinonimosAgenda = (v.sinonimosAgenda || []).map(s => semAcento(s)).filter(Boolean);
   let melhor = null, melhorNota = 0;
   ROTAS_PEDIDO.forEach(r => {
     let nota = 0;
     r.palavras.forEach(p => { if (t.includes(semAcento(p))) nota += p.includes(" ") ? 3 : 2; });
+    // A rota da agenda também entende a palavra do nicho: "visita" no
+    // imobiliário, "avaliação" na saúde, "pedido" no comércio.
+    if (r.tab === "agenda") sinonimosAgenda.forEach(s => { if (t.includes(s)) nota += 2; });
     if (nota > melhorNota) { melhorNota = nota; melhor = r; }
   });
   if (!melhor || melhorNota < 2) {
@@ -3107,7 +3132,7 @@ function especificacaoSite(perfil, opcoes) {
   const publico = String(ng.publico || (ng.briefing && ng.briefing.publico) || "").trim();
   const titulo = empresa && nicho ? empresa + " | " + nicho + (cidade ? " em " + cidade : "") : (empresa || nicho);
   const baseDescricao = promessa || (empresa + " atende " + (publico || "clientes") + (cidade ? " em " + cidade : "") + " com " + (nicho || "atendimento") + ".");
-  const complemento = " Atendimento de " + (servicos[0] || nicho || "qualidade") + (cidade ? " em " + cidade : "") + ", com processo claro, retorno em cada etapa e chamada direta para agendar.";
+  const complemento = " Atendimento de " + (servicos[0] || nicho || "qualidade") + (cidade ? " em " + cidade : "") + ", com processo claro, retorno em cada etapa e chamada direta para " + vocabNicho(pf).agendar + ".";
   const descricao = (baseDescricao.length >= 80 ? baseDescricao : baseDescricao + complemento).slice(0, 160);
   const faltam = [];
   if (!empresa) faltam.push("nome da empresa");
@@ -3118,7 +3143,8 @@ function especificacaoSite(perfil, opcoes) {
   return {
     empresa, nicho, cidade, servicos, faq, cores, promessa, publico, estilo, tema,
     titulo, descricao,
-    chamada: String((ng.briefing && ng.briefing.cta) || "Chamar no WhatsApp").trim(),
+    chamada: String((ng.briefing && ng.briefing.cta) || vocabNicho(pf).ctaSite).trim(),
+    rotuloServicos: vocabNicho(pf).servicos,
     blocos: BLOCOS_SITE.map(b => b.id),
     faltam,
   };
@@ -3156,7 +3182,7 @@ function gerarSiteHTML(spec) {
     "  <p>" + escaparHTML(s.publico ? "Atendemos " + s.publico + ", com processo claro do primeiro contato à entrega." : "Processo claro do primeiro contato à entrega, com retorno em cada etapa.") + "</p>",
     "</section>",
     "<section>",
-    "  <h2>Serviços</h2>",
+    "  <h2>" + escaparHTML(s.rotuloServicos || "Serviços") + "</h2>",
     "  <ul>",
     servicos,
     "  </ul>",
@@ -3320,6 +3346,7 @@ function montarOferta(perfil, dados) {
   if (!promessa) faltam.push("promessa (o resultado concreto)");
   if (!inclui.length) faltam.push("o que está incluso");
   if (!precoTxt) faltam.push("o preço que você decidiu (digitado por você)");
+  const v = vocabNicho(pf);
   const texto = [
     nome ? nome.toUpperCase() : "OFERTA",
     promessa,
@@ -3328,8 +3355,9 @@ function montarOferta(perfil, dados) {
     provas ? "Prova: " + provas : "",
     garantia ? "Garantia: " + garantia : "",
     precoTxt ? "Investimento: " + precoTxt : "",
+    nome ? "Para começar: " + v.agendar + "." : "",
   ].filter(Boolean).join("\n");
-  return { nome, promessa, inclui, bonus, garantia, provas, precoTxt, piso, texto, faltam };
+  return { nome, promessa, inclui, bonus, garantia, provas, precoTxt, piso, texto, faltam, cta: v.ctaSite };
 }
 function testeCompradorSimulado(oferta, perfil) {
   const o = oferta || {}, ng = (perfil && perfil.negocio) || {};
@@ -3337,9 +3365,10 @@ function testeCompradorSimulado(oferta, perfil) {
   const ajustes = [];
   const doBriefing = String((ng.briefing && ng.briefing.objecoes) || "").split(/[;\n]/).map(x => x.trim()).filter(Boolean);
   doBriefing.forEach(ob => objecoes.push({ objecao: ob, respondida: (o.texto || "").toLowerCase().includes(ob.toLowerCase().slice(0, 18)) }));
+  const v = vocabNicho(perfil || {});
   if (!o.promessa) { objecoes.push({ objecao: "o que eu ganho com isso, na prática?", respondida: false }); ajustes.push("escreva a promessa como resultado concreto, com prazo ou medida real"); }
   if (!(o.inclui || []).length) { objecoes.push({ objecao: "o que exatamente está incluso?", respondida: false }); ajustes.push("liste o que está incluso, item a item"); }
-  if (!o.provas) { objecoes.push({ objecao: "quem já comprou e gostou?", respondida: false }); ajustes.push("adicione uma prova real sua: depoimento, número do seu negócio ou bastidor"); }
+  if (!o.provas) { objecoes.push({ objecao: "quem já " + v.vendaFeita + " e gostou?", respondida: false }); ajustes.push("adicione uma prova real sua: depoimento, número do seu negócio ou bastidor"); }
   if (!o.garantia) { objecoes.push({ objecao: "e se não funcionar para mim?", respondida: false }); ajustes.push("declare uma garantia que você realmente cumpre"); }
   if (!o.precoTxt) { objecoes.push({ objecao: "quanto custa, afinal?", respondida: false }); ajustes.push("decida o preço com o piso calculado e escreva na oferta"); }
   const abertas = objecoes.filter(x => !x.respondida).length;
@@ -4269,7 +4298,7 @@ const ROT = {
 // reescrever as telas: tudo lê de vocabNicho(perfil).
 const VOCAB_TIPO = {
   saude: { lugar: "clínica", lugarPrep: "na clínica", profissional: "a equipe da clínica", agendamento: "avaliação", agendamentoConf: "Avaliação confirmada", agendar: "agendar sua avaliação", agendarBtn: "Agendar avaliação", venda: "fechamento do tratamento", vendaFeita: "fez o tratamento", expCtx: "o atendimento", expAdj: "bom", campanha: "campanha de captação de pacientes", ctaSite: "Agendar minha avaliação", temas: "Clínica Estética", hashtags: ["#estetica", "#bemestar", "#autocuidado", "#saude", "#beleza"], dores: ["medo de resultado artificial", "não saber qual procedimento é o certo", "preço sem entender o que está incluso"], sinonimosAgenda: ["avaliacao", "consulta", "sessao", "procedimento"], prospeccao: { alvos: ["clínicas de estética", "dentistas", "salões de beleza", "academias"], sinais: ["anúncio ativo levando direto ao WhatsApp, sem filtro", "sem agendamento online", "sem página de avaliação de entrada"], tom: "acolhedor e direto, falando de avaliação, resultado com acompanhamento e horário" }, conteudo: { angulos: ["antes e depois com autorização", "mito e verdade do procedimento", "o que observar antes de decidir"] } },
-  imob: { lugar: "imobiliária", lugarPrep: "na imobiliária", profissional: "o corretor", agendamento: "visita", agendamentoConf: "Visita confirmada", agendar: "agendar sua visita", agendarBtn: "Agendar visita", venda: "venda do imóvel", vendaFeita: "comprou o imóvel", expCtx: "a visita ao imóvel", expAdj: "boa", campanha: "campanha de captação de compradores", ctaSite: "Agendar uma visita", temas: "Imobiliária", hashtags: ["#imoveis", "#casanova", "#mercadoimobiliario", "#comprarcasa", "#imobiliaria"], dores: ["medo de errar na compra", "não entender os custos reais", "perder tempo com imóvel fora do perfil"], sinonimosAgenda: ["visita", "tour", "imovel", "corretor"], prospeccao: { alvos: ["imobiliárias", "corretores autônomos", "construtoras e incorporadoras"], sinais: ["anúncio sem página do imóvel", "sem tour ou vídeo do imóvel", "sem qualificação antes do contato"], tom: "seguro e objetivo, falando de visita, tour e custos reais da compra" }, conteudo: { angulos: ["roteiro de visita: o que olhar", "custos reais da compra", "imóvel em destaque com dados completos"] } },
+  imob: { lugar: "imobiliária", lugarPrep: "na imobiliária", profissional: "o corretor", cliente: "Comprador", clientes: "Compradores", agendamento: "visita", agendamentoConf: "Visita confirmada", agendar: "agendar sua visita", agendarBtn: "Agendar visita", venda: "venda do imóvel", vendaFeita: "comprou o imóvel", expCtx: "a visita ao imóvel", expAdj: "boa", campanha: "campanha de captação de compradores", ctaSite: "Agendar uma visita", temas: "Imobiliária", hashtags: ["#imoveis", "#casanova", "#mercadoimobiliario", "#comprarcasa", "#imobiliaria"], dores: ["medo de errar na compra", "não entender os custos reais", "perder tempo com imóvel fora do perfil"], sinonimosAgenda: ["visita", "tour", "imovel", "corretor"], prospeccao: { alvos: ["imobiliárias", "corretores autônomos", "construtoras e incorporadoras"], sinais: ["anúncio sem página do imóvel", "sem tour ou vídeo do imóvel", "sem qualificação antes do contato"], tom: "seguro e objetivo, falando de visita, tour e custos reais da compra" }, conteudo: { angulos: ["roteiro de visita: o que olhar", "custos reais da compra", "imóvel em destaque com dados completos"] } },
   info: { lugar: "página do curso", lugarPrep: "na página do curso", profissional: "o mentor", agendamento: "vaga", agendamentoConf: "Vaga garantida", agendar: "garantir sua vaga", agendarBtn: "Garantir minha vaga", venda: "matrícula", vendaFeita: "fez o curso", expCtx: "a aula", expAdj: "boa", campanha: "campanha de lançamento", ctaSite: "Garantir minha vaga", temas: "Infoproduto", hashtags: ["#cursoonline", "#aprendizado", "#carreira", "#desenvolvimentopessoal", "#estudos"], dores: ["começar e não terminar", "não saber por onde começar", "medo de investir e não aplicar"], sinonimosAgenda: ["aula", "turma", "matricula", "mentoria"], prospeccao: { alvos: ["produtores de curso", "mentores", "escolas online"], sinais: ["anúncio sem página que mostra o método", "sem isca de entrada", "sem prova de aluno com autorização"], tom: "direto, falando de método, aplicação prática e próximo passo" }, conteudo: { angulos: ["mini aula aberta", "erros de quem está começando", "método contra dicas soltas"] } },
   servicos: { lugar: "empresa", lugarPrep: "na empresa", profissional: "o consultor", agendamento: "reunião de diagnóstico", agendamentoConf: "Reunião confirmada", agendar: "agendar uma conversa", agendarBtn: "Agendar uma conversa", venda: "contrato fechado", vendaFeita: "contratou o serviço", expCtx: "o atendimento", expAdj: "bom", campanha: "campanha de captação B2B", ctaSite: "Agendar uma conversa", temas: "Serviços Profissionais", hashtags: ["#negocios", "#empreendedorismo", "#gestao", "#servicos", "#b2b"], dores: ["não ter tempo para organizar", "medo de contratar errado", "não saber o custo real do problema"], sinonimosAgenda: ["reuniao", "diagnostico", "conversa", "consultoria"], prospeccao: { alvos: ["empresas que anunciam sem funil", "prestadores B2B", "escritórios e agências"], sinais: ["anúncio levando direto ao WhatsApp, sem triagem", "sem página de qualificação", "sem diagnóstico antes da reunião"], tom: "profissional e objetivo, falando de diagnóstico, escopo e retorno" }, conteudo: { angulos: ["dica rápida da especialidade", "quanto custa não organizar", "caso real com autorização"] } },
   produto: { lugar: "loja", lugarPrep: "na loja", profissional: "a equipe da loja", agendamento: "pedido", agendamentoConf: "Pedido confirmado", agendar: "fazer seu pedido", agendarBtn: "Fazer meu pedido", venda: "pedido fechado", vendaFeita: "comprou", expCtx: "a compra", expAdj: "boa", campanha: "campanha de vendas da loja", ctaSite: "Fazer meu pedido", temas: "Negócio Local", hashtags: ["#loja", "#novidades", "#ofertas", "#comprelocal", "#promocao"], dores: ["comprar e se arrepender", "não saber qual modelo serve", "demora na entrega"], sinonimosAgenda: ["pedido", "encomenda", "retirada", "entrega"], prospeccao: { alvos: ["lojas locais", "restaurantes e delivery", "pet shops", "comércios da região"], sinais: ["anúncio sem catálogo ou cardápio", "sem pedido direto", "sem condição clara na página"], tom: "prático e rápido, falando de produto, condição e pedido direto" }, conteudo: { angulos: ["novidade da semana", "como escolher o produto certo", "cliente satisfeito com autorização"] } },
@@ -4278,8 +4307,8 @@ const VOCAB_TIPO = {
 const VOCAB_SUBNICHO = [
   { id: "automotiva", tipo: "servicos", re: /automotiv|detailing|funilaria|oficina/, lugar: "estética automotiva", lugarPrep: "na estética automotiva", profissional: "a equipe da estética", cliente: "Cliente", clientes: "Clientes", servico: "Serviço automotivo", servicos: "Serviços/Detalhes", sessao: "Agendamento do carro", sessoes: "Agendamentos do carro", novo: "Novo agendamento", agendamento: "horário do carro", agendamentoConf: "Horário confirmado", agendar: "agendar o horário do seu carro", agendarBtn: "Agendar horário", venda: "serviço fechado", vendaFeita: "fez o serviço no carro", expCtx: "o serviço no carro", expAdj: "bom", temas: "Negócio Local", hashtags: ["#esteticaautomotiva", "#detailing", "#carro", "#polimento", "#cuidadocomocarro"], prospeccao: { alvos: ["estéticas automotivas", "oficinas e funilarias"], sinais: ["anúncio sem antes e depois", "sem agendamento online"], tom: "visual e direto, falando de antes e depois e do cuidado com o carro" }, conteudo: { angulos: ["antes e depois do carro", "cuidados que mantêm o brilho", "o que observar antes de fechar"] } },
   { id: "dentista", tipo: "saude", re: /dentist|odont|implante|ortodont|clareamento|canal|protese|pr[oó]tese/, lugar: "consultório", lugarPrep: "no consultório", profissional: "o dentista", agendamento: "avaliação", agendamentoConf: "Avaliação confirmada", agendar: "agendar sua avaliação", agendarBtn: "Agendar avaliação", expCtx: "o atendimento no consultório", expAdj: "bom", temas: "Odontologia", hashtags: ["#odontologia", "#implante", "#sorriso", "#dentista", "#saudebucal"], dores: ["medo de dor no tratamento", "não saber o valor do implante", "adiar e o problema piorar"], prospeccao: { alvos: ["clínicas odontológicas", "dentistas de implante e ortodontia"], sinais: ["anúncio sem avaliação de entrada", "sem condição clara de pagamento"], tom: "seguro e acolhedor, falando de avaliação, conforto e condição clara" }, conteudo: { angulos: ["prevenção contra correção", "mito e verdade do clareamento", "dica de higiene da semana"] } },
-  { id: "harmonizacao", tipo: "saude", re: /harmoniz|botox|preenchimento|bioestimulador/, lugar: "clínica", lugarPrep: "na clínica", profissional: "a especialista", expCtx: "o atendimento", expAdj: "bom", temas: "Clínica Estética", dores: ["medo de resultado artificial", "não saber qual procedimento é o certo", "preço sem entender o que está incluso"], prospeccao: { alvos: ["clínicas de harmonização", "especialistas em estética facial"], sinais: ["anúncio sem antes e depois autorizado", "sem avaliação de entrada"], tom: "elegante e seguro, falando de naturalidade e avaliação antes de decidir" }, conteudo: { angulos: ["antes e depois com autorização", "naturalidade: o que observar", "mito e verdade do procedimento"] } },
-  { id: "salao", tipo: "saude", re: /sal[aã]o|barbearia|depila|sobrancelha|c[ií]lio|manicure|pedicure|cabelo|beleza/, lugar: "salão", lugarPrep: "no salão", profissional: "a equipe do salão", cliente: "Cliente", clientes: "Clientes", servico: "Serviço", servicos: "Serviços/Horários", sessao: "Horário", sessoes: "Horários", novo: "Novo horário", agendamento: "horário", agendamentoConf: "Horário confirmado", agendar: "agendar seu horário", agendarBtn: "Agendar horário", venda: "horário fechado", vendaFeita: "fez o serviço", expCtx: "o atendimento no salão", expAdj: "bom", temas: "Salão de Beleza & Barbearia", hashtags: ["#salaodebeleza", "#beleza", "#cabelo", "#autocuidado", "#barbearia"], dores: ["não saber qual visual combina", "medo de estragar o cabelo", "horário difícil de conseguir"], prospeccao: { alvos: ["salões de beleza", "barbearias", "estúdios de sobrancelha e cílios"], sinais: ["anúncio sem agendamento online", "sem o trabalho à mostra no perfil"], tom: "leve e visual, falando de transformação, cuidado e horário fácil" }, conteudo: { angulos: ["inspiração de visual", "cuidados em casa", "transformação do dia com autorização"] } },
+  { id: "harmonizacao", tipo: "saude", re: /harmoniz|botox|preenchimento|bioestimulador/, lugar: "clínica", lugarPrep: "na clínica", profissional: "a especialista", expCtx: "o atendimento", expAdj: "bom", temas: "Clínica Estética", hashtags: ["#harmonizacaofacial", "#estetica", "#autocuidado", "#beleza", "#bemestar"], dores: ["medo de resultado artificial", "não saber qual procedimento é o certo", "preço sem entender o que está incluso"], prospeccao: { alvos: ["clínicas de harmonização", "especialistas em estética facial"], sinais: ["anúncio sem antes e depois autorizado", "sem avaliação de entrada"], tom: "elegante e seguro, falando de naturalidade e avaliação antes de decidir" }, conteudo: { angulos: ["antes e depois com autorização", "naturalidade: o que observar", "mito e verdade do procedimento"] } },
+  { id: "salao", tipo: "saude", re: /sal[aã]o|barbearia|depila|sobrancelha|c[ií]lio|manicure|pedicure|cabelo|beleza/, lugar: "salão", lugarPrep: "no salão", profissional: "a equipe do salão", cliente: "Cliente", clientes: "Clientes", servico: "Serviço", servicos: "Serviços/Horários", sessao: "Horário", sessoes: "Horários", novo: "Novo horário", agendamento: "horário", agendamentoConf: "Horário confirmado", ctaSite: "Agendar meu horário", agendar: "agendar seu horário", agendarBtn: "Agendar horário", venda: "horário fechado", vendaFeita: "fez o serviço", expCtx: "o atendimento no salão", expAdj: "bom", temas: "Salão de Beleza & Barbearia", hashtags: ["#salaodebeleza", "#beleza", "#cabelo", "#autocuidado", "#barbearia"], dores: ["não saber qual visual combina", "medo de estragar o cabelo", "horário difícil de conseguir"], prospeccao: { alvos: ["salões de beleza", "barbearias", "estúdios de sobrancelha e cílios"], sinais: ["anúncio sem agendamento online", "sem o trabalho à mostra no perfil"], tom: "leve e visual, falando de transformação, cuidado e horário fácil" }, conteudo: { angulos: ["inspiração de visual", "cuidados em casa", "transformação do dia com autorização"] } },
   { id: "academia", tipo: "saude", re: /academia|pilates|crossfit|personal|muscula|treino/, lugar: "academia", lugarPrep: "na academia", profissional: "o treinador", cliente: "Aluno", clientes: "Alunos", servico: "Treino", servicos: "Treinos/Planos", sessao: "Aula", sessoes: "Aulas", novo: "Nova aula", agendamento: "aula experimental", agendamentoConf: "Aula experimental confirmada", agendar: "agendar sua aula experimental", agendarBtn: "Agendar aula experimental", venda: "matrícula", vendaFeita: "se matriculou", expCtx: "a aula", expAdj: "boa", temas: "Academia", hashtags: ["#treino", "#academia", "#saude", "#musculacao", "#bemestar"], dores: ["começar e desistir no primeiro mês", "vergonha de treinar perto dos outros", "não saber montar o treino"], prospeccao: { alvos: ["academias e estúdios de pilates", "personal trainers"], sinais: ["anúncio sem aula experimental", "sem plano e condição claros"], tom: "motivador e prático, falando de constância, plano e primeira aula" }, conteudo: { angulos: ["treino rápido da semana", "mito e verdade do treino", "aluno real com autorização"] } },
   { id: "holistico", tipo: "saude", re: /hol[ií]stic|terapia integrativa|acupunt|quiroprax|massagem|\bspa\b|bem-estar/, lugar: "espaço", lugarPrep: "no espaço", profissional: "a terapeuta", cliente: "Cliente", clientes: "Clientes", servico: "Terapia", servicos: "Terapias/Sessões", sessao: "Sessão", sessoes: "Sessões", novo: "Nova sessão", agendamento: "sessão", agendamentoConf: "Sessão confirmada", agendar: "agendar sua sessão", agendarBtn: "Agendar sessão", venda: "pacote de sessões", vendaFeita: "fez a sessão", expCtx: "a sessão", expAdj: "boa", temas: "Espaço Holístico / Bem-estar", hashtags: ["#bemestar", "#terapiaintegrativa", "#equilibrio", "#autocuidado", "#saudeintegral"], dores: ["não saber qual prática serve para o momento", "medo de promessa exagerada", "falta de tempo para cuidar de si"], prospeccao: { alvos: ["espaços holísticos", "terapeutas integrativos"], sinais: ["anúncio sem explicação da prática", "sem sessão de entrada"], tom: "calmo e acolhedor, falando de equilíbrio e do momento de cada pessoa, sem promessa de cura" }, conteudo: { angulos: ["prática simples da semana", "mito e verdade das terapias", "como escolher a prática certa"] } },
   { id: "advocacia", tipo: "servicos", re: /advoc|jur[ií]dic|trabalhista|previdenci|direito/, lugar: "escritório", lugarPrep: "no escritório", profissional: "o advogado", cliente: "Cliente", clientes: "Clientes", servico: "Consulta", servicos: "Consultas/Casos", sessao: "Consulta", sessoes: "Consultas", novo: "Nova consulta", agendamento: "consulta de triagem", agendamentoConf: "Consulta confirmada", agendar: "agendar sua consulta de triagem", agendarBtn: "Agendar consulta", venda: "contrato assinado", vendaFeita: "fechou o caso com o escritório", expCtx: "o atendimento do escritório", expAdj: "bom", temas: "Advocacia", hashtags: ["#advocacia", "#direito", "#juridico", "#advogado", "#seusdireitos"], dores: ["não saber se tem direito", "medo de pagar consulta sem retorno", "prazo correndo sem orientação"], prospeccao: { alvos: ["escritórios de advocacia", "advogados autônomos"], sinais: ["anúncio sem triagem do caso", "sem página da área de atuação"], tom: "sério e claro, falando de triagem do caso e de direitos, sem prometer resultado" }, conteudo: { angulos: ["direito explicado sem juridiquês", "mito e verdade do processo", "prazo que não pode perder"] } },
@@ -4672,6 +4701,7 @@ function Notas({ notas, setNotas }) {
 
 const NOVIDADES = [
   { id: 36, t: "Avisos no celular, caixa de leads de todos os canais e agentes que leem seus dados", x: "O sistema agora avisa na tela do celular mesmo fechado: lead quente, lead novo, avaliação nova do Google, agendamento feito, rascunho do agente esperando aprovação e o resumo de hoje na hora que você escolher. Você permite uma vez, escolhe o que quer receber e o horário de silêncio, e pode ligar SMS para os avisos mais importantes, com teto mensal escolhido por você. Todos os canais caem numa caixa de leads só: anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento, cada um com origem, hora e próxima ação na linguagem do seu nicho, com um toque para virar lead no CRM. A escrita com IA ganhou fluxo ao vivo (o texto aparece enquanto escreve) e os agentes com IA leem os seus dados reais antes de responder, com o recibo do que leram, sempre como rascunho para aprovar. O app pode ser instalado na tela inicial. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
+  { id: 35, t: "O sistema agora fala a língua do seu nicho", x: "Tudo o que o sistema escreve passou a usar as palavras do seu mercado: quem é de imobiliária fala em visita e imóvel, quem é de clínica fala em avaliação e paciente, quem vende produto fala em pedido e entrega. Isso vale para o painel Hoje, as mensagens para leads, as respostas de avaliações, a página de agendamento, o site, a oferta, a prospecção e os textos gerados com IA. Troque o nicho nas configurações e a linguagem de todo o sistema muda junto." },
   { id: 34, t: "Auditoria geral: mensagens claras e consulta de empresa por CNPJ", x: "O sistema passou por uma auditoria completa: mensagens de erro agora dizem o que fazer, sem bastidor; a Prospecção ganhou consulta de empresa por CNPJ e endereço por CEP com dado público; a página de agendamento mostra só a marca da sua empresa; e a tela O que está ligado ganhou os cartões de WhatsApp e de fotos e sons gratuitos." },
   { id: 33, t: "Peça ao sistema, site em um arquivo, oferta com piso de preço, pesquisa com fontes e estúdio de vídeo e canal", x: "Agora você pede em linguagem natural e o sistema declara o departamento e a habilidade antes de agir: se o pedido não couber, ele diz na hora e mostra o caminho certo, com recomendações de configuração tiradas dos seus dados reais. O cérebro ganhou vários provedores de IA com custo declarado antes de gerar, painel de custo do mês e batalha de modelos na sua tarefa de verdade: você compara resultado, tempo e custo, e o vencedor vira a rota daquela tarefa. Na aba Crescimento, o construtor de site monta a sua página em um arquivo só, com auditoria de busca, de busca por IA e de conversão, leitura do seu site atual apontando os problemas, verificador de texto com cara de automático e páginas por cidade. A oferta nasce com piso de preço calculado, teste do comprador simulado e checklist de psicologia honesta, sem urgência inventada. A pesquisa cita as fontes com endereço e data, o mapa do negócio mostra serviços, origens e etapas com números reais, e a auditoria ranqueada aponta o que corrigir primeiro. O estúdio de vídeo trabalha com portões: roteiro e fatos aprovados, prévia aprovada, imagem de partida aprovada e cena a cena, com modelos prontos como a retrospectiva do ano com os seus números reais, o sobrevoo do site, o quadro branco, o por dentro, a rota no mapa e os bonequinhos com som gerado por código. O estúdio de canal sem aparecer traz dossiê, vídeos que estouraram em relação à média do próprio canal, laboratório de thumbnail e plano de produção. E o pacote Time de Marketing liga agentes e sequências do seu nicho em um toque, com desfazer. A tela O que está ligado virou um catálogo governado: toda ferramenta começa somente leitura e a escrita só entra se você liberar, sempre com a sua aprovação em cada ação. A ponte de automação dispara os seus fluxos no n8n, Make ou Zapier quando um lead novo entra ou uma venda fecha, com teste antes de ligar e histórico de cada disparo. O site ganhou biblioteca de estilos e o caminho guiado para o seu domínio, com verificação honesta de que ele está no ar. Um tema único da sua marca alimenta site, proposta em slides, documentos e logo, e a proposta comercial em slides nasce da sua oferta. Os projetos de vídeo guardam a spec editável ao lado do vídeo final, para ajustar texto e tempo e gerar de novo. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 32, t: "Diretor de Marketing, agentes governados, painel Hoje, BI, automações e radar", x: "Chegou o seu time completo. No topo fica o Diretor de Marketing: ele recebe a sua meta, monta o plano por canal, distribui para os especialistas e faz a revisão semanal de canais com os seus números (continuar, corrigir ou pausar, com a próxima aposta). São 15 agentes, cada um com um cargo: respostas, funil, conteúdo, cobrança, prospecção, suporte, SEO local, social, anúncios, copy, e-mail, captação, jurídico (rascunhos sempre marcados para revisar com um advogado), operações (POPs e processos) e design (o sistema visual da sua marca). Tudo com travas visíveis: nada é enviado, publicado, pago ou apagado sem a sua aprovação, e o conferente rejeita qualquer entrega que tente passar por cima das travas, que invente número ou que prometa o que o conteúdo não entrega. Cada tarefa sobe a escada da simplicidade (usar o que já existe antes de gerar), passa pelo revisor de impacto e pela mesa de checagem factual, e o que for adiado entra no livro de pendências com data de revisão: nada é esquecido em silêncio. Antes de campanha grande, o agente faz a entrevista de abertura e todos trabalham sobre o mesmo briefing único da campanha. O painel Hoje virou o seu mordomo, com resumo falado da manhã. O BI mostra o valor de cada cliente, o custo para conquistar, o tempo até fechar e a conversão por origem. As Automações sem programação ganharam sequências prontas (boas-vindas, nutrição e reconquista) e o checkpoint Confira se funcionou. O Radar de pautas traz batalha de criativos lado a lado (o sistema aprende o seu gosto), batalha de títulos com trava de promessa, Raio X com batalha de 10 bios, calendário que respeita a sua capacidade de produção, carrossel em AIDA, Stories de 7 dias, Reels cronometrado, roteiro longo de retenção e o brief de vídeo com tabela de câmera, trava de referência e batalha de prompts antes do render. A página pública de agendamento deixa o cliente marcar sozinho, caindo na sua agenda e no CRM. O ditado por voz escreve nos campos principais. As notas de reunião viram decisões, tarefas e próxima ação. A tela O que está ligado mostra cada conexão e o interruptor de novidades por e-mail. E o Meu Clone aprende a sua voz: o humanizador reescreve no seu jeito, com segunda passada guiada. O tour foi atualizado com tudo isso e pode ser revisto em Guia & Tour. Tudo calculado dos seus registros, separado por login." },
@@ -5120,9 +5150,15 @@ function modelarOferta(estrutura, perfil) {
   const ganchoFn = GANCHO_POR_ANGULO[angulo] || GANCHO_POR_ANGULO["oferta-direta"];
   const gancho = ganchoFn(ctx);
   const promessa = "Na " + empresa + ", " + ctx.promessa + ".";
-  const cta = CTA_POR_TIPO[((estrutura || {}).cta) || "saiba-mais"] || CTA_POR_TIPO["saiba-mais"];
+  // A chamada de agendamento fala a língua do nicho: avaliação na saúde,
+  // visita no imobiliário, pedido no comércio. Mapa local para a função
+  // seguir autossuficiente.
+  const CTA_AGENDAR_NICHO = { saude: "Agende sua avaliação", imob: "Agende sua visita", info: "Garanta a sua vaga", servicos: "Agende uma conversa", produto: "Faça o seu pedido", outros: "Agende seu horário" };
+  const ctaTipo = ((estrutura || {}).cta) || "saiba-mais";
+  const cta = ctaTipo === "agendar" ? (CTA_AGENDAR_NICHO[tipo] || CTA_AGENDAR_NICHO.outros) : (CTA_POR_TIPO[ctaTipo] || CTA_POR_TIPO["saiba-mais"]);
   const destino = DESTINO_SUGERIDO[((estrutura || {}).destino) || "nao-identificado"] || DESTINO_SUGERIDO["nao-identificado"];
-  const oferta = ((estrutura || {}).oferta === "gratuita") ? "Condição de entrada gratuita" : "Defina a condição da sua oferta (ex.: avaliação de entrada, condição desta semana)";
+  const ENTRADA_NICHO = { saude: "avaliação de entrada", imob: "visita sem compromisso", info: "primeira aula aberta", servicos: "conversa de diagnóstico", produto: "condição desta semana", outros: "condição de entrada" };
+  const oferta = ((estrutura || {}).oferta === "gratuita") ? "Condição de entrada gratuita" : "Defina a condição da sua oferta (ex.: " + (ENTRADA_NICHO[tipo] || ENTRADA_NICHO.outros) + ", condição desta semana)";
   const texto = gancho + "\n\n" + promessa + "\n\n" + cta + ". " + (destino === "WhatsApp direto" ? "Fala direto com a gente no WhatsApp." : "Clica e vê como funciona.");
   return { gancho, promessa, angulo, oferta, cta, destino, texto, empresa, nicho, modelo: "modelo" };
 }
@@ -5194,8 +5230,12 @@ async function mensagemErroNuvem(status, erro, prefixo) {
 // escrito de verdade (origem "ia"). Sem ela, vale o modelo guiado (origem
 // "guiado"), sempre marcado como modelo. A resposta é sempre para revisar
 // antes de usar. Nada é enviado ou publicado aqui.
-async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, onDelta }) {
+async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, perfil, onDelta }) {
   const fb = String(fallback || "");
+  // A instrução de nicho entra em toda escrita com IA: o texto sai na
+  // língua do mercado do cliente, nunca na de outro nicho.
+  const instrucao = perfil ? instrucaoNicho(perfil) : "";
+  const sistemaFinal = instrucao ? String(sistema || "") + " " + instrucao : sistema;
   try {
     const diag = await diagnosticoServidor();
     if (diag && diag.llm === false) return { texto: fb, origem: "guiado", aviso: "A escrita com IA está a caminho: vale o modelo guiado, pronto para revisar." };
@@ -5204,7 +5244,7 @@ async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rota
     // Fluxo ao vivo: o texto aparece enquanto a IA escreve. Se o fluxo
     // não estiver disponível, cai para a chamada completa de sempre.
     try {
-      const rs = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "stream", sistema, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
+      const rs = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "stream", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
       if (rs.ok && rs.body && rs.body.getReader) {
         const leitor = rs.body.getReader();
         const dec = new TextDecoder();
@@ -5230,7 +5270,7 @@ async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rota
         if (erroFluxo) return { texto: fb, origem: "guiado", aviso: erroFluxo, cota: null };
       }
     } catch (e) {}
-    const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistema, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
+    const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistemaFinal, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.texto) return { texto: fb, origem: "guiado", aviso: j.error || "Não foi possível escrever com IA agora: vale o modelo guiado.", cotaEsgotada: !!j.cotaEsgotada, cota: j.cota || null };
     return { texto: String(j.texto), origem: "ia", aviso: "", provedor: j.provedor || "", modelo: j.modelo || "", nivel: j.nivel || "", custoUSD: Number(j.custoUSD) || 0, tokensEntrada: Number(j.tokensEntrada) || 0, tokensSaida: Number(j.tokensSaida) || 0, cota: j.cota || null };
@@ -5649,6 +5689,8 @@ function ProspeccaoAtiva({ perfil, email }) {
           <div><label className={lbl}>Tipo de cliente (nicho)</label><input className={field} placeholder={nichoAtual ? "Seu nicho: " + nichoAtual : "Ex.: harmonização facial"} value={buscaNicho} onChange={e => setBuscaNicho(e.target.value)} /></div>
           <div><label className={lbl}>Região</label><input className={field} placeholder="Ex.: Indaiatuba" value={buscaRegiao} onChange={e => setBuscaRegiao(e.target.value)} /></div>
         </div>
+        <div className="mt-3 flex flex-wrap gap-2">{vocabNicho(perfil).prospeccao.alvos.map(a => <button key={a} onClick={() => setBuscaNicho(a)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-[11px] font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">{a}</button>)}</div>
+        <p className="mt-2 text-xs text-gray-500">No seu nicho, os sinais que importam: {vocabNicho(perfil).prospeccao.sinais}.</p>
         <div className="mt-3"><button onClick={buscarEmpresas} disabled={buscandoAuto} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscandoAuto ? "Buscando..." : "Buscar empresas"}</button></div>
         {erroAuto ? <p className="mt-3 text-xs font-semibold text-red-400">{erroAuto}</p> : null}
         {achados.length > 0 ? <div className="mt-4 grid gap-3">{achados.map((a, i) => (
@@ -5728,25 +5770,27 @@ function gerarRespostaAvaliacao(av) {
 // Respostas para avaliações: 3 opções de modelo fixo por avaliação.
 // A geração personalizada chega depois, com a chave de LLM.
 // Cada opção é só uma sugestão: nada é publicado sem aprovação.
-function gerarOpcoesRespostaAvaliacao(av) {
+function gerarOpcoesRespostaAvaliacao(av, perfil) {
   const nome = (av.nome || "").trim();
   const s = nome ? "Olá, " + nome + ", tudo bem?" : "Olá, tudo bem?";
   const estrelas = av.estrelas | 0;
   const ponto = (av.texto || "").trim();
+  const v = typeof vocabNicho === "function" ? vocabNicho(perfil || {}) : { expCtx: "a experiência", expAdj: "boa", lugarPrep: "na loja" };
+  const boa = v.expCtx + " foi " + v.expAdj;
   if (estrelas <= 2) return [
-    { rotulo: "Curta e direta", texto: s + " Agradecemos o seu comentário e lamentamos a sua experiência. Levamos a sério o que você relatou e queremos resolver isso direto com você. Pode chamar a gente no WhatsApp ou vir até a loja para alinharmos o que ficou pendente?" },
-    { rotulo: "Acolhedora e completa", texto: s + " Muito obrigado por contar o que aconteceu. Lamentamos de verdade a sua experiência" + (ponto ? ", principalmente sobre " + ponto.slice(0, 80) + "." : ".") + " Queremos entender o caso e resolver com você. Pode chamar a gente no WhatsApp ou vir até a loja? Estamos à disposição para alinhar tudo." },
-    { rotulo: "Com convite para resolver", texto: s + " Agradecemos a sua avaliação. Levamos o seu relato a sério e já estamos olhando o que aconteceu. Para resolvermos direto, chama a gente no WhatsApp ou passa aqui na loja. Queremos você de volta, com uma experiência melhor." },
+    { rotulo: "Curta e direta", texto: s + " Agradecemos o seu comentário e lamentamos que " + v.expCtx + " não tenha sido " + v.expAdj + " como deveria. Levamos a sério o que você relatou e queremos resolver isso direto com você. Pode chamar a gente no WhatsApp ou passar aqui " + v.lugarPrep + " para alinharmos o que ficou pendente?" },
+    { rotulo: "Acolhedora e completa", texto: s + " Muito obrigado por contar o que aconteceu. Lamentamos de verdade que " + v.expCtx + " não tenha sido " + v.expAdj + (ponto ? ", principalmente sobre " + ponto.slice(0, 80) + "." : ".") + " Queremos entender o caso e resolver com você. Pode chamar a gente no WhatsApp ou passar aqui " + v.lugarPrep + "? Estamos à disposição para alinhar tudo." },
+    { rotulo: "Com convite para resolver", texto: s + " Agradecemos a sua avaliação. Levamos o seu relato a sério e já estamos olhando o que aconteceu. Para resolvermos direto, chama a gente no WhatsApp ou passa aqui " + v.lugarPrep + ". Queremos você de volta, com " + v.expCtx + " do jeito certo." },
   ];
   if (estrelas === 3) return [
     { rotulo: "Curta e direta", texto: s + " Obrigado pela sua avaliação! Levamos o seu comentário a sério e vamos usar para melhorar. Se quiser contar mais, chama a gente no WhatsApp. Será um prazer receber você de novo." },
-    { rotulo: "Acolhedora e completa", texto: s + " Obrigado por avaliar e por contar a sua experiência. O seu comentário ajuda a gente a melhorar onde precisa. Quando quiser, chama a gente no WhatsApp para contar mais, e volta sempre que precisar." },
-    { rotulo: "Com convite para voltar", texto: s + " Obrigado pela confiança e pela avaliação! Estamos sempre buscando melhorar. Na próxima visita, conta para a gente como foi, queremos ver você saindo daqui ainda mais satisfeito." },
+    { rotulo: "Acolhedora e completa", texto: s + " Obrigado por avaliar e por contar como foi " + v.expCtx + ". O seu comentário ajuda a gente a melhorar onde precisa. Quando quiser, chama a gente no WhatsApp para contar mais, e volta sempre que precisar." },
+    { rotulo: "Com convite para voltar", texto: s + " Obrigado pela confiança e pela avaliação! Estamos sempre buscando melhorar. Na próxima vez, conta para a gente como foi, queremos ver você saindo daqui ainda mais satisfeito." },
   ];
   return [
-    { rotulo: "Curta e direta", texto: s + " Muito obrigado pela avaliação e pela confiança! Ficamos felizes em saber que a experiência foi boa. Conte sempre com a gente." },
-    { rotulo: "Acolhedora e completa", texto: s + " Muito obrigado pela avaliação e pela confiança!" + (ponto ? " Ficamos felizes em saber que " + ponto.slice(0, 80) + " fez diferença para você." : " Ficamos felizes em saber que a experiência foi boa.") + " Conte sempre com a gente e, quando precisar, estamos por aqui." },
-    { rotulo: "Com convite para voltar", texto: s + " Muito obrigado pela avaliação! Que bom saber que a experiência foi boa. Volte sempre que precisar, e se conhecer alguém que precisa do nosso trabalho, indica a gente. Será um prazer atender." },
+    { rotulo: "Curta e direta", texto: s + " Muito obrigado pela avaliação e pela confiança! Ficamos felizes em saber que " + boa + ". Conte sempre com a gente." },
+    { rotulo: "Acolhedora e completa", texto: s + " Muito obrigado pela avaliação e pela confiança!" + (ponto ? " Ficamos felizes em saber que " + ponto.slice(0, 80) + " fez diferença para você." : " Ficamos felizes em saber que " + boa + ".") + " Conte sempre com a gente e, quando precisar, estamos por aqui." },
+    { rotulo: "Com convite para voltar", texto: s + " Muito obrigado pela avaliação! Que bom saber que " + boa + ". Volte sempre que precisar, e se conhecer alguém que precisa do nosso trabalho, indica a gente. Será um prazer atender." },
   ];
 }
 // Trial de 30 dias: matemática de expiração (pura, testável).
@@ -5892,7 +5936,7 @@ function RespostasAvaliacoes({ perfil, email }) {
   };
   const textoEscolhido = (av) => {
     if (editada[av.id] != null) return editada[av.id];
-    const ops = gerarOpcoesRespostaAvaliacao(av);
+    const ops = gerarOpcoesRespostaAvaliacao(av, perfil);
     return (ops[escolhida[av.id] || 0] || ops[0]).texto;
   };
   const aprovar = async (av) => {
@@ -6007,7 +6051,7 @@ function RespostasAvaliacoes({ perfil, email }) {
       </div>
       {msg && <p className="mt-3 text-xs text-[#EAB308]">{msg}</p>}
       {lista.length > 0 && <div className="mt-4 grid gap-3">
-        {lista.map(av => { const ops = gerarOpcoesRespostaAvaliacao(av); const idx = escolhida[av.id] || 0; return (
+        {lista.map(av => { const ops = gerarOpcoesRespostaAvaliacao(av, perfil); const idx = escolhida[av.id] || 0; return (
           <div key={av.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0"><p className="text-sm font-bold text-gray-100 break-words">{av.nome || "Avaliação"} · {"★".repeat(av.estrelas | 0)}{"☆".repeat(5 - (av.estrelas | 0))}</p><p className="mt-1 text-sm text-gray-300 break-words">{av.texto}</p><p className="mt-1 text-[11px] text-gray-500">{av.data ? new Date(av.data + "T00:00:00").toLocaleDateString("pt-BR") : ""}{av.fonte && av.fonte !== "manual" ? " · via " + (av.fonte === "google" ? "Google Business" : "Places") : ""}</p></div>
@@ -6490,7 +6534,7 @@ function BriefingPreReuniao({ perfil, email }) {
     const b = montarBriefing({ empresa, site, descricao, servicos: servicos.split(",").map(s => s.trim()).filter(Boolean), anos, gap, nicho: perfil.nicho });
     const sistema = "Você escreve o resumo de uma página de uma empresa antes de uma ligação de vendas, em português, direto e profissional. Use só os fatos informados. Nunca invente número, resultado, cliente, avaliação ou preço. Termine com perguntas para a ligação.";
     const usuario = "Empresa: " + empresa + (site ? "\nSite: " + site : "") + (descricao ? "\nO que faz: " + descricao : "") + (servicos ? "\nServiços: " + servicos : "") + (anos ? "\nTempo de mercado: " + anos : "") + (gap ? "\nObservado no site: " + gap : "") + "\nNicho: " + (perfil.nicho || "");
-    const r = await gerarTextoIA({ sistema, usuario, fallback: textoBrief(b) });
+    const r = await gerarTextoIA({ sistema, usuario, fallback: textoBrief(b), perfil });
     setTextoIA(r.texto); setOrigemIA(r.origem); setAvisoIA(r.aviso); setOcupadoIA(false);
   };
   return (
@@ -6685,7 +6729,7 @@ function CoachObjecao({ perfil }) {
     setOcupadoIA(true);
     const sistema = "Você escreve a resposta de um vendedor para a objeção de um cliente, em português, direta e educada, em no máximo 3 frases. Use só os fatos informados. Nunca invente preço, prazo, garantia ou resultado.";
     const usuario = "O cliente disse: \"" + fala + "\". Objeção: " + guiada.objecao + "." + (linhaValor ? "\nLinha de valor: " + linhaValor : "") + (planoB ? "\nPlano B: " + planoB : "") + (prova ? "\nProva: " + prova : "");
-    const r = await gerarTextoIA({ sistema, usuario, fallback: guiada.dizer });
+    const r = await gerarTextoIA({ sistema, usuario, fallback: guiada.dizer, perfil });
     setRespostaIA(r.texto); setOrigemIA(r.origem); setAvisoIA(r.aviso); setOcupadoIA(false);
   };
   const revisar = () => setRevisao(revisarChamada({ falouMin: parseInt(falouMin, 10) || 0, clienteMin: parseInt(clienteMin, 10) || 0, perguntas: parseInt(perguntas, 10) || 0, proximoPasso }));
@@ -6808,7 +6852,7 @@ function TribunalIdeias({ perfil }) {
       if (!tok) { setJulgamento(guiado); setOrigem("guiado"); setAviso("Entre com a sua conta da nuvem para julgar com IA: vale o modelo guiado."); setOcupado(false); return; }
       const diag = await diagnosticoServidor();
       if (diag && diag.llm === false) { setJulgamento(guiado); setOrigem("guiado"); setAviso("O julgamento com IA está a caminho: vale o modelo guiado, com o mesmo veredito para revisar."); setOcupado(false); return; }
-      const r = await fetch("/api/tribunal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "julgar", ideia: ideia.trim(), nicho: perfil.nicho, empresa: perfil.empresa }) });
+      const r = await fetch("/api/tribunal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "julgar", ideia: ideia.trim(), nicho: perfil.nicho, empresa: perfil.empresa, termos: instrucaoNicho(perfil) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.veredito) { setJulgamento(guiado); setOrigem("guiado"); setAviso(j.error || "Não foi possível julgar com IA agora: vale o modelo guiado."); setOcupado(false); return; }
       setJulgamento({ veredito: j.veredito, acredita: j.acredita || "", cetico: j.cetico || "", investidor: j.investidor || "", juiz: j.juiz || "", proximosPassos: j.proximosPassos || [] });
@@ -7388,9 +7432,8 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
     setCamadaSel(null);
   };
   const ctxArte = () => {
-    const rt = ROT[perfil.nichoTipo] || ROT.outros;
-    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
-    return { sv: rt.servico.toLowerCase(), pub: L.pub, chamada: modelo.chamada };
+    const rt = vocabNicho(perfil);
+    return { sv: rt.servico.toLowerCase(), pub: L.pub, chamada: rt.ctaSite };
   };
   const sugerirArtes = () => {
     const oc = OCASIOES_ARTE.find(x => x.id === ocasiao) || OCASIOES_ARTE[0];
@@ -7405,9 +7448,8 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
   const gerarLegendas = () => {
     const t = (legTema || "").trim() || (tema || "").trim() || (temas && temas[0]) || "";
     if (!t) return;
-    const rt = ROT[perfil.nichoTipo] || ROT.outros;
-    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
-    const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: modelo.chamada };
+    const rt = vocabNicho(perfil);
+    const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: rt.ctaSite };
     setLegGeradas((LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c, legObj)));
     setLegOrigem(""); setLegAviso("");
   };
@@ -7415,13 +7457,12 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
     const t = (legTema || "").trim() || (tema || "").trim() || (temas && temas[0]) || "";
     if (!t) return;
     setLegOcupado(true);
-    const rt = ROT[perfil.nichoTipo] || ROT.outros;
-    const modelo = MODELOS_ARTE[perfil.nichoTipo] || MODELOS_ARTE.outros;
-    const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: modelo.chamada };
+    const rt = vocabNicho(perfil);
+    const c = { tema: t, pub: L.pub, sv: rt.servico.toLowerCase(), chamada: rt.ctaSite };
     const guiadas = (LEGENDAS_MODELO[legObj] || LEGENDAS_MODELO.atrair).map(fn => fn(c, legObj));
     const sistema = "Você escreve 3 legendas para Instagram, em português, para o nicho do negócio, com o objetivo " + legObj + ". Separe as 3 legendas com ---. Tom direto, sem prometer resultado. Nunca invente preço, prazo, garantia ou resultado. A chamada de venda só entra se o objetivo for converter.";
     const usuario = "Tema: " + t + ". Público: " + L.pub + ". Negócio: " + rt.servico + ". Nicho: " + (perfil.nicho || "") + ".";
-    const r = await gerarTextoIA({ sistema, usuario, fallback: guiadas.join("\n---\n") });
+    const r = await gerarTextoIA({ sistema, usuario, fallback: guiadas.join("\n---\n"), perfil });
     const partes = r.texto.split(/\n?---\n?/).map(s => s.trim()).filter(Boolean);
     setLegGeradas(partes.length >= 1 ? partes.slice(0, 3) : guiadas);
     setLegOrigem(r.origem); setLegAviso(r.aviso); setLegOcupado(false);
@@ -7881,7 +7922,7 @@ function GuiaCrescimento({ perfil, irPara }) {
   const marca = (k) => setCk(a => { const n = a.includes(k) ? a.filter(x => x !== k) : [...a, k]; try { localStorage.setItem("elite_ck_site", JSON.stringify(n)); } catch (e) {} return n; });
   const n = CK_SITE.filter(x => ck.includes(x[0])).length, prox = CK_SITE.find(x => !ck.includes(x[0]));
   const resumo = n === CK_SITE.length ? "Estrutura completa: mantenha tudo atualizado e acompanhe como os contatos chegam ao atendimento." : n >= 4 ? "Boa base: faltam poucos ajustes para o caminho do cliente ficar redondo." : n >= 2 ? "Em construção: você já tem parte do caminho, falta organizar o restante." : "Ponto de partida: pequenos ajustes já deixam o caminho do cliente mais claro.";
-  const rt = ROT[perfil.nichoTipo] || ROT.outros, sv = rt.servico.toLowerCase();
+  const rt = vocabNicho(perfil), sv = rt.servico.toLowerCase();
   const PADRAO = ["Oi! Para te atender melhor: o que fez você nos procurar agora? Existe algum prazo ou data importante?", "Qual " + sv + " você procura e qual resultado gostaria de alcançar?", "Para eu indicar o melhor caminho: me conta um pouco da sua situação hoje e se mais alguém participa da decisão?"];
   const [qs, setQs] = useState(PADRAO);
   const TQ = ["Urgência e contexto", "Objetivo e interesse", "Viabilidade e perfil"];
@@ -8898,7 +8939,7 @@ function PainelHoje({ d, rec, irPara, setD }) {
         {chip("Leads quentes sem resposta", ph.quentes, "leads", true)}
         {chip("Próximas ações vencidas", ph.vencidas, "leads", true)}
         {chip("Avaliações sem resposta", ph.avaliacoes, "reputacao", true)}
-        {chip("Atendimentos hoje", ph.agendaHoje, "agenda", false)}
+        {chip(vocabNicho(d.perfil).sessoes + " hoje", ph.agendaHoje, "agenda", false)}
         {chip("Cobranças atrasadas", ph.cobrancas, "recorrencia", true)}
         {chip("Pendências vencidas", ph.pendenciasVencidas || 0, "agentes", true)}
       </div>
@@ -9060,7 +9101,7 @@ function EquipeAgentes({ d, setD, email, irPara }) {
     setIaBusy(p.id);
     const sistema = "Você reescreve o rascunho em português, na voz do negócio, direto e humano. Nunca invente preço, prazo, garantia, cliente ou resultado. Sem emojis em excesso. Mantenha um único próximo passo claro no final.";
     const usuario = "Negócio: " + (d.perfil.empresa || "") + " (" + (d.perfil.nicho || "") + "). Tom: " + (voz.tom || "próximo e direto") + ". Contexto: " + p.contexto + ".\nRascunho:\n" + (edits[p.id] !== undefined ? edits[p.id] : p.texto);
-    const r = await gerarTextoIA({ sistema, usuario, fallback: edits[p.id] !== undefined ? edits[p.id] : p.texto });
+    const r = await gerarTextoIA({ sistema, usuario, fallback: edits[p.id] !== undefined ? edits[p.id] : p.texto, perfil: d.perfil });
     setEdits(x => ({ ...x, [p.id]: humanizarTexto(r.texto, voz).texto }));
     setMsg(r.origem === "ia" ? "Rascunho reescrito com IA. Revise antes de aprovar." : r.aviso);
     setIaBusy("");
@@ -9401,7 +9442,7 @@ function RadarModelos({ perfil, d, setD, onUsarPauta, onUsarTexto }) {
     setIaBusy(true);
     const sistema = "Você melhora o modelo pronto em português, na voz do negócio, mantendo a estrutura e todos os números exatamente como estão (nunca invente número, depoimento ou resultado). Tom direto e humano.";
     const usuario = "Negócio: " + (perfil.empresa || "") + " (" + (perfil.nicho || "") + "). Tom: " + (voz.tom || "próximo e direto") + ".\nModelo:\n" + saida.texto;
-    const r = await gerarTextoIA({ sistema, usuario, fallback: saida.texto });
+    const r = await gerarTextoIA({ sistema, usuario, fallback: saida.texto, perfil });
     setSaida({ ...saida, texto: humanizarTexto(r.texto, voz).texto, origem: r.origem, aviso: r.aviso });
     setIaBusy(false);
   };
@@ -10101,6 +10142,7 @@ function PaginaAgendamentoPublica({ slug }) {
     } catch (e) { setErro("Não foi possível reservar agora. Tente de novo."); }
     setBusy(false);
   };
+  const v = pagina ? vocabNicho({ nicho: pagina.nicho || "" }) : vocabNicho({});
   return (
     <div className="mx-auto min-h-screen w-full max-w-xl px-4 py-10 text-gray-100" style={{ background: "#09090b" }}>
       {erro && !pagina && <p className="rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-300">{erro}</p>}
@@ -10108,8 +10150,8 @@ function PaginaAgendamentoPublica({ slug }) {
       {pagina && !feito && (
         <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-5">
           <p className="text-xl font-extrabold text-[#D4AF37]">{pagina.empresa}</p>
-          <p className="mt-1 text-sm text-gray-300">Escolha o serviço, o dia e o horário. Você agenda em menos de um minuto.</p>
-          {pagina.servicos.length > 0 && <div className="mt-4"><label className={lbl}>Serviço</label><select className={field} value={servico} onChange={e => setServico(e.target.value)}>{pagina.servicos.map(s => <option key={s} value={s}>{s}</option>)}</select></div>}
+          <p className="mt-1 text-sm text-gray-300">Escolha o {v.servico.toLowerCase()}, o dia e o horário para {v.agendar}. Leva menos de um minuto.</p>
+          {pagina.servicos.length > 0 && <div className="mt-4"><label className={lbl}>{v.servico}</label><select className={field} value={servico} onChange={e => setServico(e.target.value)}>{pagina.servicos.map(s => <option key={s} value={s}>{s}</option>)}</select></div>}
           <div className="mt-4"><label className={lbl}>Dia</label>
             <div className="flex flex-wrap gap-2">{pagina.dias.map(x => <button key={x.data} onClick={() => { setDia(x.data); setHora(""); }} className={"rounded-lg px-3 py-2 text-xs font-bold " + (dia === x.data ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-200")}>{fmtData(x.data)}</button>)}</div>
           </div>
@@ -10121,14 +10163,14 @@ function PaginaAgendamentoPublica({ slug }) {
             <input className={field} placeholder="Seu WhatsApp (com DDD)" value={tel} onChange={e => setTel(e.target.value)} />
           </div>
           {erro && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{erro}</p>}
-          <button onClick={reservar} disabled={busy} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-3 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Reservando..." : "Confirmar agendamento"}</button>
+          <button onClick={reservar} disabled={busy} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-3 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Reservando..." : "Confirmar " + v.agendamento}</button>
           <p className="mt-3 text-center text-[11px] text-gray-500">{pagina.empresa} · Agendamento online</p>
         </div>
       )}
       {feito && (
         <div className="rounded-2xl border border-[#39FF14]/50 bg-[#18181b] p-6 text-center">
-          <p className="text-lg font-extrabold" style={{ color: NEON }}>Agendamento confirmado ✓</p>
-          <p className="mt-2 text-sm text-gray-200">{nome.split(" ")[0]}, seu horário{servico ? " de " + servico : ""} ficou reservado para {fmtData(dia)} às {hora}.</p>
+          <p className="text-lg font-extrabold" style={{ color: NEON }}>{v.agendamentoConf} ✓</p>
+          <p className="mt-2 text-sm text-gray-200">{nome.split(" ")[0]}, {v.agendamentoConf.toLowerCase()} para {fmtData(dia)} às {hora}{servico ? " (" + servico + ")" : ""}.</p>
           <p className="mt-1 text-xs text-gray-400">A empresa vai confirmar com você pelo WhatsApp. Até lá!</p>
         </div>
       )}
@@ -11467,7 +11509,7 @@ function Agenda({ agenda, setAgenda, perfil, email }) {
             </div>
             {msgCliente && <p className="mt-2 text-xs text-[#EAB308]">{msgCliente}</p>}
           </div>
-          <button onClick={salvar} className="rounded-xl px-5 py-2.5 text-sm font-extrabold text-black" style={{ background: NEON }}>{editId ? "Salvar alterações" : "Agendar"}</button>
+          <button onClick={salvar} className="rounded-xl px-5 py-2.5 text-sm font-extrabold text-black" style={{ background: NEON }}>{editId ? "Salvar alterações" : vocabNicho(perfil).agendarBtn}</button>
           {editId && <button onClick={limpa} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm text-gray-300">Cancelar edição</button>}
         </div>
         {aviso && <p className="mt-2 text-xs text-[#EAB308]">{aviso}</p>}
@@ -12186,7 +12228,7 @@ function PecaAoSistema({ d, setD, irParaSec }) {
     if (!rota || !rota.encaixa) return;
     setBusy(true);
     const rotaEv = rotaEvidencia(d.batalhasModelos);
-    const r = await gerarTextoIA({ sistema: sistemaBase, usuario: "Pedido: " + pedido + "\nDepartamento: " + rota.departamento + ". Habilidade: " + rota.skill + ".", fallback: "Rascunho guiado: comece pelo resultado que você quer, liste os fatos reais do seu negócio e feche com um próximo passo único. Depois abra a ferramenta indicada para refinar.", tarefa: rota.id, rotaPreferida: rotaEv[rota.id] || "" });
+    const r = await gerarTextoIA({ sistema: sistemaBase, usuario: "Pedido: " + pedido + "\nDepartamento: " + rota.departamento + ". Habilidade: " + rota.skill + ".", fallback: "Rascunho guiado: comece pelo resultado que você quer, liste os fatos reais do seu negócio e feche com um próximo passo único. Depois abra a ferramenta indicada para refinar.", tarefa: rota.id, rotaPreferida: rotaEv[rota.id] || "", perfil: d.perfil });
     setRascunho(r);
     if (r.origem === "ia") registrarUsoLocalIA(setD, r.custoUSD);
     setBusy(false);
@@ -12272,7 +12314,7 @@ function PainelIA({ d, setD }) {
   const rodarBatalha = async () => {
     if (!promptBatalha.trim()) return;
     setBusy(true); setMsg("");
-    const sistema = "Você é o sistema de governança e vendas da empresa " + (d.perfil.empresa || "") + " (" + (d.perfil.nicho || "") + "). Escreva em português, direto, sem inventar números, clientes ou depoimentos.";
+    const sistema = "Você é o sistema de governança e vendas da empresa " + (d.perfil.empresa || "") + " (" + (d.perfil.nicho || "") + "). Escreva em português, direto, sem inventar números, clientes ou depoimentos. " + instrucaoNicho(d.perfil);
     const r = await chamarApiElite("/api/llm", { action: "batalha", sistema, usuario: promptBatalha, tarefa: tarefaBatalha });
     if (r.ok && r.j.resultados) {
       setResultados(r.j.resultados);
