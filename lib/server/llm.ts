@@ -15,6 +15,8 @@
  * tabela de referência do provedor) e realizado depois (pelos tokens que
  * o provedor devolve), para o painel de custo mostrar números reais.
  */
+import { executarFerramentaIA, extrairChamadasFerramenta, ferramentasClaude, ferramentasGemini, ferramentasOpenAI, normalizarContexto, type ContextoNegocio } from "./ferramentas-ia";
+
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
 const CLAUDE_URL = "https://api.anthropic.com/v1/messages";
@@ -227,30 +229,33 @@ export interface ResultadoIA {
   ms: number;
 }
 
-async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sistema: string; usuario: string; maxTokens: number; nivel: NivelIA }): Promise<ResultadoIA> {
+type FetchImplIA = (url: string, init: any) => Promise<any>;
+
+async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sistema: string; usuario: string; maxTokens: number; nivel: NivelIA }, fetchImpl?: FetchImplIA): Promise<ResultadoIA> {
   const modelo = modeloDoNivel(info, pedido.nivel);
   const inicio = Date.now();
   const base: ResultadoIA = { texto: "", erro: "", provedor: info.id, modelo, nivel: pedido.nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 30000);
+  const f = fetchImpl || fetch;
   try {
     let r: Response;
     if (info.id === "gemini") {
-      r = await fetch(GEMINI_URL + encodeURIComponent(modelo) + ":generateContent", {
+      r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
         body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens)),
         signal: ctrl.signal,
       });
     } else if (info.id === "claude") {
-      r = await fetch(CLAUDE_URL, {
+      r = await f(CLAUDE_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" },
         body: JSON.stringify(montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, pedido.maxTokens)),
         signal: ctrl.signal,
       });
     } else {
-      r = await fetch(OPENAI_URL, {
+      r = await f(OPENAI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave },
         body: JSON.stringify(montarCorpoLLM(pedido.sistema, pedido.usuario, modelo, pedido.maxTokens)),
@@ -282,7 +287,7 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
  * quando ele configurou uma). Retorna texto + uso + custo realizado.
  * Sem chave, retorna erro honesto (o chamador usa o modelo guiado).
  */
-export async function chamarLLM(env: Record<string, string | undefined>, pedido: { sistema: string; usuario: string; maxTokens?: number; tarefa?: string; provedor?: string; rotaPreferida?: string; chavePropria?: { provedor: ProvedorIA; chave: string } | null }): Promise<ResultadoIA> {
+export async function chamarLLM(env: Record<string, string | undefined>, pedido: { sistema: string; usuario: string; maxTokens?: number; tarefa?: string; provedor?: string; rotaPreferida?: string; chavePropria?: { provedor: ProvedorIA; chave: string } | null }, fetchImpl?: FetchImplIA): Promise<ResultadoIA> {
   const nivel = nivelDaTarefa(pedido.tarefa);
   const info = escolherProvedor(env, { provedor: pedido.provedor, rotaPreferida: pedido.rotaPreferida, chavePropriaProvedor: pedido.chavePropria ? pedido.chavePropria.provedor : "" });
   if (!info) {
@@ -294,7 +299,7 @@ export async function chamarLLM(env: Record<string, string | undefined>, pedido:
   if (!chave) {
     return { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: info.id, modelo: modeloDoNivel(info, nivel), nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
   }
-  return chamarProvedorIA(info, chave, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel });
+  return chamarProvedorIA(info, chave, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel }, fetchImpl);
 }
 
 /**
@@ -315,4 +320,180 @@ export async function batalhaModelos(env: Record<string, string | undefined>, pe
     resultados.push(await chamarProvedorIA(info, chave, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel }));
   }
   return resultados;
+}
+
+/**
+ * Agente com ferramentas governadas: o modelo pode LER o retrato do
+ * negócio (ferramentas-ia.ts) em até 3 rodadas; nenhuma ferramenta
+ * escreve ou envia nada. A entrega volta com o recibo das leituras
+ * (ferramentasUsadas) e o custo somado de todas as rodadas.
+ */
+export interface ResultadoAgenteIA extends ResultadoIA {
+  ferramentasUsadas: string[];
+  rodadas: number;
+}
+
+async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: { sistema: string; usuario: string; maxTokens: number; nivel: NivelIA; contexto: ContextoNegocio }, fetchImpl?: FetchImplIA): Promise<ResultadoAgenteIA> {
+  const modelo = modeloDoNivel(info, pedido.nivel);
+  const inicio = Date.now();
+  const base: ResultadoAgenteIA = { texto: "", erro: "", provedor: info.id, modelo, nivel: pedido.nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0, ferramentasUsadas: [], rodadas: 0 };
+  const f = fetchImpl || fetch;
+  const contexto = normalizarContexto(pedido.contexto);
+  const sistema = pedido.sistema + "\nVocê pode usar as ferramentas de leitura para consultar os dados reais do negócio antes de responder. Use somente o que as ferramentas devolverem; não invente números, nomes ou resultados. Você nunca envia, publica, agenda ou paga nada: sua entrega é um rascunho para o dono aprovar.";
+  let mensagensOpenAI: any[] = [{ role: "system", content: sistema }, { role: "user", content: pedido.usuario }];
+  let mensagensClaude: any[] = [{ role: "user", content: pedido.usuario }];
+  let conteudosGemini: any[] = [{ role: "user", parts: [{ text: pedido.usuario }] }];
+  try {
+    for (let rodada = 0; rodada < 3; rodada++) {
+      base.rodadas = rodada + 1;
+      let r: any;
+      if (info.id === "gemini") {
+        r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: conteudosGemini, tools: ferramentasGemini(), generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), temperature: 0.7 } }) });
+      } else if (info.id === "claude") {
+        r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model: modelo, max_tokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), system: sistema, messages: mensagensClaude, tools: ferramentasClaude() }) });
+      } else {
+        r = await f(OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ model: modelo, messages: mensagensOpenAI, tools: ferramentasOpenAI(), max_tokens: Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800)), temperature: 0.7 }) });
+      }
+      const j: any = await r.json().catch(() => ({}));
+      if (!r.ok) return { ...base, ms: Date.now() - inicio, erro: String(j?.error?.message || j?.error || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar.").slice(0, 200) };
+      const uso = extrairUsoIA(info.id, j);
+      base.tokensEntrada += uso.tokensEntrada;
+      base.tokensSaida += uso.tokensSaida;
+      const chamadas = extrairChamadasFerramenta(info.id, j);
+      if (!chamadas.length) {
+        base.texto = info.id === "gemini" ? extrairTextoGemini(j) : info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
+        base.ms = Date.now() - inicio;
+        base.custoUSD = estimarCustoIA(modelo, base.tokensEntrada, base.tokensSaida);
+        if (!base.texto) return { ...base, erro: "o provedor de IA devolveu uma resposta vazia" };
+        return base;
+      }
+      const resultados = chamadas.map((c) => {
+        base.ferramentasUsadas.push(c.nome);
+        return { chamada: c, saida: executarFerramentaIA(c.nome, contexto) };
+      });
+      if (info.id === "openai") {
+        mensagensOpenAI.push(j.choices[0].message);
+        for (const { chamada, saida } of resultados) mensagensOpenAI.push({ role: "tool", tool_call_id: chamada.id, content: JSON.stringify(saida.resultado) });
+      } else if (info.id === "claude") {
+        mensagensClaude.push({ role: "assistant", content: j.content });
+        mensagensClaude.push({ role: "user", content: resultados.map(({ chamada, saida }) => ({ type: "tool_result", tool_use_id: chamada.id, content: JSON.stringify(saida.resultado) })) });
+      } else {
+        conteudosGemini.push(j.candidates[0].content);
+        conteudosGemini.push({ role: "user", parts: resultados.map(({ chamada, saida }) => ({ functionResponse: { name: chamada.nome, response: { resultado: saida.resultado } } })) });
+      }
+    }
+    return { ...base, ms: Date.now() - inicio, custoUSD: estimarCustoIA(modelo, base.tokensEntrada, base.tokensSaida), erro: "o agente leu os dados, mas não fechou a resposta: vale o modelo guiado, pronto para revisar." };
+  } catch {
+    return { ...base, ms: Date.now() - inicio, erro: "não foi possível falar com o provedor de IA agora. Tente de novo." };
+  }
+}
+
+/** Agente governado com ferramentas de leitura (mesmas travas do chamarLLM). */
+export async function chamarAgenteIA(env: Record<string, string | undefined>, pedido: { sistema: string; usuario: string; maxTokens?: number; tarefa?: string; provedor?: string; rotaPreferida?: string; chavePropria?: { provedor: ProvedorIA; chave: string } | null; contexto?: ContextoNegocio }, fetchImpl?: FetchImplIA): Promise<ResultadoAgenteIA> {
+  const nivel = nivelDaTarefa(pedido.tarefa);
+  const info = escolherProvedor(env, { provedor: pedido.provedor, rotaPreferida: pedido.rotaPreferida, chavePropriaProvedor: pedido.chavePropria ? pedido.chavePropria.provedor : "" });
+  const vazio: ResultadoAgenteIA = { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: "", modelo: "", nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0, ferramentasUsadas: [], rodadas: 0 };
+  if (!info) return vazio;
+  const v = validarPedidoLLM(pedido.sistema, pedido.usuario);
+  if (!v.ok) return { ...vazio, erro: v.erro, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
+  const chave = pedido.chavePropria && pedido.chavePropria.provedor === info.id ? String(pedido.chavePropria.chave || "").trim() : chaveCentralizada(env, info.id);
+  if (!chave) return { ...vazio, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
+  return chamarComFerramentas(info, chave, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel, contexto: pedido.contexto || {} }, fetchImpl);
+}
+
+/** Pura, testável: delta de texto de uma linha SSE da OpenAI. */
+export function deltaStreamOpenAI(linha: string): { texto: string; uso?: { tokensEntrada: number; tokensSaida: number } } {
+  const l = String(linha || "").trim();
+  if (!l.startsWith("data:")) return { texto: "" };
+  const dados = l.slice(5).trim();
+  if (!dados || dados === "[DONE]") return { texto: "" };
+  try {
+    const j = JSON.parse(dados);
+    const texto = String(j?.choices?.[0]?.delta?.content || "");
+    const uso = j?.usage ? { tokensEntrada: Math.max(0, Number(j.usage.prompt_tokens) || 0), tokensSaida: Math.max(0, Number(j.usage.completion_tokens) || 0) } : undefined;
+    return { texto, uso };
+  } catch { return { texto: "" }; }
+}
+
+/** Pura, testável: delta de texto de um evento SSE do Claude. */
+export function deltaStreamClaude(linha: string): { texto: string; uso?: { tokensEntrada: number; tokensSaida: number } } {
+  const l = String(linha || "").trim();
+  if (!l.startsWith("data:")) return { texto: "" };
+  try {
+    const j = JSON.parse(l.slice(5).trim());
+    if (j?.type === "content_block_delta") return { texto: String(j?.delta?.text || "") };
+    if (j?.type === "message_start" && j?.message?.usage) return { texto: "", uso: { tokensEntrada: Math.max(0, Number(j.message.usage.input_tokens) || 0), tokensSaida: Math.max(0, Number(j.message.usage.output_tokens) || 0) } };
+    if (j?.type === "message_delta" && j?.usage) return { texto: "", uso: { tokensEntrada: 0, tokensSaida: Math.max(0, Number(j.usage.output_tokens) || 0) } };
+    return { texto: "" };
+  } catch { return { texto: "" }; }
+}
+
+/** Pura, testável: delta de texto de um trecho SSE do Gemini. */
+export function deltaStreamGemini(linha: string): { texto: string; uso?: { tokensEntrada: number; tokensSaida: number } } {
+  const l = String(linha || "").trim();
+  if (!l.startsWith("data:")) return { texto: "" };
+  try {
+    const j = JSON.parse(l.slice(5).trim());
+    const uso = j?.usageMetadata ? { tokensEntrada: Math.max(0, Number(j.usageMetadata.promptTokenCount) || 0), tokensSaida: Math.max(0, Number(j.usageMetadata.candidatesTokenCount) || 0) } : undefined;
+    return { texto: extrairTextoGemini(j), uso };
+  } catch { return { texto: "" }; }
+}
+
+/**
+ * Geração em fluxo: chama onDelta a cada pedaço de texto e devolve o
+ * resultado completo (texto, uso e custo) no fim. Sem provedor ligado,
+ * devolve o erro honesto e o chamador usa o modelo guiado.
+ */
+export async function chamarLLMStream(env: Record<string, string | undefined>, pedido: { sistema: string; usuario: string; maxTokens?: number; tarefa?: string; provedor?: string; rotaPreferida?: string; chavePropria?: { provedor: ProvedorIA; chave: string } | null }, onDelta: (texto: string) => void, fetchImpl?: FetchImplIA): Promise<ResultadoIA> {
+  const nivel = nivelDaTarefa(pedido.tarefa);
+  const info = escolherProvedor(env, { provedor: pedido.provedor, rotaPreferida: pedido.rotaPreferida, chavePropriaProvedor: pedido.chavePropria ? pedido.chavePropria.provedor : "" });
+  const vazio: ResultadoIA = { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: "", modelo: "", nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
+  if (!info) return vazio;
+  const v = validarPedidoLLM(pedido.sistema, pedido.usuario);
+  if (!v.ok) return { ...vazio, erro: v.erro, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
+  const chave = pedido.chavePropria && pedido.chavePropria.provedor === info.id ? String(pedido.chavePropria.chave || "").trim() : chaveCentralizada(env, info.id);
+  if (!chave) return { ...vazio, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
+  const modelo = modeloDoNivel(info, nivel);
+  const inicio = Date.now();
+  const f = fetchImpl || fetch;
+  const maxTokens = Math.max(100, Math.min(1500, pedido.maxTokens | 0 || 800));
+  try {
+    let r: any;
+    if (info.id === "gemini") {
+      r = await f(GEMINI_URL + encodeURIComponent(modelo) + ":streamGenerateContent?alt=sse", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, maxTokens)) });
+    } else if (info.id === "claude") {
+      r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true }) });
+    } else {
+      r = await f(OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ ...montarCorpoLLM(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true, stream_options: { include_usage: true } }) });
+    }
+    if (!r.ok || !r.body) {
+      const j: any = r.json ? await r.json().catch(() => ({})) : {};
+      return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, erro: String(j?.error?.message || j?.error || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar.").slice(0, 200) };
+    }
+    const leitor = r.body.getReader();
+    const decodificador = new TextDecoder();
+    let resto = "";
+    let texto = "";
+    let uso = { tokensEntrada: 0, tokensSaida: 0 };
+    const processar = (linha: string) => {
+      const d = info.id === "gemini" ? deltaStreamGemini(linha) : info.id === "claude" ? deltaStreamClaude(linha) : deltaStreamOpenAI(linha);
+      if (d.texto) { texto += d.texto; onDelta(d.texto); }
+      if (d.uso) uso = { tokensEntrada: Math.max(uso.tokensEntrada, d.uso.tokensEntrada), tokensSaida: Math.max(uso.tokensSaida, d.uso.tokensSaida) };
+    };
+    for (;;) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      resto += decodificador.decode(value, { stream: true });
+      const linhas = resto.split("\n");
+      resto = linhas.pop() || "";
+      for (const linha of linhas) processar(linha);
+    }
+    if (resto.trim()) processar(resto);
+    texto = texto.trim();
+    if (!texto) return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
+    if (!uso.tokensEntrada && !uso.tokensSaida) uso = { tokensEntrada: estimarTokensTexto(pedido.sistema + " " + pedido.usuario), tokensSaida: estimarTokensTexto(texto) };
+    return { texto, erro: "", provedor: info.id, modelo, nivel, tokensEntrada: uso.tokensEntrada, tokensSaida: uso.tokensSaida, custoUSD: estimarCustoIA(modelo, uso.tokensEntrada, uso.tokensSaida), ms: Date.now() - inicio };
+  } catch {
+    return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, erro: "não foi possível falar com o provedor de IA agora. Tente de novo." };
+  }
 }

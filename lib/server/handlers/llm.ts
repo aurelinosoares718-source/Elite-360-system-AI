@@ -17,7 +17,7 @@
  * publicado, agendado ou assinado aqui.
  */
 import { usuarioDaSessao } from "../auth";
-import { batalhaModelos, chamarLLM, catalogoProvedores, chaveCentralizada, custoEstimadoGeracao, escolherProvedor, modeloDoNivel, nivelDaTarefa, validarPedidoLLM, type ProvedorIA } from "../llm";
+import { batalhaModelos, chamarAgenteIA, chamarLLM, chamarLLMStream, catalogoProvedores, chaveCentralizada, custoEstimadoGeracao, escolherProvedor, modeloDoNivel, nivelDaTarefa, validarPedidoLLM, type ProvedorIA } from "../llm";
 import { getStore } from "../store";
 import { avaliarCotaIA, mesUsoIA, resumoUsoIA, usoQueContaCota, validarChavePropria } from "../uso-ia";
 import { cors, type Req, type Res } from "../http";
@@ -129,6 +129,39 @@ export default async function handler(req: Req, res: Res) {
       await registrar(r);
       const depois = await contextoCota(email, !!propria);
       return res.status(200).json({ ok: true, texto: r.texto, origem: "ia", provedor: r.provedor, modelo: r.modelo, nivel: r.nivel, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, ms: r.ms, chavePropria: !!propria, cota: depois.cota });
+    }
+
+    if (action === "agente") {
+      const { mes, cota } = await contextoCota(email, !!propria);
+      if (!cota.permitido) {
+        return res.status(400).json({ error: "Você já usou as ações de IA deste mês do seu plano. O modelo guiado continua funcionando, e você pode usar a sua própria chave em Peça ao sistema para seguir gerando.", guiado: true, cotaEsgotada: true, cota });
+      }
+      const r = await chamarAgenteIA(process.env, { sistema, usuario, maxTokens, tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria, contexto: req.body?.contexto || {} });
+      if (r.erro) return res.status(400).json({ error: r.erro, guiado: true });
+      try { await getStore().registrarUsoIA({ email, mes, provedor: r.provedor, modelo: r.modelo, tarefa, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, chavePropria: !!propria }); } catch {}
+      const depois = await contextoCota(email, !!propria);
+      return res.status(200).json({ ok: true, texto: r.texto, origem: "ia", provedor: r.provedor, modelo: r.modelo, nivel: r.nivel, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, ms: r.ms, ferramentasUsadas: r.ferramentasUsadas, rodadas: r.rodadas, chavePropria: !!propria, cota: depois.cota });
+    }
+
+    if (action === "stream") {
+      const { mes, cota } = await contextoCota(email, !!propria);
+      if (!cota.permitido) {
+        return res.status(400).json({ error: "Você já usou as ações de IA deste mês do seu plano. O modelo guiado continua funcionando, e você pode usar a sua própria chave em Peça ao sistema para seguir gerando.", guiado: true, cotaEsgotada: true, cota });
+      }
+      res.status(200);
+      res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      if (res.flushHeaders) res.flushHeaders();
+      const linha = (o: unknown) => { if (res.write) res.write(JSON.stringify(o) + "\n"); };
+      const r = await chamarLLMStream(process.env, { sistema, usuario, maxTokens, tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria }, (delta) => linha({ delta }));
+      if (r.erro) {
+        linha({ erro: r.erro, guiado: true });
+        return res.end();
+      }
+      try { await getStore().registrarUsoIA({ email, mes, provedor: r.provedor, modelo: r.modelo, tarefa, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, chavePropria: !!propria }); } catch {}
+      const depois = await contextoCota(email, !!propria);
+      linha({ fim: true, texto: r.texto, origem: "ia", provedor: r.provedor, modelo: r.modelo, nivel: r.nivel, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, ms: r.ms, chavePropria: !!propria, cota: depois.cota });
+      return res.end();
     }
 
     return res.status(400).json({ error: "ação inválida" });

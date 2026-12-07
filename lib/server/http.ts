@@ -1,6 +1,6 @@
 /** Utilitários HTTP mínimos, sem dependências (compatíveis com funções Node de /api). */
 export interface Req { method?: string; headers: Record<string, string | string[] | undefined>; query: Record<string, string | string[] | undefined>; body?: any; on?: (ev: string, cb: (...a: any[]) => void) => void; }
-export interface Res { status(n: number): Res; json(o: unknown): void; setHeader(k: string, v: string): void; send(b: unknown): void; end(): void; }
+export interface Res { status(n: number): Res; json(o: unknown): void; setHeader(k: string, v: string): void; send(b: unknown): void; end(): void; write?(b: string): void; flushHeaders?(): void; }
 
 export const header = (req: Req, nome: string): string => { const v = req.headers[nome.toLowerCase()]; return Array.isArray(v) ? v[0] || "" : v || ""; };
 export const param = (req: Req, nome: string): string => { const v = req.query?.[nome]; return Array.isArray(v) ? v[0] || "" : v || ""; };

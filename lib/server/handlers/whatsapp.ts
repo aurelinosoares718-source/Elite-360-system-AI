@@ -8,6 +8,7 @@ import { tokenValido, donoValido } from "../auth";
 import { getStore } from "../store";
 import { parsearWhatsApp } from "../wa";
 import { notificarGestor } from "../notify";
+import { avisarDono } from "../avisos";
 import { analisarLead } from "../../governance-engine";
 
 export default async function handler(req: Req, res: Res) {
@@ -29,6 +30,10 @@ export default async function handler(req: Req, res: Res) {
       const analise = await analisarLead({ nome: ev.nome, canal: "whatsapp", agora: ev.ts, historico: [...hist.map((h) => ({ direcao: h.direcao as "in" | "out", texto: h.texto, ts: h.ts })), { direcao: "in", texto: ev.texto, ts: ev.ts }] }, { openaiApiKey: process.env.OPENAI_API_KEY, modelo: process.env.OPENAI_MODEL });
       temperatura = analise.temperatura;
       await st.salvarEvento({ owner, canal: "whatsapp", tipo: "message", direcao: "in", nome: ev.nome, contato: ev.contato, texto: ev.texto, ts: ev.ts, extId: ev.extId, temperatura });
+      const primeiroContato = hist.length === 0;
+      if (temperatura === "QUENTE" || primeiroContato) {
+        await avisarDono(owner, temperatura === "QUENTE" ? "lead-quente" : "lead-novo", temperatura === "QUENTE" ? "Lead quente no WhatsApp" : "Lead novo no WhatsApp", (ev.nome || ev.contato) + " chamou no WhatsApp. " + analise.diagnostico, "/").catch(() => {});
+      }
       if (temperatura === "QUENTE") {
         const chave = "hot:whatsapp:" + ev.contato + ":" + ev.ts.slice(0, 13);
         if (!(await st.jaAlertado(owner, chave)) && (await notificarGestor(owner, `Lead quente no WhatsApp: ${ev.nome || ev.contato}. ${analise.diagnostico} Prazo: ${analise.followUp.rotulo}.`))) await st.marcarAlerta(owner, chave);

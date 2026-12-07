@@ -13,6 +13,7 @@ import { cors, type Req, type Res } from "../http";
 export function diagnosticoServidor(env: Record<string, string | undefined>): {
   supabase: boolean; metaToken: boolean; youtube: boolean; metaAds: boolean; googleOAuth: boolean;
   llm: boolean; gemini: boolean; claude: boolean; transcricao: boolean; fal: boolean; runway: boolean; stock: boolean; canva: boolean; voz: boolean; whatsapp: boolean;
+  push: boolean; sms: boolean; metaLeads: boolean; evolution: boolean;
 } {
   return {
     supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
@@ -29,7 +30,11 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     stock: !!(env.UNSPLASH_ACCESS_KEY || env.PIXABAY_API_KEY),
     canva: !!(env.CANVA_CLIENT_ID && env.CANVA_CLIENT_SECRET),
     voz: !!env.DASHSCOPE_API_KEY,
-    whatsapp: !!(env.WA_API_URL && env.WA_API_KEY),
+    whatsapp: !!((env.WA_API_URL && env.WA_API_KEY) || (env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY)),
+    push: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
+    sms: !!(env.SMS_API_URL && env.SMS_API_KEY),
+    metaLeads: !!env.META_APP_SECRET,
+    evolution: !!((env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY) || (env.WA_API_URL && env.WA_API_KEY)),
   };
 }
 

@@ -9,6 +9,7 @@ import { cors, corpoBruto, header, param, type Req, type Res } from "../lib/serv
 import { assinaturaMetaValida } from "../lib/server/auth";
 import { getStore } from "../lib/server/store";
 import { notificarGestor } from "../lib/server/notify";
+import { avisarDono } from "../lib/server/avisos";
 import { analisarLead } from "../lib/governance-engine";
 
 export const config = { api: { bodyParser: false } };
@@ -45,6 +46,9 @@ export default async function handler(req: Req, res: Res) {
           const hist = await st.historico(owner, "instagram", it.contato, 8);
           const a = await analisarLead({ nome: it.nome, canal: "instagram", agora: it.ts, historico: [...hist.map((h) => ({ direcao: h.direcao as "in" | "out", texto: h.texto, ts: h.ts })), { direcao: "in", texto: it.texto, ts: it.ts }] }, { openaiApiKey: process.env.OPENAI_API_KEY, modelo: process.env.OPENAI_MODEL });
           temperatura = a.temperatura;
+          if (temperatura === "QUENTE" || hist.length === 0) {
+            await avisarDono(owner, temperatura === "QUENTE" ? "lead-quente" : "lead-novo", temperatura === "QUENTE" ? "Lead quente no Instagram" : "Lead novo no Instagram", (it.nome || it.contato) + " chamou no Instagram (" + (it.tipo === "comment" ? "comentário" : "direct") + "). " + a.diagnostico, "/").catch(() => {});
+          }
           if (temperatura === "QUENTE") {
             const chave = "hot:instagram:" + it.contato + ":" + it.ts.slice(0, 13);
             if (!(await st.jaAlertado(owner, chave)) && (await notificarGestor(owner, `Lead quente no Instagram (${it.tipo === "comment" ? "comentário" : "direct"}): ${it.nome || it.contato}. ${a.diagnostico} Prazo: ${a.followUp.rotulo}.`))) await st.marcarAlerta(owner, chave);
