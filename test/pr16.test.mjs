@@ -338,7 +338,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 10. Regras absolutas ----------
 {
-  ok(html.includes('content="2026.12.06.3600"'), "versão 2026.12.06.3600");
+  ok(html.includes('content="2026.12.06.3700"'), "versão 2026.12.06.3700");
   ok(html.indexOf("id: 33") > 0 && html.indexOf("id: 33") < html.indexOf("id: 32"), "Novidades id 33 antes do 32");
   const nov33 = extrai("id: 33", "id: 32");
   ok(!nov33.includes(CIFRAO) && !nov33.includes(proibida), "Novidades 33 sem preço e sem a marca proibida");
@@ -400,7 +400,7 @@ const dadosRicos = () => P.normDados({
   eq(llm.escolherProvedor({ GEMINI_API_KEY: "x" }, {}).id, "gemini", "servidor: escolhe o provedor com chave");
   eq(llm.escolherProvedor({ OPENAI_API_KEY: "x", GEMINI_API_KEY: "x" }, { rotaPreferida: "gemini" }).id, "gemini", "servidor: rota de evidência vence a ordem padrão");
   ok(llm.llmDisponivel({}) === false && llm.llmDisponivel({ ANTHROPIC_API_KEY: "x" }) === true, "servidor: disponibilidade reflete as chaves");
-  ok(llm.validarPedidoLLM("s", "u").ok && !llm.validarPedidoLLM("x".repeat(4001), "u").ok, "servidor: validação de tamanho do pedido");
+  ok(llm.validarPedidoLLM("s", "u").ok && !llm.validarPedidoLLM("x".repeat(6001), "u").ok, "servidor: validação de tamanho do pedido");
   const semChave = await llm.chamarLLM({}, { sistema: "s", usuario: "u" });
   ok(semChave.erro.includes("a escrita com IA está a caminho"), "servidor: sem chave, a mensagem honesta do modelo guiado");
 

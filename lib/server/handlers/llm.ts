@@ -16,7 +16,7 @@
  * a própria chave não consome a cota centralizada. Nada é enviado,
  * publicado, agendado ou assinado aqui.
  */
-import { usuarioDaSessao } from "../auth";
+import { emitirTokenLocalServidor, segredoSessaoLocalPresente, usuarioDaSessao } from "../auth";
 import { batalhaModelos, chamarAgenteIA, chamarLLM, chamarLLMStream, catalogoProvedores, chaveCentralizada, custoEstimadoGeracao, escolherProvedor, modeloDoNivel, nivelDaTarefa, validarPedidoLLM, type ProvedorIA } from "../llm";
 import { getStore } from "../store";
 import { avaliarCotaIA, mesUsoIA, resumoUsoIA, usoQueContaCota, validarChavePropria } from "../uso-ia";
@@ -60,6 +60,14 @@ function dentroDoRitmoIA(email: string): boolean {
   lista.push(agora); janelaIA.set(email, lista);
   return true;
 }
+const emissoesSessaoLocal = new Map<string, number[]>();
+function dentroDoLimiteSessaoLocal(chave: string): boolean {
+  const agora = Date.now();
+  const lista = (emissoesSessaoLocal.get(chave) || []).filter((t) => agora - t < 3600000);
+  if (lista.length >= 6) { emissoesSessaoLocal.set(chave, lista); return false; }
+  lista.push(agora); emissoesSessaoLocal.set(chave, lista);
+  return true;
+}
 function chaveCacheIA(sistema: string, usuario: string, tarefa: string): string {
   let h = 0; const txt = sistema + "\n" + usuario + "\n" + tarefa;
   for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0;
@@ -70,8 +78,21 @@ export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
   try {
+    // Sessão local do aparelho: emite o token HMAC da conta local para a
+    // inteligência funcionar mesmo sem sessão da nuvem. Limite de emissão
+    // por e-mail e aparelho; o token vale 12h e a cota é a do plano.
+    if (String(req.body?.action || "") === "sessaoLocal") {
+      const emailLocal = String(req.body?.email || "").trim().toLowerCase();
+      const dispositivo = String(req.body?.dispositivo || "").trim().slice(0, 64);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLocal) || !dispositivo) return res.status(400).json({ error: "informe o e-mail da conta e o aparelho", motivo: "sessao_local_invalida" });
+      if (!segredoSessaoLocalPresente()) return res.status(400).json({ error: "a sessão local está a caminho no servidor", motivo: "sessao_local_sem_segredo" });
+      if (!dentroDoLimiteSessaoLocal(emailLocal + "|" + dispositivo)) return res.status(429).json({ error: "muitas sessões pedidas em sequência: aguarde alguns minutos", motivo: "sessao_local_limite" });
+      const emitido = emitirTokenLocalServidor(emailLocal, dispositivo);
+      if (!emitido) return res.status(400).json({ error: "não foi possível emitir a sessão local", motivo: "sessao_local_invalida" });
+      return res.status(200).json({ ok: true, token: emitido.token, expiraEm: emitido.expiraEm });
+    }
     const u = await usuarioDaSessao(req);
-    if (!u) return res.status(401).json({ error: "sessão inválida" });
+    if (!u) return res.status(401).json({ error: "sessão inválida", motivo: "sessao" });
     const action = String(req.body?.action || "");
     const email = String(u.email || "").toLowerCase();
 
@@ -104,7 +125,7 @@ export default async function handler(req: Req, res: Res) {
       return res.status(200).json({ ok: true, mes, plano: cota.plano, limite: cota.limite, usado: cota.usado, restante: cota.restante, chavePropria: !!propria, provedorProprio: propria ? propria.provedor : "", resumo });
     }
 
-    const sistema = String(req.body?.sistema || "");
+    const sistema = String(req.body?.sistema || req.body?.sistemaFinal || "");
     const usuario = String(req.body?.usuario || "");
     const maxTokens = parseInt(req.body?.maxTokens, 10) || 800;
     const tarefa = String(req.body?.tarefa || "escrita").slice(0, 40);
@@ -125,7 +146,7 @@ export default async function handler(req: Req, res: Res) {
     if (action === "complete" || action === "batalha") {
       const { mes, cota } = await contextoCota(email, !!propria);
       if (!cota.permitido) {
-        return res.status(400).json({ error: "Você já usou as ações de IA deste mês do seu plano. O modelo guiado continua funcionando, e você pode usar a sua própria chave em Peça ao sistema para seguir gerando.", guiado: true, cotaEsgotada: true, cota });
+        return res.status(400).json({ error: "Você já usou as ações de IA deste mês do seu plano. O modelo guiado continua funcionando, e você pode usar a sua própria chave em Peça ao sistema para seguir gerando.", motivo: "cota", guiado: true, cotaEsgotada: true, cota });
       }
       const registrar = async (r: { provedor: string; modelo: string; tokensEntrada: number; tokensSaida: number; custoUSD: number }) => {
         if (!r.provedor) return;
@@ -142,15 +163,16 @@ export default async function handler(req: Req, res: Res) {
         return res.status(200).json({ ok: true, resultados: resultados.map((r) => ({ provedor: r.provedor, modelo: r.modelo, texto: r.texto, erro: r.erro, ms: r.ms, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, nivel: r.nivel })), cota: depois.cota });
       }
       if (!dentroDoRitmoIA(email)) return res.status(429).json({ error: "Muitos pedidos de IA em sequência. Aguarde um minuto: o modelo guiado continua respondendo.", guiado: true });
+      const usaCache = tarefa !== "conversa" && tarefa !== "diagnostico";
       const chaveCache = chaveCacheIA(sistema, usuario, tarefa);
-      const emCache = cacheIA.get(chaveCache);
+      const emCache = usaCache ? cacheIA.get(chaveCache) : undefined;
       if (emCache && Date.now() - emCache.quando < 60000) return res.status(200).json({ ...emCache.corpo, cache: true });
       const r = await chamarLLM(process.env, { sistema, usuario, maxTokens: Math.min(maxTokens || 800, 1500), tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria });
-      if (r.erro) return res.status(400).json({ error: r.erro, guiado: true });
+      if (r.erro) return res.status(400).json({ error: r.erro, motivo: r.motivo || "provedor", guiado: true });
       await registrar(r);
       const depois = await contextoCota(email, !!propria);
       const corpoResposta = { ok: true, texto: r.texto, origem: "ia", provedor: r.provedor, modelo: r.modelo, nivel: r.nivel, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, ms: r.ms, chavePropria: !!propria, cota: depois.cota };
-      cacheIA.set(chaveCache, { quando: Date.now(), corpo: corpoResposta });
+      if (usaCache) cacheIA.set(chaveCache, { quando: Date.now(), corpo: corpoResposta });
       if (cacheIA.size > 100) cacheIA.delete(cacheIA.keys().next().value as string);
       return res.status(200).json(corpoResposta);
     }
@@ -179,7 +201,7 @@ export default async function handler(req: Req, res: Res) {
       const linha = (o: unknown) => { if (res.write) res.write(JSON.stringify(o) + "\n"); };
       const r = await chamarLLMStream(process.env, { sistema, usuario, maxTokens, tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria }, (delta) => linha({ delta }));
       if (r.erro) {
-        linha({ erro: r.erro, guiado: true });
+        linha({ erro: r.erro, motivo: r.motivo || "provedor", guiado: true });
         return res.end();
       }
       try { await getStore().registrarUsoIA({ email, mes, provedor: r.provedor, modelo: r.modelo, tarefa, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, chavePropria: !!propria }); } catch {}

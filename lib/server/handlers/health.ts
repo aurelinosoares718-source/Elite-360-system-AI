@@ -8,6 +8,8 @@
  * configuração, conta sem confirmar, ou chave que falta.
  */
 import { cors, type Req, type Res } from "../http";
+import { ultimoMotivoLLM } from "../llm";
+import { orcamentoVozAtual } from "../tts";
 
 /** Pura, testável: só booleans a partir das variáveis de ambiente. */
 export function diagnosticoServidor(env: Record<string, string | undefined>): {
@@ -78,5 +80,8 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
   if (req.method !== "GET") return res.status(405).json({ error: "método não permitido" });
-  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env) });
+  // Diagnóstico de operação sem segredo: último motivo de falha da IA e
+  // estado do orçamento da voz premium (só a palavra do estado).
+  const motivo = ultimoMotivoLLM();
+  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmMotivoQuando: motivo.quando, vozOrcamento: orcamentoVozAtual() });
 }

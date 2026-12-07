@@ -28,8 +28,10 @@ import {
   montarCorpoOpenAI,
   ordemProvedoresVoz,
   provedorVozAtivo,
+  registrarLimiteVozPremium,
   validarPedidoFala,
   vozElevenUnica,
+  vozPremiumEmLimite,
   type EstiloVoz,
   type ProvedorVoz,
 } from "../tts";
@@ -89,6 +91,15 @@ async function falarQwen(texto: string, estilo: EstiloVoz, chave: string): Promi
   return url ? { audioUrl: url, status: 200 } : { status: 502 };
 }
 
+// Cache de áudio por texto+estilo (3700): repetir o mesmo Ouvir não
+// gasta crédito de novo. Memória do processo, teto de entradas.
+const cacheAudioVoz = new Map<string, { audio: ResultadoFala; provedor: ProvedorVoz; quando: number }>();
+function chaveCacheAudio(texto: string, estiloId: string): string {
+  let h = 0; const txt = estiloId + "\n" + texto;
+  for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0;
+  return "v" + h + ":" + texto.length;
+}
+
 async function gerarFalaUm(texto: string, estilo: EstiloVoz, provedor: ProvedorVoz): Promise<ResultadoFala> {
   if (provedor.id === "elevenlabs") return falarElevenLabs(texto, estilo, String(process.env.ELEVENLABS_API_KEY || "").trim());
   if (provedor.id === "openai") return falarOpenAI(texto, estilo, String(process.env.OPENAI_API_KEY || "").trim());
@@ -104,10 +115,14 @@ async function gerarFala(texto: string, estilo: EstiloVoz): Promise<{ ok: true; 
   let ultimoAviso = "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho.";
   let ultimaClasse = "temporario";
   for (const p of ordem) {
+    // Orçamento: premium em limite não recebe novas tentativas neste
+    // período; a fala segue na reserva sem silêncio.
+    if (p.id === "elevenlabs" && vozPremiumEmLimite()) { ultimaClasse = "limite"; ultimoAviso = "A voz premium atingiu o limite deste período: quem fala agora é a voz mais natural do seu aparelho, sem silêncio."; continue; }
     try {
       const r = await gerarFalaUm(texto, estilo, p);
       if (r.audioBase64 || r.audioUrl) return { ok: true, audio: r, provedor: p };
       const c = classificarErroProvedorVoz(r.status, r.corpo);
+      if (c.classe === "limite" && p.id === "elevenlabs") registrarLimiteVozPremium();
       ultimoAviso = c.aviso;
       ultimaClasse = c.classe;
     } catch {
@@ -173,14 +188,23 @@ export default async function handler(req: Req, res: Res) {
       return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, cotaEsgotada: true, aviso: "Você já usou as ações de IA deste mês do seu plano. A voz do navegador continua falando no estilo escolhido." });
     }
 
-    const resultado = await gerarFala(texto, estilo);
+    const chaveCache = chaveCacheAudio(texto, estilo.id);
+    const emCache = cacheAudioVoz.get(chaveCache);
+    const resultado = emCache && Date.now() - emCache.quando < 6 * 60 * 60 * 1000
+      ? { ok: true as const, audio: emCache.audio, provedor: emCache.provedor }
+      : await gerarFala(texto, estilo);
+    if (resultado.ok && !emCache) {
+      cacheAudioVoz.set(chaveCache, { audio: resultado.audio, provedor: resultado.provedor, quando: Date.now() });
+      if (cacheAudioVoz.size > 120) cacheAudioVoz.delete(cacheAudioVoz.keys().next().value as string);
+    }
     if (resultado.ok === false) {
       const falha = resultado;
       return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, classeErro: falha.classe, aviso: falha.aviso });
     }
     const audio = resultado.audio;
     const provedorUsado = resultado.provedor;
-    const custoReal = custoEstimadoVoz(texto, provedorUsado);
+    // Cache: repetir o mesmo Ouvir não gasta crédito nem cota de novo.
+    const custoReal = emCache ? { custoUSD: 0, caracteres: 0, detalhe: "cache" } : custoEstimadoVoz(texto, provedorUsado);
 
     try {
       await getStore().registrarUsoIA({ email, mes, provedor: provedorUsado.id, modelo: "tts-" + provedorUsado.id, tarefa: previa ? "voz-previa" : "voz-estudio", tokensEntrada: custoReal.caracteres, tokensSaida: 0, custoUSD: custoReal.custoUSD, chavePropria: false });
