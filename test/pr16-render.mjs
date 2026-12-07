@@ -115,7 +115,7 @@ confere("VideoEstudio", tVideo, "Animar a foto do produto");
 const tConexoes = chamar("ConexoesLigado", { d: dTeste, noviEmail: false, alternarNoviEmail: noop, email: "ana@exemplo.com", irPara: noop });
 confere("ConexoesLigado", tConexoes, "O que está ligado");
 confere("ConexoesLigado", tConexoes, "Uso de IA neste mês");
-confere("ConexoesLigado", tConexoes, "Cérebro de IA (OpenAI, Gemini e Claude)");
+confere("ConexoesLigado", tConexoes, "Inteligência do sistema");
 confere("ConexoesLigado", tConexoes, "Catálogo governado de ferramentas");
 confere("ConstrutorSite", tSite, "Biblioteca de estilos");
 confere("ConstrutorSite", tSite, "Modelar uma referência");

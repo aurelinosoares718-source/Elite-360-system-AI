@@ -31,7 +31,7 @@ ok(html.includes("fraseUnicaValida") && html.includes("PRIMEIRO PASSO CONCRETO D
 ok(html.includes("maxTokens: o.maxTokens || 2200"), "chat com teto de saida maior");
 ok(html.includes("termosMercadoNicho") && html.includes('"implante dentário"') && html.includes('"harmonização facial"'), "mercado busca por subnicho em pt-BR");
 ok(outliers.includes("videoDoNicho") && outliers.includes("palavrasDoNicho"), "servidor filtra video fora do nicho");
-ok(html.includes('content="2026.12.06.5600"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4300 com historico da 4200");
+ok(html.includes('content="2026.12.06.5700"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4300 com historico da 4200");
 ok(html.includes("atualizações registradas · a mais recente é a nº"), "contagem de novidades da mesma fonte do numero mais recente");
 ok(html.includes("© Elite Estratégia · Engenheiro de Escala · Elite 360 System AI · versão {APP_VERSAO}"), "versao no rodape visivel");
 

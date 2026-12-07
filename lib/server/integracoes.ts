@@ -103,7 +103,7 @@ export function pedidoDeSenhaRecusado(texto: string): { recusado: boolean; respo
   const t = String(texto || "").toLowerCase();
   const pedeSenha = /(minha senha|senha do|senha da|passa a senha|digita a senha|informa a senha)/.test(t) && !/(esqueci|recuperar|redefinir|trocar)/.test(t);
   if (!pedeSenha) return { recusado: false, resposta: "" };
-  return { recusado: true, resposta: "Sua senha nunca é pedida aqui no chat. A conexão acontece só na página oficial do provedor: você entra lá, autoriza, e o sistema recebe apenas a permissão, sem ver a sua senha." };
+  return { recusado: true, resposta: "Sua senha nunca é pedida aqui no chat. A conexão acontece só na página oficial da ferramenta: você entra lá, autoriza, e o sistema recebe apenas a permissão, sem ver a sua senha." };
 }
 
 /** Pura: URL de autorização OAuth por provedor (sem segredo na URL). */

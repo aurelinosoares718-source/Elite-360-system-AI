@@ -319,7 +319,7 @@ const CIFRAO = "R" + "$";
   ok(html.includes("/api/transcribe") && html.includes("/api/fal") && html.includes("/api/stock") && html.includes("/api/canva-oauth") && html.includes("/api/llm"), "render: front chama os 5 endpoints novos");
   ok(html.includes("2026.12.06.3500"), "render: versão 2026.12.06.3500");
   ok(html.includes("id: 29"), "render: Novidades id 29");
-  ok(html.includes("Agendamento de posts") && html.includes("E-mail do prospecto na Prospecção") && html.includes("Assinatura eletrônica do contrato") && html.includes("Renderização pesada de vídeo na nuvem"), "render: Em breve com os itens novos (só benefício, sem nome de fornecedor na tela)");
+  ok(html.includes("Agendamento de posts") && html.includes("E-mail do prospecto na Prospecção") && html.includes("Assinatura eletrônica do contrato") && html.includes("Vídeo pesado montado fora do seu aparelho"), "render: Em breve com os itens novos (só benefício, sem nome de fornecedor na tela)");
   ok(html.includes("Automações sem programação"), "render: automações lançadas (saíram do Em breve)");
   ok(html.includes("está a caminho"), "render: mensagem honesta, benefício primeiro");
   ok(html.includes("nunca a do sistema"), "render: arte leva a marca da empresa do cliente");
