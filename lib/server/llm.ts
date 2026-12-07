@@ -38,7 +38,7 @@ export function catalogoProvedores(env: Record<string, string | undefined>): Pro
   const t = (v: string | undefined, padrao: string) => String(v || "").trim() || padrao;
   return [
     { id: "openai", nome: "OpenAI", modeloBarato: t(env.OPENAI_MODEL_BARATO, "gpt-4o-mini"), modeloPadrao: t(env.OPENAI_MODEL, MODELO_PADRAO), modeloForte: t(env.OPENAI_MODEL_FORTE, "gpt-4o") },
-    { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-2.0-flash"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-2.0-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-2.5-pro") },
+    { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-2.0-flash"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-2.0-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-2.5-flash") },
     { id: "claude", nome: "Claude", modeloBarato: t(env.ANTHROPIC_MODEL_BARATO, "claude-3-5-haiku-latest"), modeloPadrao: t(env.ANTHROPIC_MODEL, "claude-3-5-haiku-latest"), modeloForte: t(env.ANTHROPIC_MODEL_FORTE, "claude-sonnet-4-5") },
   ];
 }
@@ -65,7 +65,7 @@ export function validarPedidoLLM(sistema: unknown, usuario: unknown): { ok: bool
   const s = String(sistema || "").trim();
   const u = String(usuario || "").trim();
   if (s.length < 1) return { ok: false, erro: "informe a instrução" };
-  if (s.length > 4000) return { ok: false, erro: "instrução grande demais" };
+  if (s.length > 6000) return { ok: false, erro: "instrução grande demais" };
   if (u.length < 1) return { ok: false, erro: "informe o texto para trabalhar" };
   if (u.length > 9000) return { ok: false, erro: "texto grande demais" };
   return { ok: true, erro: "" };
@@ -138,14 +138,33 @@ export function montarCorpoLLM(sistema: string, usuario: string, modelo: string,
   };
 }
 
+/** Pura, testável: motivo curto e seguro do erro do provedor (sem segredo). */
+export function classificarMotivoErroLLM(status: number, provedor: string): string {
+  const p = String(provedor || "provedor").toLowerCase() || "provedor";
+  if (status === 429) return p + "_limite";
+  if (status === 401 || status === 403) return p + "_acesso";
+  if (status === 400 || status === 404 || status === 422) return p + "_pedido";
+  if (status >= 500) return p + "_servidor";
+  if (status === 0) return p + "_rede";
+  return p + "_erro";
+}
+/** Diagnóstico interno: último motivo de falha da IA (só o código, nunca segredo). */
+export function registrarMotivoLLM(motivo: string): void {
+  try { (globalThis as any).__eliteLlmUltimoMotivo = { motivo: String(motivo || "").slice(0, 60), quando: new Date().toISOString() }; } catch {}
+}
+export function ultimoMotivoLLM(): { motivo: string; quando: string } {
+  try { const m = (globalThis as any).__eliteLlmUltimoMotivo; if (m && m.motivo) return { motivo: String(m.motivo), quando: String(m.quando || "") }; } catch {}
+  return { motivo: "", quando: "" };
+}
+
 /** Pura, testável: monta o corpo da chamada ao Gemini (generateContent). */
 export function montarCorpoGemini(sistema: string, usuario: string, maxTokens: number): {
-  systemInstruction: { parts: { text: string }[] };
+  systemInstruction?: { parts: { text: string }[] };
   contents: { role: string; parts: { text: string }[] }[];
   generationConfig: { maxOutputTokens: number; temperature: number };
 } {
   return {
-    systemInstruction: { parts: [{ text: String(sistema).trim() }] },
+    ...(String(sistema || "").trim() ? { systemInstruction: { parts: [{ text: String(sistema).trim() }] } } : {}),
     contents: [{ role: "user", parts: [{ text: String(usuario).trim() }] }],
     generationConfig: { maxOutputTokens: Math.max(100, Math.min(1500, maxTokens | 0 || 800)), temperature: 0.7 },
   };
@@ -232,6 +251,7 @@ export function custoEstimadoGeracao(modelo: string, sistema: string, usuario: s
 export interface ResultadoIA {
   texto: string;
   erro: string;
+  motivo?: string;
   provedor: ProvedorIA | "";
   modelo: string;
   nivel: NivelIA;
@@ -278,7 +298,7 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
     base.ms = Date.now() - inicio;
     if (!r.ok) {
       const detalhe = String(j?.error?.message || j?.error || "").slice(0, 200);
-      return { ...base, erro: detalhe || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
+      const motivo = classificarMotivoErroLLM(r.status, info.id); registrarMotivoLLM(motivo); return { ...base, motivo, erro: detalhe || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     }
     const texto = info.id === "gemini" ? extrairTextoGemini(j) : info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
     const uso = extrairUsoIA(info.id, j);
@@ -306,7 +326,7 @@ export async function chamarLLM(env: Record<string, string | undefined>, pedido:
     return { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: "", modelo: "", nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
   }
   const v = validarPedidoLLM(pedido.sistema, pedido.usuario);
-  if (!v.ok) return { texto: "", erro: v.erro, provedor: info.id, modelo: modeloDoNivel(info, nivel), nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
+  if (!v.ok) { registrarMotivoLLM("pedido_invalido"); return { texto: "", erro: v.erro, motivo: "pedido_invalido", provedor: info.id, modelo: modeloDoNivel(info, nivel), nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 }; }
   const chave = pedido.chavePropria && pedido.chavePropria.provedor === info.id ? String(pedido.chavePropria.chave || "").trim() : chaveCentralizada(env, info.id);
   if (!chave) {
     return { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: info.id, modelo: modeloDoNivel(info, nivel), nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
@@ -417,7 +437,7 @@ export async function chamarAgenteIA(env: Record<string, string | undefined>, pe
   const vazio: ResultadoAgenteIA = { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: "", modelo: "", nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0, ferramentasUsadas: [], rodadas: 0 };
   if (!info) return vazio;
   const v = validarPedidoLLM(pedido.sistema, pedido.usuario);
-  if (!v.ok) return { ...vazio, erro: v.erro, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
+  if (!v.ok) { registrarMotivoLLM("pedido_invalido"); return { ...vazio, erro: v.erro, motivo: "pedido_invalido", provedor: info.id, modelo: modeloDoNivel(info, nivel) }; }
   const chave = pedido.chavePropria && pedido.chavePropria.provedor === info.id ? String(pedido.chavePropria.chave || "").trim() : chaveCentralizada(env, info.id);
   if (!chave) return { ...vazio, provedor: info.id, modelo: modeloDoNivel(info, nivel) };
   return chamarComFerramentas(info, chave, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel, contexto: pedido.contexto || {} }, fetchImpl);

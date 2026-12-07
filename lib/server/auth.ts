@@ -7,10 +7,62 @@ export interface Usuario { id: string; email: string }
  * Valida a sessão (JWT do Supabase Auth) e devolve o dono da conta.
  * O dono SEMPRE vem do token. Nunca aceite owner/e-mail enviado no corpo ou na URL.
  */
+// Sessão local do aparelho (3700): a conta local nem sempre tem sessão
+// da nuvem (login anônimo desligado no projeto ou cadastro aguardando
+// confirmação de e-mail), e sem token a inteligência nunca era chamada
+// (prova ao vivo de 2026-12-07). O servidor emite um token HMAC curto
+// ligado ao e-mail da conta local e ao aparelho; ele vale como
+// identidade para cota e medição, com os mesmos limites do plano
+// sem_registro. O dono continua vindo do token, nunca do corpo.
+const PREFIXO_TOKEN_LOCAL = "elite-local.";
+const VALIDADE_TOKEN_LOCAL_MS = 12 * 60 * 60 * 1000;
+function segredoSessaoLocal(): string {
+  const s = String(process.env.SESSAO_LOCAL_SECRET || process.env.WEBHOOK_SECRET || "").trim();
+  return s.length >= 16 ? s : "";
+}
+function b64url(texto: string): string { return Buffer.from(texto, "utf8").toString("base64url"); }
+function assinarLocal(payload: string, segredo: string): string { return createHmac("sha256", segredo).update("sessao-local:" + payload).digest("base64url"); }
+/** Pura, testável: emite o token local (null sem segredo do servidor). */
+export function emitirTokenLocal(email: string, dispositivo: string, agora: number, segredo: string): { token: string; expiraEm: number } | null {
+  const em = String(email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || !segredo) return null;
+  const expiraEm = agora + VALIDADE_TOKEN_LOCAL_MS;
+  const payload = b64url(JSON.stringify({ e: em, d: String(dispositivo || "").slice(0, 64), exp: expiraEm }));
+  return { token: PREFIXO_TOKEN_LOCAL + payload + "." + assinarLocal(payload, segredo), expiraEm };
+}
+/** Pura, testável: verifica assinatura e validade do token local. */
+export function verificarTokenLocal(token: string, agora: number, segredo: string): { email: string; dispositivo: string } | null {
+  const t = String(token || "");
+  if (!segredo || !t.startsWith(PREFIXO_TOKEN_LOCAL)) return null;
+  const resto = t.slice(PREFIXO_TOKEN_LOCAL.length);
+  const ponto = resto.lastIndexOf(".");
+  if (ponto < 1) return null;
+  const payload = resto.slice(0, ponto), assinatura = resto.slice(ponto + 1);
+  const esperada = assinarLocal(payload, segredo);
+  const a = Buffer.from(assinatura), b = Buffer.from(esperada);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const j = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!j || typeof j.e !== "string" || Number(j.exp) <= agora) return null;
+    return { email: String(j.e).toLowerCase(), dispositivo: String(j.d || "") };
+  } catch { return null; }
+}
+/** Emite com o segredo do servidor (uso do handler de sessão local). */
+export function emitirTokenLocalServidor(email: string, dispositivo: string): { token: string; expiraEm: number } | null {
+  return emitirTokenLocal(email, dispositivo, Date.now(), segredoSessaoLocal());
+}
+export function segredoSessaoLocalPresente(): boolean { return !!segredoSessaoLocal(); }
+
 export async function usuarioDaSessao(req: Req): Promise<Usuario | null> {
   const m = /^Bearer\s+(.+)$/i.exec(header(req, "authorization"));
   const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), key = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || "";
   if (!m) return devUsuario(req);
+  if (m[1].startsWith(PREFIXO_TOKEN_LOCAL)) {
+    const local = verificarTokenLocal(m[1], Date.now(), segredoSessaoLocal());
+    if (!local) return null;
+    const id = "local:" + createHmac("sha256", segredoSessaoLocal()).update(local.email + "|" + local.dispositivo).digest("hex").slice(0, 24);
+    return { id, email: local.email };
+  }
   if (!url || !key) return null;
   try {
     const r = await fetch(url + "/auth/v1/user", { headers: { apikey: key, Authorization: "Bearer " + m[1] } });

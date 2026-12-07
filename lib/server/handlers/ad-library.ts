@@ -42,7 +42,20 @@ export default async function handler(req: Req, res: Res) {
       + "&ad_type=ALL&ad_active_status=ACTIVE&limit=50&fields=" + encodeURIComponent(CAMPOS);
     const r = await fetch(url);
     const j: any = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "a Meta não respondeu à busca agora: tente de novo em instantes." });
+    if (!r.ok) {
+      const msgMeta = String((j.error && j.error.message) || "");
+      const codigoMeta = Number(j.error && j.error.code) || 0;
+      // Permissão de leitura de anúncios ainda ligando no aplicativo:
+      // estado guiado honesto (não é "zero resultados"). Assim que a
+      // permissão entrar, a mesma busca passa a responder.
+      if (/permission|does not have permission|ads_archive/i.test(msgMeta) || codigoMeta === 200 || codigoMeta === 10) {
+        return res.status(400).json({ error: "A Biblioteca está ligando a permissão de leitura de anúncios no aplicativo da Meta. Enquanto isso, use o modo manual aqui embaixo para modelar os anúncios que você encontrar; a busca ao vivo volta sozinha assim que a permissão entrar.", codigo: "permissao" });
+      }
+      if (/token|session|expired|invalid/i.test(msgMeta) || codigoMeta === 190) {
+        return res.status(400).json({ error: "A conexão com a Biblioteca precisa ser renovada no servidor. Use o modo manual enquanto isso; a busca ao vivo volta assim que a conexão for renovada.", codigo: "token" });
+      }
+      return res.status(400).json({ error: msgMeta || "a Meta não respondeu à busca agora: tente de novo em instantes.", codigo: "meta" });
+    }
     const ads = (j.data || []).map((a: any) => ({
       id: a.id, pagina: a.page_name || "", pagina_id: a.page_id || "",
       texto: ((a.ad_creative_bodies || [])[0]) || "",

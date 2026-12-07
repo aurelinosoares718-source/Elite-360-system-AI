@@ -158,6 +158,19 @@ export function classificarErroProvedorVoz(status: number, corpo: unknown): { cl
   return { classe: "temporario", aviso: "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho." };
 }
 
+// Orçamento da voz premium (3700): quando o provedor premium atinge o
+// limite do período, o estado fica registrado e as próximas falas vão
+// direto para a reserva (sem gastar tentativa nem silenciar). O estado
+// é só a palavra ("ok" ou "limite"), nunca valor de crédito nem chave.
+export function registrarLimiteVozPremium(): void {
+  try { (globalThis as any).__eliteVozOrcamento = { estado: "limite", quando: new Date().toISOString() }; } catch {}
+}
+export function orcamentoVozAtual(): string {
+  try { const o = (globalThis as any).__eliteVozOrcamento; if (o && o.estado === "limite") return "limite"; } catch {}
+  return "ok";
+}
+export function vozPremiumEmLimite(): boolean { return orcamentoVozAtual() === "limite"; }
+
 /** Puro, testável: frase de prévia de cada estilo (curta, custo mínimo). */
 export function frasePreviaVoz(estilo: EstiloVoz, empresa: string): string {
   const nome = String(empresa || "").trim();
