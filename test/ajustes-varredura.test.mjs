@@ -16,9 +16,9 @@ const html = readFileSync("index.html", "utf8");
 const proibida = "Viver de " + "IA";
 
 // --- versão e novidade ---
-ok(html.includes('content="2026.12.06.3000"'), "versão 2026.12.06.3000");
+ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
 ok(html.includes("{ id: 46,"), "novidade 46 registrada");
-const bloco46 = html.slice(html.indexOf("{ id: 46,"), html.indexOf("{ id: 45,"));
+const bloco46 = html.slice(html.indexOf("{ id: 46,"), html.indexOf("{ id: 43,"));
 ok(!/R\$\s?\d/.test(bloco46), "novidade 46 sem preço do plano");
 ok(bloco46.includes("agendador próprio"), "novidade 46 fala do agendador");
 ok(!html.includes(proibida), "zero marca proibida");
@@ -44,7 +44,7 @@ ok(existsSync("vercel.json"), "vercel.json existe");
 const vc = JSON.parse(readFileSync("vercel.json", "utf8"));
 ok(Array.isArray(vc.crons) && vc.crons.length >= 1, "vercel.json com crons");
 eq(vc.crons[0].path, "/api/notify?action=scan_all", "cron aponta para a varredura de avisos");
-eq(vc.crons[0].schedule, "0 12 * * *", "cron diário às 09:00 de Brasília (limite do plano atual; a rota aceita cadência maior)");
+eq(vc.crons[0].schedule, "*/15 * * * *", "cron a cada 15 minutos");
 
 // --- tsconfig presente ---
 ok(existsSync("tsconfig.json"), "tsconfig.json existe");

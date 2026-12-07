@@ -58,6 +58,8 @@ import agendaHubHandler from "../lib/server/handlers/agenda-hub";
 import leadsMetaHandler from "../lib/server/handlers/leads-meta";
 import analyticsSiteHandler from "../lib/server/handlers/analytics-site";
 import siteproHandler from "../lib/server/handlers/sitepro";
+import vozEstudioHandler from "../lib/server/handlers/voz-estudio";
+import midiaProjetosHandler from "../lib/server/handlers/midia-projetos";
 import integracoesHandler from "../lib/server/handlers/integracoes";
 import skillsHandler from "../lib/server/handlers/skills";
 import editoresProHandler from "../lib/server/handlers/editores-pro";
@@ -103,6 +105,8 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   "leads-meta": leadsMetaHandler,
   "analytics-site": analyticsSiteHandler,
   sitepro: siteproHandler,
+  "voz-estudio": vozEstudioHandler,
+  "midia-projetos": midiaProjetosHandler,
   integracoes: integracoesHandler,
   skills: skillsHandler,
   "editores-pro": editoresProHandler,

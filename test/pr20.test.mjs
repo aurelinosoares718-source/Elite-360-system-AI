@@ -270,7 +270,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 7. Versão, Novidades, higiene e UI ----------
 {
-  ok(html.includes('content="2026.12.06.3000"'), "versão 2026.12.06.3000");
+  ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
   const nov36 = extrai("id: 41,", "id: 40,");
   ok(nov36.includes("Agentes que trabalham em equipe"), "Novidades 41 anuncia a parte 4");
   ok(!nov36.includes(CIFRAO) && !nov36.includes(proibida), "Novidades 41 sem preço e sem a marca proibida");
@@ -284,7 +284,7 @@ const dadosRicos = () => P.normDados({
   }
   ok(html.includes("Aprovar o que está pronto"), "Painel Hoje: botão principal de aprovação");
   ok(html.includes("O que o time fez"), "Painel Hoje: feed do time");
-  ok(html.includes("Aprovar tudo que passou no conferente"), "Agentes: aprovar tudo que passou");
+  ok(html.includes("Fazer tudo que já foi conferido"), "Agentes: aprovar tudo que passou");
   ok(html.includes("Recibo de conferência"), "Agentes: recibo visível na entrega");
   ok(html.includes("Palavra-chave nos comentários vira direct"), "Agentes: bloco palavra-chave→DM");
   ok(html.includes("Analítica do seu site") && html.includes("Mapa das suas assinaturas"), "BI: analítica do site e mapa de assinaturas");

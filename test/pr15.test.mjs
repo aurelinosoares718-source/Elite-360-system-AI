@@ -384,7 +384,7 @@ const dadosRicos = () => P.normDados({
 // ---------- 10. Regras absolutas e fiação na tela ----------
 {
   ok(!html.includes(proibida), "zero Viver de IA no arquivo");
-  ok(html.includes('content="2026.12.06.3000"'), "versão 2026.12.06.3000");
+  ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
   const iNov = html.indexOf("id: 32");
   ok(iNov > 0, "Novidades id 32 presente");
   const trechoNov = html.slice(iNov, html.indexOf("},", iNov));
@@ -402,8 +402,8 @@ const dadosRicos = () => P.normDados({
     ok(html.includes(comp), "componente presente: " + comp.replace("function ", ""));
   }
   ok(html.includes('tb("agentes", "Agentes"'), "aba Agentes no menu");
-  ok(html.includes("Agentes que trabalham com a sua aprovação"), "tour atualizado cobre os agentes");
-  ok(html.includes("Painel Hoje: o seu mordomo"), "tour atualizado cobre o painel Hoje");
+  ok(html.includes("Aprove só o que importa"), "tour atualizado cobre os agentes");
+  ok(html.includes("Converse com o sistema"), "tour atualizado cobre a conversa");
   ok(html.includes("Ver o guia do sistema"), "guia do sistema alcançável pelo menu");
   const iBreve = html.indexOf("const ITENS_EM_BREVE");
   const trechoBreve = html.slice(iBreve, html.indexOf("];", iBreve));
