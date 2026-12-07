@@ -270,7 +270,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 7. Versão, Novidades, higiene e UI ----------
 {
-  ok(html.includes('content="2026.12.06.2800"'), "versão 2026.12.06.2800");
+  ok(html.includes('content="2026.12.06.3000"'), "versão 2026.12.06.3000");
   const nov36 = extrai("id: 41,", "id: 40,");
   ok(nov36.includes("Agentes que trabalham em equipe"), "Novidades 41 anuncia a parte 4");
   ok(!nov36.includes(CIFRAO) && !nov36.includes(proibida), "Novidades 41 sem preço e sem a marca proibida");

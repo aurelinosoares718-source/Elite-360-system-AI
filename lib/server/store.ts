@@ -196,6 +196,7 @@ const supabaseStore: Store = {
     await sb("elite_analytics_site", { method: "POST", prefer: "return=minimal", body: linhas });
     return linhas.length;
   },
+  listarEventosAnalytics: (email, limite) => sb(`elite_analytics_site?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=${Math.min(3000, Math.max(1, limite | 0))}&select=id,email,tipo,pagina,botao,etapa,data,created_at`),
   async salvarGoogleMetricas(g) { await sb("elite_google_metricas?on_conflict=email,mes", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: g.email.toLowerCase(), mes: g.mes, origem: g.origem === "api" ? "api" : "manual", metricas: g.metricas || {}, palavras: g.palavras || [], updated_at: new Date().toISOString() }] }); },
   async listarGoogleMetricas(email) { const r = await sb(`elite_google_metricas?email=eq.${enc(email.toLowerCase())}&order=mes.desc&limit=24&select=email,mes,origem,metricas,palavras,updated_at`); return (r || []).map((x: any) => ({ email: x.email, mes: x.mes, origem: x.origem === "api" ? "api" : "manual", metricas: x.metricas && typeof x.metricas === "object" ? x.metricas : {}, palavras: Array.isArray(x.palavras) ? x.palavras : [], updated_at: x.updated_at })); },
   async registrarAuditoriaMelhoria(a) { await sb("elite_melhoria_auditorias", { method: "POST", prefer: "return=minimal", body: [{ email: a.email.toLowerCase(), data: a.data, verificou: a.verificou || [], achados: a.achados || [], propostas: Math.max(0, Math.floor(Number(a.propostas) || 0)) }] }); },

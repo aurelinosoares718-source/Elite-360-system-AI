@@ -69,7 +69,7 @@ export function templateVideoPorId(id: string): TemplateVideoPro | null {
   return TEMPLATES_VIDEO_PRO.find(t => t.id === String(id || "").trim()) || null;
 }
 
-export interface SpecVideoPro { templateId: string; formato: string; duracaoSeg: number; cenas: { inicio: number; fim: number; texto: string; legenda: string }[]; musica: string; marca: { empresa: string; corPrimaria: string } }
+export interface SpecVideoPro { templateId: string; formato: string; duracaoSeg: number; cenas: { inicio: number; fim: number; texto: string; legenda: string }[]; musica: string; efeitos?: string[]; marca: { empresa: string; corPrimaria: string } }
 
 /** Pura: valida a spec do vídeo profissional antes de renderizar. */
 export function validarSpecVideoPro(spec: Partial<SpecVideoPro> | null | undefined): { ok: boolean; erros: string[]; avisos: string[] } {
