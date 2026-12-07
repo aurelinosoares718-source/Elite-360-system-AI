@@ -20,11 +20,11 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5600"') && html.includes('{ id: 71, v: "2026.12.06.5600"'), "versao 5600 e novidade 71");
-ok(html.includes("Ligar o CRM ficou mais fácil: o mesmo token, do jeito que a ferramenta pede"), "novidade 71 em linguagem simples, sem promessa alem da ligacao");
-ok(html.includes("Se a ferramenta pedir") && html.includes("API Key") && html.includes("Bearer Token") && html.includes("cole este mesmo token"), "cartao ensina: API Key ou Bearer Token, mesmo token");
+ok(html.includes('content="2026.12.06.5700"') && html.includes('{ id: 71, v: "2026.12.06.5600"'), "versao 5600 e novidade 71");
+ok(html.includes("Ligar seu CRM ficou mais fácil"), "novidade 71 em linguagem de cliente (5700)");
+ok(html.includes("Se a ferramenta pedir") && html.includes("API Key") && html.includes("Bearer Token") && html.includes("cole este mesmo código"), "cartao ensina: API Key ou Bearer Token, mesmo codigo");
 ok(!html.includes("Token da sua conta (cabeçalho x-elite-token)"), "rotulo antigo de um formato so saiu do cartao");
-ok(html.includes("cole o endereço abaixo no webhook de novo lead e o token onde a ferramenta pedir API Key ou Bearer Token"), "passo a passo do CRM atualizado");
+ok(html.includes("cole o endereço abaixo onde ele pede o endereço de aviso de novo lead, e o código onde ele pedir API Key ou Bearer Token"), "passo a passo do CRM em linguagem simples");
 ok(externosTs.includes("export function tokensDoPedido") && externosTs.includes("export function tokenPedidoConfere"), "leitura de token em varios formatos no modulo puro");
 ok(externosTs.includes('porNome["x-api-key"]') && externosTs.includes("/^bearer\\s+(.+)$/i") && externosTs.includes("toLowerCase()"), "x-api-key, Bearer e cabecalhos sem diferenciar maiusculas");
 ok(handlerTs.includes("tokenPedidoConfere(email, canal, req.headers, req.body, req.query, segredo)"), "handler usa a validacao multi-formato nos dois canais");

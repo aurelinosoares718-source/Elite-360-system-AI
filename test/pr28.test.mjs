@@ -7,13 +7,13 @@ function ok(cond, nome) { if (cond) { passou++; } else { falhou++; console.log("
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8"); // 5500: fonte do app fora do index
-ok(html.includes('content="2026.12.06.5600"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5700"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 44,"), "novidade 44 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 44,"), html.indexOf("{ id: 43,"))), "novidade 44 sem preço");
 ok(html.includes('id="sec-estudio-voz"'), "seção do Estúdio existe");
 ok(html.includes("EstudioVozVideo"), "componente do Estúdio existe");
 ok(!html.includes("edicao-mac"), "Em breve de edição no Mac saiu (o editor existe no navegador)");
-ok(html.includes("Renderização pesada de vídeo na nuvem"), "Em breve honesto: renderização pesada na nuvem");
+ok(html.includes("Vídeo pesado montado fora do seu aparelho"), "Em breve honesto: renderização pesada na nuvem");
 const sqlMidia = fs.readFileSync(new URL("../api/midia-projetos.sql", import.meta.url), "utf8");
 ok(sqlMidia.includes("enable row level security"), "SQL de projetos: RLS ligado");
 ok(!/create policy/i.test(sqlMidia), "SQL de projetos: sem policy pública");

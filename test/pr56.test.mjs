@@ -22,7 +22,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5600"') && html.includes('{ id: 65, v: "2026.12.06.5000"'), "versao 5000 e novidade 65");
+ok(html.includes('content="2026.12.06.5700"') && html.includes('{ id: 65, v: "2026.12.06.5000"'), "versao 5000 e novidade 65");
 ok(html.includes("FRAG_VERBO_A") && llm.includes("FRAG_VERBO_A"), "regra de verbo partido na tela e no servidor");
 ok(html.includes('"adia","adiar"') && llm.includes('"adia","adiar"'), "verbos comuns protegidos nos dois lados");
 ok(html.includes("function integridadePalavrasPost") && html.includes("function moverHashtagsAntesDaArte"), "integridade e posicao das hashtags na estrutura");

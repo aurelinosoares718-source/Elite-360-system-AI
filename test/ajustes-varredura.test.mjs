@@ -16,7 +16,7 @@ const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte
 const proibida = "Viver de " + "IA";
 
 // --- versão e novidade ---
-ok(html.includes('content="2026.12.06.5600"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5700"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 46,"), "novidade 46 registrada");
 const bloco46 = html.slice(html.indexOf("{ id: 46,"), html.indexOf("{ id: 43,"));
 ok(!/R\$\s?\d/.test(bloco46), "novidade 46 sem preço do plano");
@@ -32,7 +32,7 @@ ok(html.includes("Capture contatos do jeito que preferir"), "dica do guia reescr
 ok(html.includes("A geração direto aqui dentro vem como benefício em breve"), "texto de vídeo reescrito como benefício");
 
 // --- cartões honestos em O que está ligado ---
-ok(html.includes('card("Registros automáticos na nuvem"'), "cartão de registros automáticos presente");
+ok(html.includes('card("Registros automáticos"'), "cartão de registros automáticos presente");
 ok(html.includes("!!dg.nuvemServidor"), "cartão de registros usa a flag do servidor");
 ok(html.includes('card("Avisos automáticos"'), "cartão de avisos automáticos presente");
 ok(html.includes("!!dg.avisosAutomaticos"), "cartão de avisos usa a flag do agendador");
