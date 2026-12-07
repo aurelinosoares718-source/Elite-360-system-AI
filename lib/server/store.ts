@@ -28,6 +28,7 @@ export interface LeadMeta { id?: number; email: string; nome: string; tel?: stri
 export interface EventoAnalytics { id?: number; email: string; tipo: string; pagina: string; botao?: string | null; etapa?: string | null; data: string; created_at?: string }
 export interface GoogleMetricasMes { email: string; mes: string; origem: "api" | "manual"; metricas: Record<string, number>; palavras: { termo: string; buscas: number }[]; updated_at?: string }
 export interface AuditoriaMelhoria { email: string; data: string; verificou: string[]; achados: { id: string; titulo: string; impacto: number }[]; propostas: number; criadoEm?: string }
+export interface MidiaProjeto { id: string; email: string; titulo: string; duracaoSeg: number; formato: string; estiloLegenda: string; cortes: { inicio: number; fim: number; motivo: string }[]; musica: { titulo: string; autor: string; url: string; volume: number }; transcricao: string; palavras: { palavra: string; inicio: number; fim: number }[]; capaSeg: number; atualizadoEm?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -88,6 +89,9 @@ export interface Store {
   listarGoogleMetricas(email: string): Promise<GoogleMetricasMes[]>;
   registrarAuditoriaMelhoria(a: AuditoriaMelhoria): Promise<void>;
   listarAuditoriasMelhoria(email: string): Promise<AuditoriaMelhoria[]>;
+  salvarMidiaProjeto(p: MidiaProjeto): Promise<void>;
+  listarMidiaProjetos(email: string): Promise<MidiaProjeto[]>;
+  removerMidiaProjeto(email: string, id: string): Promise<void>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -186,10 +190,13 @@ const supabaseStore: Store = {
   async listarGoogleMetricas(email) { const r = await sb(`elite_google_metricas?email=eq.${enc(email.toLowerCase())}&order=mes.desc&limit=24&select=email,mes,origem,metricas,palavras,updated_at`); return (r || []).map((x: any) => ({ email: x.email, mes: x.mes, origem: x.origem === "api" ? "api" : "manual", metricas: x.metricas && typeof x.metricas === "object" ? x.metricas : {}, palavras: Array.isArray(x.palavras) ? x.palavras : [], updated_at: x.updated_at })); },
   async registrarAuditoriaMelhoria(a) { await sb("elite_melhoria_auditorias", { method: "POST", prefer: "return=minimal", body: [{ email: a.email.toLowerCase(), data: a.data, verificou: a.verificou || [], achados: a.achados || [], propostas: Math.max(0, Math.floor(Number(a.propostas) || 0)) }] }); },
   async listarAuditoriasMelhoria(email) { const r = await sb(`elite_melhoria_auditorias?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=24&select=email,data,verificou,achados,propostas,created_at`); return (r || []).map((x: any) => ({ email: x.email, data: x.data, verificou: Array.isArray(x.verificou) ? x.verificou : [], achados: Array.isArray(x.achados) ? x.achados : [], propostas: Number(x.propostas) || 0, criadoEm: x.created_at || "" })); },
+  async salvarMidiaProjeto(p) { await sb("elite_midia_projetos?on_conflict=email,id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ id: p.id, email: p.email.toLowerCase(), titulo: p.titulo, duracao_seg: p.duracaoSeg, formato: p.formato, estilo_legenda: p.estiloLegenda, cortes: p.cortes || [], musica: p.musica || {}, transcricao: p.transcricao || "", palavras: p.palavras || [], capa_seg: p.capaSeg || 0, updated_at: new Date().toISOString() }] }); },
+  async listarMidiaProjetos(email) { const r = await sb(`elite_midia_projetos?email=eq.${enc(email.toLowerCase())}&order=updated_at.desc&limit=40&select=id,email,titulo,duracao_seg,formato,estilo_legenda,cortes,musica,transcricao,palavras,capa_seg,updated_at`); return (r || []).map((x: any) => ({ id: x.id, email: x.email, titulo: x.titulo || "", duracaoSeg: Number(x.duracao_seg) || 0, formato: x.formato || "9:16", estiloLegenda: x.estilo_legenda || "classica", cortes: Array.isArray(x.cortes) ? x.cortes : [], musica: x.musica && typeof x.musica === "object" ? x.musica : { titulo: "", autor: "", url: "", volume: 0.25 }, transcricao: x.transcricao || "", palavras: Array.isArray(x.palavras) ? x.palavras : [], capaSeg: Number(x.capa_seg) || 0, atualizadoEm: x.updated_at || "" })); },
+  async removerMidiaProjeto(email, id) { await sb(`elite_midia_projetos?email=eq.${enc(email.toLowerCase())}&id=eq.${enc(id)}`, { method: "DELETE", prefer: "return=minimal" }); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[]; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[] }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[]; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[]; midiaProjetos?: MidiaProjeto[] }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -254,6 +261,9 @@ const jsonStore: Store = {
   async listarGoogleMetricas(email) { return (ler().googleMetricas || []).filter((x) => x.email === email.toLowerCase()).sort((a, b) => String(b.mes).localeCompare(String(a.mes))).slice(0, 24); },
   async registrarAuditoriaMelhoria(a) { const d = ler(); d.melhoriaAuditorias = d.melhoriaAuditorias || []; d.melhoriaAuditorias.unshift({ ...a, email: a.email.toLowerCase(), criadoEm: new Date().toISOString() }); d.melhoriaAuditorias = d.melhoriaAuditorias.slice(0, 200); gravar(d); },
   async listarAuditoriasMelhoria(email) { return (ler().melhoriaAuditorias || []).filter((x) => x.email === email.toLowerCase()).slice(0, 24); },
+  async salvarMidiaProjeto(p) { const d = ler(); const em = p.email.toLowerCase(); d.midiaProjetos = (d.midiaProjetos || []).filter((x) => !(x.email === em && x.id === p.id)); d.midiaProjetos.unshift({ ...p, email: em, atualizadoEm: new Date().toISOString() }); d.midiaProjetos = d.midiaProjetos.slice(0, 200); gravar(d); },
+  async listarMidiaProjetos(email) { return (ler().midiaProjetos || []).filter((x) => x.email === email.toLowerCase()).slice(0, 40); },
+  async removerMidiaProjeto(email, id) { const d = ler(); d.midiaProjetos = (d.midiaProjetos || []).filter((x) => !(x.email === email.toLowerCase() && x.id === id)); gravar(d); },
 };
 
 export function getStore(): Store {

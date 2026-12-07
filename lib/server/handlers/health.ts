@@ -15,6 +15,7 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
   llm: boolean; gemini: boolean; claude: boolean; transcricao: boolean; fal: boolean; runway: boolean; stock: boolean; canva: boolean; voz: boolean; whatsapp: boolean;
   push: boolean; sms: boolean; metaLeads: boolean; evolution: boolean;
   googlePerformance: boolean; melhoria: boolean;
+  vozIA: boolean; estudioVoz: boolean; midiaProjetos: boolean;
 } {
   return {
     supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
@@ -38,6 +39,9 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     evolution: !!((env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY) || (env.WA_API_URL && env.WA_API_KEY)),
     googlePerformance: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
     melhoria: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    vozIA: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    estudioVoz: !!env.DEEPGRAM_API_KEY,
+    midiaProjetos: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
   };
 }
 

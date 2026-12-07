@@ -530,3 +530,15 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
   nome, cidade, atividade e situação com a fonte e a data da consulta.
 - `lib/server/handlers/health.ts` — diagnóstico só com booleans do que
   está configurado no servidor (inclui `whatsapp`: WA_API_URL/WA_API_KEY).
+- `lib/server/handlers/voz-estudio.ts` — voz do Estúdio de Voz e Vídeo:
+  estilos de voz (natural, locutor, animado, calmo, comercial, narrador),
+  custo declarado antes de gerar e escada de provedores (ElevenLabs
+  `ELEVENLABS_API_KEY`, OpenAI, Gemini, Qwen3-TTS). Sem chave, o front
+  fala com a voz do navegador no mesmo estilo. Uso conta na cota de IA.
+- `lib/server/tts.ts` — catálogo de estilos, escada de provedores, custo
+  estimado e montagem das chamadas de TTS (funções puras testáveis).
+- `lib/server/handlers/midia-projetos.ts` — projetos do Estúdio (receita:
+  legenda, cortes, trilha, formato, transcrição com tempos), isolados por
+  login. O arquivo de vídeo fica no aparelho do cliente.
+- `api/midia-projetos.sql` — tabela `elite_midia_projetos` (projetos do
+  Estúdio por login, RLS ligado). Rodar uma vez no Supabase.

@@ -1,0 +1,130 @@
+/**
+ * Voz do Estúdio: escada de provedores de TTS com estilos de voz.
+ * Ordem: ElevenLabs -> OpenAI TTS -> Gemini TTS -> Qwen3-TTS (Model Studio,
+ * a mesma chave da narração do PR 13). Sem nenhuma chave, a escada devolve
+ * "navegador" e o front fala com a voz do navegador usando os mesmos
+ * estilos (tom e ritmo ajustados por estilo). Nada é inventado: sem chave,
+ * nenhum áudio premium é gerado.
+ * Chaves só no servidor: ELEVENLABS_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY,
+ * DASHSCOPE_API_KEY. Nenhuma chave aparece na resposta.
+ * Custos declarados antes de gerar (estimativas públicas dos provedores,
+ * conferidas em 2026-12-07): ElevenLabs ~US$ 0,30 por 1.000 caracteres;
+ * OpenAI tts-1 US$ 15 por 1.000.000 de caracteres; Gemini TTS por tokens
+ * (estimativa conservadora); Qwen3-TTS por caracteres (estimativa).
+ */
+
+export interface EstiloVoz {
+  id: string;
+  nome: string;
+  desc: string;
+  /** Ajustes para a voz do navegador (fallback sem chave). */
+  tom: number;
+  ritmo: number;
+  /** Voz por provedor. */
+  elevenlabs: string;
+  openai: string;
+  gemini: string;
+  qwen: string;
+}
+
+/** Catálogo de estilos de voz do Estúdio. Puro, testável. */
+export const ESTILOS_VOZ: EstiloVoz[] = [
+  { id: "natural", nome: "Natural", desc: "Conversa do dia a dia, como uma pessoa falando com você", tom: 1.0, ritmo: 1.0, elevenlabs: "EXAVITQu4vr4xnSDxMaL", openai: "nova", gemini: "Aoede", qwen: "Cherry" },
+  { id: "locutor", nome: "Locutor", desc: "Voz de rádio e anúncio, firme e presente", tom: 0.85, ritmo: 0.98, elevenlabs: "pNInz6obpgDQGcFmaJgB", openai: "onyx", gemini: "Charon", qwen: "Ryan" },
+  { id: "animado", nome: "Animado", desc: "Energia alta para ofertas e chamadas", tom: 1.15, ritmo: 1.08, elevenlabs: "IKne3meq5aSn9XLyUdCD", openai: "shimmer", gemini: "Puck", qwen: "Ethan" },
+  { id: "calmo", nome: "Calmo", desc: "Suave e acolhedor, para cuidar e explicar", tom: 0.95, ritmo: 0.9, elevenlabs: "21m00Tcm4TlvDq8ikWAM", openai: "sage", gemini: "Leda", qwen: "Serena" },
+  { id: "comercial", nome: "Comercial", desc: "Direto e confiante, feito para vender", tom: 1.05, ritmo: 1.02, elevenlabs: "ErXwobaYiN019PkySvjV", openai: "alloy", gemini: "Kore", qwen: "Maia" },
+  { id: "narrador", nome: "Narrador", desc: "Tom de documentário para contar histórias", tom: 0.8, ritmo: 0.92, elevenlabs: "VR6AewLTigWG4xSOukaG", openai: "fable", gemini: "Orus", qwen: "Kai" },
+];
+
+export const LIMITE_TEXTO_VOZ = 1200;
+
+/** Puro, testável: estilo por id (padrão natural). */
+export function estiloVozPorId(id: unknown): EstiloVoz {
+  const v = String(id || "").trim().toLowerCase();
+  return ESTILOS_VOZ.find((e) => e.id === v) || ESTILOS_VOZ[0];
+}
+
+export interface ProvedorVoz {
+  id: "elevenlabs" | "openai" | "gemini" | "qwen" | "navegador";
+  nome: string;
+  ligado: boolean;
+  custoPorMilCaracteresUSD: number;
+}
+
+/** Puro, testável: escada de provedores a partir das variáveis de ambiente. */
+export function escadaVoz(env: Record<string, string | undefined>): ProvedorVoz[] {
+  return [
+    { id: "elevenlabs", nome: "ElevenLabs", ligado: !!String(env.ELEVENLABS_API_KEY || "").trim(), custoPorMilCaracteresUSD: 0.3 },
+    { id: "openai", nome: "OpenAI", ligado: !!String(env.OPENAI_API_KEY || "").trim(), custoPorMilCaracteresUSD: 0.015 },
+    { id: "gemini", nome: "Gemini", ligado: !!String(env.GEMINI_API_KEY || "").trim(), custoPorMilCaracteresUSD: 0.02 },
+    { id: "qwen", nome: "Qwen3-TTS", ligado: !!String(env.DASHSCOPE_API_KEY || "").trim(), custoPorMilCaracteresUSD: 0.02 },
+    { id: "navegador", nome: "Voz do navegador", ligado: true, custoPorMilCaracteresUSD: 0 },
+  ];
+}
+
+/** Puro, testável: primeiro provedor ligado da escada. */
+export function provedorVozAtivo(env: Record<string, string | undefined>): ProvedorVoz {
+  return escadaVoz(env).find((p) => p.ligado) || escadaVoz(env)[4];
+}
+
+/** Puro, testável: custo estimado da fala, declarado antes de gerar. */
+export function custoEstimadoVoz(texto: unknown, provedor: ProvedorVoz): { custoUSD: number; caracteres: number; detalhe: string } {
+  const caracteres = String(texto || "").trim().length;
+  const custoUSD = Math.round((caracteres / 1000) * provedor.custoPorMilCaracteresUSD * 100000) / 100000;
+  const detalhe = provedor.id === "navegador"
+    ? "voz do navegador, sem custo de geração"
+    : caracteres + " caracteres no " + provedor.nome + ", estimativa do provedor";
+  return { custoUSD, caracteres, detalhe };
+}
+
+/** Puro, testável: valida o pedido de fala. */
+export function validarPedidoFala(texto: unknown, estilo: unknown): { ok: boolean; erro: string } {
+  const t = String(texto || "").trim();
+  if (t.length < 2) return { ok: false, erro: "escreva ou dite o texto que você quer ouvir" };
+  if (t.length > LIMITE_TEXTO_VOZ) return { ok: false, erro: "texto grande demais: o limite é " + LIMITE_TEXTO_VOZ + " caracteres por fala. Divida em partes menores." };
+  const e = String(estilo || "").trim().toLowerCase();
+  if (e && !ESTILOS_VOZ.some((x) => x.id === e)) return { ok: false, erro: "estilo de voz desconhecido" };
+  return { ok: true, erro: "" };
+}
+
+/** Puro, testável: corpo da chamada ElevenLabs. */
+export function montarCorpoElevenLabs(texto: string, estilo: EstiloVoz): Record<string, unknown> {
+  return {
+    text: String(texto).trim(),
+    model_id: "eleven_multilingual_v2",
+    voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+  };
+}
+
+/** Puro, testável: corpo da chamada OpenAI TTS. */
+export function montarCorpoOpenAI(texto: string, estilo: EstiloVoz): Record<string, unknown> {
+  return { model: "tts-1", input: String(texto).trim(), voice: estilo.openai, response_format: "mp3" };
+}
+
+/** Puro, testável: corpo da chamada Gemini TTS. */
+export function montarCorpoGemini(texto: string, estilo: EstiloVoz): Record<string, unknown> {
+  return {
+    contents: [{ parts: [{ text: "Fale em português brasileiro, com naturalidade: " + String(texto).trim() }] }],
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: estilo.gemini } } },
+    },
+  };
+}
+
+/** Puro, testável: extrai o áudio base64 da resposta do Gemini. */
+export function extrairAudioGemini(j: any): { audioBase64: string; mime: string } {
+  const parte = j?.candidates?.[0]?.content?.parts?.find((p: any) => p?.inlineData?.data) || {};
+  return {
+    audioBase64: String(parte?.inlineData?.data || ""),
+    mime: String(parte?.inlineData?.mimeType || "audio/wav"),
+  };
+}
+
+/** Puro, testável: frase de prévia de cada estilo (curta, custo mínimo). */
+export function frasePreviaVoz(estilo: EstiloVoz, empresa: string): string {
+  const nome = String(empresa || "").trim();
+  const base = nome ? "Olá! Eu sou a voz do sistema da " + nome + ". " : "Olá! Eu sou a voz do seu sistema. ";
+  return base + "É assim que eu falo no estilo " + estilo.nome.toLowerCase() + ".";
+}
