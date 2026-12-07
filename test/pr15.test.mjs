@@ -57,7 +57,6 @@ const deps = [
   extrai("const BLOCOS_CONTEXTO =", "function blocosContexto"),
   extraiFuncao("blocosContexto"),
   extrai("const normDados =", "const lerDados"),
-  extrai("// ===== PR 21:", "const NOVIDADES = ["),
 ].join("\n");
 const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
 const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normAgentes, normAutomacoes, normClone, normNegocio, FERRAMENTAS_AGENTE, AGENTES, agentePorId, EQUIPES_NICHO, rodarAgente, verificarEntrega, corrigirEntrega, aplicarAprovacao, registrarCorrecao, painelHoje, textoMordomo, biNegocio, GATILHOS_AUTOMACAO, ACOES_AUTOMACAO, avaliarAutomacoes, aplicarExecucoesAutomacao, radarPautas, legendaDaPauta, hashtagsNicho, raioXPerfil, posicionamentoPublico, calendarioSemana, carrosselPronto, estrategia30Dias, perfilVozDNA, humanizarTexto, qualidadeTexto, somaDiasISO, ACOES_PROIBIDAS, violacaoProibida, escadaSimplicidade, verificarImpacto, pendenciasVencidas, registrarPendencia, PERGUNTAS_ABERTURA, resumoEntrevista, notasReuniaoParaTarefas, PRESETS_SEQUENCIA, criarPresetSequencia, popParaAgente, designSistemaTexto, stories7Dias, reelsCronometrado, MODELOS_CONTEUDO, versoesBatalha, registrarGosto, resumoGosto, refinarTexto, PERGUNTAS_ANUNCIO, angulosAnuncio, slugEmpresa, horariosLivres, montarVitrine, reservaValida, aplicarReserva, batalhaTitulos, promessaTitulo, roteiroLongoRetencao, extrairAfirmacoes, portaOriginalidade, planoDiretor, inconsistenciaBriefing, revisaoSemanalCanais, especificacaoVideo, checkpointExemplo, rubricaPromptVideo, batalhaPromptsVideo, travaReferencia, ESTILOS_ANIMACAO, estiloPorId, promptImagemEstilo, promptMovimentoEstilo, batalhaEstilos, verificarAreaSegura, specVideoJSON, validarSpecVideo, temposPalavras, legendaKaraoke, REGRAS_GOSTO, verificarGosto, BLOCOS_CONTEXTO, blocosContexto };");
@@ -93,9 +92,9 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 1. Roster e governança ----------
 {
-  eq(P.AGENTES.length, 16, "roster tem 16 agentes (operação, marketing, jurídico, operações, design e melhoria contínua)");
+  eq(P.AGENTES.length, 15, "roster tem 15 agentes (operação, marketing, jurídico, operações e design)");
   const ids = P.AGENTES.map(a => a.id);
-  eq(new Set(ids).size, 16, "ids dos agentes únicos");
+  eq(new Set(ids).size, 15, "ids dos agentes únicos");
   for (const id of ["prospeccao", "respostas", "conteudo", "funil", "cobranca", "suporte", "seo-local", "social", "ads", "copy", "email", "captacao", "juridico", "operacoes", "design"]) ok(ids.includes(id), "agente presente: " + id);
   const ferrIds = P.FERRAMENTAS_AGENTE.map(f => f.id);
   for (const a of P.AGENTES) {
@@ -384,7 +383,7 @@ const dadosRicos = () => P.normDados({
 // ---------- 10. Regras absolutas e fiação na tela ----------
 {
   ok(!html.includes(proibida), "zero Viver de IA no arquivo");
-  ok(html.includes('content="2026.12.06.2100"'), "versão 2026.12.06.2100");
+  ok(html.includes('content="2026.12.06.2300"'), "versão 2026.12.06.2300");
   const iNov = html.indexOf("id: 32");
   ok(iNov > 0, "Novidades id 32 presente");
   const trechoNov = html.slice(iNov, html.indexOf("},", iNov));

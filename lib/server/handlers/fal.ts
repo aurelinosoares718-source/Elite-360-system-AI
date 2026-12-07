@@ -52,7 +52,10 @@ export function montarCorpoVideoH3(prompt: string, imageUrl: string, formato: st
   const img = String(imageUrl || "").trim();
   const n = String(nicho || "").trim();
   const e = String(empresa || "").trim();
-  const texto = (n || e ? "Vídeo curto para " + (e ? "a empresa " + e : "uma empresa") + (n ? " do nicho " + n : "") + ": " : "") + p;
+  // Estrutura de direção: cena, câmera, som e fala. O pedido do usuário
+  // entra inteiro; as linhas de direção só completam o que ele não disse.
+  const direcao = " Direção: câmera estável, um movimento só, sem corte brusco; luz natural do ambiente; som ambiente realista, sem música por cima da fala; se houver fala, ela sai exatamente como escrita entre aspas, em português, com boca sincronizada; enquadramento com respiro no topo para a legenda entrar depois; nada de texto, logotipo ou marca dentro do vídeo.";
+  const texto = (n || e ? "Vídeo curto para " + (e ? "a empresa " + e : "uma empresa") + (n ? " do nicho " + n : "") + ": " : "") + p + direcao;
   const corpo: Record<string, unknown> = {
     prompt: texto,
     duration: duracaoVideoFal(duracao),
@@ -109,12 +112,41 @@ export function tamanhoImagemFal(formato: string): string {
  * do nicho e da empresa do cliente. Sem texto na imagem (o texto vai no
  * editor), sem preço, sem marca do sistema.
  */
-export function montarPromptArte(prompt: string, nicho: string, empresa: string): string {
+export function montarPromptArte(prompt: string, nicho: string, empresa: string, paleta?: string): string {
   const p = String(prompt || "").trim();
   const n = String(nicho || "").trim();
   const e = String(empresa || "").trim();
-  const base = "Photorealistic marketing image for a " + (n || "small business") + (e ? " called " + e : "") + ": " + p;
-  return base + ". Vibrant, professional, clean composition, no text, no watermark, no logo.";
+  const cores = String(paleta || "").trim();
+  // Prompt estruturado: assunto, contexto, composição, luz, estilo e
+  // travas. O pedido do usuário entra inteiro como assunto; o resto
+  // dirige a cena para a arte nascer pronta para o editor (texto entra
+  // depois, no editor, nunca dentro da imagem gerada).
+  const partes = [
+    "Photorealistic marketing photograph. Subject: " + p + ".",
+    "Context: a real " + (n || "small business") + (e ? " called " + e : "") + ", authentic Brazilian small-business setting, real people and real materials, nothing staged like a stock cliché.",
+    "Composition: rule of thirds, main subject in the lower two thirds, clean negative space in the top third reserved for a headline that will be added later in the editor, generous margins on all sides.",
+    "Lighting: soft natural window light, gentle shadows, true-to-life skin tones.",
+    "Style: vibrant but natural color, professional advertising photography, sharp focus on the subject, shallow depth of field on the background.",
+  ];
+  if (cores) partes.push("Brand palette to respect in props and background accents: " + cores + ".");
+  partes.push("Constraints: no text, no watermark, no logo, no distorted hands or faces, no extra fingers, no readable brand names.");
+  return partes.join(" ");
+}
+
+/**
+ * Pura, testável: custo estimado da geração no provedor, declarado antes
+ * de gerar (mesma regra do cérebro de IA). Valores públicos do fal.ai
+ * conferidos em 2026-12-06: FLUX schnell US$ 0,003 por megapixel
+ * (imagem de 1 MP sai por cerca de US$ 0,003); MiniMax H3 Max em 768p
+ * US$ 0,08 por segundo. São estimativas do provedor, não preço do
+ * Elite 360; o painel do provedor confirma o valor final.
+ */
+export function custoEstimadoMidia(tipo: string, duracaoSeg?: unknown): { custoUSD: number; detalhe: string } {
+  if (String(tipo || "").trim().toLowerCase() === "video") {
+    const seg = duracaoVideoFal(duracaoSeg) === "10" ? 10 : 5;
+    return { custoUSD: Math.round(seg * 0.08 * 1000) / 1000, detalhe: "vídeo de " + seg + "s no MiniMax H3 Max (768p), estimativa do provedor" };
+  }
+  return { custoUSD: 0.003, detalhe: "imagem no FLUX schnell (1 MP), estimativa do provedor" };
 }
 
 /** Pura, testável: tira a URL da imagem da resposta do fal.ai. */
@@ -175,9 +207,10 @@ export default async function handler(req: Req, res: Res) {
       const statusUrl = extrairStatusUrlFal(j1);
       if (!statusUrl) return res.status(400).json({ error: "o fal.ai não devolveu o vídeo" });
       const r2 = await esperarVideoFal(statusUrl, r0.chave, LIMITE_ESPERA_VIDEO_MS);
-      if (r2.pendente) return res.status(200).json({ ok: true, pendente: true, statusUrl, modelo: "MiniMax H3 (fal.ai)", aviso: "O vídeo ainda está sendo gerado. Toque em Verificar vídeo em instantes, sem gerar de novo." });
+      const custoV = custoEstimadoMidia("video", req.body?.duracao);
+      if (r2.pendente) return res.status(200).json({ ok: true, pendente: true, statusUrl, modelo: "MiniMax H3 (fal.ai)", custoEstimadoUSD: custoV.custoUSD, aviso: "O vídeo ainda está sendo gerado. Toque em Verificar vídeo em instantes, sem gerar de novo." });
       if (!r2.url) return res.status(400).json({ error: "o vídeo não ficou pronto a tempo. Tente de novo." });
-      return res.status(200).json({ ok: true, pendente: false, url: r2.url, modelo: "MiniMax H3 (fal.ai)", formato });
+      return res.status(200).json({ ok: true, pendente: false, url: r2.url, modelo: "MiniMax H3 (fal.ai)", formato, custoEstimadoUSD: custoV.custoUSD });
     }
     const prompt = String(req.body?.prompt || "").trim();
     const formato = String(req.body?.formato || "feed").trim().toLowerCase() === "stories" ? "stories" : "feed";
@@ -188,7 +221,7 @@ export default async function handler(req: Req, res: Res) {
     const r1 = await fetch(FAL_SUBMIT, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Key " + r0.chave },
-      body: JSON.stringify({ prompt: montarPromptArte(prompt, nicho, empresa), image_size: tamanhoImagemFal(formato), num_inference_steps: 4, enable_safety_checker: true }),
+      body: JSON.stringify({ prompt: montarPromptArte(prompt, nicho, empresa, String(req.body?.paleta || "").slice(0, 200)), image_size: tamanhoImagemFal(formato), num_inference_steps: 4, enable_safety_checker: true }),
     });
     const j1: any = await r1.json().catch(() => ({}));
     if (!r1.ok) return res.status(400).json({ error: (j1?.detail || j1?.error) || "o gerador de imagem não respondeu agora: tente de novo em instantes." });
@@ -196,7 +229,7 @@ export default async function handler(req: Req, res: Res) {
     if (!responseUrl) return res.status(400).json({ error: "o fal.ai não devolveu a imagem" });
     const url = await esperarImagemFal(responseUrl, r0.chave);
     if (!url) return res.status(400).json({ error: "a imagem não ficou pronta a tempo. Tente de novo." });
-    return res.status(200).json({ ok: true, url, modelo: "FLUX schnell (fal.ai)", formato });
+    return res.status(200).json({ ok: true, url, modelo: "FLUX schnell (fal.ai)", formato, custoEstimadoUSD: custoEstimadoMidia("imagem").custoUSD });
   } catch {
     return res.status(500).json({ error: "falha ao gerar a imagem" });
   }
