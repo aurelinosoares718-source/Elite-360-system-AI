@@ -8,7 +8,7 @@
  * configuração, conta sem confirmar, ou chave que falta.
  */
 import { cors, type Req, type Res } from "../http";
-import { statusModelosGemini, statusPorProvedorLLM, ultimoMotivoLLM } from "../llm";
+import { autodiagnosticoGemini, comboGeminiVerificado, diagnosticoGeminiCache, statusModelosGemini, statusPorProvedorLLM, ultimoErroGemini, ultimoMotivoLLM } from "../llm";
 import { orcamentoVozAtual } from "../tts";
 
 /** Pura, testável: só booleans a partir das variáveis de ambiente. */
@@ -82,6 +82,11 @@ export default async function handler(req: Req, res: Res) {
   if (req.method !== "GET") return res.status(405).json({ error: "método não permitido" });
   // Diagnóstico de operação sem segredo: último motivo de falha da IA e
   // estado do orçamento da voz premium (só a palavra do estado).
+  // Com ?diag=ia, roda o autodiagnóstico do cérebro (lista os modelos
+  // da chave e prova uma geração mínima, com cache de 60 segundos):
+  // saem só nomes de modelo, status e erro saneado, nunca a chave.
   const motivo = ultimoMotivoLLM();
-  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, modelosGemini: statusModelosGemini(), vozOrcamento: orcamentoVozAtual() });
+  const querDiag = String((req.query as any)?.diag || "") === "ia" || String((req as any).url || "").includes("diag=ia");
+  const diagGemini = querDiag ? await autodiagnosticoGemini(process.env).catch(() => diagnosticoGeminiCache()) : diagnosticoGeminiCache();
+  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, modelosGemini: statusModelosGemini(), llmUltimoErro: ultimoErroGemini(), geminiComboVerificado: comboGeminiVerificado(), geminiDiagnostico: diagGemini, vozOrcamento: orcamentoVozAtual() });
 }

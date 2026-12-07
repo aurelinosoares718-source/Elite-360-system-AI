@@ -10,7 +10,7 @@ function ok(cond, nome) { total++; if (!cond) { falhas++; console.log("FALHOU:",
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = readFileSync("index.html", "utf8");
-ok(html.includes('content="2026.12.06.4200"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.4300"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 45,"), "Novidades id 45");
 ok(html.indexOf("{ id: 46,") < html.indexOf("{ id: 45,") && html.indexOf("{ id: 45,") < html.indexOf("{ id: 43,") && html.indexOf("{ id: 43,") < html.indexOf("{ id: 42,"), "Novidades 46 antes da 45, da 43 e da 42");
 ok(!html.includes("Viver de IA"), "sem menção proibida");

@@ -17,7 +17,7 @@ ok(html.includes("function pontuarPotencialCompra(") && html.includes("function 
 ok(html.includes("Potencial de compra:") && html.includes("ordenarPorPotencial"), "potencial visivel e lista ordenada");
 ok(html.includes("function falhaFunilEspecifica("), "falha exata do funil nomeada");
 ok(html.includes("destinoDeTextoManual"), "modo manual tambem pontua (sem busca ao vivo)");
-ok(html.includes('content="2026.12.06.4200"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.06.4300"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 const iProsp = html.indexOf("function ProspeccaoAtiva");
 const trechoProsp = html.slice(iProsp, iProsp + 20000);
 ok(!/R\$\s*1[.,]500|R\$\s*3[.,]500/.test(trechoProsp), "nenhum valor de setup escrito na tela de prospeccao");

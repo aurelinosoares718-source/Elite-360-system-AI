@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4200">
+<meta name="app-version" content="2026.12.06.4300">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -866,7 +866,7 @@ const normChatElite = (v) => {
   const o = v && typeof v === "object" && !Array.isArray(v) ? v : {};
   return {
     responderFalando: o.responderFalando !== false,
-    mensagens: (Array.isArray(o.mensagens) ? o.mensagens : []).filter(m => m && typeof m === "object").slice(-60).map(m => ({ id: String(m.id || "").slice(0, 40), de: m.de === "eu" ? "eu" : "sistema", texto: String(m.texto || "").slice(0, 4000), quando: String(m.quando || "").slice(0, 24), cartao: m.cartao && typeof m.cartao === "object" ? { tipo: String(m.cartao.tipo || "").slice(0, 30), titulo: String(m.cartao.titulo || "").slice(0, 160), detalhe: String(m.cartao.detalhe || "").slice(0, 600), tab: String(m.cartao.tab || "").slice(0, 30), sec: String(m.cartao.sec || "").slice(0, 40) } : null })),
+    mensagens: (Array.isArray(o.mensagens) ? o.mensagens : []).filter(m => m && typeof m === "object").slice(-60).map(m => ({ id: String(m.id || "").slice(0, 40), de: m.de === "eu" ? "eu" : "sistema", texto: String(m.texto || "").slice(0, 4000), aviso: String(m.aviso || "").slice(0, 300), quando: String(m.quando || "").slice(0, 24), cartao: m.cartao && typeof m.cartao === "object" ? { tipo: String(m.cartao.tipo || "").slice(0, 30), titulo: String(m.cartao.titulo || "").slice(0, 160), detalhe: String(m.cartao.detalhe || "").slice(0, 600), tab: String(m.cartao.tab || "").slice(0, 30), sec: String(m.cartao.sec || "").slice(0, 40) } : null })),
   };
 };
 const normUGC = (v) => {
@@ -7199,6 +7199,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 58, v: "2026.12.06.4300", t: "Cérebro com autodiagnóstico, mercado só com sinal do seu subnicho e post completo", x: "Correções a partir da prova ao vivo. O cérebro agora se diagnostica sozinho: ele lista os modelos que a chave do servidor enxerga, prova qual combinação de versão e modelo responde e guarda essa combinação; se um modelo voltar a falhar, a verificação recomeça na mesma chamada e o diagnóstico do servidor mostra o erro exato, sem segredo nenhum. A leitura de mercado ficou mais exigente: notícia negativa e escândalo nunca entram, o vídeo precisa falar a língua do seu subnicho (implante, dentário, odontologia) e a ordem é relevância antes de views; sem sinal que passe, o sistema diz isso com honestidade. O post voltou completo: gancho, legenda, chamada, hashtags do nicho e a linha do texto da arte, e o texto da arte agora cabe inteiro na arte, sem cortar no meio da palavra. Pedir uma frase entrega só a frase, com o aviso de resposta guiada separado, fora da frase. Nada muda nos seus dados, acessos ou vendas." },
   { id: 57, v: "2026.12.06.4200", t: "Cérebro estável: cadeia de modelos conferida e respostas completas", x: "Correções a partir da prova ao vivo. A cadeia de modelos do cérebro foi conferida modelo a modelo: só modelos vivos entram, cada um com o seu relógio próprio, e se um modelo falhar ou bater o limite do dia, o próximo responde na mesma hora, sem derrubar a conversa. O diagnóstico do servidor agora mostra o estado de cada modelo, então qualquer falha fica visível com precisão. Respostas que cortavam no meio da frase foram corrigidas: o sistema pede a continuação ao provedor e nunca entrega texto cortado. Pedir um resumo em uma frase agora entrega a frase com o conteúdo, em português, sem vazamento de instrução. E a leitura de mercado do dia busca vídeos pelos termos do seu subnicho em português (implante dentário, harmonização facial) e só aceita vídeo que fala do seu assunto: sinal fora do nicho não entra mais. Nada muda nos seus dados, acessos ou vendas." },
   { id: 56, v: "2026.12.06.4100", t: "Cérebro religado no provedor e respostas diretas", x: "Correção importante: o modelo de inteligência que o sistema chamava foi aposentado pelo provedor, e as respostas caíam para o modo guiado sem você perceber. Agora o cérebro chama os modelos atuais, com reservas automáticas se um modelo sair do ar, e o diagnóstico do servidor mostra o código de resposta do provedor para qualquer falha ficar visível na hora. As respostas guiadas também ficaram mais diretas: pedir um resumo em uma frase entrega a frase de verdade, sem rodeio; o chat usa os termos do seu contexto de marketing (posicionamento e prova) também no modo guiado; a arte do post não repete o tema do pedido; e a leitura de mercado do dia traz vídeos reais do seu nicho no YouTube Brasil, com views e fonte rotulada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 55, v: "2026.12.06.4000", t: "Contexto único de marketing, resposta ação primeiro e auditoria anti cara de IA", x: "Três reforços contra o genérico. Primeiro: o Contexto de marketing da sua conta, na tela inicial, guarda produto, público, posicionamento, oferta e prova num lugar só, e todo agente lê esse contexto antes de gerar qualquer coisa, para nada sair inventado nem com a cara de outro negócio. Segundo: as respostas do chat e dos agentes agora seguem o estilo ação primeiro: abrem pela ação ou pelo resultado, passos numerados, listas de no máximo 5 itens e um único próximo passo no fim, sem elogio de enchimento. Terceiro: a Auditoria anti cara de IA, em Conteúdo, lista o que entrega página automática (degradê genérico, emoji em tudo, espaçamento fora da grade, texto que serve para qualquer negócio), propõe a direção e corrige em etapas seguras; o construtor de sites usa a mesma auditoria no portão anti-amador. A prospecção também ficou mais direta e mais aberta: a busca automática procura no Brasil inteiro pelo termo, sem filtro de cidade (a cidade só é registrada quando aparece no próprio anúncio), e o critério de potencial passou a ser o fechamento: ticket alto, margem e caixa para investir em setup e recorrência. Os sinais de ticket e estrutura do próprio anúncio pesam mais que o rótulo do nicho, então nichos novos com potencial sobem na lista marcados como descoberta, enquanto produto barato, bijuteria e varejo sem margem e salão de baixo orçamento ficam fora do foco. Nada muda nos seus dados, acessos ou vendas." },
@@ -8000,7 +8001,10 @@ function sinaisMercadoDaConta(d) {
   const dados = d || {};
   const sinais = [];
   const md = dados.mercadoDia && typeof dados.mercadoDia === "object" ? dados.mercadoDia : null;
-  if (md && md.data === hojeISO() && Array.isArray(md.sinais)) md.sinais.forEach(x => { if (x && x.texto) sinais.push({ fonte: String(x.fonte || "Leitura de mercado de hoje"), texto: String(x.texto) }); });
+  // Sinal salvo de leitura antiga também passa pela barreira:
+  // notícia negativa guardada hoje não volta para a conversa.
+  const negativo = typeof sinalNegativoMercado === "function" ? sinalNegativoMercado : () => false;
+  if (md && md.data === hojeISO() && Array.isArray(md.sinais)) md.sinais.forEach(x => { if (x && x.texto && !negativo(x.texto)) sinais.push({ fonte: String(x.fonte || "Leitura de mercado de hoje"), texto: String(x.texto) }); });
   try {
     const comp = compararMetricasGoogle(dados.googleMetricas);
     if (comp && comp.variacoes) {
@@ -8107,6 +8111,10 @@ function portaoQualidade(texto, pedido, perfil, opcoes) {
 function formatarAcaoPrimeiro(texto) {
   let t = String(texto || "").trim();
   if (!t) return t;
+  // Post estruturado não passa pelo formatador de conversa: aparar
+  // até a última frase com ponto comia as hashtags e a linha do
+  // texto da arte, e o próximo passo genérico sujava a legenda.
+  if (/TEXTO DA ARTE:/i.test(t) || (/GANCHO:/i.test(t) && /LEGENDA:/i.test(t)) || /(^|\n)\s*#[a-z0-9_]/i.test(t)) return t;
   for (let i = 0; i < 4; i++) {
     const antes = t;
     t = t.replace(/^(claro|com certeza|ótima pergunta|otima pergunta|excelente|perfeito|boa pergunta|vamos lá|vamos la|aqui está|aqui esta|aqui vai|segue|veja só|veja so)[!.:,\s]+/i, "");
@@ -8172,10 +8180,11 @@ const REGRA_ACAO_PRIMEIRO = "Estilo de resposta ação primeiro: comece pela aç
 function sistemaCerebroChat(d, agenteId, pedido) {
   const p = personaDoAgente(agenteId || "diretor");
   const umaFrase = /em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(pedido || ""));
+  const pedePost = /\bpost\b|legenda|conteudo para|texto para o instagram/.test(semAcento(pedido || "")) && !ehPerguntaConceitual(pedido);
   return "Você é " + p.pessoa + ", " + p.cargo + " do time Elite 360 System AI, respondendo dentro do sistema de governança e vendas do cliente. Sua personalidade: " + p.personalidade + ". Seu fluxo: " + p.fluxo + ". Seu entregável: " + p.entregavel + "." +
     " Use os termos do posicionamento e da prova do contexto de marketing da conta quando eles existirem, sem trocar por sinônimo genérico." +
     " Regras invioláveis: responda em português brasileiro, direto, humano e específico, usando SOMENTE os fatos do contexto da conta; nunca invente números, clientes, preços, prazos, garantias ou depoimentos; se o cliente relata um problema (queda, perda, dificuldade), reconheça o problema pelo nome e pelo tamanho antes de qualquer diagnóstico; se o problema é de receita ou vendas, entregue nesta ordem: diagnóstico em uma frase, o PRIMEIRO PASSO CONCRETO DE RECEITA para hoje (ação nomeada e executável, nunca só uma pergunta de permissão) e o próximo passo; perguntas conceituais (o que é, como funciona, por que) são respondidas direto, na hora, sem mandar para outra tela; toda resposta termina com UM próximo passo concreto que o cliente pode fazer agora; nada é enviado, publicado ou cobrado sem a aprovação dele; sem travessão; frases curtas; no máximo 180 palavras, salvo quando o pedido é criar um texto (post, legenda, roteiro), aí entregue o texto completo e pronto para revisar." +
-    (umaFrase ? " FORMATO PEDIDO: responda somente com a frase pedida, em português brasileiro, respondendo o conteúdo da pergunta. Nunca fale do formato, nunca escreva em inglês, nunca faça pergunta depois. O próximo passo, se couber, entra dentro dessa mesma frase." : " " + REGRA_ACAO_PRIMEIRO);
+    (umaFrase ? " FORMATO PEDIDO: responda somente com a frase pedida, em português brasileiro, respondendo o conteúdo da pergunta. Nunca fale do formato, nunca escreva em inglês, nunca faça pergunta depois. O próximo passo, se couber, entra dentro dessa mesma frase." : pedePost ? " FORMATO DO POST: entregue o post completo e pronto para revisar, nesta ordem: GANCHO forte e específico do nicho, LEGENDA com a dor nomeada e a prova do contexto, uma única chamada para o próximo passo, as hashtags do nicho e a linha TEXTO DA ARTE com o título curto que vai escrito na arte. Nada de próximo passo genérico depois do post." : " " + REGRA_ACAO_PRIMEIRO);
 }
 function ehPerguntaConceitual(texto) {
   const t = semAcento(texto);
@@ -8253,12 +8262,36 @@ function arteDoPacote(pk) {
   const mapa = { dentista: "Volte a sorrir sem medo", restaurante: "O prato de hoje te espera", imob: "Sua visita, sem perder tempo", harmonizacao: "Naturalidade com critério", salao: "Seu novo visual começa aqui", academia: "Constância vence intensidade", pet: "Cuidado sem estresse", advocacia: "Seus direitos, sem juridiquês", escola: "Destrave sua conversação", moveis: "Seu ambiente, na medida certa", construcao: "Obra com cronograma claro", automotiva: "Seu carro como novo", agencia: "Funil antes do impulso", consultoria: "Diagnóstico antes da decisão", ecommerce: "Escolha certa, sem arrependimento", holistico: "Equilíbrio na sua rotina" };
   return mapa[pk.subnicho] || mapa[pk.tipo] || "Comece pelo passo certo";
 }
+// Corta no limite de palavras, nunca no meio: título de arte cortado
+// ("o implante devolve a mo...") não chega mais à arte.
+function apararPalavras(texto, max) {
+  const t = String(texto || "").replace(/\s+/g, " ").trim();
+  const limite = Math.max(12, Number(max) || 48);
+  if (t.length <= limite) return t;
+  const corte = t.slice(0, limite);
+  const i = corte.lastIndexOf(" ");
+  return (i > 12 ? corte.slice(0, i) : corte).trim();
+}
 function textoArteDoPost(post) {
   const m = String(post || "").match(/TEXTO DA ARTE:\s*(.+)/i);
-  if (m && m[1].trim()) return m[1].trim().replace(/\s+/g, " ").slice(0, 60);
+  if (m && m[1].trim()) return apararPalavras(m[1], 48);
   const g = String(post || "").match(/GANCHO:\s*(.+)/i);
-  if (g && g[1].trim()) return g[1].trim().replace(/\s+/g, " ").slice(0, 60);
+  if (g && g[1].trim()) return apararPalavras(g[1], 48);
   return "";
+}
+// Post completo é lei: gancho, legenda, chamada, hashtags do nicho e
+// a linha do texto da arte. Se a escrita (IA ou guiada) entregar o
+// post sem hashtags ou sem o texto da arte, a estrutura é restaurada
+// com o vocabulário do nicho antes de mostrar.
+function garantirEstruturaPost(texto, pedido, d) {
+  let t = String(texto || "").trim();
+  if (!t) return t;
+  const pf = (d && d.perfil) || {};
+  const v = vocabPorTexto(pedido || "", pf);
+  const pk = pacoteComandoNicho({ ...pf, nicho: String(pf.nicho || "") + " " + String(pedido || "") });
+  if (!/(^|\n)\s*#[a-z0-9_]/i.test(t) && (v.hashtags || []).length) t += "\n\n" + v.hashtags.join(" ");
+  if (!/TEXTO DA ARTE:/i.test(t)) t += "\n\nTEXTO DA ARTE: " + arteDoPacote(pk);
+  return t;
 }
 function respostaDiretaUmaFrase(texto, d) {
   const dados = d || {};
@@ -8308,7 +8341,7 @@ function respostaGuiadaInteligente(texto, d, rota) {
   const atracao = frasesCtx.length
     ? "Com o seu posicionamento (" + frasesCtx.join(", ") + "), o passo que mais destrava agora é atrair " + v.cliente.toLowerCase() + " com esse critério na frente: conteúdo que nomeia a dor, mostra a prova e conduz para " + v.agendar + " com triagem antes do WhatsApp, para a sua equipe atender quem já chega com perfil."
     : "o passo que mais destrava é: " + (rec ? rec.titulo.toLowerCase() + " (" + rec.motivo + ")" : "rodar a varredura do time para preparar as retomadas e respostas") + ".";
-  return "Olhando os seus números agora (R$ " + n.receitaMes + " no mês, " + n.leadsMes + " lead(s) no mês, " + n.avaliacoesSemResposta + " avaliação(ões) sem resposta), " + atracao + "\n\n" + anguloMercado + "\n\nQuer que eu execute isso com o time agora e deixe tudo pronto para a sua aprovação?";
+  return "Olhando os seus números agora (R$ " + n.receitaMes + " no mês, " + n.leadsMes + " lead(s) no mês, " + n.avaliacoesSemResposta + " avaliação(ões) sem resposta). " + atracao.charAt(0).toUpperCase() + atracao.slice(1) + "\n\n" + anguloMercado + "\n\nQuer que eu execute isso com o time agora e deixe tudo pronto para a sua aprovação?";
 }
 async function responderComCerebro(texto, d, opcoes) {
   const o = opcoes || {};
@@ -8324,6 +8357,7 @@ async function responderComCerebro(texto, d, opcoes) {
   const fallback = o.fallback || respostaGuiadaInteligente(texto, dados, rota);
   const r = await gerarTextoIA({ sistema, usuario, fallback, tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: o.maxTokens || 2200, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
   const umaFrase = /em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(texto || ""));
+  const pedePost = /\bpost\b|legenda|conteudo para|texto para o instagram/.test(semAcento(texto || "")) && !ehPerguntaConceitual(texto);
   if (r.origem === "ia" && r.texto && r.texto.trim()) {
     const honrado = honrarFormatoPedido(r.texto.trim(), texto);
     if (umaFrase && !fraseUnicaValida(honrado, texto)) {
@@ -8335,10 +8369,14 @@ async function responderComCerebro(texto, d, opcoes) {
       // sem aviso que quebraria a frase única.
       return { texto: respostaDiretaUmaFrase(texto, dados), origem: "guiado", custoUSD: (r.custoUSD || 0) + (r2.custoUSD || 0), agenteId, motivo: "formato" };
     }
-    return { texto: umaFrase ? honrado : formatarAcaoPrimeiro(honrado), origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
+    return { texto: umaFrase ? honrado : pedePost ? garantirEstruturaPost(honrado, texto, dados) : formatarAcaoPrimeiro(honrado), origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
   }
   const motivo = motivoHumanoIA(r.motivo);
-  const guiado = umaFrase ? honrarFormatoPedido(fallback, texto) : formatarAcaoPrimeiro(honrarFormatoPedido(fallback, texto));
+  const guiado = umaFrase ? honrarFormatoPedido(fallback, texto) : pedePost ? garantirEstruturaPost(fallback, texto, dados) : formatarAcaoPrimeiro(honrarFormatoPedido(fallback, texto));
+  // Uma frase pedida é lei também no guiado: a mensagem é só a
+  // frase, e o aviso de resposta guiada viaja separado para a tela
+  // mostrar como selo, nunca colado depois da frase.
+  if (umaFrase) return { texto: guiado, origem: "guiado", avisoGuiado: "Resposta guiada com os seus números e o seu nicho, pronta para revisar: a inteligência completa não respondeu agora (" + motivo + ").", custoUSD: r.custoUSD || 0, agenteId, motivo: r.motivo || "" };
   return { texto: guiado + "\n\n(Inteligência completa indisponível neste momento porque " + motivo + ": resposta guiada com os seus números e o seu nicho, pronta para revisar.)", origem: "guiado", custoUSD: r.custoUSD || 0, agenteId, motivo: r.motivo || "" };
 }
 // Rascunhos do time com IA: depois da varredura, os textos pendentes
@@ -10408,6 +10446,13 @@ function OndasGravacao({ nivel }) {
   const n = Math.max(0.15, Math.min(1, Number(nivel) || 0.4));
   return <span className="inline-flex items-center gap-[3px]" aria-hidden="true">{alturas.map((a, i) => <span key={i} className="onda-barra" style={{ height: Math.round(6 + 12 * a * n) + "px", animationDelay: (i * 0.12) + "s" }} />)}</span>;
 }
+// Notícia negativa e escândalo nunca viram sinal de mercado, nem
+// quando citam o nicho: crime, denúncia e polêmica fora da leitura.
+const TERMOS_NEGATIVOS_MERCADO = ["blackface", "racismo", "escandalo", "crime", "policia", "preso", "prisao", "cadeia", "roubo", "assalto", "violencia", "abuso", "vitima", "suspeito", "flagrante", "golpe", "fraude", "estelionato", "falsos cirurgioes", "falso cirurgiao", "cirurgiao falso", "falsos dentistas", "falso dentista", "dentista falso", "morte", "morreu", "morto", "tragedia", "acidente", "investigacao", "denuncia", "operacao policial", "ministerio publico", "processo criminal", "condenado", "indiciado"];
+function sinalNegativoMercado(texto) {
+  const t = semAcento(texto);
+  return TERMOS_NEGATIVOS_MERCADO.some(x => t.includes(x));
+}
 // Coleta de sinais de mercado ao vivo (Biblioteca, vídeos que
 // viralizaram, Google da conta). Cada sinal carrega a fonte; sem
 // sinal, a leitura diz isso com honestidade em vez de inventar.
@@ -10433,10 +10478,13 @@ async function coletarSinaisMercado(d, email) {
     try {
       const termos = termosMercadoNicho(perfil);
       if (termos.length >= 3) {
-        const r = await fetch("/api/outliers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "mercado", terms: termos, limit: 5 }) });
+        // O servidor recebe o vocabulário e o subnicho para exigir
+        // relevância de verdade e barrar notícia negativa.
+        const pkMercado = pacoteComandoNicho(perfil);
+        const r = await fetch("/api/outliers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "mercado", terms: termos, limit: 5, vocab: pkMercado.vocab, subnicho: pkMercado.subnicho }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && Array.isArray(j.videos) && j.videos.length) {
-          j.videos.slice(0, 3).forEach(v => sinais.push({ fonte: "YouTube Brasil (busca ao vivo)", texto: "\"" + String(v.titulo || v.title || "").slice(0, 90) + "\"" + (v.canal ? " (" + v.canal + ")" : "") + (v.views ? ", " + Number(v.views).toLocaleString("pt-BR") + " views nos últimos 30 dias" : "") }));
+          j.videos.filter(v => !sinalNegativoMercado(String(v.titulo || v.title || ""))).slice(0, 3).forEach(v => sinais.push({ fonte: "YouTube Brasil (busca ao vivo)", texto: "\"" + String(v.titulo || v.title || "").slice(0, 90) + "\"" + (v.canal ? " (" + v.canal + ")" : "") + (v.views ? ", " + Number(v.views).toLocaleString("pt-BR") + " views nos últimos 30 dias" : "") }));
         }
       }
     } catch (e) {}
@@ -10719,7 +10767,7 @@ function textoArteInline(pedido, perfil, postTexto) {
   const doPost = textoArteDoPost(postTexto || "");
   const pk = pacoteComandoNicho({ ...pf, nicho: String(pf.nicho || "") + " " + String(pedido || "") });
   const titulo = doPost || arteDoPacote(pk);
-  return { titulo: titulo.slice(0, 60), subtitulo: (pf.empresa || "Sua empresa"), rodape: pf.empresa || "Sua empresa" };
+  return { titulo: apararPalavras(titulo, 48), subtitulo: apararPalavras(pf.empresa || "Sua empresa", 42), rodape: pf.empresa || "Sua empresa" };
 }
 function roteiroVideoInline(pedido, perfil) {
   const pf = perfil || {};
@@ -10818,20 +10866,38 @@ async function montarArteInline(pedido, perfil, postTexto) {
     }
     ctx.fillStyle = "#D4AF37";
     ctx.fillRect(90, topo, 120, 6);
+    // Texto medido de verdade: quebra por largura real e fonte que
+    // encolhe até caber. Contar caracteres cortava a arte no meio
+    // da palavra e vazava para fora da moldura.
+    const quebrarMedida = (txt, maxW) => {
+      const ps = String(txt || "").split(/\s+/).filter(Boolean);
+      const ls = [];
+      let l = "";
+      for (const p of ps) {
+        const tt = l ? l + " " + p : p;
+        if (ctx.measureText(tt).width > maxW && l) { ls.push(l); l = p; } else l = tt;
+      }
+      if (l) ls.push(l);
+      return ls.length ? ls : [""];
+    };
     ctx.fillStyle = "#ffffff";
-    ctx.font = "800 64px Arial, sans-serif";
-    const palavras = t.titulo.split(" ");
-    let linha = "";
-    let y = topo + 90;
-    for (const p of palavras) {
-      if ((linha + " " + p).length > 22) { ctx.fillText(linha.trim(), 90, y); y += 76; linha = p; }
-      else linha += " " + p;
+    let tamTitulo = 64;
+    let linhasTitulo = [];
+    while (tamTitulo >= 38) {
+      ctx.font = "800 " + tamTitulo + "px Arial, sans-serif";
+      linhasTitulo = quebrarMedida(t.titulo, 900);
+      if (linhasTitulo.length <= 3) break;
+      tamTitulo -= 6;
     }
-    if (linha.trim()) ctx.fillText(linha.trim(), 90, y);
+    let y = topo + 90;
+    const alturaLinha = Math.round(tamTitulo * 1.18);
+    linhasTitulo.slice(0, 3).forEach(l => { ctx.fillText(l, 90, y); y += alturaLinha; });
     ctx.font = "400 34px Arial, sans-serif";
     ctx.fillStyle = "#d4d4d8";
-    ctx.fillText(t.subtitulo.slice(0, 48), 90, y + 70);
-    ctx.font = "700 30px Arial, sans-serif";
+    quebrarMedida(t.subtitulo, 900).slice(0, 2).forEach(l => { ctx.fillText(l, 90, y + 28); y += 42; });
+    let tamRodape = 30;
+    ctx.font = "700 " + tamRodape + "px Arial, sans-serif";
+    while (tamRodape > 20 && ctx.measureText(t.rodape).width > 900) { tamRodape -= 2; ctx.font = "700 " + tamRodape + "px Arial, sans-serif"; }
     ctx.fillStyle = "#D4AF37";
     ctx.fillText(t.rodape, 90, 1240);
     return canvas.toDataURL("image/jpeg", 0.9);
@@ -14244,8 +14310,8 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), mensagens: novas } }));
     return novas;
   };
-  const responder = (textoResp, cartao) => {
-    empurrar([{ id: "m" + Date.now() + Math.random().toString(36).slice(2, 6), de: "sistema", texto: textoResp, quando: new Date().toISOString(), cartao: cartao || null }]);
+  const responder = (textoResp, cartao, aviso) => {
+    empurrar([{ id: "m" + Date.now() + Math.random().toString(36).slice(2, 6), de: "sistema", texto: textoResp, aviso: aviso || "", quando: new Date().toISOString(), cartao: cartao || null }]);
     if (normChatElite(d.chatElite).responderFalando) falarUnificado(textoResp, { diag: { voz: true }, preset: "natural" });
   };
   const pesquisarConteudo = async () => {
@@ -14417,7 +14483,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       const artePost = await montarArteInline(t, d.perfil, cerebroPost.texto).catch(() => "");
       setBusy(false);
       if (artePost) { setArteInline(artePost); guardarFotoPendente({ dataUrl: artePost, nome: "arte-post.jpg" }); }
-      responder(cerebroPost.texto + (artePost ? "\n\nMontei também a arte aqui embaixo, com a sua marca: baixe, refine no editor ou mande para a Sofia, do Design." : "\n\nPara a arte desse post, toque no cartão e gere com a sua identidade."), { tipo: "abrir", titulo: "Abrir o Planejador de Conteúdo", detalhe: "Ajuste, agende e gere variações do post.", tab: "conteudo", sec: "sec-planejador" });
+      responder(cerebroPost.texto + (artePost ? "\n\nMontei também a arte aqui embaixo, com a sua marca: baixe, refine no editor ou mande para a Sofia, do Design." : "\n\nPara a arte desse post, toque no cartão e gere com a sua identidade."), { tipo: "abrir", titulo: "Abrir o Planejador de Conteúdo", detalhe: "Ajuste, agende e gere variações do post.", tab: "conteudo", sec: "sec-planejador" }, cerebroPost.avisoGuiado);
       return;
     }
     if (intencao === "criar-site") {
@@ -14427,7 +14493,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       const cerebroSite = await responderComCerebro(t, d, { agenteId: "design", tarefa: "site", fatosAcao: fatosSite, fallback: "Seu site nasce assim:\n\n" + rs.titulo + "\n" + rs.secoes.map((x, i) => (i + 1) + ". " + x).join("\n") + "\n\nNo Construtor de Site ele é montado com a sua marca, passa pelo portão anti-amador e você aprova o domínio com preço real antes de publicar." });
       if (cerebroSite.origem === "ia") registrarUsoLocalIA(setD, cerebroSite.custoUSD);
       setBusy(false);
-      responder(cerebroSite.texto, { tipo: "abrir", titulo: "Abrir o Construtor de Site", detalhe: "Monte, aprove o domínio e publique.", tab: "crescer", sec: "sec-site" });
+      responder(cerebroSite.texto, { tipo: "abrir", titulo: "Abrir o Construtor de Site", detalhe: "Monte, aprove o domínio e publique.", tab: "crescer", sec: "sec-site" }, cerebroSite.avisoGuiado);
       return;
     }
     if (intencao === "editar-foto") {
@@ -14475,7 +14541,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       const cerebroTime = await responderComCerebro(t, cmd.dados, { agenteId: "diretor", tarefa: "conversa", fatosAcao: fatosTime, fallback: "Distribuí o pedido para o time: " + cmd.comando.distribuicao.map(x => (pessoaDoAgente(x.agente).pessoa) + " (" + x.recibo + ")").join("; ") + ". " + (pend ? pend + " item(ns) esperando a sua decisão na Sala do time." : "Nada esperando decisão: o trabalho interno já ficou registrado.") });
       if (cerebroTime.origem === "ia") registrarUsoLocalIA(setD, cerebroTime.custoUSD);
       setBusy(false);
-      responder(cerebroTime.texto, { tipo: "abrir", titulo: "Abrir a Sala do time", detalhe: "Veja o que cada agente fez.", tab: "agentes", sec: "sec-agentes" });
+      responder(cerebroTime.texto, { tipo: "abrir", titulo: "Abrir a Sala do time", detalhe: "Veja o que cada agente fez.", tab: "agentes", sec: "sec-agentes" }, cerebroTime.avisoGuiado);
       return;
     }
     // Cérebro sempre: a rota só escolhe o agente que assina e o cartão.
@@ -14485,7 +14551,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     if (cerebro.origem === "ia") registrarUsoLocalIA(setD, cerebro.custoUSD);
     setBusy(false);
     const cartao = conceitual ? null : (rota && rota.encaixa && rota.tab ? { tipo: "abrir", titulo: "Abrir a tela certa", detalhe: rota.departamento || "Detalhe do pedido", tab: rota.tab, sec: rota.sec || "" } : null);
-    responder(cerebro.texto, cartao);
+    responder(cerebro.texto, cartao, cerebro.avisoGuiado);
   };
   const falar = chat.responderFalando;
   return (
@@ -14504,6 +14570,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
         {chat.mensagens.map(m => (
           <div key={m.id} className={m.de === "eu" ? "ml-auto max-w-[92%] rounded-2xl rounded-br-sm bg-[#D4AF37]/15 p-3" : "mr-auto max-w-[92%] rounded-2xl rounded-bl-sm border border-[#27272a] bg-[#09090b] p-3"}>
             <p className="whitespace-pre-line text-sm leading-6 text-gray-100">{m.texto}</p>
+            {m.aviso && <p className="mt-1.5 text-[11px] leading-4 text-gray-500">{m.aviso}</p>}
             {m.cartao && m.cartao.tab && (
               <button onClick={() => irParaSec(m.cartao.tab, m.cartao.sec)} className="mt-2 block w-full rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/5 p-2.5 text-left">
                 <span className="text-xs font-extrabold text-[#D4AF37]">{m.cartao.titulo} →</span>
