@@ -198,7 +198,7 @@ const dadosRicos = () => P.normDados({
   const ap = r.aprovacoes.find(a => a.tipo === "acao");
   const d2 = P.aplicarAprovacao(d, ap);
   const lead = d2.leads.find(l => String(l.id) === String(ap.ref));
-  ok(lead && lead.proxAcao.length > 0 && lead.proxAcaoData === HOJE, "aprovar próxima ação grava ação e prazo no lead");
+  ok(lead && lead.proxAcao.length > 0 && lead.proxAcaoData === ap.prazo && ap.prazo !== "", "aprovar próxima ação grava ação e o prazo real da ação no lead (correção parte 4: antes gravava sempre hoje)");
 
   const rS = P.rodarAgente("suporte", d, HOJE, {});
   const apS = rS.aprovacoes.find(a => a.tipo === "avaliacao");
@@ -383,7 +383,7 @@ const dadosRicos = () => P.normDados({
 // ---------- 10. Regras absolutas e fiação na tela ----------
 {
   ok(!html.includes(proibida), "zero Viver de IA no arquivo");
-  ok(html.includes('content="2026.12.06.1900"'), "versão 2026.12.06.1900");
+  ok(html.includes('content="2026.12.06.2000"'), "versão 2026.12.06.2000");
   const iNov = html.indexOf("id: 32");
   ok(iNov > 0, "Novidades id 32 presente");
   const trechoNov = html.slice(iNov, html.indexOf("},", iNov));

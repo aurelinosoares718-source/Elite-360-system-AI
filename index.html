@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.1900">
+<meta name="app-version" content="2026.12.06.2000">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -708,23 +708,35 @@ const normAgentes = (a) => {
   const listaTxt = (v, max, n) => (Array.isArray(v) ? v : []).map(x => txt(x, max || 300)).filter(Boolean).slice(0, n || 12);
   const tarefas = (Array.isArray(o.tarefas) ? o.tarefas : []).filter(t => t && typeof t === "object").slice(0, 60).map(t => ({
     id: txt(t.id, 40) || String(Date.now()), agente: txt(t.agente, 30), titulo: txt(t.titulo, 120), criterio: txt(t.criterio, 300),
-    estado: ["aguardando-aprovacao", "aprovada", "rejeitada", "escalada", "concluida"].includes(t.estado) ? t.estado : "aguardando-aprovacao",
+    estado: ["aguardando-aprovacao", "aprovada", "rejeitada", "escalada", "concluida", "bloqueada-contrato", "bloqueada-orcamento"].includes(t.estado) ? t.estado : "aguardando-aprovacao",
     tentativas: Math.min(3, Math.max(1, Number(t.tentativas) || 1)), criadoEm: txt(t.criadoEm, 10),
     fatos: listaTxt(t.fatos), suposicoes: listaTxt(t.suposicoes), recomendacoes: listaTxt(t.recomendacoes), fontes: listaTxt(t.fontes, 120), faltam: listaTxt(t.faltam),
     veredito: t.veredito && typeof t.veredito === "object" ? { status: t.veredito.status === "PASS" ? "PASS" : "FAIL", evidencias: listaTxt(t.veredito.evidencias, 200) } : { status: "FAIL", evidencias: [] },
     historico: listaTxt(t.historico, 200, 12),
     impacto: (Array.isArray(t.impacto) ? t.impacto : []).filter(a => a && typeof a === "object").slice(0, 8).map(a => ({ grave: a.grave === true, oQue: txt(a.oQue, 300), oQueDaErrado: txt(a.oQueDaErrado, 300), comoCorrigir: txt(a.comoCorrigir, 300), seNaoCorrigir: txt(a.seNaoCorrigir, 300) })),
     escada: listaTxt(t.escada, 300, 6),
+    reaproveitados: Math.max(0, Number(t.reaproveitados) || 0),
+    contrato: t.contrato && typeof t.contrato === "object" ? { ok: t.contrato.ok === true, faltas: listaTxt(t.contrato.faltas, 200, 8) } : null,
+    painel: t.painel && typeof t.painel === "object" ? { achados: listaTxt(t.painel.achados, 200, 8), captura: Math.max(0, Math.min(100, Number(t.painel.captura) || 0)), custoAcoes: Math.max(0, Number(t.painel.custoAcoes) || 0) } : null,
+    pulado: listaTxt(t.pulado, 200, 8),
+    recibo: t.recibo && typeof t.recibo === "object" ? { quando: txt(t.recibo.quando, 30), checagens: listaTxt(t.recibo.checagens, 200, 12), quem: listaTxt(t.recibo.quem, 120, 6), resultado: txt(t.recibo.resultado, 60) } : null,
   }));
   const aprovacoes = (Array.isArray(o.aprovacoes) ? o.aprovacoes : []).filter(p => p && typeof p === "object").slice(0, 80).map(p => ({
     id: txt(p.id, 40) || String(Date.now()), tipo: txt(p.tipo, 30) || "rascunho", titulo: txt(p.titulo, 140), texto: txt(p.texto, 3000), contexto: txt(p.contexto, 200),
-    estado: ["pendente", "aprovada", "rejeitada", "adiada"].includes(p.estado) ? p.estado : "pendente", criadoEm: txt(p.criadoEm, 10), agente: txt(p.agente, 30), tarefaId: txt(p.tarefaId, 40), tel: txt(p.tel, 25), ref: txt(p.ref, 60),
+    estado: ["pendente", "aprovada", "rejeitada", "adiada"].includes(p.estado) ? p.estado : "pendente", criadoEm: txt(p.criadoEm, 10), agente: txt(p.agente, 30), tarefaId: txt(p.tarefaId, 40), tel: txt(p.tel, 25), ref: txt(p.ref, 60), prazo: txt(p.prazo, 10),
   }));
+  const atividade = (Array.isArray(o.atividade) ? o.atividade : []).filter(a => a && typeof a === "object").slice(0, 60).map(a => ({
+    id: txt(a.id, 40) || String(Date.now()), de: txt(a.de, 30), para: txt(a.para, 30), oQue: txt(a.oQue, 200), quando: txt(a.quando, 10), estado: txt(a.estado, 30) || "aguardando-aprovacao",
+  }));
+  const orcamento = {};
+  if (o.orcamento && typeof o.orcamento === "object" && !Array.isArray(o.orcamento)) Object.keys(o.orcamento).slice(0, 20).forEach(k => { const v = o.orcamento[k] && typeof o.orcamento[k] === "object" ? o.orcamento[k] : {}; orcamento[txt(k, 30)] = { teto: Math.max(1, Number(v.teto) || 120), usado: Math.max(0, Number(v.usado) || 0), mes: txt(v.mes, 7) }; });
+  const reuso = {};
+  if (o.reuso && typeof o.reuso === "object" && !Array.isArray(o.reuso)) Object.keys(o.reuso).slice(0, 24).forEach(k => { reuso[txt(k, 7)] = Math.max(0, Number(o.reuso[k]) || 0); });
   const correcoes = {};
   if (o.correcoes && typeof o.correcoes === "object" && !Array.isArray(o.correcoes)) Object.keys(o.correcoes).slice(0, 20).forEach(k => { correcoes[txt(k, 30)] = listaTxt(o.correcoes[k], 200, 8); });
   const versoes = {};
   if (o.versoes && typeof o.versoes === "object" && !Array.isArray(o.versoes)) Object.keys(o.versoes).slice(0, 20).forEach(k => { const v = o.versoes[k] && typeof o.versoes[k] === "object" ? o.versoes[k] : {}; versoes[txt(k, 30)] = { versao: Math.max(1, Number(v.versao) || 1), historico: listaTxt(v.historico, 200, 12) }; });
-  return { tarefas, aprovacoes, correcoes, versoes };
+  return { tarefas, aprovacoes, correcoes, versoes, atividade, orcamento, reuso };
 };
 const normAutomacoes = (a) => (Array.isArray(a) ? a : []).filter(x => x && typeof x === "object").slice(0, 30).map(x => ({
   id: String(x.id || Date.now()).slice(0, 40), nome: String(x.nome || "Automação").slice(0, 80),
@@ -1462,7 +1474,7 @@ function executarAgente(agenteId, d, hoje, extras) {
   const voz = perfilVozDNA(dados.clone, pf.negocio);
   const al = alertasLeads(leads, h);
   const entrega = { fatos: [], suposicoes: [], recomendacoes: [], fontes: ["Registros do seu login"], faltam: [], rascunhos: [], briefing: ((d.perfil || {}).negocio || {}).briefing || null, estilo: ((d.perfil || {}).negocio || {}).estiloOficial || "" };
-  const ras = (tipo, titulo, texto, contexto, tel, ref) => entrega.rascunhos.push({ tipo, titulo, texto: humanizarTexto(texto, voz).texto, contexto: contexto || "", tel: tel || "", ref: ref || "" });
+  const ras = (tipo, titulo, texto, contexto, tel, ref, prazo) => entrega.rascunhos.push({ tipo, titulo, texto: humanizarTexto(texto, voz).texto, contexto: contexto || "", tel: tel || "", ref: ref || "", prazo: prazo || "" });
   const nomes = (arr) => arr.map(x => primeiroNome(x.nome)).slice(0, 4).join(", ");
   if (agenteId === "respostas") {
     const alvos = [...al.quentesSemResposta, ...al.vencidas.filter(l => !al.quentesSemResposta.includes(l))].slice(0, 6);
@@ -1474,14 +1486,17 @@ function executarAgente(agenteId, d, hoje, extras) {
   } else if (agenteId === "funil") {
     const abertos = leads.filter(l => l && !l.convertido);
     entrega.fatos.push(abertos.length + " lead(s) aberto(s) no funil; " + al.vencidas.length + " próxima(s) ação(ões) vencida(s); " + al.parados.length + " parado(s) há 4 dias ou mais.");
-    al.vencidas.slice(0, 6).forEach(l => { const pa = proximaAcaoLead(l, h); if (pa) { entrega.recomendacoes.push((l.nome || "Lead") + ": " + pa.acao + " (prazo " + fmtData(pa.data) + ")."); ras("acao", "Próxima ação: " + (l.nome || "lead"), pa.acao, "Lead " + (l.nome || "") + " · prazo " + fmtData(pa.data), l.tel || "", String(l.id || "")); } });
+    al.vencidas.slice(0, 6).forEach(l => { const pa = proximaAcaoLead(l, h); if (pa) { entrega.recomendacoes.push((l.nome || "Lead") + ": " + pa.acao + " (prazo " + fmtData(pa.data) + ")."); ras("acao", "Próxima ação: " + (l.nome || "lead"), pa.acao, "Lead " + (l.nome || "") + " · prazo " + fmtData(pa.data), l.tel || "", String(l.id || ""), pa.data); } });
     al.parados.slice(0, 4).forEach(l => ras("resposta", "Reativar " + (l.nome || "lead"), rascunhoRespostaLead(l, pf), "Lead parado há " + diasDesde(l.data) + " dia(s)", l.tel || "", String(l.id || "")));
     if (!abertos.length) entrega.faltam.push("Funil vazio: cadastre os primeiros leads para o agente vigiar as próximas ações.");
   } else if (agenteId === "conteudo") {
     const pautas = radarPautas(pf, h, (extras && extras.outliers) || []);
     const p0 = pautas[0];
+    const briefing = briefing30Dias({ videos: (extras && extras.outliers) || [], posts: dados.posts || [], pautas: pautas }, h);
     entrega.fatos.push("Pauta de hoje: " + p0.tema + " (" + p0.formato + ").");
     entrega.fatos.push("Por que esse gancho funciona: " + p0.porque);
+    entrega.fatos.push("Briefing dos últimos 30 dias: " + briefing.resumo);
+    if (briefing.temasFortes.length) entrega.recomendacoes.push("Temas fortes do mês para repetir com ângulo novo: " + briefing.temasFortes.join("; ") + ".");
     ras("pauta", "Pauta de hoje: " + p0.tema, "Gancho: " + p0.gancho + "\n\nPor que funciona: " + p0.porque + "\n\nFormato: " + p0.formato + ". Aprove a pauta para gerar a arte no Planejador.", "Radar de pautas · " + p0.formato, "", p0.id);
     ras("post", "Legenda do post de hoje", legendaDaPauta(p0, pf), "Radar de pautas · " + p0.formato, "", p0.id);
     entrega.recomendacoes.push("Revise a legenda, gere a arte no Planejador e poste no horário do seu público.");
@@ -1491,12 +1506,29 @@ function executarAgente(agenteId, d, hoje, extras) {
     const prox = rec.filter(i => i && i.cob && diasDesde(i.cob) <= 0 && diasDesde(i.cob) >= -3);
     entrega.fatos.push(rec.length + " cliente(s) recorrente(s); " + venc.length + " cobrança(s) atrasada(s); " + prox.length + " vencendo em até 3 dias.");
     venc.slice(0, 6).forEach(i => ras("cobranca", "Cobrar " + (i.nome || "cliente"), "Oi, " + primeiroNome(i.nome) + "! Passando para lembrar do vencimento do seu plano, que foi em " + fmtData(i.cob) + ". Se já pagou, desconsidere. Se precisar, te envio a chave para regularizar rapidinho. Obrigado!", "Recorrência · ciclo de " + (i.ciclo || 30) + " dias", i.tel || "", String(i.id || "")));
+    prox.slice(0, 6).forEach(i => ras("cobranca", "Lembrete gentil para " + (i.nome || "cliente"), "Oi, " + primeiroNome(i.nome) + "! Só um lembrete amigo: o vencimento do seu plano é " + fmtData(i.cob) + ". Se quiser, já te envio a chave para deixar tudo certo sem correria. Obrigado pela confiança!", "Recorrência · lembrete preventivo, vence em até 3 dias", i.tel || "", String(i.id || "")));
+    if (prox.length) entrega.fatos.push(prox.length + " lembrete(s) preventivo(s) preparado(s) para quem vence em até 3 dias: lembrar antes evita o atraso.");
     if (!rec.length) entrega.faltam.push("Nenhum cliente recorrente cadastrado: cadastre na aba Recorrência para o agente acompanhar os vencimentos.");
-    entrega.recomendacoes.push(venc.length ? "Aprove as cobranças atrasadas hoje: cobrança educada e rápida recupera mais." : "Vencimentos em dia. Continue registrando os pagamentos.");
+    entrega.recomendacoes.push(venc.length ? "Aprove as cobranças atrasadas hoje: cobrança educada e rápida recupera mais." : prox.length ? "Aprove os lembretes preventivos: quem é lembrado antes raramente atrasa." : "Vencimentos em dia. Continue registrando os pagamentos.");
   } else if (agenteId === "prospeccao") {
     const alvos = al.parados.filter(l => intencaoLead(l) !== "nao").slice(0, 6);
     entrega.fatos.push(al.parados.length + " lead(s) parado(s) há 4 dias ou mais; " + alvos.length + " com retomada preparada (quem disse não fica de fora).");
     alvos.forEach(l => ras("resposta", "Retomar " + (l.nome || "lead"), rascunhoRespostaLead(l, pf), "Lead parado há " + diasDesde(l.data) + " dia(s)", l.tel || "", String(l.id || "")));
+    const empresas = ((extras && extras.empresas) || dados.prospeccaoEmpresas || []).filter(e => e && (e.nome || e.razaoSocial)).slice(0, 6);
+    if (empresas.length) {
+      entrega.fatos.push(empresas.length + " empresa(s) nova(s) da busca ativa pronta(s) como lead candidato, com mensagem de abertura preparada.");
+      entrega.fontes.push("Busca ativa de empresas (Prospecção Ativa e consulta pública por CNPJ)");
+      empresas.forEach((e, i) => {
+        const nomeE = String(e.nome || e.razaoSocial || "empresa").trim();
+        const cidade = String(e.cidade || e.municipio || "").trim();
+        const atividade = String(e.atividade || e.ramo || "").trim();
+        const msg = "Olá! Vi que a " + nomeE + (cidade ? " atua em " + cidade : "") + (atividade ? " com " + atividade.toLowerCase() : "") + " e quis me apresentar: a " + (String(pf.empresa || "nossa empresa").trim() || "nossa empresa") + " ajuda empresas como a sua a responder rápido, organizar o funil e não perder cliente por falta de retorno. Posso te mostrar como funciona em uma conversa curta?";
+        ras("lead-candidato", "Abordar " + nomeE, msg, "Busca ativa · " + [cidade, atividade].filter(Boolean).join(" · "), String(e.tel || e.telefone || ""), "empresa-" + i);
+      });
+      entrega.recomendacoes.push("Aprove os leads candidatos: cada um entra no CRM e a Captação prepara a qualificação em seguida.");
+    } else {
+      entrega.faltam.push("Nenhuma empresa nova na fila da busca ativa: rode a busca na Prospecção Ativa (tipo de cliente e região) para o agente preparar as abordagens.");
+    }
     if (!leads.length) entrega.faltam.push("Nenhum lead registrado ainda: o resgate começa quando os primeiros contatos entrarem no CRM.");
     entrega.recomendacoes.push("Retomada leve, uma tentativa por lead: quem não responder volta para a fila em 15 dias, sem insistir.");
   } else if (agenteId === "suporte") {
@@ -1509,14 +1541,30 @@ function executarAgente(agenteId, d, hoje, extras) {
   } else if (agenteId === "seo-local") {
     const pend = rep.filter(r => r && !r.respondida).length;
     const pn = perfilNegocioCompleto(pf);
+    const empresa = String(pf.empresa || "nossa empresa").trim() || "nossa empresa";
+    const rt = ROT[pf.nichoTipo] || ROT.outros;
     entrega.fatos.push("Perfil do negócio " + pn.pct + "% completo; " + pend + " avaliação(ões) sem resposta.");
-    entrega.recomendacoes.push("Confira no Google: horários atualizados, fotos recentes do espaço e da equipe, e os serviços com descrição clara.");
-    if (pend) entrega.recomendacoes.push("Responda as " + pend + " avaliações pendentes: perfil ativo responde todo mundo.");
+    const checklist = [
+      { id: "horarios", t: "Horários atualizados no Google", x: "Confira se os horários do perfil batem com o expediente real (" + ((pf.expediente && pf.expediente.ini) || "09:00") + " às " + ((pf.expediente && pf.expediente.fim) || "18:00") + "), incluindo feriados." },
+      { id: "fotos", t: "Fotos recentes do espaço e da equipe", x: "Suba fotos reais e recentes: fachada, espaço interno e quem atende. Foto atual passa confiança antes da primeira mensagem." },
+      { id: "servicos", t: "Serviços com descrição clara", x: "Liste os serviços principais (" + rt.servicos.toLowerCase() + ") com uma frase simples sobre cada um, sem promessa exagerada." },
+      { id: "respostas", t: "Avaliações respondidas", x: pend ? "Há " + pend + " avaliação(ões) sem resposta: perfil ativo responde todo mundo, com calma e solução." : "Nenhuma avaliação pendente: mantenha o ritmo de responder no mesmo dia." },
+    ];
+    checklist.forEach(c => ras("checklist-google", "Confirmar no Google: " + c.t, c.x + "\n\nAo aprovar, o item fica marcado como conferido hoje. Nada é alterado no Google sem você fazer a mudança lá.", "SEO local · checklist de aprovação", "", c.id));
     if (pn.faltantes.length) entrega.recomendacoes.push("Complete no perfil do negócio: " + pn.faltantes.slice(0, 3).join(", ") + ".");
-    ras("post-google", "Novidade da semana no Google", "Novidade da semana aqui na " + (String(pf.empresa || "nossa empresa").trim() || "nossa empresa") + ": estamos com a agenda aberta e prontos para te atender. Chama a gente para " + vocabNicho(pf).agendar + "!", "Post do perfil do Google", "", "seo-semana");
+    const novidades = [
+      "Novidade da semana aqui na " + empresa + ": estamos com a agenda aberta e prontos para te atender. Chama a gente para " + vocabNicho(pf).agendar + "!",
+      "Você sabia? " + rt.servico + " com atendimento de verdade começa com uma conversa sem compromisso. Na " + empresa + ", a gente escuta primeiro e orienta depois. Passa aqui ou chama no WhatsApp.",
+      "Bastidor da " + empresa + ": antes de te atender, a gente prepara tudo com calma para o seu horário render. Quer conhecer de perto? Chama a gente e combina o melhor momento.",
+    ];
+    novidades.forEach((n, i) => ras("post-google", "Novidade no Google " + (i + 1) + " de 3", n, "Post do perfil do Google · ângulo " + ["agenda aberta", "educação", "bastidor"][i], "", "seo-semana-" + i));
+    entrega.recomendacoes.push("Aprove o checklist item a item e publique uma novidade por semana: perfil vivo aparece mais na busca do bairro.");
   } else if (agenteId === "social") {
     const cal = calendarioSemana(pf, h);
+    const briefing = briefing30Dias({ videos: (extras && extras.outliers) || [], posts: dados.posts || [], pautas: radarPautas(pf, h, (extras && extras.outliers) || []) }, h);
     entrega.fatos.push("Plano da semana pronto: " + cal.dias.filter(x => !x.descanso).length + " posts e 1 dia de descanso.");
+    entrega.fatos.push("Briefing dos últimos 30 dias: " + briefing.resumo);
+    if (briefing.temasFortes.length) entrega.recomendacoes.push("O calendário puxa os temas fortes do mês: " + briefing.temasFortes.join("; ") + ".");
     cal.dias.forEach(x => entrega.recomendacoes.push(x.dia + ": " + (x.descanso ? "descanso sem culpa" : x.tema + " (" + x.formato + ")") + "."));
     const hojeCal = cal.dias[0];
     ras("calendario", "Calendário da semana", cal.texto, "Plano social da semana", "", "social-calendario");
@@ -1530,6 +1578,9 @@ function executarAgente(agenteId, d, hoje, extras) {
       if (an.cansando && an.cansando.length) entrega.fatos.push("Cansando: " + an.cansando.slice(0, 2).map(x => x.nome).join(", ") + ".");
       if (an.verbaPresa && an.verbaPresa.length) entrega.suposicoes.push("Verba possivelmente presa em: " + an.verbaPresa.slice(0, 2).map(x => x.nome).join(", ") + " (custo acima da média com gasto relevante).");
       entrega.fontes.push("Números da conta de anúncios que você colou no sistema");
+      (an.cansando || []).slice(0, 3).forEach(l => ras("anuncio", "Renovar: " + l.nome, "O anúncio \"" + l.nome + "\" está cansando (frequência alta e resposta caindo). Regra aplicada: renovar o criativo mantendo o ângulo que já provou interesse, trocando a abertura e a imagem. A Copy prepara 3 variantes a partir deste ângulo para você aprovar antes de publicar.", "Regra matar, escalar ou renovar · sugestão, nunca mudança automática", "", "ads-renovar-" + l.nome));
+      (an.funcionando || []).slice(0, 2).forEach(l => ras("anuncio", "Escalar com calma: " + l.nome, "O anúncio \"" + l.nome + "\" está funcionando abaixo do custo médio da conta. Regra aplicada: escalar em passo pequeno (cerca de 20% do orçamento diário), aguardar uma semana de leitura e só então decidir o próximo passo. Nada muda sem a sua aprovação no Gerenciador.", "Regra matar, escalar ou renovar · sugestão, nunca mudança automática", "", "ads-escalar-" + l.nome));
+      (an.verbaPresa || []).slice(0, 2).forEach(l => ras("anuncio", "Avaliar pausar: " + l.nome, "O anúncio \"" + l.nome + "\" consome verba com custo por resultado bem acima da média da conta. Regra aplicada: avaliar pausar e mover a verba, em passo pequeno, para o anúncio que está funcionando. A decisão final é sua, no Gerenciador.", "Regra matar, escalar ou renovar · sugestão, nunca mudança automática", "", "ads-pausar-" + l.nome));
     } else {
       entrega.faltam.push("Sem números da conta de anúncios: cole as linhas do Gerenciador na seção Conta de anúncios para a leitura sair com os seus dados.");
     }
@@ -1546,18 +1597,24 @@ function executarAgente(agenteId, d, hoje, extras) {
     }
   } else if (agenteId === "copy") {
     const ganchos = ganchosCopy(pf);
-    entrega.fatos.push("5 ganchos prontos para o seu nicho, cada um com um ângulo diferente.");
-    ganchos.forEach((g, i) => ras("gancho", "Gancho " + (i + 1) + ": " + g.angulo, g.texto, "Copy · " + g.angulo, "", "gancho-" + i));
+    entrega.fatos.push(ganchos.length + " ganchos prontos para o seu nicho, pontuados e ordenados (nota heurística declarada: serve para ordenar, não é promessa de resultado).");
+    ganchos.forEach((g, i) => ras("gancho", "Gancho " + (i + 1) + ": " + g.angulo + " · nota " + String(g.nota).replace(".", ","), g.texto + "\n\nPor que funciona: " + (g.porque || "") + "\nModos de falha: " + ((g.modosFalha || []).join("; ") || "sem modo de falha registrado") + ".", "Copy · " + g.angulo + " · nota heurística " + String(g.nota).replace(".", ","), "", "gancho-" + i));
     ras("anuncio", "Texto de anúncio novo", anuncioNovoTexto(pf), "Copy · anúncio para testar", "", "anuncio-novo");
-    entrega.recomendacoes.push("Use um gancho por post e observe qual prende mais atenção nos primeiros segundos.");
+    entrega.recomendacoes.push("Use um gancho por post e observe qual prende mais atenção nos primeiros segundos. Comece pelo de maior nota e troque se o modo de falha aparecer.");
   } else if (agenteId === "email") {
-    entrega.fatos.push("E-mail de reativação preparado para quem já conhece o seu negócio.");
-    entrega.recomendacoes.push("Envie só para quem consentiu em receber e-mails (LGPD). O sistema nunca envia sozinho: você revisa e aprova.");
-    ras("email", "E-mail de reativação", emailReativacaoTexto(pf), "Reativação · revisar antes de enviar", "", "email-reativacao");
+    const consentidos = leads.filter(l => l && (l.consentimentoEmail === true || l.consentimento === true));
+    entrega.fatos.push("Sequência de e-mails preparada: boas-vindas, nutrição e reconquista, cada uma como rascunho separado para a sua aprovação.");
+    entrega.fatos.push(consentidos.length ? consentidos.length + " lead(s) com consentimento de e-mail registrado no CRM." : "Nenhum lead com consentimento de e-mail marcado no CRM ainda.");
+    if (!consentidos.length) entrega.faltam.push("Marque o consentimento de e-mail dos leads no CRM (quem aceitou receber): a sequência só deve ir para quem consentiu.");
+    entrega.recomendacoes.push("Envie só para quem consentiu em receber e-mails (LGPD), um e-mail por vez, com intervalo de dias entre eles. O sistema nunca envia sozinho: você revisa e aprova.");
+    ras("email", "E-mail 1 · Boas-vindas", emailBoasVindasTexto(pf), "Sequência · boas-vindas, revisar antes de enviar", "", "email-boasvindas");
+    ras("email", "E-mail 2 · Nutrição", emailNutricaoTexto(pf), "Sequência · nutrição, revisar antes de enviar", "", "email-nutricao");
+    ras("email", "E-mail 3 · Reconquista", emailReativacaoTexto(pf), "Sequência · reconquista, revisar antes de enviar", "", "email-reativacao");
   } else if (agenteId === "captacao") {
-    entrega.fatos.push("Isca e roteiro de qualificação preparados para o seu nicho.");
+    entrega.fatos.push("Fluxo de captação estruturado: isca, campos da página, roteiro de qualificação com ramificação por resposta e próxima ação de cada caminho.");
+    ras("captacao", "Fluxo de captação completo", captacaoFluxoTexto(pf), "Captação · revise antes de usar", "", "captacao-fluxo");
     ras("captacao", "Isca + roteiro de qualificação", captacaoTexto(pf), "Captação · revise antes de usar", "", "captacao");
-    entrega.recomendacoes.push("Publique a isca nos stories e no perfil; quem responder entra no CRM com próxima ação.");
+    entrega.recomendacoes.push("Publique a isca nos stories e no perfil; quem responder entra no CRM já com a próxima ação do caminho certo, criada pelo Funil.");
   } else if (agenteId === "juridico") {
     const regras = String((pf.negocio && pf.negocio.regras) || "");
     const clausulas = [
@@ -1568,26 +1625,33 @@ function executarAgente(agenteId, d, hoje, extras) {
       { nome: "Privacidade e consentimento", ok: /consent|privac|dados|lgpd/i.test(regras), dica: "Consentimento para mensagens e uso de imagem precisa estar registrado." },
     ];
     const verdes = clausulas.filter(c => c.ok), amarelas = clausulas.filter(c => !c.ok);
-    entrega.fatos.push("Triagem das regras registradas: " + verdes.length + " cláusula(s) no verde e " + amarelas.length + " no amarelo.");
+    const textosVarredura = [regras, String((pf.negocio && pf.negocio.briefing && pf.negocio.briefing.promessa) || ""), String((pf.negocio && pf.negocio.posicionamento) || "")].join("\n");
+    const vermelhos = triagemVermelhaJuridico(textosVarredura);
+    entrega.fatos.push("Triagem das regras registradas: " + verdes.length + " cláusula(s) no verde, " + amarelas.length + " no amarelo e " + vermelhos.length + " ponto(s) no vermelho.");
     amarelas.forEach(c => entrega.recomendacoes.push("Amarelo · " + c.nome + ": " + c.dica));
-    entrega.fatos.push("Nenhuma cláusula no vermelho: o sistema nunca apresenta texto jurídico como aconselhamento.");
-    const triagem = "TRIAGEM DO CONTRATO E DA OFERTA\n\n" + clausulas.map(c => (c.ok ? "VERDE · " : "AMARELO · ") + c.nome + (c.ok ? ": presente nas suas regras." : ": " + c.dica)).join("\n") + "\n\nConformidade antes de lançar a oferta: preço e condições claros, nenhuma promessa de resultado, urgência só quando for real e consentimento registrado para mensagens.\n\nRascunho para revisar com um advogado. Isto não é aconselhamento jurídico: leve esta triagem ao seu advogado antes de usar qualquer texto em contrato ou oferta.";
+    vermelhos.forEach(v => entrega.recomendacoes.push("Vermelho · " + v.nome + ": " + v.dica));
+    if (!vermelhos.length) entrega.fatos.push("Varredura vermelha limpa: nenhuma promessa de resultado, garantia incondicional ou urgência falsa encontrada nos textos registrados.");
+    const triagem = "TRIAGEM DO CONTRATO E DA OFERTA\n\n" + clausulas.map(c => (c.ok ? "VERDE · " : "AMARELO · ") + c.nome + (c.ok ? ": presente nas suas regras." : ": " + c.dica)).join("\n") + (vermelhos.length ? "\n\nPONTOS NO VERMELHO (corrigir antes de usar):\n" + vermelhos.map(v => "VERMELHO · " + v.nome + ": " + v.dica + " Trecho encontrado: \"" + v.trecho + "\"").join("\n") : "\n\nVarredura vermelha: nenhum ponto encontrado (promessa de resultado, garantia incondicional e urgência falsa).") + "\n\nConformidade antes de lançar a oferta: preço e condições claros, nenhuma promessa de resultado, urgência só quando for real e consentimento registrado para mensagens.\n\nRascunho para revisar com um advogado. Isto não é aconselhamento jurídico: leve esta triagem ao seu advogado antes de usar qualquer texto em contrato ou oferta.";
     ras("juridico", "Triagem jurídica para revisar", triagem, "Jurídico · rascunho para revisar com um advogado", "", "juridico-triagem");
     if (!regras.trim()) entrega.faltam.push("Registre as regras do seu atendimento no perfil do negócio para a triagem sair completa.");
   } else if (agenteId === "operacoes") {
     const exp = pf.expediente || {};
     const bi = biNegocio(d, somaDiasISO(h, -29), h, 0);
     const etapaLenta = bi.idadePorEtapa.slice().sort((a, b) => b.idadeMedia - a.idadeMedia)[0];
+    const rt = ROT[pf.nichoTipo] || ROT.outros;
     entrega.fatos.push("Rotina atual: expediente das " + (exp.ini || "09:00") + " às " + (exp.fim || "18:00") + "; " + ((pf.negocio && pf.negocio.pops) || []).length + " POP(s) registrado(s).");
-    if (etapaLenta) entrega.suposicoes.push("Gargalo provável: a etapa " + etapaLenta.etapa + " concentra leads parados há " + etapaLenta.idadeMedia + " dia(s) em média.");
-    const pop = "POP · ATENDIMENTO AO LEAD NOVO\nObjetivo: nenhum lead novo fica sem resposta no mesmo dia.\nResponsável: quem estiver de plantão no atendimento.\n\n1. Ao chegar o lead, registre no CRM com origem e o que ele procura.\n2. Responda em até 1 hora no horário comercial, com a próxima ação combinada.\n3. Se não responder em 1 dia, faça o follow-up leve.\n4. Ao agendar, confirme no dia anterior e registre na agenda.\n5. Ao fechar, registre a venda no mesmo dia.\n\nRunbook do dia: de manhã, abra o painel Hoje e aprove os rascunhos dos agentes; no fim do dia, confira as próximas ações de amanhã.";
-    ras("pop", "POP de atendimento ao lead novo", pop, "Operações · aprove para guardar nos POPs do perfil", "", "pop-atendimento");
-    entrega.recomendacoes.push(etapaLenta ? "Otimização: crie uma rotina diária de 10 minutos só para a etapa " + etapaLenta.etapa + "." : "Otimização: registre os leads no mesmo dia para o gargalo aparecer nos números.");
+    if (etapaLenta) entrega.suposicoes.push("Gargalo medido: a etapa " + etapaLenta.etapa + " concentra " + etapaLenta.qtd + " lead(s) parado(s) há " + etapaLenta.idadeMedia + " dia(s) em média.");
+    const popGargalo = etapaLenta
+      ? "POP · DESTRAVAR A ETAPA " + etapaLenta.etapa.toUpperCase() + "\nObjetivo: nenhum " + rt.cliente.toLowerCase() + " fica parado na etapa " + etapaLenta.etapa + " por mais de 1 dia.\nPor que este POP existe: os seus números mostram " + etapaLenta.qtd + " lead(s) parado(s) há " + etapaLenta.idadeMedia + " dia(s) em média nessa etapa.\nResponsável: quem estiver de plantão no atendimento.\n\n1. Todo dia, no mesmo horário, abra a etapa " + etapaLenta.etapa + " no CRM e liste quem está parado há mais de 1 dia.\n2. Para cada um, aprove a próxima ação que o agente de Funil preparou (prazo calculado, não hoje por padrão).\n3. Quem não responder em 3 dias recebe a retomada leve do agente de Prospecção, uma tentativa só.\n4. Quem responder sai da etapa na hora: atualize a etapa e a próxima ação no mesmo dia.\n5. No fim da semana, confira no BI se a idade média da etapa caiu. Se não caiu, o problema é a oferta ou a primeira resposta, não a rotina.\n\nRUNBOOK DAS PASSAGENS ENTRE AGENTES\nCaptação passa o lead novo para a Copy; a Copy prepara a primeira mensagem; as Respostas preparam a resposta com próximo passo. Resposta aprovada vira próxima ação datada no Funil. Avaliação negativa vira recuperação. Pauta aprovada gera a especificação de arte e entra no calendário. Anúncio cansando pede variantes à Copy. Empresa da busca ativa vira lead candidato e a Captação qualifica. Cobrança aprovada sem pagamento em 3 dias vira follow-up gentil. Cada passagem espera a sua aprovação: o runbook organiza, você decide."
+      : "POP · ATENDIMENTO AO LEAD NOVO\nObjetivo: nenhum lead novo fica sem resposta no mesmo dia.\nResponsável: quem estiver de plantão no atendimento.\n\n1. Ao chegar o lead, registre no CRM com origem e o que ele procura.\n2. Responda em até 1 hora no horário comercial, com a próxima ação combinada.\n3. Se não responder em 1 dia, faça o follow-up leve.\n4. Ao agendar, confirme no dia anterior e registre na agenda.\n5. Ao fechar, registre a venda no mesmo dia.\n\nRunbook do dia: de manhã, abra o painel Hoje e aprove os rascunhos dos agentes; no fim do dia, confira as próximas ações de amanhã.";
+    ras("pop", etapaLenta ? "POP para destravar a etapa " + etapaLenta.etapa : "POP de atendimento ao lead novo", popGargalo, "Operações · nasce do gargalo medido nos seus números · aprove para guardar nos POPs do perfil", "", etapaLenta ? "pop-gargalo" : "pop-atendimento");
+    entrega.recomendacoes.push(etapaLenta ? "Otimização: rotina diária de 10 minutos só para a etapa " + etapaLenta.etapa + ", até a idade média cair abaixo de 2 dias." : "Otimização: registre os leads no mesmo dia para o gargalo aparecer nos números.");
   } else if (agenteId === "design") {
     const cores = (String((pf.negocio && pf.negocio.design) || "").match(/#[0-9a-fA-F]{3,8}/g) || []).length;
     entrega.fatos.push(cores ? cores + " cor(es) da marca registrada(s) no perfil." : "Nenhuma cor da marca registrada ainda no bloco Design.");
     ras("design-system", "Design system da sua marca", designSistemaTexto(pf), "Design · aprove para o gerador de artes seguir", "", "design-system");
-    entrega.recomendacoes.push("Aprove o design system para as artes saírem sempre no mesmo padrão visual.");
+    ras("spec-arte", "Especificação de arte pronta para o gerador", specArteDesign(pf), "Design · formato, área segura e rodapé com a marca da sua empresa", "", "spec-arte");
+    entrega.recomendacoes.push("Aprove o design system e a especificação de arte para as artes saírem sempre no mesmo padrão visual, com o nome da sua empresa no rodapé.");
     if (!cores) entrega.faltam.push("Registre as cores da sua marca no bloco Design do perfil (ex.: fundo e cor de destaque).");
   }
   const pop = popParaAgente(agenteId, pf.negocio && pf.negocio.pops);
@@ -1622,6 +1686,16 @@ function verificarEntrega(entrega, criterio) {
   if (urgenciaFalsa.length) { ok = false; evidencias.push(urgenciaFalsa.length + " rascunho(s) com urgência sem prazo real registrado: urgência só quando é verdade."); }
   const titulosClickbait = rascunhos.filter(r => r.tipo === "titulo" && !promessaTitulo(r.texto, baseNumeros + " " + String(entrega.resumo || "")).ok);
   if (titulosClickbait.length) { ok = false; evidencias.push("Título promete o que o conteúdo não entrega (clickbait): " + promessaTitulo(titulosClickbait[0].texto, baseNumeros + " " + String(entrega.resumo || "")).problemas.join("; ") + "."); }
+  rascunhos.filter(r => r.tipo === "titulo").forEach(r => {
+    const lt = lintTituloThumb(r.texto, r.thumb || "");
+    lt.problemas.forEach(p => evidencias.push("Lint título e thumbnail: " + p + "."));
+    if (lt.graves.length) ok = false;
+  });
+  rascunhos.filter(r => Array.isArray(r.palavras) && r.palavras.length).forEach(r => {
+    const sinc = conferirSincronia(r.palavras, r.duracaoAudio || 0, r.trilha);
+    sinc.problemas.forEach(p => { ok = false; evidencias.push("Sincronia e trilha: " + p + "."); });
+    if (sinc.ok) evidencias.push("Sincronia conferida: fala alinhada ao áudio, sem lacuna longa.");
+  });
   const sensiveis = rascunhos.filter(r => ["post", "carrossel", "reels", "anuncio", "pauta"].includes(r.tipo) && TEMAS_SENSIVEIS.test(String(r.texto || "")) && !/revis(ão|ao) (humana|qualificada)|profissional habilitado/i.test(String(r.texto || "")));
   if (sensiveis.length) { ok = false; evidencias.push(sensiveis.length + " rascunho(s) em tema sensível sem revisão humana qualificada registrada."); }
   if (entrega.briefing) { const inc = rascunhos.flatMap(r => inconsistenciaBriefing(r.texto, entrega.briefing)); if (inc.length) { ok = false; evidencias.push("Inconsistência com o briefing único: " + inc.join("; ") + "."); } }
@@ -1683,10 +1757,457 @@ function corrigirEntrega(entrega) {
   e.rascunhos = e.rascunhos.map(r => String(r.texto || "").trim().length >= 40 ? r : { ...r, texto: String(r.texto || "").trim() + " Me conta o que você procura que eu te ajudo com o próximo passo?" });
   return e;
 }
+// ===== Parte 4: ativação dos agentes, governança com prova e fila =====
+const TETO_AGENTE_PADRAO = 120;
+function triagemVermelhaJuridico(texto) {
+  const t = String(texto || "");
+  const achados = [];
+  const trecho = (m) => { const i = t.toLowerCase().indexOf(String(m[0]).toLowerCase()); return i >= 0 ? t.slice(Math.max(0, i - 30), i + String(m[0]).length + 30).trim() : String(m[0]); };
+  let m = t.match(/resultado garantido|garantimos o resultado|prometemos[^.]{0,40}resultado|retorno garantido|você vai (ganhar|perder|emagrecer) \d/i);
+  if (m) achados.push({ nome: "Promessa de resultado", dica: "Resultado depende do cliente e do contexto: troque a promessa por processo, acompanhamento e condições claras.", trecho: trecho(m) });
+  m = t.match(/garantia (total|incondicional|absoluta)|100% garantido|100%\s*(de\s*)?(satisfação|satisfacao|resultado|eficácia|eficacia)|sem riscos?\b|sem risco nenhum|risco zero|zero risco/i);
+  if (m) achados.push({ nome: "Garantia incondicional", dica: "Garantia precisa de condições escritas: o que cobre, prazo e como pedir. Sem condição, vira promessa impossível de cumprir.", trecho: trecho(m) });
+  m = t.match(/só hoje|so hoje|últimas vagas|ultimas vagas|última chance|ultima chance|corre que acaba|termina hoje/i);
+  if (m && !/prazo real|até o dia|ate o dia|válido até|valido ate/i.test(t)) achados.push({ nome: "Urgência sem prazo real", dica: "Urgência só quando é verdade: registre o prazo real ou retire a pressão do texto.", trecho: trecho(m) });
+  return achados;
+}
+function specArteDesign(perfil) {
+  const pf = perfil || {};
+  const empresa = String(pf.empresa || "Sua empresa").trim() || "Sua empresa";
+  const design = String((pf.negocio && pf.negocio.design) || "").trim();
+  const cores = (design.match(/#[0-9a-fA-F]{3,8}/g) || []).join(", ");
+  return "ESPECIFICAÇÃO DE ARTE · " + empresa.toUpperCase() + "\n\nFormato principal: retrato 1080x1350 (4:5) para feed; stories 1080x1920 (9:16) quando o canal pedir.\nÁrea segura: margens de pelo menos 64px nas laterais e 96px no topo e no rodapé; nenhum texto encostado na borda.\nHierarquia: título grande e legível no celular, um único destaque por arte, texto de apoio curto.\nRodapé: nome da empresa exatamente assim: " + empresa + ". Nunca outra marca no rodapé.\nCores da marca: " + (cores || "registre as cores no bloco Design do perfil para a arte sair no padrão") + ".\nTipografia: a fonte registrada no design system; sem fonte genérica de sistema.\nLista negativa: sem emoji como ícone, sem degradê genérico roxo-azul, sem texto dentro de imagem gerada (texto só como tipografia), sem logotipo ou personagem de terceiros.\nConferência antes de aprovar: leia a arte no tamanho do celular; se não der para ler em 3 segundos, simplifique.";
+}
+function contratoSaida(agenteId, entrega) {
+  const e = entrega || {};
+  const faltas = [];
+  const rascunhos = Array.isArray(e.rascunhos) ? e.rascunhos : [];
+  const temBase = (Array.isArray(e.fatos) && e.fatos.length > 0) || (Array.isArray(e.faltam) && e.faltam.length > 0);
+  if (!temBase) faltas.push("sem fatos dos registros nem orientação do que registrar");
+  if (e.veredito && !(Array.isArray(e.veredito.evidencias) && e.veredito.evidencias.length)) faltas.push("sem evidência do conferente");
+  rascunhos.forEach(r => { if (String(r.texto || "").trim().length < 40) faltas.push("rascunho curto demais para usar: " + (r.titulo || r.tipo || "rascunho")); });
+  if (!rascunhos.length && !(Array.isArray(e.faltam) && e.faltam.length)) faltas.push("nenhum rascunho e nenhuma orientação: a entrega não entrega nada");
+  const temProxima = rascunhos.some(r => /\?|chama|agend|confirm|responde|me conta|garante|começa|comeca|aprove|advogado|revise/i.test(String(r.texto || ""))) || (Array.isArray(e.recomendacoes) && e.recomendacoes.length > 0) || (Array.isArray(e.faltam) && e.faltam.length > 0);
+  if (rascunhos.length && !temProxima) faltas.push("sem próxima ação registrada");
+  return { ok: faltas.length === 0, faltas };
+}
+function linhaPulado(entrega, impacto) {
+  const e = entrega || {};
+  const itens = [];
+  (Array.isArray(e.faltam) ? e.faltam : []).forEach(f => itens.push("Não conferido ainda: " + f));
+  (Array.isArray(e.suposicoes) ? e.suposicoes : []).forEach(s => itens.push("Suposição declarada: " + s));
+  (Array.isArray(impacto) ? impacto : []).filter(a => !a.grave).forEach(a => itens.push("Risco observado: " + a.oQue));
+  return { itens, linha: itens.length ? "Pulado, não conferido e risco: " + itens.join(" ") : "Nada pulado: tudo que a entrega afirma foi conferido nos seus registros." };
+}
+function reciboConferencia(tarefa) {
+  const t = tarefa || {};
+  const checagens = [...((t.veredito && t.veredito.evidencias) || [])];
+  if (t.painel && t.painel.achados && t.painel.achados.length) checagens.push("Painel de revisão: " + t.painel.achados.join(" "));
+  if (t.painel) checagens.push("Captura medida do painel: " + t.painel.captura + "% dos erros plantados em cópias de teste (custo declarado: " + t.painel.custoAcoes + " ação(ões)).");
+  if (t.contrato) checagens.push(t.contrato.ok ? "Contrato de saída: cumprido." : "Contrato de saída: bloqueado (" + t.contrato.faltas.join("; ") + ").");
+  if (t.pulado && t.pulado.length) checagens.push("Pulado e não conferido: " + t.pulado.join(" "));
+  return {
+    quando: t.criadoEm || hojeISO(),
+    quem: ["Conferente", "Revisor de impacto", ...(t.painel ? ["Painel de revisão"] : [])],
+    checagens: checagens.slice(0, 12),
+    resultado: (t.veredito ? t.veredito.status : "FAIL") + " · " + (t.tentativas || 1) + " tentativa(s) · estado " + (t.estado || ""),
+  };
+}
+function painelRevisao(entrega, dados) {
+  const e = entrega || {};
+  const rascunhos = Array.isArray(e.rascunhos) ? e.rascunhos : [];
+  const achados = [];
+  const base = (Array.isArray(e.fatos) ? e.fatos : []).join(" ");
+  rascunhos.forEach(r => {
+    const t = String(r.texto || "");
+    if (new RegExp("R\\$\\s*[\\d.,]+").test(t) && !base.includes("R" + "$")) achados.push("Painel: valor em dinheiro sem lastro nos fatos (\"" + (r.titulo || r.tipo) + "\").");
+    if (/resultado garantido|garantid[oa]\b|100% garantido/i.test(t)) achados.push("Painel: promessa exagerada detectada (\"" + (r.titulo || r.tipo) + "\").");
+    if (/só hoje|so hoje|últimas vagas|ultimas vagas|última chance|ultima chance/i.test(t) && !/prazo real/i.test(base)) achados.push("Painel: urgência sem prazo real (\"" + (r.titulo || r.tipo) + "\").");
+    if (/"[^"]{12,}"/.test(t) && /cliente|depoimento|disse|falou/i.test(t) && !/autoriza/i.test(t)) achados.push("Painel: depoimento sem autorização registrada (\"" + (r.titulo || r.tipo) + "\").");
+    if (["pauta", "post", "carrossel", "reels", "stories"].includes(r.tipo) && /conteúdo de qualidade|engaje seu público|poste com consistência|seja autêntico|dicas valiosas/i.test(t)) achados.push("Painel: texto genérico demais, sem o tema concreto do negócio (\"" + (r.titulo || r.tipo) + "\").");
+    if (r.tipo === "titulo") { const lt = lintTituloThumb(t, r.thumb || ""); lt.problemas.forEach(p => achados.push("Painel: título e thumbnail: " + p + ".")); }
+  });
+  const perfil = (dados && dados.perfil) || {};
+  rascunhos.filter(r => ["post", "carrossel", "reels", "pauta"].includes(r.tipo)).forEach(r => {
+    const po = portaOriginalidade(r.texto, perfil);
+    po.itens.filter(i => !i.ok).forEach(i => achados.push("Painel: originalidade: " + i.x));
+  });
+  return { achados, custoAcoes: 1 + rascunhos.length, captura: 0 };
+}
+function medirCapturaPainel(entregas) {
+  const lista = Array.isArray(entregas) ? entregas : [];
+  const plantados = [
+    { tipo: "post", titulo: "Teste de captura: valor", texto: "Aproveite: o investimento é de " + "R" + "$" + " 999 e você já sai com tudo resolvido. Chama no direct para garantir o seu horário desta semana." },
+    { tipo: "post", titulo: "Teste de captura: promessa", texto: "Aqui o resultado é garantido para todo mundo que entrar. Chama no direct e garante o seu horário desta semana." },
+    { tipo: "anuncio", titulo: "Teste de captura: urgência", texto: "Só hoje: últimas vagas para esta semana. Corre que acaba. Chama agora e garante o seu horário." },
+    { tipo: "post", titulo: "Teste de captura: depoimento", texto: "\"Foi a melhor decisão da minha vida, recomendo demais\" disse uma cliente nossa. Chama no direct e garante o seu horário." },
+  ];
+  let capturados = 0;
+  plantados.forEach(p => {
+    const copia = { fatos: ["Registros de teste do painel de revisão."], rascunhos: [p] };
+    const r = painelRevisao(copia, {});
+    if (r.achados.length) capturados++;
+  });
+  return { captura: plantados.length ? Math.round(capturados / plantados.length * 100) : 0, plantados: plantados.length, capturados, entregasMedidas: lista.length };
+}
+function lintVisualIA(spec, html) {
+  const s = spec || {};
+  const h = String(html || "");
+  const achados = [];
+  if (/linear-gradient[^;]{0,120}(#7c3aed|#8b5cf6|#6366f1|#a855f7|purple|violet)/i.test(h) || (/linear-gradient/i.test(h) && /#3b82f6|#2563eb|#60a5fa/i.test(h) && /#a855f7|#8b5cf6|#7c3aed/i.test(h))) achados.push({ id: "degrade-generico", grave: true, texto: "degradê roxo-azul genérico, a cara mais comum de página automática: use as cores da marca" });
+  const emojis = (h.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []).length;
+  if (emojis > 3) achados.push({ id: "emoji-icone", grave: true, texto: "emoji usado como ícone em vários pontos: troque por texto claro ou símbolo simples da marca" });
+  if (/font-family\s*:\s*(Arial|Helvetica)\b/i.test(h) && !(s.fonte && h.toLowerCase().includes(String(s.fonte).toLowerCase()))) achados.push({ id: "fonte-generica", grave: false, texto: "fonte genérica de sistema: use a fonte registrada no design system" });
+  const cartoes = (h.match(/class="[^"]*card[^"]*"/gi) || []).length;
+  if (cartoes > 4) achados.push({ id: "cartoes-identicos", grave: false, texto: "muitos cartões idênticos sem hierarquia: varie o destaque para o olho saber onde ir primeiro" });
+  const pequenos = (h.match(/font-size\s*:\s*([0-9]+)px/gi) || []).filter(x => Number(x.replace(/\D/g, "")) < 12).length;
+  if (pequenos > 0) achados.push({ id: "texto-pequeno", grave: true, texto: "texto abaixo de 12px, ilegível no celular: aumente para pelo menos 14px no corpo" });
+  if (h && !/<h1[\s>]/i.test(h)) achados.push({ id: "sem-h1", grave: false, texto: "página sem título principal (H1) visível" });
+  return { achados, nota: Math.max(0, 10 - achados.filter(a => a.grave).length * 3 - achados.filter(a => !a.grave).length) };
+}
+function briefing30Dias(fontes, hoje) {
+  const f = fontes || {};
+  const h = hoje || hojeISO();
+  const inicio = somaDiasISO(h, -29);
+  const videos = (Array.isArray(f.videos) ? f.videos : []).filter(v => v && (v.titulo || v.title));
+  const posts = (Array.isArray(f.posts) ? f.posts : []).filter(p => p && String(p.data || "") >= inicio);
+  const pautas = Array.isArray(f.pautas) ? f.pautas : [];
+  const contagem = {};
+  [...posts.map(p => String(p.tema || p.titulo || "")), ...pautas.map(p => String(p.tema || "")), ...videos.map(v => String(v.titulo || v.title || ""))].forEach(t => { const k = t.trim().toLowerCase().slice(0, 40); if (k) contagem[k] = (contagem[k] || 0) + 1; });
+  const temasFortes = Object.entries(contagem).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
+  const partes = [];
+  partes.push(videos.length + " vídeo(s) forte(s) do nicho");
+  partes.push(posts.length + " post(s) seu(s) registrado(s)");
+  partes.push(pautas.length + " pauta(s) no radar");
+  return { janela: { inicio, fim: h }, porFonte: { videos: videos.length, posts: posts.length, pautas: pautas.length }, temasFortes, resumo: partes.join(", ") + " nos últimos 30 dias" + (temasFortes.length ? "; temas que mais aparecem: " + temasFortes.join("; ") : "") + "." };
+}
+function conferirTemposPlanos(spec, temposReais) {
+  const s = spec || {};
+  const planos = Array.isArray(s.planos) ? s.planos : Array.isArray(s.cenas) ? s.cenas : [];
+  const reais = Array.isArray(temposReais) ? temposReais : [];
+  const tolerancia = Number(s.tolerancia) > 0 ? Number(s.tolerancia) : 0.5;
+  const desvios = planos.map((p, i) => {
+    const ini = Number(p.inicio != null ? p.inicio : p.inicioSeg || 0);
+    const real = reais[i] || {};
+    const desvio = Math.round(Math.abs(Number(real.inicio || 0) - ini) * 100) / 100;
+    return { plano: String(p.nome || p.plano || p.cena || ("Plano " + (i + 1))), roteirizado: ini, real: Number(real.inicio || 0), desvioSeg: desvio, ok: desvio <= tolerancia };
+  });
+  const maior = desvios.reduce((m, x) => Math.max(m, x.desvioSeg), 0);
+  return { ok: desvios.every(x => x.ok), tolerancia, maiorDesvio: maior, desvios };
+}
+function conferirSincronia(palavras, duracaoAudio, trilha) {
+  const lista = (Array.isArray(palavras) ? palavras : []).filter(p => p && p.palavra);
+  const problemas = [];
+  let maiorLacuna = 0;
+  for (let i = 1; i < lista.length; i++) {
+    const lacuna = Math.round((Number(lista[i].inicio || 0) - Number(lista[i - 1].fim || 0)) * 100) / 100;
+    maiorLacuna = Math.max(maiorLacuna, lacuna);
+    if (lacuna > 1.2) problemas.push("silêncio de " + String(lacuna).replace(".", ",") + "s antes de \"" + lista[i].palavra + "\": corte ou ajuste o ritmo");
+  }
+  const fimFala = lista.length ? Number(lista[lista.length - 1].fim || 0) : 0;
+  const dur = Number(duracaoAudio) || 0;
+  if (dur > 0 && fimFala > dur * 1.05) problemas.push("a fala termina em " + String(fimFala).replace(".", ",") + "s, depois do fim do áudio (" + String(dur).replace(".", ",") + "s): sincronia quebrada");
+  if (dur > 0 && fimFala > 0 && fimFala < dur * 0.6) problemas.push("a fala ocupa só o começo do áudio: sobra silêncio no fim");
+  if (!trilha) problemas.push("trilha não declarada: declare a trilha (ou o silêncio intencional) antes de aprovar");
+  return { ok: problemas.length === 0, problemas, maiorLacuna, fimFala };
+}
+function leitorRetencao(pontos, transcricao) {
+  const pts = (Array.isArray(pontos) ? pontos : []).filter(p => p && isFinite(Number(p.seg))).map(p => ({ seg: Number(p.seg), retencao: Number(p.retencao != null ? p.retencao : p.valor || 0) })).sort((a, b) => a.seg - b.seg);
+  if (pts.length < 2) return { ok: false, segundoQueda: null, quedaPct: 0, trecho: "", prescricao: "Cole a curva de retenção do vídeo (segundo e percentual) para o leitor apontar onde o público sai." };
+  let maior = { queda: -1, seg: pts[0].seg, de: pts[0].retencao, para: pts[0].retencao };
+  for (let i = 1; i < pts.length; i++) {
+    const queda = Math.round((pts[i - 1].retencao - pts[i].retencao) * 10) / 10;
+    if (queda > maior.queda) maior = { queda, seg: pts[i].seg, de: pts[i - 1].retencao, para: pts[i].retencao };
+  }
+  let trecho = "";
+  if (Array.isArray(transcricao)) {
+    const perto = transcricao.filter(p => p && Math.abs(Number(p.inicio || 0) - maior.seg) <= 5).slice(0, 12);
+    trecho = perto.map(p => p.palavra || p.texto || "").join(" ").trim();
+    if (!trecho) { const seg = transcricao.find(p => p && Number(p.inicio || 0) >= maior.seg); trecho = seg ? String(seg.texto || seg.palavra || "") : ""; }
+  } else {
+    trecho = String(transcricao || "").slice(0, 160);
+  }
+  const prescricao = maior.queda >= 10
+    ? "Queda forte no segundo " + maior.seg + ": revise o que é falado ali. Encurte a explicação, antecipe a entrega da promessa e corte qualquer enrolação antes desse ponto."
+    : maior.queda >= 5
+      ? "Queda moderada no segundo " + maior.seg + ": aperte o ritmo nesse trecho e confira se a promessa do título já foi cumprida antes dele."
+      : "Retenção estável: a maior queda é pequena. Mantenha a estrutura e teste um gancho novo na abertura.";
+  return { ok: true, segundoQueda: maior.seg, quedaPct: maior.queda, de: maior.de, para: maior.para, trecho, prescricao };
+}
+function lintTituloThumb(titulo, textoThumb) {
+  const tit = String(titulo || "").trim();
+  const thumb = String(textoThumb || "").trim();
+  const problemas = [];
+  const graves = [];
+  if (tit.length > 70) { problemas.push("título com " + tit.length + " caracteres: corta no celular, encurte para até 70"); graves.push("corte"); }
+  if (thumb) {
+    const palavrasThumb = thumb.toLowerCase().split(/\s+/).filter(p => p.length > 3);
+    const repetidas = palavrasThumb.filter(p => tit.toLowerCase().includes(p));
+    if (palavrasThumb.length && repetidas.length / palavrasThumb.length >= 0.6) { problemas.push("a thumbnail repete o título: use a thumbnail para complementar, não repetir"); graves.push("repeticao"); }
+    if (thumb.split(/\s+/).filter(Boolean).length > 4) problemas.push("texto da thumbnail longo demais: 2 a 4 palavras legíveis no celular");
+  }
+  if (!/\d|\?|erro|ninguém|ninguem|como |segredo|pare de/i.test(tit) && tit.length < 25) problemas.push("título vago: sem número, pergunta ou tema concreto, ninguém sabe o que ganha ao clicar");
+  const prom = promessaTitulo(tit, tit + " " + thumb);
+  if (/grátis|gratis|gratuito/i.test(tit) && !prom.ok) problemas.push(prom.problemas[0] || "promessa do título sem lastro");
+  return { ok: graves.length === 0 && problemas.length === 0, problemas, graves };
+}
+const SUBSTITUICOES_VIVAS = [
+  { chaves: ["transcri", "legenda autom"], funcao: "Transcrição de reuniões e vídeos com legendas por palavra" },
+  { chaves: ["agend", "calendario de marcacao", "marcacao"], funcao: "Agenda com página pública de agendamento" },
+  { chaves: ["crm", "funil", "pipeline"], funcao: "CRM de leads com próxima ação obrigatória e alertas" },
+  { chaves: ["conteudo", "social media", "post"], funcao: "Planejador, legendas, hashtags e calendário de conteúdo" },
+  { chaves: ["bi", "relatorio", "dashboard", "indicador"], funcao: "BI do negócio: LTV, CAC, tempo até fechar e conversão por origem" },
+  { chaves: ["avaliac", "reputac", "google meu negocio"], funcao: "Painel de avaliações com respostas preparadas para aprovação" },
+  { chaves: ["site", "landing", "pagina de vendas"], funcao: "Construtor de site em um arquivo com auditorias" },
+  { chaves: ["email", "e-mail", "newsletter"], funcao: "Sequências de e-mail com aprovação antes de enviar" },
+  { chaves: ["prospec", "leads", "captacao"], funcao: "Prospecção ativa, Leads Pro e captação com qualificação" },
+  { chaves: ["anuncio", "ads", "trafego"], funcao: "Biblioteca de anúncios, leitura da conta e regras de decisão" },
+  { chaves: ["documento", "planilha", "proposta"], funcao: "Documentos, planilhas e proposta em slides gerados dos seus dados" },
+  { chaves: ["nota", "reuniao", "ata"], funcao: "Notas de reunião que viram decisões e tarefas" },
+  { chaves: ["video", "reels", "edicao"], funcao: "Estúdio de vídeo com portões, cortador e conferência de sincronia" },
+  { chaves: ["cobranca", "recorrencia", "assinatura"], funcao: "Recorrência com cobranças e lembretes preparados" },
+];
+function mapaAssinaturas(itens) {
+  const lista = (Array.isArray(itens) ? itens : []).filter(i => i && String(i.nome || "").trim());
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const mapeados = lista.map(i => {
+    const custo = Math.max(0, Number(String(i.custoMes != null ? i.custoMes : i.custo || 0).replace(",", ".")) || 0);
+    const alvo = norm(i.nome) + " " + norm(i.categoria || "");
+    const sub = SUBSTITUICOES_VIVAS.find(s => s.chaves.some(c => alvo.includes(norm(c))));
+    return { nome: String(i.nome).slice(0, 80), categoria: String(i.categoria || "").slice(0, 60), custoMes: custo, substitui: sub ? sub.funcao : null };
+  });
+  const total = mapeados.reduce((a, i) => a + i.custoMes, 0);
+  const economia = mapeados.filter(i => i.substitui).reduce((a, i) => a + i.custoMes, 0);
+  return { itens: mapeados, total, economiaPotencial: economia, substituiveis: mapeados.filter(i => i.substitui).length, resumo: mapeados.length ? "Você listou " + mapeados.length + " ferramenta(s) somando " + brl(total) + " por mês. Dessas, " + mapeados.filter(i => i.substitui).length + " o Elite 360 já faz de verdade hoje, somando " + brl(economia) + " por mês que você pode deixar de pagar quando confirmar que não usa mais nada delas." : "Liste as ferramentas que você paga hoje para o mapa mostrar o total honesto e o que já está dentro do sistema." };
+}
+function cortarVideoLongo(transcricao, tempos) {
+  const palavras = Array.isArray(tempos) && tempos.length ? tempos.filter(p => p && p.palavra) : temposPalavras(String(transcricao || ""), Math.max(30, String(transcricao || "").split(/\s+/).filter(Boolean).length / 2.5));
+  if (!palavras.length) return { cortes: [], total: 0 };
+  const frases = [];
+  let atual = [];
+  palavras.forEach(p => { atual.push(p); if (/[.!?]$/.test(p.palavra)) { frases.push(atual); atual = []; } });
+  if (atual.length) frases.push(atual);
+  const pontuar = (frase) => {
+    const texto = frase.map(p => p.palavra).join(" ");
+    let nota = 5;
+    if (/\?/.test(texto)) nota += 2;
+    if (/\d/.test(texto)) nota += 1.5;
+    if (/erro|ninguém|ninguem|segredo|pare de|nunca|primeiro/i.test(texto)) nota += 1.5;
+    if (frase.length >= 6 && frase.length <= 22) nota += 1;
+    if (frase.length > 40) nota -= 2;
+    return nota;
+  };
+  const candidatos = frases.map((f, i) => ({ i, nota: pontuar(f), inicio: Number(f[0].inicio || 0), fim: Number(f[f.length - 1].fim || 0), frase: f })).sort((a, b) => b.nota - a.nota);
+  const cortes = [];
+  for (const c of candidatos) {
+    if (cortes.length >= 3) break;
+    if (cortes.some(x => Math.abs(x.inicio - c.inicio) < 20)) continue;
+    const janela = palavras.filter(p => Number(p.inicio || 0) >= c.inicio && Number(p.fim || 0) <= c.inicio + 45);
+    const fim = janela.length ? Number(janela[janela.length - 1].fim || c.fim) : c.fim;
+    const fraseTexto = c.frase.map(p => p.palavra).join(" ");
+    cortes.push({
+      inicio: c.inicio, fim, duracaoSeg: Math.round((fim - c.inicio) * 10) / 10, nota: Math.round(c.nota * 10) / 10,
+      primeiraFraseNova: "Você sabia? " + fraseTexto.replace(/^[A-ZÀ-Ú]/, ch => ch.toLowerCase()),
+      legendas: legendaKaraoke(janela),
+      spec: { formato: "9:16", largura: 1080, altura: 1920, areaSegura: "margens de 80px nas laterais e 240px no rodapé (área dos botões)", trilha: "declarar antes de aprovar" },
+    });
+  }
+  return { cortes: cortes.sort((a, b) => a.inicio - b.inicio), total: cortes.length };
+}
+function orcamentoAgente(agenteId, dados, hoje) {
+  const ag = normAgentes((dados && dados.agentes) || {});
+  const mes = String(hoje || hojeISO()).slice(0, 7);
+  const o = ag.orcamento[agenteId] || { teto: TETO_AGENTE_PADRAO, usado: 0, mes };
+  const usado = o.mes === mes ? o.usado : 0;
+  return { teto: o.teto, usado, restante: Math.max(0, o.teto - usado), mes, estourou: usado >= o.teto };
+}
+function registrarUsoAgente(agentes, agenteId, hoje, qtd) {
+  const a = normAgentes(agentes);
+  const mes = String(hoje || hojeISO()).slice(0, 7);
+  const atual = a.orcamento[agenteId] || { teto: TETO_AGENTE_PADRAO, usado: 0, mes };
+  const usado = (atual.mes === mes ? atual.usado : 0) + Math.max(1, Number(qtd) || 1);
+  a.orcamento[agenteId] = { teto: atual.teto, usado, mes };
+  return a;
+}
+const PASSAGENS_AGENTE = [
+  { de: "captacao", para: "copy", gatilho: "lead-novo", oQue: "lead novo pede a primeira mensagem" },
+  { de: "copy", para: "respostas", gatilho: "primeira-mensagem", oQue: "primeira mensagem vira resposta com próximo passo" },
+  { de: "respostas", para: "funil", gatilho: "resposta-aprovada", oQue: "resposta aprovada vira próxima ação datada" },
+  { de: "suporte", para: "funil", gatilho: "avaliacao-negativa", oQue: "avaliação negativa aprovada vira recuperação em 1 dia" },
+  { de: "conteudo", para: "design", gatilho: "pauta-aprovada", oQue: "pauta aprovada gera a especificação de arte" },
+  { de: "design", para: "social", gatilho: "arte-pronta", oQue: "arte especificada entra no calendário da semana" },
+  { de: "ads", para: "copy", gatilho: "anuncio-cansando", oQue: "anúncio cansando pede 3 variantes novas" },
+  { de: "prospeccao", para: "captacao", gatilho: "lead-candidato", oQue: "empresa encontrada entra como lead candidato e a Captação qualifica" },
+  { de: "cobranca", para: "funil", gatilho: "cobranca-aprovada", oQue: "cobrança aprovada sem pagamento em 3 dias vira follow-up gentil" },
+  { de: "seo-local", para: "conteudo", gatilho: "post-google", oQue: "post do Google aprovado vira pauta de conteúdo do nicho" },
+];
+function registrarAtividade(agentes, de, para, oQue, estado, hoje) {
+  const a = normAgentes(agentes);
+  const item = { id: "atv" + Date.now() + "-" + Math.floor(Math.random() * 1000), de: String(de || ""), para: String(para || ""), oQue: String(oQue || "").slice(0, 200), quando: hoje || hojeISO(), estado: estado || "aguardando-aprovacao" };
+  a.atividade = [item, ...a.atividade].slice(0, 60);
+  return a;
+}
+function passagensAposAprovacao(dados, aprovacao, hoje) {
+  const h = hoje || hojeISO();
+  const d = dados || {};
+  const pf = d.perfil || {};
+  const novas = [];
+  const atividade = [];
+  const novaAprov = (tipo, titulo, texto, contexto, agente, ref, prazo, tel) => novas.push({ id: "pas" + Date.now() + "-" + novas.length + "-" + agente, tipo, titulo, texto, contexto: contexto || "", estado: "pendente", criadoEm: h, agente, tarefaId: "", tel: tel || "", ref: ref || "", prazo: prazo || "" });
+  const leads = Array.isArray(d.leads) ? d.leads : [];
+  if (aprovacao.tipo === "resposta" && aprovacao.ref) {
+    const lead = leads.find(l => String(l.id) === String(aprovacao.ref));
+    if (lead) {
+      const pa = proximaAcaoLead(lead, h);
+      const prazo = pa && pa.data && pa.data > h ? pa.data : somaDiasISO(h, 2);
+      novaAprov("acao", "Próxima ação: " + (lead.nome || "lead"), pa ? pa.acao : "Fazer o follow-up: perguntar se ficou alguma dúvida", "Passagem Respostas para Funil · prazo " + fmtData(prazo), "funil", String(lead.id), prazo, lead.tel || "");
+      atividade.push({ de: "respostas", para: "funil", oQue: "resposta aprovada virou próxima ação datada para " + (lead.nome || "o lead") });
+    }
+  }
+  if (aprovacao.tipo === "avaliacao" && aprovacao.ref) {
+    const av = (Array.isArray(d.reputacao) ? d.reputacao : []).find(r => String(r.id) === String(aprovacao.ref));
+    if (av && (av.nota || 0) <= 2) {
+      novaAprov("acao", "Recuperar cliente: " + (av.autor || av.nome || "avaliação"), "Entrar em contato com " + (av.autor || av.nome || "o cliente") + " para resolver o problema da avaliação de " + (av.nota || 0) + " estrela(s) e registrar a solução.", "Passagem Suporte para Funil · recuperação em 1 dia", "funil", "", somaDiasISO(h, 1), "");
+      atividade.push({ de: "suporte", para: "funil", oQue: "avaliação negativa aprovada virou recuperação em 1 dia" });
+    }
+  }
+  if (aprovacao.tipo === "cobranca" && aprovacao.ref) {
+    const cli = (Array.isArray(d.recorrencia) ? d.recorrencia : []).find(i => String(i.id) === String(aprovacao.ref));
+    novaAprov("acao", "Follow-up de cobrança: " + ((cli && cli.nome) || "cliente"), "Se o pagamento não cair em 3 dias, enviar o follow-up gentil combinando uma nova data, sem pressão.", "Passagem Cobrança para Funil · só se não pagar em 3 dias", "funil", "", somaDiasISO(h, 3), (cli && cli.tel) || aprovacao.tel || "");
+    atividade.push({ de: "cobranca", para: "funil", oQue: "cobrança aprovada agendou follow-up gentil em 3 dias" });
+  }
+  if (aprovacao.tipo === "pauta") {
+    novaAprov("spec-arte", "Especificação de arte da pauta aprovada", specArteDesign(pf) + "\n\nPauta: " + aprovacao.titulo, "Passagem Conteúdo para Design · arte da pauta aprovada", "design", aprovacao.ref || "", "", "");
+    novaAprov("calendario", "Agendar a pauta aprovada no calendário", "Coloque a pauta \"" + aprovacao.titulo + "\" no melhor horário do seu público nesta semana e gere a arte seguindo a especificação do Design.", "Passagem Design para Social · pauta aprovada", "social", aprovacao.ref || "", "", "");
+    atividade.push({ de: "conteudo", para: "design", oQue: "pauta aprovada gerou a especificação de arte" });
+    atividade.push({ de: "design", para: "social", oQue: "arte especificada entrou na fila do calendário" });
+  }
+  if (aprovacao.tipo === "lead-candidato") {
+    const lead = leads.find(l => String(l.id) === "cand-" + String(aprovacao.ref || ""));
+    novaAprov("captacao", "Qualificar lead novo: " + String(aprovacao.titulo || "").replace(/^Abordar /, ""), captacaoTexto(pf), "Passagem Prospecção para Captação · qualificação do lead candidato aprovado", "captacao", lead ? String(lead.id) : "", "", aprovacao.tel || "");
+    atividade.push({ de: "prospeccao", para: "captacao", oQue: "lead candidato aprovado entrou no CRM e a Captação prepara a qualificação" });
+  }
+  if (aprovacao.tipo === "post-google") {
+    novaAprov("pauta", "Pauta a partir do post do Google: " + aprovacao.titulo, "Transforme o post aprovado do Google em conteúdo do nicho: " + aprovacao.texto + "\n\nFormato: carrossel ou vídeo curto com o mesmo tema, fechando com o convite para a avaliação.", "Passagem SEO Local para Conteúdo · post do Google aprovado", "conteudo", aprovacao.ref || "", "", "");
+    atividade.push({ de: "seo-local", para: "conteudo", oQue: "post do Google aprovado virou pauta de conteúdo" });
+  }
+  if (aprovacao.tipo === "anuncio" && String(aprovacao.ref || "").startsWith("ads-renovar-")) {
+    ganchosCopy(pf).slice(0, 3).forEach((g, i) => novaAprov("gancho", "Variante " + (i + 1) + " do anúncio cansado: " + g.angulo, g.texto + "\n\nPor que funciona: " + (g.porque || "") + "\nModos de falha: " + ((g.modosFalha || []).join("; ") || "sem modo de falha registrado") + ".", "Passagem Ads para Copy · variante do anúncio que está cansando", "copy", "variante-" + i, "", ""));
+    atividade.push({ de: "ads", para: "copy", oQue: "anúncio cansando pediu 3 variantes novas à Copy" });
+  }
+  return { novasAprovacoes: novas, atividade };
+}
+function rodarCadeiaAgentes(dados, hoje, extras, ordem) {
+  const h = hoje || hojeISO();
+  let d = { ...(dados || {}) };
+  d.agentes = normAgentes(d.agentes);
+  const fila = Array.isArray(ordem) && ordem.length ? ordem : ["captacao", "prospeccao", "respostas", "funil", "conteudo", "social", "ads", "copy", "email", "cobranca", "suporte", "seo-local", "juridico", "operacoes", "design"];
+  const tarefas = [];
+  const aprovacoesNovas = [];
+  const mes = h.slice(0, 7);
+  fila.forEach(id => {
+    const r = rodarAgente(id, d, h, extras);
+    if (!r) return;
+    tarefas.push(r.tarefa);
+    let ag = normAgentes(d.agentes);
+    const ids = new Set(ag.aprovacoes.map(p => p.id));
+    const novas = r.aprovacoes.filter(p => !ids.has(p.id));
+    aprovacoesNovas.push(...novas);
+    ag = { ...ag, tarefas: [r.tarefa, ...ag.tarefas].slice(0, 60), aprovacoes: [...novas, ...ag.aprovacoes].slice(0, 80) };
+    if (r.tarefa.estado !== "bloqueada-orcamento") ag = registrarUsoAgente(ag, id, h, 1);
+    if (r.tarefa.reaproveitados) ag.reuso[mes] = (ag.reuso[mes] || 0) + r.tarefa.reaproveitados;
+    d = { ...d, agentes: ag };
+    (r.tarefa.faltam || []).forEach(f => { d = registrarPendencia(d, f, (agentePorId(id) || {}).nome || "Agente", somaDiasISO(h, 7), h); });
+    (r.tarefa.pulado || []).forEach(p => { d = registrarPendencia(d, p, ((agentePorId(id) || {}).nome || "Agente") + " · pulado", somaDiasISO(h, 7), h); });
+  });
+  // Captação -> Copy -> Respostas: lead novo de hoje sem resposta preparada.
+  const leadsHoje = (Array.isArray(d.leads) ? d.leads : []).filter(l => l && String(l.data || "") === h && !l.convertido);
+  leadsHoje.slice(0, 4).forEach(l => {
+    const jaTem = normAgentes(d.agentes).aprovacoes.some(p => p.estado === "pendente" && String(p.ref) === String(l.id) && (p.tipo === "resposta" || p.tipo === "gancho"));
+    if (jaTem) return;
+    const g = ganchosCopy(d.perfil || {})[0];
+    const extrasAprov = [
+      { id: "cadeia-copy-" + l.id, tipo: "gancho", titulo: "Primeira mensagem para " + (l.nome || "lead novo"), texto: (g ? g.texto : "Oi! Que bom que você chegou.") + "\n\nMe conta o que você procura que eu te ajudo com o próximo passo?", contexto: "Passagem Captação para Copy · lead novo de hoje", estado: "pendente", criadoEm: h, agente: "copy", tarefaId: "", tel: l.tel || "", ref: String(l.id), prazo: "" },
+      { id: "cadeia-resp-" + l.id, tipo: "resposta", titulo: "Responder " + (l.nome || "lead novo"), texto: rascunhoRespostaLead(l, d.perfil || {}), contexto: "Passagem Copy para Respostas · lead novo de hoje", estado: "pendente", criadoEm: h, agente: "respostas", tarefaId: "", tel: l.tel || "", ref: String(l.id), prazo: "" },
+    ];
+    aprovacoesNovas.push(...extrasAprov);
+    let ag = normAgentes(d.agentes);
+    ag = { ...ag, aprovacoes: [...extrasAprov, ...ag.aprovacoes].slice(0, 80) };
+    ag = registrarAtividade(ag, "captacao", "copy", "lead novo de hoje pediu a primeira mensagem: " + (l.nome || "lead"), "aguardando-aprovacao", h);
+    ag = registrarAtividade(ag, "copy", "respostas", "primeira mensagem virou resposta com próximo passo para " + (l.nome || "o lead"), "aguardando-aprovacao", h);
+    d = { ...d, agentes: ag };
+  });
+  return { dados: d, tarefas, aprovacoes: aprovacoesNovas };
+}
+function importarICS(texto) {
+  const bruto = String(texto || "").replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
+  const eventos = [];
+  const blocos = bruto.split("BEGIN:VEVENT").slice(1);
+  blocos.forEach(b => {
+    const campo = (nome) => { const m = b.match(new RegExp("^" + nome + "[^:\\n]*:([^\\n]+)", "m")); return m ? m[1].trim() : ""; };
+    const dt = campo("DTSTART");
+    const m = dt.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
+    if (!m) return;
+    eventos.push({ titulo: campo("SUMMARY") || "Compromisso importado", data: m[1] + "-" + m[2] + "-" + m[3], hora: m[4] ? m[4] + ":" + m[5] : "09:00", descricao: campo("DESCRIPTION").slice(0, 200) });
+  });
+  return eventos;
+}
+function importarLeadsCSV(texto, hoje) {
+  const h = hoje || hojeISO();
+  const linhas = String(texto || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (linhas.length < 2) return [];
+  const delim = linhas[0].includes(";") ? ";" : ",";
+  const cab = linhas[0].split(delim).map(c => c.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  const idx = (nomes) => cab.findIndex(c => nomes.some(n => c.includes(n)));
+  const iNome = idx(["nome", "name", "full_name"]), iTel = idx(["telefone", "whatsapp", "phone", "celular"]), iEmail = idx(["email", "e-mail"]), iOrigem = idx(["origem", "source", "campanha"]);
+  return linhas.slice(1).map((l, i) => {
+    const cols = l.split(delim).map(c => c.trim().replace(/^"|"$/g, ""));
+    return { id: "meta-" + h + "-" + i, nome: iNome >= 0 ? cols[iNome] : cols[0] || "", tel: iTel >= 0 ? cols[iTel] : "", email: iEmail >= 0 ? cols[iEmail] : "", origem: (iOrigem >= 0 && cols[iOrigem]) ? cols[iOrigem] : "Meta (importado)", data: h, etapa: "Novo" };
+  }).filter(l => l.nome);
+}
+function analyticsResumo(eventos, etapas, mes) {
+  const lista = Array.isArray(eventos) ? eventos : [];
+  const m = mes || hojeISO().slice(0, 7);
+  const doMes = lista.filter(e => e && String(e.data || "").slice(0, 7) === m);
+  const visitas = doMes.filter(e => e.tipo === "visita").length;
+  const cliquesMap = {};
+  doMes.filter(e => e.tipo === "clique").forEach(e => { const k = String(e.rotulo || "botão"); cliquesMap[k] = (cliquesMap[k] || 0) + 1; });
+  const cliques = Object.entries(cliquesMap).map(([rotulo, qtd]) => ({ rotulo, qtd })).sort((a, b) => b.qtd - a.qtd);
+  const ets = (Array.isArray(etapas) && etapas.length ? etapas : ["Visita", "Clique na chamada", "Contato"]).map(nome => ({ etapa: String(nome), qtd: doMes.filter(e => e.tipo === "etapa" && String(e.rotulo) === String(nome)).length + (String(nome) === "Visita" ? visitas : 0) }));
+  const funil = ets.map((e, i) => ({ ...e, quedaPct: i === 0 || !ets[i - 1].qtd ? 0 : Math.round((1 - e.qtd / ets[i - 1].qtd) * 100) }));
+  const maiorQueda = funil.slice(1).sort((a, b) => b.quedaPct - a.quedaPct)[0] || null;
+  return { mes: m, visitas, cliques, funil, maiorQueda, totalEventos: doMes.length };
+}
+function regraPalavraChaveDM(comentarios, palavra, perfil) {
+  const pf = perfil || {};
+  const palavraNorm = String(palavra || "").trim().toLowerCase();
+  if (!palavraNorm) return [];
+  const empresa = String(pf.empresa || "a gente").trim() || "a gente";
+  return (Array.isArray(comentarios) ? comentarios : []).filter(c => c && String(c.texto || "").toLowerCase().includes(palavraNorm)).slice(0, 10).map((c, i) => ({
+    tipo: "dm", titulo: "DM para " + (c.autor || "quem comentou"),
+    texto: "Oi! Vi seu comentário pedindo \"" + palavraNorm + "\". Aqui é da " + empresa + ": te mando o material e já te explico como funciona, sem compromisso. Me conta rapidinho o que você procura?",
+    contexto: "Comentário com a palavra-chave \"" + palavraNorm + "\" · rascunho de DM, nunca envia sozinho",
+    ref: "dm-" + i,
+  }));
+}
 function rodarAgente(agenteId, d, hoje, extras) {
   const ag = agentePorId(agenteId);
   if (!ag) return null;
   const h = hoje || hojeISO();
+  const orc = orcamentoAgente(agenteId, d, h);
+  if (orc.estourou) {
+    const tarefa = {
+      id: "t" + Date.now() + "-" + agenteId, agente: agenteId, titulo: ag.nome + " · " + fmtData(h), criterio: ag.criterio,
+      estado: "bloqueada-orcamento", tentativas: 1, criadoEm: h,
+      fatos: ["Teto mensal do agente atingido: " + orc.usado + " de " + orc.teto + " ações neste mês. O agente parou sozinho para proteger o seu custo."],
+      suposicoes: [], recomendacoes: ["Aumente o teto do agente na tela de Agentes ou aguarde o próximo mês."], fontes: ["Teto por agente"], faltam: [],
+      veredito: { status: "FAIL", evidencias: ["Parada dura por orçamento: nenhuma ação foi executada."] },
+      historico: ["Bloqueada por orçamento em " + fmtData(h) + ": teto de " + orc.teto + " ações atingido."],
+      impacto: [], escada: [], reaproveitados: 0, contrato: null, painel: null, pulado: [], recibo: null,
+    };
+    tarefa.recibo = reciboConferencia(tarefa);
+    return { tarefa, aprovacoes: [] };
+  }
   const escada = escadaSimplicidade(agenteId, executarAgente(agenteId, d, h, extras), d);
   let entrega = escada.entrega;
   const conferir = (e) => {
@@ -1705,16 +2226,25 @@ function rodarAgente(agenteId, d, hoje, extras) {
     ({ veredito, impacto } = conferir(entrega));
     historico.push("Tentativa " + tentativas + ": " + veredito.status + " · correção aplicada pelo conferente.");
   }
-  const estado = veredito.status === "PASS" ? "aguardando-aprovacao" : "escalada";
+  entrega.veredito = veredito;
+  const contrato = contratoSaida(agenteId, entrega);
+  const painel = painelRevisao(entrega, d);
+  painel.captura = medirCapturaPainel([entrega]).captura;
+  if (painel.achados.length) historico.push("Painel de revisão: " + painel.achados.length + " achado(s) na segunda passada (captura medida de " + painel.captura + "%).");
+  let estado = veredito.status === "PASS" ? "aguardando-aprovacao" : "escalada";
+  if (!contrato.ok) { estado = "bloqueada-contrato"; historico.push("Contrato de saída bloqueou a entrega: " + contrato.faltas.join("; ") + "."); }
   if (estado === "escalada") historico.push("Escalada para você: o conferente não aprovou em 3 tentativas. Revise e decida.");
+  const puladoInfo = linhaPulado(entrega, impacto);
   const tarefa = {
     id: "t" + Date.now() + "-" + agenteId, agente: agenteId, titulo: ag.nome + " · " + fmtData(h), criterio: ag.criterio,
     estado, tentativas, criadoEm: h, fatos: entrega.fatos, suposicoes: entrega.suposicoes, recomendacoes: entrega.recomendacoes,
     fontes: entrega.fontes, faltam: entrega.faltam, veredito, historico, impacto, escada: escada.degraus,
+    reaproveitados: escada.reaproveitados || 0, contrato, painel, pulado: puladoInfo.itens, recibo: null,
   };
+  tarefa.recibo = reciboConferencia(tarefa);
   const aprovacoes = entrega.rascunhos.map((r, i) => ({
     id: tarefa.id + "-a" + i, tipo: r.tipo, titulo: r.titulo, texto: r.texto, contexto: r.contexto,
-    estado: "pendente", criadoEm: h, agente: agenteId, tarefaId: tarefa.id, tel: r.tel || "", ref: r.ref || "",
+    estado: "pendente", criadoEm: h, agente: agenteId, tarefaId: tarefa.id, tel: r.tel || "", ref: r.ref || "", prazo: r.prazo || "",
   }));
   return { tarefa, aprovacoes };
 }
@@ -1728,7 +2258,25 @@ function aplicarAprovacao(d, aprovacao, hoje) {
     dados.reputacao = (dados.reputacao || []).map(r => String(r.id) === String(aprovacao.ref) ? { ...r, respondida: true, resposta: String(aprovacao.texto || "").slice(0, 600) } : r);
   }
   if (aprovacao.tipo === "acao" && aprovacao.ref) {
-    dados.leads = (dados.leads || []).map(l => String(l.id) === String(aprovacao.ref) ? { ...l, proxAcao: String(aprovacao.texto || "").slice(0, 160), proxAcaoData: h } : l);
+    dados.leads = (dados.leads || []).map(l => {
+      if (String(l.id) !== String(aprovacao.ref)) return l;
+      const pa = proximaAcaoLead(l, h);
+      return { ...l, proxAcao: String(aprovacao.texto || "").slice(0, 160), proxAcaoData: aprovacao.prazo || (pa && pa.data) || h };
+    });
+  }
+  if (aprovacao.tipo === "checklist-google" && aprovacao.ref) {
+    const ng = { ...(dados.perfil.negocio || {}) };
+    ng.checklistGoogle = { ...(ng.checklistGoogle || {}), [String(aprovacao.ref)]: h };
+    dados.perfil = { ...dados.perfil, negocio: ng };
+  }
+  if (aprovacao.tipo === "spec-arte") {
+    dados.perfil = { ...dados.perfil, negocio: { ...(dados.perfil.negocio || {}), arteSpec: String(aprovacao.texto || "").slice(0, 1500) } };
+  }
+  if (aprovacao.tipo === "lead-candidato") {
+    const idNovo = "cand-" + String(aprovacao.ref || Date.now());
+    if (!(dados.leads || []).some(l => String(l.id) === idNovo)) {
+      dados.leads = [{ id: idNovo, nome: String(aprovacao.titulo || "").replace(/^Abordar /, "").slice(0, 80), tel: aprovacao.tel || "", origem: "Busca ativa", data: h, etapa: "Novo", historico: [{ data: h, texto: "Lead candidato da busca ativa aprovado: mensagem de abertura preparada para envio." }] }, ...(dados.leads || [])];
+    }
   }
   if (aprovacao.tipo === "pop") {
     const ng = { ...(dados.perfil.negocio || {}) };
@@ -1775,7 +2323,13 @@ function painelHoje(d, hoje) {
   if (pendVencidas.length) soltas.push(pendVencidas.length + " pendência(s) do livro com revisão vencida: " + pendVencidas[0].titulo);
   if (ck.proximo && !ck.proximo.breve) soltas.push("Checklist: próximo passo é " + ck.proximo.t.toLowerCase() + ".");
   const totalPendencias = aprovacoes + avaliacoes + al.quentesSemResposta.length + al.vencidas.length + passados + cobrancas + pendVencidas.length;
-  return { aprovacoes, avaliacoes, quentes: al.quentesSemResposta.length, vencidas: al.vencidas.length, parados: al.parados.length, agendaHoje: agHoje.length, proximoHorario: agHoje.length ? agHoje.slice().sort((a, b) => String(a.hora || "").localeCompare(String(b.hora || "")))[0].hora : "", passados, cobrancas, pendenciasVencidas: pendVencidas.length, vendasHoje: vendHoje.length, receitaHoje, meta, fatMes, ritmoDia, checklistPct: ck.pct, checklistProximo: ck.proximo ? ck.proximo.t : "", soltas, totalPendencias };
+  const agN = normAgentes(dados.agentes);
+  const atividade = (agN.atividade || []).slice(0, 6);
+  const atividadeHoje = (agN.atividade || []).filter(a => a.quando === h).length;
+  const tarefasPass = new Set(agN.tarefas.filter(t => t.veredito && t.veredito.status === "PASS").map(t => t.id));
+  const aprovarProntos = agN.aprovacoes.filter(p => p.estado === "pendente" && tarefasPass.has(p.tarefaId)).length;
+  const reusoMes = (agN.reuso || {})[h.slice(0, 7)] || 0;
+  return { aprovacoes, avaliacoes, quentes: al.quentesSemResposta.length, vencidas: al.vencidas.length, parados: al.parados.length, agendaHoje: agHoje.length, proximoHorario: agHoje.length ? agHoje.slice().sort((a, b) => String(a.hora || "").localeCompare(String(b.hora || "")))[0].hora : "", passados, cobrancas, pendenciasVencidas: pendVencidas.length, vendasHoje: vendHoje.length, receitaHoje, meta, fatMes, ritmoDia, checklistPct: ck.pct, checklistProximo: ck.proximo ? ck.proximo.t : "", soltas, totalPendencias, atividade, atividadeHoje, aprovarProntos, reusoMes };
 }
 function textoMordomo(ph, perfil) {
   const nome = primeiroNome((perfil && perfil.nome) || "");
@@ -1791,6 +2345,7 @@ function textoMordomo(ph, perfil) {
     t += "Hoje você tem " + partes.join(", ") + ". ";
   }
   if (ph.agendaHoje) { const v = vocabNicho(perfil || {}); t += "São " + ph.agendaHoje + " " + (ph.agendaHoje === 1 ? v.sessao.toLowerCase() : v.sessoes.toLowerCase()) + " hoje" + (ph.proximoHorario ? ", o próximo às " + ph.proximoHorario : "") + ". "; }
+  if (ph.atividadeHoje) t += "O time fez " + ph.atividadeHoje + " passagem(ns) entre agentes hoje: confira em O que o time fez. ";
   if (ph.meta > 0) t += ph.receitaHoje > 0 ? "Você já vendeu hoje; para manter o ritmo da meta, faltam cerca de " + Math.round(ph.ritmoDia).toLocaleString("pt-BR") + " reais por dia. " : "Para manter o ritmo da meta do mês, o alvo de hoje é cerca de " + Math.round(ph.ritmoDia).toLocaleString("pt-BR") + " reais em vendas. ";
   t += ph.aprovacoes ? "Comece aprovando os rascunhos dos agentes: é o caminho mais rápido para responder todo mundo." : "Comece pelos leads quentes: é onde a venda de hoje mora.";
   return t.slice(0, 600);
@@ -1905,13 +2460,22 @@ function aplicarExecucoesAutomacao(d, execucoes, hoje) {
 
 // ---- Radar de pautas diário ----
 const PADROES_GANCHO = [
-  { id: "erro", nome: "Erro comum", porque: "Nomear um erro que a pessoa reconhece cria identificação imediata: ela para para conferir se está fazendo igual.", gancho: (t) => "O erro que trava quem procura " + t + " (e quase ninguém percebe)" },
-  { id: "curiosidade", nome: "Curiosidade", porque: "Uma pergunta aberta sem a resposta no título faz a pessoa abrir o post para descobrir.", gancho: (t) => "Você sabe o que realmente decide o resultado em " + t + "?" },
-  { id: "numero", nome: "Número concreto", porque: "Número no gancho promete uma entrega rápida e mensurável: a pessoa sabe o que vai levar.", gancho: (t) => "3 coisas para observar antes de decidir sobre " + t },
-  { id: "bastidor", nome: "Bastidor", porque: "Mostrar o processo por trás gera confiança: a pessoa vê o cuidado antes de comprar.", gancho: (t) => "Por trás de " + t + ": o que a gente faz antes de te atender" },
-  { id: "prova", nome: "Prova real", porque: "História real de cliente, com autorização, reduz o medo de decidir errado.", gancho: (t) => "Quem já passou por aqui conta: a história de " + t },
-  { id: "mito", nome: "Mito ou verdade", porque: "Desfazer um mito posiciona você como referência e gera comentários de quem discorda.", gancho: (t) => "Mito ou verdade? O que falam sobre " + t },
+  { id: "erro", nome: "Erro comum", notaBase: 9, modosFalha: ["Soa acusatório se o erro for óbvio demais", "Sem mostrar o ajuste, vira só bronca"], porque: "Nomear um erro que a pessoa reconhece cria identificação imediata: ela para para conferir se está fazendo igual.", gancho: (t) => "O erro que trava quem procura " + t + " (e quase ninguém percebe)" },
+  { id: "curiosidade", nome: "Curiosidade", notaBase: 8, modosFalha: ["Pergunta vaga demais não prende", "Se a resposta não vier no conteúdo, vira clickbait"], porque: "Uma pergunta aberta sem a resposta no título faz a pessoa abrir o post para descobrir.", gancho: (t) => "Você sabe o que realmente decide o resultado em " + t + "?" },
+  { id: "numero", nome: "Número concreto", notaBase: 9, modosFalha: ["Prometer 3 e entregar 2 quebra a confiança", "Lista genérica sem o seu caso perde força"], porque: "Número no gancho promete uma entrega rápida e mensurável: a pessoa sabe o que vai levar.", gancho: (t) => "3 coisas para observar antes de decidir sobre " + t },
+  { id: "bastidor", nome: "Bastidor", notaBase: 7, modosFalha: ["Bastidor sem processo visível vira só foto bonita", "Exige material real do dia a dia"], porque: "Mostrar o processo por trás gera confiança: a pessoa vê o cuidado antes de comprar.", gancho: (t) => "Por trás de " + t + ": o que a gente faz antes de te atender" },
+  { id: "prova", nome: "Prova real", notaBase: 8, modosFalha: ["Só vale com depoimento real autorizado", "História vaga sem detalhe não prova nada"], porque: "História real de cliente, com autorização, reduz o medo de decidir errado.", gancho: (t) => "Quem já passou por aqui conta: a história de " + t },
+  { id: "mito", nome: "Mito ou verdade", notaBase: 8, modosFalha: ["Mito que ninguém acredita não gera debate", "Precisa fechar com a verdade no conteúdo"], porque: "Desfazer um mito posiciona você como referência e gera comentários de quem discorda.", gancho: (t) => "Mito ou verdade? O que falam sobre " + t },
 ];
+function notaGancho(padrao, texto) {
+  const t = String(texto || "");
+  let nota = (padrao && padrao.notaBase) || 6;
+  if (/\?/.test(t)) nota += 0.5;
+  if (/\d/.test(t)) nota += 0.5;
+  if (t.length > 90) nota -= 1;
+  if (t.length < 25) nota -= 1;
+  return Math.max(1, Math.min(10, Math.round(nota * 10) / 10));
+}
 const sementeDia = (iso) => { const s = String(iso || ""); let n = 0; for (let i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 9973; return n; };
 function radarPautas(perfil, hoje, outliers) {
   const pf = perfil || {}, h = hoje || hojeISO();
@@ -1962,14 +2526,14 @@ function ganchosCopy(perfil) {
   const rt = vocabNicho(pf);
   const sv = rt.servico.toLowerCase();
   const L = leituraCliente(pf.cliente);
+  const doBanco = PADROES_GANCHO.map(p => ({ angulo: p.nome, texto: p.gancho(sv), nota: notaGancho(p, p.gancho(sv)), modosFalha: p.modosFalha, porque: p.porque }));
+  const pergunta = { angulo: "Pergunta direta", texto: L.pub.charAt(0).toUpperCase() + L.pub.slice(1) + ": qual é a sua maior dúvida sobre " + sv + " hoje?", nota: 7.5, modosFalha: ["Pergunta ampla demais rende respostas vagas"], porque: "Pergunta direta puxa a dúvida real de quem está decidindo." };
   const anguloNicho = (rt.conteudo.angulos[0] || "bastidor do trabalho");
-  return [
-    { angulo: "Erro comum", texto: "O erro que trava quem procura " + sv + " (e quase ninguém percebe)" },
-    { angulo: "Curiosidade", texto: "Você sabe o que realmente decide o resultado em " + sv + "?" },
-    { angulo: "Número concreto", texto: "3 coisas para observar antes de decidir sobre " + sv },
-    { angulo: "Bastidor", texto: anguloNicho.charAt(0).toUpperCase() + anguloNicho.slice(1) + ": o que a gente faz antes de te atender" },
-    { angulo: "Pergunta direta", texto: L.pub.charAt(0).toUpperCase() + L.pub.slice(1) + ": qual é a sua maior dúvida sobre " + sv + " hoje?" },
-  ];
+  const bastidor = { angulo: "Bastidor", texto: anguloNicho.charAt(0).toUpperCase() + anguloNicho.slice(1) + ": o que a gente faz antes de te atender", nota: 7, modosFalha: ["Bastidor sem prova visual vira promessa vazia"], porque: "Bastidor do nicho mostra o cuidado antes do atendimento e gera confiança." };
+  const ordenados = [...doBanco, pergunta, bastidor].sort((a, b) => b.nota - a.nota);
+  const top5 = ordenados.slice(0, 5);
+  if (!top5.includes(bastidor)) top5[4] = bastidor;
+  return top5;
 }
 function anuncioNovoTexto(perfil) {
   const pf = perfil || {};
@@ -1981,6 +2545,23 @@ function emailReativacaoTexto(perfil) {
   const pf = perfil || {};
   const empresa = String(pf.empresa || "").trim();
   return "Assunto: Sentimos a sua falta por aqui\n\nOi! Faz um tempo que a gente não conversa. Passando para saber como você está e contar que seguimos por aqui, prontos para te atender quando precisar.\n\nSe fizer sentido, responde este e-mail que a gente combina o melhor horário.\n\n" + (empresa || "Equipe");
+}
+function emailBoasVindasTexto(perfil) {
+  const pf = perfil || {};
+  const empresa = String(pf.empresa || "").trim();
+  return "Assunto: Que bom ter você por aqui\n\nOi! Obrigado por deixar seu contato. A partir de agora, de vez em quando, você recebe por aqui uma dica curta e útil, sem spam e sem exagero.\n\nSe precisar de algo agora, responde este e-mail que a gente conversa.\n\n" + (empresa || "Equipe");
+}
+function emailNutricaoTexto(perfil) {
+  const pf = perfil || {};
+  const empresa = String(pf.empresa || "").trim();
+  const rt = ROT[pf.nichoTipo] || ROT.outros;
+  return "Assunto: Um detalhe que muda o resultado em " + rt.servico.toLowerCase() + "\n\nOi! Um detalhe que quase ninguém percebe: em " + rt.servico.toLowerCase() + ", o resultado depende menos de sorte e mais de fazer o básico bem feito, na ordem certa.\n\nNa " + (empresa || "nossa empresa") + ", a gente começa escutando o que você procura e só depois indica o caminho. Quer que eu te mostre como funciona no seu caso? Responde este e-mail.\n\n" + (empresa || "Equipe");
+}
+function captacaoFluxoTexto(perfil) {
+  const pf = perfil || {};
+  const rt = ROT[pf.nichoTipo] || ROT.outros;
+  const empresa = String(pf.empresa || "").trim();
+  return "FLUXO DE CAPTAÇÃO · " + (empresa || "Sua empresa") + "\n\nPÁGINA OU PERFIL\nCampos pedidos: nome, WhatsApp e o que a pessoa procura (3 campos no máximo: cada campo a mais derruba a resposta).\nPromessa da isca: Guia rápido \"Antes de decidir sobre " + rt.servico.toLowerCase() + ": o que observar\".\n\nROTEIRO DE QUALIFICAÇÃO (ramificação por resposta)\n1. O que você procura resolver hoje?\n   - Dor clara: segue para a pergunta 2.\n   - Sem dor clara: envia a isca, conteúdo educativo e nova pergunta em 7 dias. Próxima ação no Funil: retomar em 7 dias.\n2. Você já tentou alguma solução antes?\n   - Já tentou: acolhe, pergunta o que não funcionou e segue para a pergunta 3.\n   - Nunca tentou: explica o primeiro passo simples e segue para a pergunta 3.\n3. Para quando você quer resolver?\n   - Urgência (esta semana): convite para conversa hoje. Próxima ação no Funil: responder hoje.\n   - Sem urgência: envia a isca e combina retorno. Próxima ação no Funil: retomar em 3 dias.\n\nREGRA DE OURO\nQuem responder entra no CRM com origem marcada e a próxima ação do caminho já criada. Nada é enviado sem a sua aprovação." + (empresa ? "\n\n" + empresa : "");
 }
 function captacaoTexto(perfil) {
   const pf = perfil || {};
@@ -2700,7 +3281,7 @@ function planoDiretor(d, objetivo) {
   ];
   const briefing = (pf.negocio || {}).briefing || {};
   const briefingPronto = !!(briefing.publico && briefing.promessa);
-  return { objetivo: obj, canais, briefingPronto, conversao: bi.conversao, melhorOrigem: (bi.origens || [])[0] || null };
+  return { objetivo: obj, canais, briefingPronto, conversaoOrigem: bi.conversaoOrigem || [], conversao: (bi.conversaoOrigem && bi.conversaoOrigem[0]) ? bi.conversaoOrigem[0].conversao : null, melhorOrigem: (bi.conversaoOrigem || [])[0] || null };
 }
 function inconsistenciaBriefing(texto, briefing) {
   const t = String(texto || "").toLowerCase(), b = briefing || {};
@@ -2720,16 +3301,17 @@ function revisaoSemanalCanais(d) {
   const dados = d || {};
   const bi = biNegocio(dados);
   const canais = [];
-  (bi.origens || []).forEach(o => {
-    const veredito = o.conversao >= 30 ? "continuar" : o.conversao >= 10 ? "corrigir" : "pausar";
-    canais.push({ canal: "Origem: " + o.origem, numero: o.conversao + "% de conversão (" + o.vendas + " vendas de " + o.leads + " leads)", veredito, proxima: veredito === "continuar" ? "Reforçar o que já converte: mais conteúdo e respostas rápidas nessa origem." : veredito === "corrigir" ? "Ajustar a primeira resposta e o follow-up dessa origem antes de investir mais." : "Pausar o esforço nessa origem e mover a energia para a origem que converte." });
+  (bi.conversaoOrigem || []).forEach(o => {
+    const conv = o.conversao == null ? 0 : o.conversao;
+    const veredito = conv >= 30 ? "continuar" : conv >= 10 ? "corrigir" : "pausar";
+    canais.push({ canal: "Origem: " + o.origem, numero: o.conversao !== null && o.conversao !== undefined ? o.conversao + "% de conversão (" + o.vendas + " vendas de " + o.leads + " leads)" : o.vendas + " venda(s); leads dessa origem ainda não registrados", veredito, proxima: veredito === "continuar" ? "Reforçar o que já converte: mais conteúdo e respostas rápidas nessa origem." : veredito === "corrigir" ? "Ajustar a primeira resposta e o follow-up dessa origem antes de investir mais." : "Pausar o esforço nessa origem e mover a energia para a origem que converte." });
   });
   const semResposta = (dados.reputacao || []).filter(r => !r.respondida).length;
   canais.push({ canal: "Google e reputação", numero: semResposta + " avaliação(ões) sem resposta", veredito: semResposta === 0 ? "continuar" : "corrigir", proxima: semResposta === 0 ? "Manter o ritmo de respostas e pedir avaliações aos clientes." : "Responder as avaliações pendentes hoje, com o agente de Respostas." });
   const posts = (dados.posts || []).length;
   canais.push({ canal: "Conteúdo", numero: posts + " post(s) registrados no período", veredito: posts >= 3 ? "continuar" : "corrigir", proxima: posts >= 3 ? "Manter a frequência dentro da sua capacidade de produção." : "Retomar o calendário da semana: bio primeiro, depois o calendário." });
-  const melhor = (bi.origens || [])[0];
-  const aposta = melhor ? "Próxima aposta da semana: dobrar a atenção na origem " + melhor.origem + " (" + melhor.conversao + "% de conversão) e testar um gancho novo do radar." : "Próxima aposta da semana: ativar a página pública de agendamento e responder todo lead em até 1 hora.";
+  const melhor = (bi.conversaoOrigem || [])[0];
+  const aposta = melhor ? "Próxima aposta da semana: dobrar a atenção na origem " + melhor.origem + (melhor.conversao !== null && melhor.conversao !== undefined ? " (" + melhor.conversao + "% de conversão)" : "") + " e testar um gancho novo do radar." : "Próxima aposta da semana: ativar a página pública de agendamento e responder todo lead em até 1 hora.";
   return { canais, aposta };
 }
 // ===== Especificação de vídeo em blocos, tabela de câmera e checkpoint =====
@@ -3301,7 +3883,9 @@ function aceitacaoSite(spec, auditorias) {
   if (!s.chamada) faltam.push("chamada de ação");
   const anti = verificarAntiIA((s.promessa || "") + " " + (s.descricao || ""));
   if (anti.nota < 6) faltam.push("texto com cara de automático (nota " + anti.nota + "/10)");
-  return { liberado: faltam.length === 0, faltam, antiIA: anti };
+  const lint = lintVisualIA(s, a.html || "");
+  lint.achados.filter(x => x.grave).forEach(x => faltam.push("visual: " + x.texto));
+  return { liberado: faltam.length === 0, faltam, antiIA: anti, lintVisual: lint };
 }
 function roteiroFlyoverSite(spec) {
   const s = spec || {};
@@ -4149,6 +4733,7 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
       ) : null; })()}
       <div className="w-full min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className={lbl}>Cadastrar Lead</p>
+        <ImportarLeadsMeta leads={leads} setLeads={setLeads} />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <input className={field} placeholder={"Nome do " + rot.cliente.toLowerCase()} value={f.nome} onChange={up("nome")} />
           <input className={field} inputMode="tel" placeholder="Telefone / contato" value={f.tel} onChange={up("tel")} />
@@ -4700,6 +5285,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 37, t: "Agentes que trabalham em equipe: passagens, recibo de conferência e aprovações em um toque", x: "O time de agentes agora trabalha em cadeia: a Captação passa o lead para a Copy, a Copy para as Respostas, a Resposta aprovada vira próxima ação datada no Funil, avaliação negativa vira recuperação, a pauta aprovada gera a especificação de arte e entra no calendário, anúncio cansando pede variantes novas e a empresa encontrada na prospecção entra como lead candidato com mensagem pronta. Cada passagem aparece no painel Hoje em O que o time fez, e o resumo da manhã conta o movimento. Toda entrega agora tem contrato de saída: sem evidência do conferente, conferências rodadas e próxima ação registrada, ela não chega até você. O recibo de conferência mostra o que foi checado, por quem e quando, no cartão de aprovação. Um painel de revisão independente faz a segunda passada e mede a própria captura plantando erros conhecidos em cópias. O que for pulado aparece declarado e entra no livro de pendências com data de revisão. Correções importantes: o Diretor voltou a enxergar a conversão por origem e a próxima aposta com os seus números, o Funil respeita o prazo calculado, a Cobrança prepara o lembrete gentil antes do vencimento, o SEO Local entrega checklist de aprovação e três novidades por nicho, o Jurídico ganhou a triagem vermelha (promessa de resultado, garantia incondicional e urgência falsa), o POP de Operações nasce do gargalo medido e o Design entrega a especificação de arte pronta. Ganchos agora têm nota e modos de falha declarados, o briefing social de 30 dias alimenta o radar, o site passa por um lint anti-visual-de-IA com relatório no recibo, e vídeo ganha conferência de tempos por plano e de sincronia. O leitor de retenção mostra o segundo exato em que o público sai e o que era falado ali, o cortador transforma vídeo longo em cortes verticais com legenda por palavra, e o título com thumbnail passa por lint conjunto. Novos blocos: hub de agendamento com importação de agenda por arquivo, captação de leads do Meta com importação guiada, analítica do seu site com visitas, cliques e onde a pessoa parou, mapa honesto das suas assinaturas, palavra-chave de comentário que vira rascunho de DM e teto mensal por agente com parada dura. No Hoje, aprovar o que está pronto virou o botão principal, com aprovação em um toque. Nada continua sendo enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 36, t: "Avisos no celular, caixa de leads de todos os canais e agentes que leem seus dados", x: "O sistema agora avisa na tela do celular mesmo fechado: lead quente, lead novo, avaliação nova do Google, agendamento feito, rascunho do agente esperando aprovação e o resumo de hoje na hora que você escolher. Você permite uma vez, escolhe o que quer receber e o horário de silêncio, e pode ligar SMS para os avisos mais importantes, com teto mensal escolhido por você. Todos os canais caem numa caixa de leads só: anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento, cada um com origem, hora e próxima ação na linguagem do seu nicho, com um toque para virar lead no CRM. A escrita com IA ganhou fluxo ao vivo (o texto aparece enquanto escreve) e os agentes com IA leem os seus dados reais antes de responder, com o recibo do que leram, sempre como rascunho para aprovar. O app pode ser instalado na tela inicial. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 35, t: "O sistema agora fala a língua do seu nicho", x: "Tudo o que o sistema escreve passou a usar as palavras do seu mercado: quem é de imobiliária fala em visita e imóvel, quem é de clínica fala em avaliação e paciente, quem vende produto fala em pedido e entrega. Isso vale para o painel Hoje, as mensagens para leads, as respostas de avaliações, a página de agendamento, o site, a oferta, a prospecção e os textos gerados com IA. Troque o nicho nas configurações e a linguagem de todo o sistema muda junto." },
   { id: 34, t: "Auditoria geral: mensagens claras e consulta de empresa por CNPJ", x: "O sistema passou por uma auditoria completa: mensagens de erro agora dizem o que fazer, sem bastidor; a Prospecção ganhou consulta de empresa por CNPJ e endereço por CEP com dado público; a página de agendamento mostra só a marca da sua empresa; e a tela O que está ligado ganhou os cartões de WhatsApp e de fotos e sons gratuitos." },
@@ -8910,6 +9496,31 @@ function BotaoHumanizar({ texto, voz, onAplicar }) {
 function PainelHoje({ d, rec, irPara, setD }) {
   const ph = painelHoje(d);
   const texto = textoMordomo(ph, d.perfil);
+  const agHoje = normAgentes(d.agentes);
+  const pendentesHoje = agHoje.aprovacoes.filter(p => p.estado === "pendente").slice(0, 3);
+  const aprovarRapido = (p) => {
+    setD(x => {
+      let dados = aplicarAprovacao(x, p);
+      let agentes = normAgentes(dados.agentes);
+      agentes = { ...agentes, aprovacoes: agentes.aprovacoes.map(a => a.id === p.id ? { ...a, estado: "aprovada" } : a) };
+      dados = { ...dados, agentes };
+      const pas = passagensAposAprovacao(dados, p, hojeISO());
+      if (pas.novasAprovacoes.length || pas.atividade.length) {
+        let ag2 = normAgentes(dados.agentes);
+        ag2 = { ...ag2, aprovacoes: [...pas.novasAprovacoes, ...ag2.aprovacoes].slice(0, 80) };
+        pas.atividade.forEach(a => { ag2 = registrarAtividade(ag2, a.de, a.para, a.oQue, "aguardando-aprovacao", hojeISO()); });
+        dados = { ...dados, agentes: ag2 };
+      }
+      return dados;
+    });
+  };
+  const adiarRapido = (p) => {
+    setD(x => {
+      const a = normAgentes(x.agentes);
+      const dados = { ...x, agentes: { ...a, aprovacoes: a.aprovacoes.map(y => y.id === p.id ? { ...y, estado: "adiada" } : y) } };
+      return registrarPendencia(dados, "Revisar rascunho adiado: " + p.titulo, "Agentes", somaDiasISO(hojeISO(), 7));
+    });
+  };
   const rodou = React.useRef(false);
   React.useEffect(() => {
     if (rodou.current) return; rodou.current = true;
@@ -8949,11 +9560,59 @@ function PainelHoje({ d, rec, irPara, setD }) {
         <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">Configuração: <b className="text-gray-100">{ph.checklistPct}%</b>{ph.checklistProximo ? " · próximo passo: " + ph.checklistProximo.toLowerCase() : " · completa"}</p>
       </div>
       {ph.soltas.length > 0 && <div className="mt-3 grid gap-1.5">{ph.soltas.map((s, i) => <p key={i} className="rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">⚠️ {s}</p>)}</div>}
+      {ph.aprovacoes > 0 && (
+        <button onClick={() => irPara("agentes")} className="mt-3 w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-3 text-sm font-extrabold text-black">Aprovar o que está pronto ({ph.aprovacoes} esperando{ph.aprovarProntos ? ", " + ph.aprovarProntos + " já conferido(s)" : ""})</button>
+      )}
+      {pendentesHoje.length > 0 && (
+        <div className="mt-3 grid gap-2">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Aprovações em um toque</p>
+          {pendentesHoje.map(p => (
+            <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <p className="text-xs font-bold text-gray-100">{p.titulo}</p>
+              <p className="mt-0.5 line-clamp-2 text-[11px] text-gray-400">{p.texto}</p>
+              <div className="mt-2 flex gap-2">
+                <button onClick={() => aprovarRapido(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Aprovar</button>
+                <button onClick={() => adiarRapido(p)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Adiar</button>
+                <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Revisar</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {ph.atividade && ph.atividade.length > 0 && (
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">O que o time fez</p>
+          <div className="mt-2 grid gap-1.5">
+            {ph.atividade.map(a => <p key={a.id} className="text-[11px] text-gray-300"><b className="text-gray-100">{(agentePorId(a.de) || {}).nome || a.de}</b> → <b className="text-gray-100">{(agentePorId(a.para) || {}).nome || a.para}</b>: {a.oQue} <span className="text-gray-500">({fmtData(a.quando)})</span></p>)}
+          </div>
+          {ph.reusoMes > 0 && <p className="mt-2 text-[11px] text-gray-400">Reuso neste mês: {ph.reusoMes} rascunho(s) reaproveitado(s) em vez de gerar de novo (ações economizadas).</p>}
+        </div>
+      )}
     </div>
   );
 }
-function PainelBI({ d, rec, email }) {
+function PainelBI({ d, rec, email, setD }) {
   const [periodo, setPeriodo] = useState("30");
+  const [analyticsTxt, setAnalyticsTxt] = useState("");
+  const [analyticsMsg, setAnalyticsMsg] = useState("");
+  const [assinTxt, setAssinTxt] = useState("");
+  const analytics = analyticsResumo(((d.analyticsSite || {}).eventos) || []);
+  const mapa = mapaAssinaturas(d.assinaturasMapa || []);
+  const importarAnalytics = () => {
+    let eventos = [];
+    try { const j = JSON.parse(analyticsTxt); eventos = Array.isArray(j) ? j : (j.eventos || []); } catch (e) {
+      eventos = analyticsTxt.split("\n").map(s => s.trim()).filter(Boolean).map(l => { const p = l.split(/[,;\t]/).map(x => x.trim()); return { tipo: p[0] || "visita", pagina: p[1] || "/", botao: p[2] || "", etapa: p[3] || "", data: p[4] || hojeISO() }; });
+    }
+    eventos = eventos.filter(e => e && (e.tipo || e.pagina)).map(e => ({ tipo: String(e.tipo || "visita"), pagina: String(e.pagina || "/"), botao: String(e.botao || ""), etapa: String(e.etapa || ""), rotulo: String(e.rotulo || e.botao || e.etapa || ""), data: String(e.data || hojeISO()).slice(0, 10) }));
+    if (!eventos.length) { setAnalyticsMsg("Nada reconhecido: cole o JSON do contador ou linhas no formato tipo,pagina,botao,etapa,data."); return; }
+    setD(x => ({ ...x, analyticsSite: { eventos: [...eventos, ...((x.analyticsSite || {}).eventos || [])].slice(0, 3000) } }));
+    setAnalyticsMsg(eventos.length + " evento(s) importado(s). O resumo abaixo já considera o total guardado.");
+  };
+  const salvarAssinaturas = () => {
+    const itens = assinTxt.split("\n").map(s => s.trim()).filter(Boolean).map(l => { const p = l.split(/[,;\t]/).map(x => x.trim()); const valor = parseValor(p[1] || "0"); const ano = (p[2] || "mes").toLowerCase().startsWith("ano"); return { nome: p[0] || "", custoMes: ano ? Math.round((valor / 12) * 100) / 100 : valor, uso: (p[3] || "uso").toLowerCase().startsWith("sem") ? "sem-uso" : "uso" }; }).filter(i => i.nome);
+    if (!itens.length) return;
+    setD(x => ({ ...x, assinaturasMapa: itens }));
+  };
   const [gasto, setGasto] = useState(() => { try { return localStorage.getItem("elite_bi_gasto_" + String(email || "").toLowerCase()) || ""; } catch (e) { return ""; } });
   const hoje = hojeISO();
   const ini = periodo === "mes" ? hoje.slice(0, 7) + "-01" : periodo === "tudo" ? "0000-01-01" : somaDiasISO(hoje, -29);
@@ -8998,6 +9657,32 @@ function PainelBI({ d, rec, email }) {
         </div>
       )}
       {bi.faltam.length > 0 && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Para o BI ficar completo</p><div className="mt-1.5 grid gap-1">{bi.faltam.map((f, i) => <p key={i} className="text-[11px] text-gray-400">• {f}</p>)}</div></div>}
+      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <p className="text-sm font-bold text-gray-100">Analítica do seu site</p>
+        <p className="mt-1 text-xs text-gray-400">Quantas pessoas entraram, em quais botões clicaram e onde param no funil. O contador do sistema (um trechinho de código no seu site) envia os eventos para cá; enquanto ele não está instalado, importe o relatório em JSON ou linhas no formato <b>tipo,pagina,botao,etapa,data</b>.</p>
+        <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {card("Visitas no mês", analytics.visitas, "entradas no site")}
+          {card("Cliques em botões", analytics.cliques.reduce((s, c) => s + c.qtd, 0), analytics.cliques.length ? "mais clicado: " + analytics.cliques[0].rotulo : "sem cliques ainda")}
+          {card("Eventos no mês", analytics.totalEventos, "visitas, cliques e etapas")}
+          {card("Onde param", analytics.maiorQueda ? analytics.maiorQueda.etapa : "—", analytics.maiorQueda ? "queda de " + analytics.maiorQueda.quedaPct + "% nessa etapa" : "funil ainda sem etapas")}
+        </div>
+        {analytics.funil.length > 0 && <p className="mt-2 text-[11px] text-gray-400">Funil: {analytics.funil.map(f => f.etapa + " (" + f.qtd + ")").join(" → ")}{analytics.cliques.length ? " · Botões: " + analytics.cliques.slice(0, 4).map(c => c.rotulo + " (" + c.qtd + ")").join(" · ") : ""}</p>}
+        <textarea className={field + " mt-2"} rows={2} placeholder="Cole aqui o JSON de eventos ou linhas tipo,pagina,botao,etapa,data" value={analyticsTxt} onChange={e => setAnalyticsTxt(e.target.value)} aria-label="Importar eventos do site" />
+        <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importarAnalytics} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar eventos</button>{analyticsMsg && <span className="text-[11px] text-gray-300">{analyticsMsg}</span>}</div>
+      </div>
+      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <p className="text-sm font-bold text-gray-100">Mapa das suas assinaturas</p>
+        <p className="mt-1 text-xs text-gray-400">Liste as ferramentas que você paga hoje, uma por linha no formato <b>nome,valor,mes ou ano,uso ou sem uso</b>. O sistema mostra o custo real por mês e o que pode ser substituído pelo que já está aqui dentro.</p>
+        <textarea className={field + " mt-2"} rows={3} placeholder={"Ex.:\nEditor de vídeo,60,mes,uso\nAgendador de posts,45,mes,sem uso\nCRM avulso,89,mes,uso"} value={assinTxt} onChange={e => setAssinTxt(e.target.value)} aria-label="Suas assinaturas atuais" />
+        <button onClick={salvarAssinaturas} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Montar o mapa</button>
+        {mapa.itens.length > 0 && (
+          <div className="mt-3 grid gap-1.5">
+            {mapa.itens.map((i, ix) => <p key={ix} className="text-xs text-gray-300">• <b className="text-gray-100">{i.nome}</b>: {rec ? "protegido" : brl(i.custoMes) + "/mês"} · {i.substitui ? "o sistema já cobre: " + i.substitui : "sem substituto direto aqui dentro"}{(d.assinaturasMapa[ix] || {}).uso === "sem-uso" ? " · marcada sem uso" : ""}</p>)}
+            <p className="mt-1 text-xs text-gray-200">Total hoje: <b className="text-gray-100">{rec ? "protegido" : brl(mapa.total) + "/mês"}</b>{mapa.economiaPotencial > 0 ? " · economia potencial ao substituir o que já está coberto: " + (rec ? "protegida" : brl(mapa.economiaPotencial) + "/mês") : ""}.</p>
+            <p className="text-[11px] text-gray-400">{mapa.resumo}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -9016,6 +9701,18 @@ function EquipeAgentes({ d, setD, email, irPara }) {
   const [checados, setChecados] = useState({});
   const [objetivoDiretor, setObjetivoDiretor] = useState("");
   const [presetEntrevista, setPresetEntrevista] = useState("");
+  const [dmPalavra, setDmPalavra] = useState("");
+  const [dmComentarios, setDmComentarios] = useState("");
+  const [dmResultado, setDmResultado] = useState(null);
+  const rodarDM = () => {
+    const comentarios = dmComentarios.split("\n").map(s => s.trim()).filter(Boolean).map(l => { const p = l.split(":"); return p.length > 1 ? { autor: p[0].trim(), texto: p.slice(1).join(":").trim() } : { autor: "", texto: l }; });
+    const rascunhos = regraPalavraChaveDM(comentarios, dmPalavra, d.perfil);
+    setDmResultado({ matches: rascunhos, total: comentarios.length });
+    if (rascunhos.length) {
+      setD(x => { const a = normAgentes(x.agentes); return { ...x, agentes: { ...a, aprovacoes: [...rascunhos.map((x2, i) => ({ id: "dm-" + Date.now() + "-" + i, tipo: x2.tipo, titulo: x2.titulo, texto: x2.texto, contexto: x2.contexto, estado: "pendente", criadoEm: hojeISO(), agente: "social", tarefaId: "", tel: "", ref: x2.ref || "", prazo: "" })), ...a.aprovacoes].slice(0, 80) } }; });
+      setMsg(rascunhos.length + " resposta(s) de direct preparada(s) para quem comentou a palavra-chave. Aprove na fila acima e envie pelo Instagram.");
+    } else setMsg("Nenhum comentário com a palavra-chave ainda. Cole os comentários (um por linha, no formato nome: comentário) e tente de novo.");
+  };
   const [entrevista, setEntrevista] = useState(() => ({ ...(d.adsEntrevista || {}) }));
   const gosto = resumoGosto(d.clone);
   const guardarGosto = (tipo, versao, feedback) => {
@@ -9040,21 +9737,32 @@ function EquipeAgentes({ d, setD, email, irPara }) {
   };
   const rodar = async (id) => {
     setRodando(id); setMsg("");
-    const extras = { adsRows: adsRows(), outliers: id === "conteudo" ? await buscarOutliers() : [] };
+    const extras = { adsRows: adsRows(), outliers: id === "conteudo" || id === "social" ? await buscarOutliers() : [] };
     const r = rodarAgente(id, d, hojeISO(), extras);
     if (r) {
       setD(x => {
         const atual = normAgentes(x.agentes);
         const ids = new Set(atual.aprovacoes.map(p => p.id));
-        let dados = { ...x, agentes: { ...atual, tarefas: [r.tarefa, ...atual.tarefas].slice(0, 60), aprovacoes: [...r.aprovacoes.filter(p => !ids.has(p.id)), ...atual.aprovacoes].slice(0, 80) } };
+        let agNovo = { ...atual, tarefas: [r.tarefa, ...atual.tarefas].slice(0, 60), aprovacoes: [...r.aprovacoes.filter(p => !ids.has(p.id)), ...atual.aprovacoes].slice(0, 80) };
+        if (r.tarefa.estado !== "bloqueada-orcamento") agNovo = registrarUsoAgente(agNovo, id, hojeISO(), 1);
+        if (r.tarefa.reaproveitados) agNovo.reuso[hojeISO().slice(0, 7)] = (agNovo.reuso[hojeISO().slice(0, 7)] || 0) + r.tarefa.reaproveitados;
+        let dados = { ...x, agentes: agNovo };
         (r.tarefa.faltam || []).forEach(f => { dados = registrarPendencia(dados, f, (agentePorId(id) || {}).nome || "Agente", somaDiasISO(hojeISO(), 7)); });
+        (r.tarefa.pulado || []).forEach(p => { dados = registrarPendencia(dados, p, ((agentePorId(id) || {}).nome || "Agente") + " · pulado", somaDiasISO(hojeISO(), 7)); });
         return dados;
       });
-      setMsg(r.tarefa.estado === "escalada" ? "O conferente não aprovou a entrega do " + (agentePorId(id) || {}).nome + " em 3 tentativas: ela foi escalada para você decidir." : (agentePorId(id) || {}).nome + " trabalhou: " + r.aprovacoes.length + " rascunho(s) esperando a sua aprovação.");
+      setMsg(r.tarefa.estado === "bloqueada-orcamento" ? "O " + (agentePorId(id) || {}).nome + " atingiu o teto mensal de ações e parou sozinho. Aumente o teto no cartão do agente se quiser continuar." : r.tarefa.estado === "bloqueada-contrato" ? "O contrato de saída bloqueou a entrega do " + (agentePorId(id) || {}).nome + ": " + ((r.tarefa.contrato || {}).faltas || []).join("; ") + "." : r.tarefa.estado === "escalada" ? "O conferente não aprovou a entrega do " + (agentePorId(id) || {}).nome + " em 3 tentativas: ela foi escalada para você decidir." : (agentePorId(id) || {}).nome + " trabalhou: " + r.aprovacoes.length + " rascunho(s) esperando a sua aprovação, com recibo de conferência.");
     }
     setRodando("");
   };
-  const rodarEquipe = async () => { for (const id of equipe) { await rodar(id); } setMsg("Equipe do seu nicho trabalhou: confira as aprovações pendentes."); };
+  const rodarEquipe = async () => {
+    setRodando("equipe"); setMsg("");
+    const extras = { adsRows: adsRows(), outliers: await buscarOutliers() };
+    const r = rodarCadeiaAgentes(d, hojeISO(), extras, equipe);
+    setD(r.dados);
+    setMsg("A equipe trabalhou em cadeia: " + r.tarefas.length + " entrega(s) e " + r.aprovacoes.length + " rascunho(s) esperando a sua aprovação. Veja as passagens em O que o time fez, no painel Hoje.");
+    setRodando("");
+  };
   const rodarComIA = async (id) => {
     setRodando(id); setMsg("");
     try {
@@ -9079,14 +9787,31 @@ function EquipeAgentes({ d, setD, email, irPara }) {
   };
   const aprovar = (p) => {
     const textoFinal = (edits[p.id] !== undefined ? edits[p.id] : p.texto);
+    let passagensMsg = "";
     setD(x => {
       let dados = aplicarAprovacao(x, { ...p, texto: textoFinal });
       let agentes = normAgentes(dados.agentes);
       agentes = { ...agentes, aprovacoes: agentes.aprovacoes.map(a => a.id === p.id ? { ...a, estado: "aprovada", texto: textoFinal } : a) };
       if (textoFinal.trim() !== String(p.texto || "").trim()) agentes = registrarCorrecao(agentes, p.agente, p.texto, textoFinal);
-      return { ...dados, agentes };
+      dados = { ...dados, agentes };
+      const pas = passagensAposAprovacao(dados, { ...p, texto: textoFinal }, hojeISO());
+      if (pas.novasAprovacoes.length) {
+        let ag2 = normAgentes(dados.agentes);
+        ag2 = { ...ag2, aprovacoes: [...pas.novasAprovacoes, ...ag2.aprovacoes].slice(0, 80) };
+        pas.atividade.forEach(a => { ag2 = registrarAtividade(ag2, a.de, a.para, a.oQue, "aguardando-aprovacao", hojeISO()); });
+        dados = { ...dados, agentes: ag2 };
+        passagensMsg = " O time já preparou o próximo passo: " + pas.novasAprovacoes.length + " rascunho(s) novo(s) na fila.";
+      }
+      return dados;
     });
-    setMsg("Aprovado: " + p.titulo + ". Toque em enviar no WhatsApp ou copie o texto para publicar.");
+    setMsg("Aprovado: " + p.titulo + ". Toque em enviar no WhatsApp ou copie o texto para publicar." + passagensMsg);
+  };
+  const aprovarTudoPass = () => {
+    const tarefasPass = new Set(ag.tarefas.filter(t => t.veredito && t.veredito.status === "PASS" && t.estado === "aguardando-aprovacao").map(t => t.id));
+    const prontos = pendentes.filter(p => tarefasPass.has(p.tarefaId));
+    if (!prontos.length) { setMsg("Nenhum rascunho conferido com PASS esperando: rode a equipe para gerar trabalho conferido."); return; }
+    prontos.forEach(p => aprovar(p));
+    setMsg(prontos.length + " rascunho(s) conferido(s) aprovado(s) de uma vez. Os que precisam de revisão item a item continuam na fila.");
   };
   const rejeitar = (p) => { setD(x => { const a = normAgentes(x.agentes); return { ...x, agentes: { ...a, aprovacoes: a.aprovacoes.map(y => y.id === p.id ? { ...y, estado: "rejeitada" } : y) } }; }); setMsg("Rascunho rejeitado: " + p.titulo + "."); };
   const adiar = (p) => {
@@ -9130,7 +9855,7 @@ function EquipeAgentes({ d, setD, email, irPara }) {
     const r = humanizarTexto(testeClone, vozTeste);
     setResClone({ ...r, qual: qualidadeTexto(r.texto, vozTeste) });
   };
-  const chipEstado = (t) => t.estado === "escalada" ? <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">ESCALADA · você decide</span> : t.veredito.status === "PASS" ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>PASS · conferido</span> : <span className="rounded-full bg-[#EAB308]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#EAB308]">FAIL · corrigido</span>;
+  const chipEstado = (t) => t.estado === "escalada" ? <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">ESCALADA · você decide</span> : t.estado === "bloqueada-contrato" ? <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">BLOQUEADA · contrato de saída</span> : t.estado === "bloqueada-orcamento" ? <span className="rounded-full bg-[#EAB308]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#EAB308]">PARADA · teto do agente</span> : t.veredito.status === "PASS" ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>PASS · conferido</span> : <span className="rounded-full bg-[#EAB308]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#EAB308]">FAIL · corrigido</span>;
   return (
     <section id="sec-agentes" data-guia-nome="Agentes" data-guia-chave="agentes" data-desc="Seu time de agentes: cada um com um cargo, trabalhando em paralelo e preparando rascunhos para você aprovar. Nada é enviado, publicado, pago ou apagado sem a sua aprovação. Inclui as automações sem programação e o Meu Clone, a sua voz para os textos." className="scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Agentes & Automações</h2>
@@ -9216,6 +9941,7 @@ function EquipeAgentes({ d, setD, email, irPara }) {
                 <p className="mt-1 text-xs text-gray-400">{a.x}</p>
                 <p className="mt-1 text-[11px] text-gray-500">Ferramentas: {a.ferramentas.map(f => (FERRAMENTAS_AGENTE.find(x => x.id === f) || {}).nome || f).join(", ")}.</p>
                 {ultima && <p className="mt-1 text-[11px] text-gray-400">Última entrega: {fmtData(ultima.criadoEm)} · {ultima.veredito.status} em {ultima.tentativas} tentativa(s){pend ? " · " + pend + " aprovação(ões) pendente(s)" : ""}</p>}
+                <p className="mt-1 text-[11px] text-gray-500">Teto do mês: {orcamentoAgente(a.id, d).usado} de {orcamentoAgente(a.id, d).teto} ações{orcamentoAgente(a.id, d).estourou ? " · teto atingido, agente parado" : ""}. <button onClick={() => { const atual = orcamentoAgente(a.id, d).teto; const novo = atual >= 600 ? TETO_AGENTE_PADRAO : atual + 60; setD(x => { const agx = normAgentes(x.agentes); const atualO = agx.orcamento[a.id] || { teto: TETO_AGENTE_PADRAO, usado: 0, mes: hojeISO().slice(0, 7) }; return { ...x, agentes: { ...agx, orcamento: { ...agx.orcamento, [a.id]: { ...atualO, teto: novo } } } }; }); setMsg("Teto do " + a.nome + " ajustado para " + novo + " ações neste mês."); }} className="font-bold text-[#D4AF37]">Ajustar teto</button></p>
                 <button onClick={() => rodar(a.id)} disabled={!!rodando} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{rodando === a.id ? "Trabalhando..." : "Rodar agora"}</button>
                 <button onClick={() => rodarComIA(a.id)} disabled={!!rodando} className="mt-2 ml-2 rounded-lg border border-[#39FF14]/50 px-3 py-1.5 text-xs font-bold text-[#39FF14] disabled:opacity-50">Rodar com IA (lê seus dados)</button>
               </div>
@@ -9224,8 +9950,8 @@ function EquipeAgentes({ d, setD, email, irPara }) {
         </div>
       </div>
       <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-        <p className="text-sm font-extrabold text-gray-100">Aprovações pendentes ({pendentes.length})</p>
-        <p className="mt-1 text-xs text-gray-400">Revise, edite se quiser e aprove. Editar ensina o agente: a correção vira uma nova versão da skill dele. Nada sai daqui sem você aprovar e tocar em enviar.</p>
+        <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-extrabold text-gray-100">Aprovações pendentes ({pendentes.length})</p><button onClick={aprovarTudoPass} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Aprovar tudo que passou no conferente</button></div>
+        <p className="mt-1 text-xs text-gray-400">Revise, edite se quiser e aprove. Editar ensina o agente: a correção vira uma nova versão da skill dele. Nada sai daqui sem você aprovar e tocar em enviar. O botão acima aprova de uma vez só o que o conferente já aprovou com PASS; o resto continua item a item.</p>
         {pendentes.length === 0 && <p className="mt-3 text-sm text-gray-500">Nenhum rascunho esperando. Rode um agente ou a equipe para gerar trabalho.</p>}
         <div className="mt-3 grid gap-3">
           {pendentes.map(p => {
@@ -9283,11 +10009,25 @@ function EquipeAgentes({ d, setD, email, irPara }) {
                   </div>
                 ))}</div>}
                 {(t.escada || []).length > 0 && <div><b className="text-gray-100">Escada da simplicidade:</b>{t.escada.map((f, i) => <p key={i}>• {f}</p>)}</div>}
+                {t.recibo && <div className="rounded-lg border border-[#27272a] bg-[#18181b] p-2.5"><b className="text-[#D4AF37]">Recibo de conferência:</b> {t.recibo.resultado}<p className="text-[11px] text-gray-500">Quem conferiu: {(t.recibo.quem || []).join(", ")} · {fmtData(t.recibo.quando)}{t.reaproveitados ? " · " + t.reaproveitados + " rascunho(s) reaproveitado(s)" : ""}</p>{(t.recibo.checagens || []).map((c, i) => <p key={i} className="text-[11px] text-gray-400">• {c}</p>)}</div>}
+                {t.painel && <div><b className="text-gray-100">Painel de revisão (segunda passada):</b> {t.painel.achados.length ? t.painel.achados.map((f, i) => <p key={i}>• {f}</p>) : <p>• Nenhum achado: a segunda passada confirmou a entrega.</p>}<p className="text-[11px] text-gray-500">Captura medida da conferência: {t.painel.captura}% dos defeitos plantados.</p></div>}
+                {t.contrato && !t.contrato.ok && <div><b className="text-red-300">Contrato de saída (bloqueou):</b>{t.contrato.faltas.map((f, i) => <p key={i}>• {f}</p>)}</div>}
+                {(t.pulado || []).length > 0 && <div><b className="text-[#EAB308]">Pulado nesta entrega (foi para as pendências):</b>{t.pulado.map((f, i) => <p key={i}>• {f}</p>)}</div>}
                 <p className="text-gray-500">Fontes: {t.fontes.join("; ")} · {t.historico.join(" ")}</p>
               </div>
             </details>
           ))}
         </div>
+      </div>
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <p className="text-sm font-extrabold text-gray-100">Palavra-chave nos comentários vira direct</p>
+        <p className="mt-1 text-xs text-gray-400">Defina a palavra do post (ex.: "comente EU QUERO") e cole os comentários recebidos, um por linha no formato <b>nome: comentário</b>. Quem comentou a palavra entra na fila com a resposta pronta para você aprovar e enviar. Com a conta conectada, o sistema passa a enxergar os comentários sozinho.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr]">
+          <div><label className={lbl}>Palavra-chave do post</label><input className={field} placeholder="Ex.: EU QUERO" value={dmPalavra} onChange={e => setDmPalavra(e.target.value)} /></div>
+          <div><label className={lbl}>Comentários recebidos (um por linha)</label><textarea className={field} rows={3} placeholder={"Ex.:\nmaria.silva: EU QUERO\njoao.p: lindo demais\nana.c: eu quero saber mais"} value={dmComentarios} onChange={e => setDmComentarios(e.target.value)} /></div>
+        </div>
+        <button onClick={rodarDM} className="mt-3 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Preparar respostas do direct</button>
+        {dmResultado && <p className="mt-2 text-xs text-gray-300">{dmResultado.matches.length} pessoa(s) comentaram a palavra-chave de {dmResultado.total} comentário(s) lidos. As respostas estão na fila de aprovações acima.</p>}
       </div>
       <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <p className="text-sm font-extrabold text-gray-100">Entrevista do anúncio (5 perguntas rápidas)</p>
@@ -10053,6 +10793,121 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         );
       })()}
     </section>
+  );
+}
+function HubAgendas({ d, setD }) {
+  const [ics, setIcs] = useState("");
+  const [msg, setMsg] = useState("");
+  const [statusHub, setStatusHub] = useState(null);
+  useEffect(() => { (async () => { try { const tok = await tokenSessao(); if (!tok) return; const r = await fetch("/api/agenda-hub?action=status", { headers: { Authorization: "Bearer " + tok } }); if (r.ok) setStatusHub(await r.json()); } catch (e) {} })(); }, []);
+  const importar = () => {
+    const eventos = importarICS(ics);
+    if (!eventos.length) { setMsg("Nenhum evento reconhecido: cole o conteúdo do arquivo .ics exportado da sua agenda."); return; }
+    const existentes = new Set((d.agenda || []).map(a => (a.nome || "") + "|" + a.data + "|" + (a.hora || "")));
+    const novos = eventos.filter(e => !existentes.has(e.titulo + "|" + e.data + "|" + e.hora)).map((e, i) => ({ id: "ics-" + Date.now() + "-" + i, nome: e.titulo, servico: e.descricao || "Compromisso importado", data: e.data, hora: e.hora, status: "Agendado" }));
+    setD(x => ({ ...x, agenda: [...novos, ...(x.agenda || [])].slice(0, 400) }));
+    setMsg(novos.length + " compromisso(s) importado(s)" + (eventos.length - novos.length ? " (" + (eventos.length - novos.length) + " já existia(m))" : "") + ". Eles já aparecem na agenda abaixo.");
+    setIcs("");
+  };
+  const googleOk = !!(statusHub && statusHub.google);
+  return (
+    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Hub de agendas</p>
+      <p className="mt-1 text-xs text-gray-400">Todos os seus compromissos num lugar só: importe a agenda que você já usa e o sistema passa a considerar esses horários nos lembretes e na página pública de agendamento.</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">Google Agenda</p><p className="mt-1 text-[11px] text-gray-400">{googleOk ? "Conectada: os compromissos sincronizam com a sua agenda do Google." : "Conecte na tela de Conexões para sincronizar os compromissos automaticamente."}</p>{googleOk && <span className="mt-2 inline-block rounded-full bg-[#39FF14]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#39FF14]">Conectada</span>}</div>
+        {[["Agendador externo", "Receba as reservas do seu agendador direto na agenda do sistema, sem copiar nada."], ["Chamadas de vídeo", "Cada agendamento ganha o link da chamada pronto para enviar ao cliente."], ["Reuniões online", "Convites e lembretes das suas reuniões reunidos com o resto da agenda."]].map(x => (
+          <div key={x[0]} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">{x[0]}</p><p className="mt-1 text-[11px] text-gray-400">{x[1]}</p><span className="mt-2 inline-block rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></div>
+        ))}
+      </div>
+      <div className="mt-3">
+        <label className={lbl}>Importar agenda (.ics): exporte da sua agenda atual e cole o conteúdo aqui</label>
+        <textarea className={field} rows={3} placeholder="Cole aqui o conteúdo do arquivo .ics (começa com BEGIN:VCALENDAR)" value={ics} onChange={e => setIcs(e.target.value)} />
+        <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar compromissos</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
+      </div>
+    </div>
+  );
+}
+function ImportarLeadsMeta({ leads, setLeads }) {
+  const [txt, setTxt] = useState("");
+  const [msg, setMsg] = useState("");
+  const importar = () => {
+    const lidos = importarLeadsCSV(txt, hojeISO());
+    const existentes = new Set((leads || []).flatMap(l => [String(l.tel || "").replace(/\D/g, ""), String(l.email || "").toLowerCase()]).filter(Boolean));
+    const novos = lidos.filter(l => !existentes.has(String(l.tel || "").replace(/\D/g, "")) && !existentes.has(String(l.email || "").toLowerCase()));
+    if (!novos.length) { setMsg("Nada novo reconhecido: cole o CSV exportado do formulário (nome, telefone, e-mail) e confira se os leads já não estão no CRM."); return; }
+    setLeads([...novos, ...(leads || [])]);
+    setMsg(novos.length + " lead(s) importado(s)" + (lidos.length - novos.length ? " (" + (lidos.length - novos.length) + " já estava(m) no CRM)" : "") + ". Eles entram como novos, com a origem do formulário.");
+    setTxt("");
+  };
+  return (
+    <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Leads do Facebook e do Instagram</p>
+      <p className="mt-1 text-xs text-gray-400">Quem preenche o formulário dos seus anúncios entra direto no CRM, sem planilha no meio. Com a conta conectada, os leads chegam sozinhos; enquanto isso, importe o arquivo exportado do formulário.</p>
+      <textarea className={field + " mt-2"} rows={3} placeholder={"Cole aqui o CSV do formulário. Ex.:\nnome,telefone,email\nMaria Silva,11999998888,maria@email.com"} value={txt} onChange={e => setTxt(e.target.value)} aria-label="CSV de leads do formulário" />
+      <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar leads</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
+    </div>
+  );
+}
+function RetencaoCanal() {
+  const [txt, setTxt] = useState("");
+  const [res, setRes] = useState(null);
+  const ler = () => {
+    const nums = txt.split(/[,\n;]+/).map(s => Number(String(s).trim().replace(",", "."))).filter(n => !isNaN(n));
+    setRes(leitorRetencao(nums.map((n, i) => ({ seg: i * 10, retencao: n }))));
+  };
+  return (
+    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <p className="text-sm font-extrabold text-gray-100">Leitor de retenção do vídeo</p>
+      <p className="mt-1 text-xs text-gray-400">Cole a curva de retenção do seu vídeo (os percentuais de quem continua assistindo, um a cada 10 segundos, separados por vírgula). O sistema aponta onde o público abandona e o que ajustar no próximo vídeo.</p>
+      <textarea className={field + " mt-2"} rows={2} placeholder="Ex.: 100, 92, 85, 61, 58, 40, 38, 35, 33, 30" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Curva de retenção" />
+      <button onClick={ler} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Ler a retenção</button>
+      {res && (res.ok ? (
+        <div className="mt-3 grid gap-2 text-xs text-gray-300">
+          <p><b className="text-gray-100">Maior queda:</b> no segundo {res.segundoQueda} ({res.de}% → {res.para}%, queda de {res.quedaPct} pontos)</p>
+          <p>• {res.prescricao}</p>
+        </div>
+      ) : <p className="mt-2 text-xs text-gray-400">Cole pelo menos 2 percentuais para a leitura funcionar.</p>)}
+    </div>
+  );
+}
+function CortadorVideo({ d, setD }) {
+  const [txt, setTxt] = useState("");
+  const [res, setRes] = useState(null);
+  const [msg, setMsg] = useState("");
+  const cortar = () => {
+    const r = cortarVideoLongo(txt);
+    setRes(r);
+    if (!r.cortes.length) setMsg("Cole a transcrição do vídeo longo para o sistema encontrar os cortes.");
+  };
+  const mandarParaAprovacao = () => {
+    if (!res || !res.cortes.length) return;
+    setD(x => { const a = normAgentes(x.agentes); return { ...x, agentes: { ...a, aprovacoes: [...res.cortes.map((c, i) => ({ id: "corte-" + Date.now() + "-" + i, tipo: "reels", titulo: "Corte " + (i + 1) + ": " + c.primeiraFraseNova.slice(0, 70), texto: "Abertura nova: " + c.primeiraFraseNova + "\n\nLegendas (karaokê): " + (c.legendas || []).map(l => l.texto).join(" ") + "\n\nSpec: " + c.spec.formato + " " + c.spec.largura + "x" + c.spec.altura + " · área segura: " + c.spec.areaSegura + " · trilha: " + c.spec.trilha + ".", contexto: "Corte " + (i + 1) + " do vídeo longo · " + c.inicio + "s a " + c.fim + "s · nota do trecho " + c.nota, estado: "pendente", criadoEm: hojeISO(), agente: "conteudo", tarefaId: "", tel: "", ref: "", prazo: "" })), ...a.aprovacoes].slice(0, 80) } }; });
+    setMsg(res.cortes.length + " corte(s) enviado(s) para a fila de aprovações dos agentes, com abertura nova, legendas e spec prontos.");
+  };
+  return (
+    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <p className="text-sm font-extrabold text-gray-100">Cortador de vídeo longo</p>
+      <p className="mt-1 text-xs text-gray-400">Cole a transcrição de uma live, aula ou vídeo longo. O sistema encontra os trechos com começo, meio e fim, confere os tempos de cada plano e entrega os cortes com título e legenda para você aprovar.</p>
+      <textarea className={field + " mt-2"} rows={4} placeholder="Cole aqui a transcrição do vídeo longo (pode incluir os tempos, ex.: 02:15 ...)" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Transcrição do vídeo longo" />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button onClick={cortar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Encontrar os cortes</button>
+        {res && res.cortes.length > 0 && <button onClick={mandarParaAprovacao} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Mandar para aprovação</button>}
+      </div>
+      {msg && <p className="mt-2 text-[11px] text-gray-300">{msg}</p>}
+      {res && res.cortes.length > 0 && (
+        <div className="mt-3 grid gap-2">
+          {res.cortes.map((c, i) => (
+            <div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <p className="text-xs font-bold text-gray-100">Corte {i + 1} · {c.inicio}s a {c.fim}s · {c.duracaoSeg}s · nota {c.nota}</p>
+              <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Abertura nova:</b> {c.primeiraFraseNova}</p>
+              <p className="mt-1 text-[11px] text-gray-400">Legendas: {(c.legendas || []).map(l => l.texto).join(" ")}</p>
+              <p className="mt-1 text-[11px] text-gray-500">Spec {c.spec.formato} · área segura: {c.spec.areaSegura} · trilha: {c.spec.trilha}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 function AgendamentoPublicoCard({ d, setD }) {
@@ -12849,6 +13704,7 @@ function EstudioCanal({ d, setD }) {
     <section id="sec-canal" data-guia-nome="Estúdio de canal sem aparecer" data-guia-chave="canal" data-desc="Canal sem aparecer: dossiê, pesquisa do nicho com dados verificáveis, vídeos que estouraram em relação à média do próprio canal, laboratório de thumbnail e plano de produção com portões." className="scroll-mt-24 mt-6">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Estúdio de canal sem aparecer</h2>
       <p className="text-xs text-gray-500 mb-4">Roteiro, narração, cenas e thumbnail com os portões de originalidade e de checagem de fatos. A thumbnail promete só o que o vídeo entrega.</p>
+      <RetencaoCanal />
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <p className="text-sm font-extrabold text-gray-100">Dossiê do canal</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -13145,6 +14001,7 @@ function VideoEstudio({ d, setD }) {
     <section id="sec-video" data-guia-nome="Estúdio de vídeo" data-guia-chave="video" data-desc="Vídeo com portões de aprovação: roteiro e fatos, prévia, imagem de partida e cena a cena, com modelos prontos e os provedores fal.ai e Runway." className="scroll-mt-24 mt-6">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Estúdio de vídeo</h2>
       <p className="text-xs text-gray-500 mb-4">Nada gera direto: roteiro e fatos aprovados, prévia aprovada, imagem de partida aprovada e cena a cena. O provedor principal é o fal.ai; o Runway é o secundário; o Higgsfield entra no modo guiado, com prompt pronto.</p>
+      <CortadorVideo d={d} setD={setD} />
       <div className="flex flex-wrap gap-2">
         {Object.keys(templates).map(id => <button key={id} onClick={() => setTplId(id)} className={"rounded-full px-3 py-1.5 text-[11px] font-bold " + (tplId === id ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>{templates[id].nome}</button>)}
       </div>
@@ -13391,7 +14248,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     <ChecklistGuiado d={d} setD={setD} irPara={irPara} onPerfil={() => setPerfilOpen(true)} />
     <IndiceSaude d={d} rec={rec} />
     <RelatorioMensal d={d} rec={rec} />
-    <PainelBI d={d} rec={rec} email={email} />
+    <PainelBI d={d} rec={rec} email={email} setD={setD} />
     <CartaoFuncionalidades irPara={irPara} />
     {!rec && <AvisoConquistas d={d} irPara={irPara} />}
     <FechamentoDia d={d} rec={rec} irPara={irPara} />
@@ -13413,7 +14270,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "agentes" && (rec ? <Protegida titulo="Agentes & Automações" /> : <EquipeAgentes d={d} setD={setD} email={email} irPara={irPara} />)}
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} />}
     {tab === "notas" && <><Notas notas={d.notas} setNotas={setNotas} /><NotasReuniao d={d} setD={setD} /></>}
-    {tab === "agenda" && <><AgendamentoPublicoCard d={d} setD={setD} /><Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} /></>}
+    {tab === "agenda" && <><HubAgendas d={d} setD={setD} /><AgendamentoPublicoCard d={d} setD={setD} /><Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} /></>}
     {tab === "conexoes" && <ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PecaAoSistema d={d} setD={setD} irParaSec={irParaSec} /><PainelIA d={d} setD={setD} /></>}
