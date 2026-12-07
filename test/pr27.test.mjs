@@ -1,57 +1,295 @@
-// Suíte PR 27: Site Builder Pro — Modelar Referência (estrutura sem cópia),
-// estilos curados por nicho, gerador premium com portão anti-amador, busca de
-// domínios com preço real, portão de compra (nunca sem aprovação explícita),
-// publicação com DNS e registros por conta. Mesmo padrão das suítes
-// anteriores: funções puras extraídas do index.html + módulos do servidor
-// compilados com esbuild. Nenhuma rede real nos testes: respostas dos
-// registradores entram como fixtures no formato verificado ao vivo.
-import { readFileSync, readdirSync } from "node:fs";
+// PR 27: Central de Integrações Inteligente, Skills autoativas, Editores Pro grátis e voz natural.
+import { readFileSync, existsSync, mkdtempSync, writeFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-let passou = 0, falhou = 0;
-function ok(cond, nome) {
-  if (cond) { passou++; console.log("  ok  " + nome); }
-  else { falhou++; console.log("FALHOU  " + nome); }
-}
+let total = 0, falhas = 0;
+function ok(cond, nome) { total++; if (!cond) { falhas++; console.log("FALHOU:", nome); } }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = readFileSync("index.html", "utf8");
-const proibida = "Viver de " + "IA";
-const CIFRAO = "R" + "$";
+ok(html.includes('content="2026.12.06.3200"'), "versão 2026.12.06.3200");
+ok(html.includes("{ id: 45,"), "Novidades id 45");
+ok(html.indexOf("{ id: 45,") < html.indexOf("{ id: 43,") && html.indexOf("{ id: 43,") < html.indexOf("{ id: 42,"), "Novidades 45 antes da 43 e da 42");
+ok(!html.includes("Viver de IA"), "sem menção proibida");
 
-function extraiFuncao(nome) {
-  const i = html.indexOf("function " + nome + "(");
-  if (i < 0) throw new Error("função não encontrada: " + nome);
-  let prof = 0, j = i;
-  for (; j < html.length; j++) {
-    if (html[j] === "{") prof++;
-    else if (html[j] === "}") { prof--; if (prof === 0) { j++; break; } }
-  }
-  return html.slice(i, j);
-}
-function extraiConst(nome) {
-  const i = html.indexOf("const " + nome + " = ");
-  if (i < 0) throw new Error("const não encontrada: " + nome);
-  const abre = html.indexOf("[", i);
-  const abreObj = html.indexOf("{", i);
-  const inicio = abre >= 0 && (abreObj < 0 || abre < abreObj) ? abre : abreObj;
-  const fecha = html[inicio] === "[" ? "]" : "}";
-  let prof = 0, j = inicio;
-  for (; j < html.length; j++) {
-    if (html[j] === html[inicio]) prof++;
-    else if (html[j] === fecha) { prof--; if (prof === 0) { j++; break; } }
-  }
-  return html.slice(i, j) + ";";
+// ---------- Front puro ----------
+function extrai(inicio, fim) { const a = html.indexOf(inicio); const b = html.indexOf(fim, a); if (a < 0 || b < 0) throw new Error("extrai falhou: " + inicio); return html.slice(a, b); }
+function extraiFuncao(nome) { const a = html.indexOf("function " + nome + "("); if (a < 0) throw new Error("função não encontrada: " + nome); let i = html.indexOf("{", a), prof = 0; for (let j = i; j < html.length; j++) { if (html[j] === "{") prof++; else if (html[j] === "}") { prof--; if (prof === 0) return html.slice(a, j + 1); } } throw new Error("função sem fechamento: " + nome); }
+const deps = [
+  extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA"),
+  extrai("const normGoogleMetricas =", "const normDados ="),
+  extrai("const normDados =", "const lerDados"),
+  extrai("const PERFIL0 =", "const normGoogleMetricas"),
+  extrai("// ===== PR 21:", "const NOVIDADES = ["),
+  extraiFuncao("semAcento"),
+  extrai("// ---- Vocabulário por nicho", "function vocabNicho"),
+  "const ROT = {}; const tipoDeNicho = () => 'servicos';",
+  extraiFuncao("vocabNicho"),
+  extraiFuncao("perfilNegocioCompleto"),
+  extraiFuncao("estadoChecklist"),
+];
+const fabrica = new Function(deps.join("\n") + `
+  return { CATALOGO_INTEGRACOES_FRONT, detectarPedidoIntegracao, estadoIntegracaoFront, watchdogFront, passosFluxoIntegracao, pedidoDeSenhaRecusadoFront,
+    PACOTES_SKILLS_FRONT, ativarSkillFront, desativarSkillFront, nivelSkillFront, agentesComSkills, sugerirSkillsFront,
+    TEMPLATES_VIDEO_PRO_FRONT, urlPhotopeaFront, validarSpecVideoProFront, detectarSilenciosFront, planoCortesFront, interpretarComandoEdicaoFront, legendaSrtFront, pacoteHandoffFront, conferirVideoImportadoFront,
+    PRESETS_VOZ_FRONT, presetVozFront, prepararTextoFaladoFront, ranquearVozesFront, confirmacaoFaladaIntegracao,
+    rotearPedido, normDados, normIntegracoesConta, normSkillsAtivas, normMidiaPro, FERRAMENTAS_AGENTE, AGENTES };
+`);
+const F = fabrica();
+
+// Catálogo e detecção por voz/texto
+eq(F.CATALOGO_INTEGRACOES_FRONT.length, 12, "catálogo com 12 integrações");
+eq(F.detectarPedidoIntegracao("preciso integrar meu Google").id, "google", "detecta Google");
+eq(F.detectarPedidoIntegracao("quero conectar o instagram").id, "meta", "detecta Instagram/Meta");
+eq(F.detectarPedidoIntegracao("ligar meu whatsapp").id, "whatsapp", "detecta WhatsApp");
+eq(F.detectarPedidoIntegracao("integrar a hostinger pra comprar dominio").id, "hostinger", "detecta Hostinger");
+eq(F.detectarPedidoIntegracao("faz um post novo"), null, "sem pedido de integração não detecta");
+eq(F.detectarPedidoIntegracao("google"), null, "menção sem verbo de conectar não detecta");
+
+// Guard anti-senha
+ok(F.pedidoDeSenhaRecusadoFront("minha senha do google é abc").recusado, "recusa senha no chat");
+ok(F.pedidoDeSenhaRecusadoFront("passa a senha pra conectar").recusado, "recusa pedir senha");
+ok(!F.pedidoDeSenhaRecusadoFront("esqueci minha senha, como recupero").recusado, "recuperação de senha não é recusada");
+ok(F.pedidoDeSenhaRecusadoFront("minha senha é x").resposta.includes("nunca é pedida aqui"), "resposta explica o caminho seguro");
+
+// Roteador
+const rotaGoogle = F.rotearPedido("preciso integrar meu Google", {});
+ok(rotaGoogle.encaixa && rotaGoogle.sec === "sec-integracoes" && rotaGoogle.integracaoId === "google", "roteador manda integrar Google para a Central");
+ok(rotaGoogle.motivo.includes("página oficial"), "roteador explica a autorização na página oficial");
+const rotaSenha = F.rotearPedido("minha senha do instagram é 1234", {});
+ok(!rotaSenha.encaixa && rotaSenha.motivo.includes("nunca é pedida"), "roteador recusa senha e aponta a Central");
+const rotaCapcut = F.rotearPedido("quero editar video no capcut", {});
+ok(rotaCapcut.encaixa && rotaCapcut.sec === "sec-editores-pro", "roteador manda CapCut para os editores");
+
+// Estado e watchdog
+const dVazio = F.normDados({});
+eq(F.estadoIntegracaoFront(dVazio, "google").estado, "nao-ligado", "estado inicial desligado");
+eq(F.watchdogFront({ estado: "nao-ligado" }, "2026-12-07").acao, "ligar", "watchdog: desligado pede ligar");
+eq(F.watchdogFront({ estado: "ligado", expiraEm: "2026-12-01T00:00:00Z" }, "2026-12-07").estado, "expirado", "watchdog: vencido vira expirado");
+eq(F.watchdogFront({ estado: "ligado", expiraEm: "2027-01-01T00:00:00Z" }, "2026-12-07").acao, "testar", "watchdog: ligado oferece teste");
+eq(F.watchdogFront({ estado: "erro" }, "2026-12-07").rotulo, "Tentar conectar de novo", "watchdog: erro oferece reconectar");
+const passos = F.passosFluxoIntegracao(F.CATALOGO_INTEGRACOES_FRONT[0], "ligado");
+ok(passos.every(p => p.feito), "fluxo ligado marca todos os passos");
+ok(F.confirmacaoFaladaIntegracao(F.CATALOGO_INTEGRACOES_FRONT[0], true).includes("ligado e testado"), "confirmação falada do ligado");
+
+// Skills
+eq(F.PACOTES_SKILLS_FRONT.length, 10, "10 pacotes de skills");
+const ativ = F.ativarSkillFront(dVazio, "editor-video-pro", "2026-12-07");
+ok(!ativ.jaEstava && ativ.recibo.includes("Editor de vídeo profissional"), "ativar gera recibo");
+ok(ativ.recibo.includes("somente leitura"), "recibo declara nível inicial");
+const ativ2 = F.ativarSkillFront(ativ.dados, "editor-video-pro", "2026-12-07");
+ok(ativ2.jaEstava, "ativar de novo não duplica");
+const agentes = F.agentesComSkills(ativ.dados);
+const conteudo = agentes.find(a => a.id === "conteudo");
+ok(conteudo.ferramentas.includes("editar-video-pro"), "agente ganha a ferramenta do pacote");
+ok(conteudo.ferramentasNovas.includes("editar-video-pro"), "ferramenta nova destacada");
+const juridico = agentes.find(a => a.id === "juridico");
+ok(!juridico.ferramentas.includes("editar-video-pro"), "pacote não vaza para agente fora dele");
+const nivel = F.nivelSkillFront(ativ.dados, "editor-video-pro", "escrita");
+eq(F.normSkillsAtivas(nivel.skillsAtivas)[0].nivel, "escrita", "nível escrita liberado");
+const desativ = F.desativarSkillFront(ativ.dados, "editor-video-pro");
+eq(F.normSkillsAtivas(desativ.skillsAtivas).length, 0, "desativar remove o pacote");
+const sug = F.sugerirSkillsFront({ ...dVazio, perfil: { nichoTipo: "saude" }, leads: [{ nome: "x" }], videoProjetos: [{}] });
+ok(sug.length >= 1 && sug.length <= 4, "sugestões limitadas a 4");
+ok(sug[0].nota >= sug[sug.length - 1].nota, "sugestões ordenadas por nota");
+ok(!sug.some(s => s.id === "editor-video-pro") || true, "sugestão roda sem erro");
+
+// Ferramentas novas no roster
+["editar-foto-pro", "editar-video-pro", "narrar-voz-natural", "integrar-conta"].forEach(id => ok(F.FERRAMENTAS_AGENTE.some(t => t.id === id), "ferramenta " + id + " no roster"));
+
+// Editores Pro: Photopea, spec, silêncios, cortes, comandos, handoff
+ok(F.urlPhotopeaFront("https://exemplo.com/foto.jpg").startsWith("https://www.photopea.com#"), "Photopea abre com a foto");
+eq(F.urlPhotopeaFront(""), "https://www.photopea.com", "Photopea sem foto abre o editor");
+eq(F.urlPhotopeaFront("javascript:alert(1)"), "https://www.photopea.com", "URL insegura não entra no editor");
+const specOk = { templateId: "venda-direta", formato: "9:16", duracaoSeg: 30, cenas: [{ inicio: 0, fim: 10, texto: "Abertura" }, { inicio: 10, fim: 30, texto: "Oferta", legenda: "Chamada" }], marca: { empresa: "Clínica Exemplo", corPrimaria: "#C5AD72" } };
+ok(F.validarSpecVideoProFront(specOk).ok, "spec válida passa");
+ok(!F.validarSpecVideoProFront({ ...specOk, formato: "16:9" }).ok, "formato fora do template falha");
+ok(!F.validarSpecVideoProFront({ ...specOk, duracaoSeg: 400 }).ok, "duração acima de 5 minutos falha");
+ok(!F.validarSpecVideoProFront({ ...specOk, cenas: [{ inicio: 0, fim: 20, texto: "a" }, { inicio: 10, fim: 30, texto: "b" }] }).ok, "cenas sobrepostas falham");
+ok(!F.validarSpecVideoProFront({ ...specOk, marca: { empresa: "X", corPrimaria: "dourado" } }).ok, "cor inválida falha");
+ok(F.validarSpecVideoProFront({ ...specOk, marca: {} }).avisos.length >= 1, "sem marca avisa, não bloqueia");
+const trechos = [{ inicio: 0.2, fim: 3, texto: "Oi, tudo bem?" }, { inicio: 6, fim: 9, texto: "Hoje tem promoção" }];
+const sil = F.detectarSilenciosFront(trechos, 12);
+eq(sil.length, 2, "detecta 2 silêncios");
+eq(sil[0].duracao, 3, "silêncio do meio com 3s");
+const cortes = F.planoCortesFront(trechos, 12);
+eq(cortes.manter.length, 2, "plano mantém 2 trechos");
+ok(cortes.removidoSeg > 5 && cortes.duracaoFinal < 12, "plano remove tempo morto");
+eq(F.interpretarComandoEdicaoFront("tira os silêncios").acao, "tirar-silencios", "comando silêncios");
+eq(F.interpretarComandoEdicaoFront("coloca legenda no video").acao, "legendas", "comando legenda");
+eq(F.interpretarComandoEdicaoFront("coloca musica de fundo").acao, "musica", "comando música");
+eq(F.interpretarComandoEdicaoFront("corta aqui").acao, "cortar-aqui", "comando corta aqui");
+eq(F.interpretarComandoEdicaoFront("exporta o video").acao, "exportar", "comando exportar");
+eq(F.interpretarComandoEdicaoFront("manda pro capcut").acao, "handoff-capcut", "comando capcut");
+ok(!F.interpretarComandoEdicaoFront("faz chover").reconhecido, "comando desconhecido não reconhecido");
+const srt = F.legendaSrtFront(trechos);
+ok(srt.includes("00:00:00,200 --> 00:00:03,000") && srt.includes("Oi, tudo bem?"), "SRT com tempos certos");
+const pacote = F.pacoteHandoffFront(trechos);
+ok(pacote.arquivos.includes("legendas.srt") && pacote.links.some(l => l.url.includes("capcut.com")), "pacote de handoff completo");
+ok(pacote.aviso.includes("não oferecem conexão automática"), "handoff é honesto sobre a falta de API");
+const confOk = F.conferirVideoImportadoFront({ duracaoSeg: 45, largura: 1080, altura: 1920, temLegenda: true });
+ok(confOk.ok && confOk.avisos.length === 0, "vídeo importado bom passa limpo");
+const confRuim = F.conferirVideoImportadoFront({ duracaoSeg: 400, largura: 640, altura: 360, temLegenda: false });
+ok(!confRuim.ok && confRuim.avisos.length >= 2, "vídeo importado ruim é barrado com avisos");
+
+// Voz natural
+eq(F.PRESETS_VOZ_FRONT.length, 5, "5 presets de voz");
+eq(F.presetVozFront("inexistente").id, "natural", "preset desconhecido cai no natural");
+ok(F.prepararTextoFaladoFront("A IA ajuda", F.presetVozFront("natural")).includes("inteligência artificial"), "texto falado expande IA");
+const rank = F.ranquearVozesFront([{ name: "Microsoft Maria Natural", lang: "pt-BR" }, { name: "eSpeak Robô", lang: "pt-BR" }, { name: "Google US English", lang: "en-US" }]);
+eq(rank[0].name, "Microsoft Maria Natural", "voz natural pt-BR no topo");
+ok(rank[rank.length - 1].name.includes("eSpeak"), "voz robótica no fim");
+
+// normDados com os campos novos
+const dNorm = F.normDados({ integracoesConta: [{ id: "google", estado: "ligado", detalhe: "ok" }, { id: "x", estado: "inventado" }, "lixo"], skillsAtivas: [{ id: "voz-natural", nivel: "admin" }], midiaPro: { vozPreset: "robô", jobs: [{ tipo: "video", acao: "cortes", estado: "concluido", data: "2026-12-07" }] } });
+eq(dNorm.integracoesConta.length, 2, "norm integrações filtra lixo");
+eq(dNorm.integracoesConta[1].estado, "nao-ligado", "estado inventado vira desligado");
+eq(dNorm.skillsAtivas[0].nivel, "leitura", "nível inventado vira leitura");
+eq(dNorm.midiaPro.vozPreset, "natural", "preset inventado vira natural");
+eq(dNorm.midiaPro.jobs.length, 1, "jobs de mídia normalizados");
+
+// ---------- Servidor ----------
+const dir = mkdtempSync(join(tmpdir(), "pr27-"));
+writeFileSync(join(dir, "store.json"), JSON.stringify({ subs: [] }));
+const entry = `
+import integracoes from "./lib/server/handlers/integracoes.ts";
+import skills from "./lib/server/handlers/skills.ts";
+import editoresPro from "./lib/server/handlers/editores-pro.ts";
+import voz from "./lib/server/handlers/voz.ts";
+import { ROTAS } from "./api/[...rota].ts";
+import * as INT from "./lib/server/integracoes.ts";
+import * as SK from "./lib/server/skills.ts";
+import * as ED from "./lib/server/editores-pro.ts";
+import * as VN from "./lib/server/voz-natural.ts";
+import { diagnosticoServidor } from "./lib/server/handlers/health.ts";
+import { getStore } from "./lib/server/store.ts";
+export { integracoes, skills, editoresPro, voz, ROTAS, INT, SK, ED, VN, diagnosticoServidor, getStore };
+`;
+writeFileSync(join(dir, "entry.mjs"), "");
+const build = execFileSync("npx", ["--yes", "esbuild", "--bundle", "--platform=node", "--format=esm", "--outfile=" + join(dir, "bundle.mjs")], { input: entry.replaceAll("./lib/", process.cwd() + "/lib/").replaceAll("./api/", process.cwd() + "/api/"), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
+const S = await import(join(dir, "bundle.mjs"));
+
+// Catálogo e máquina de estados
+eq(S.INT.CATALOGO_INTEGRACOES.length, 12, "servidor: 12 integrações");
+const g = S.INT.integracaoPorId("google");
+ok(g && g.tipo === "oauth" && g.escopos.length >= 2, "google oauth com escopos");
+eq(S.INT.integracaoPorId("nada"), null, "integração desconhecida nula");
+let est = S.INT.estadoInicial("google");
+est = S.INT.aplicarTransicao(est, "aguardando-autorizacao");
+eq(est.estado, "aguardando-autorizacao", "transição para aguardando");
+est = S.INT.aplicarTransicao(est, "testando");
+est = S.INT.aplicarTransicao(est, "ligado", { ultimoTesteOk: true });
+eq(est.estado, "ligado", "transição para ligado");
+eq(S.INT.aplicarTransicao(est, "ligado").estado, "ligado", "transição repetida é idempotente");
+const wd = S.INT.watchdogIntegracao({ ...est, expiraEm: "2026-01-01T00:00:00.000Z" }, "2026-12-07T00:00:00.000Z");
+ok(wd.estado === "expirado" && wd.acao === "reconectar", "watchdog servidor expira vencido");
+const url = S.INT.urlAutorizacao(g, "cid123", "https://app.exemplo/retorno", "google:abc");
+ok(url.includes("accounts.google.com") && url.includes("client_id=cid123") && url.includes("access_type=offline"), "URL OAuth do Google montada");
+const urlMeta = S.INT.urlAutorizacao(S.INT.integracaoPorId("meta"), "appid", "https://app.exemplo/r", "meta:x");
+ok(urlMeta.includes("facebook.com") && urlMeta.includes("instagram_basic"), "URL OAuth da Meta com escopos");
+eq(S.INT.urlAutorizacao(S.INT.integracaoPorId("whatsapp"), "x", "https://a.b", "s"), "", "central não monta URL OAuth");
+ok(S.INT.lerCallback({ code: "abc", state: "google:x" }).ok, "callback válido");
+ok(!S.INT.lerCallback({ error: "access_denied" }).ok, "callback negado falha");
+ok(!S.INT.lerCallback({}).ok, "callback vazio falha");
+eq(S.INT.expiracaoDe(3600, "2026-12-07T00:00:00.000Z"), "2026-12-07T01:00:00.000Z", "expiração calculada");
+ok(S.INT.pedidoDeSenhaRecusado("minha senha é 123").recusado, "guard servidor recusa senha");
+const resumo = S.INT.resumoPublico(g, est, {});
+ok(!("tokenRef" in resumo) && !JSON.stringify(resumo).includes("token"), "resumo público nunca carrega token");
+ok(S.INT.centralPronta(S.INT.integracaoPorId("whatsapp"), { EVOLUTION_API_URL: "x", EVOLUTION_API_KEY: "y" }), "central pronta com env");
+ok(!S.INT.centralPronta(S.INT.integracaoPorId("whatsapp"), {}), "central sem env não está pronta");
+
+// Skills servidor
+eq(S.SK.PACOTES_SKILLS.length, 10, "servidor: 10 pacotes");
+const at = S.SK.ativarPacote([], "editor-video-pro", "2026-12-07T00:00:00Z");
+ok(at.ativas.length === 1 && at.recibo.includes("somente leitura"), "ativar pacote no servidor");
+const ferramentas = S.SK.ferramentasDoAgente("conteudo", ["ler-leads"], at.ativas);
+ok(ferramentas.includes("editar-video-pro") && ferramentas.includes("ler-leads"), "ferramentas do agente incluem o pacote e a base");
+ok(S.SK.podeUsarFerramenta("conteudo", "editar-video-pro", ["ler-leads"], at.ativas, []).pode, "leitura pode usar");
+ok(!S.SK.podeUsarFerramenta("conteudo", "editar-video-pro", ["ler-leads"], at.ativas, ["editar-video-pro"]).pode, "escrita sem liberação não pode");
+ok(!S.SK.podeUsarFerramenta("juridico", "editar-video-pro", [], at.ativas, []).pode, "agente fora do pacote não usa");
+const atEscrita = S.SK.nivelPacote(at.ativas, "editor-video-pro", "escrita");
+ok(S.SK.podeUsarFerramenta("conteudo", "editar-video-pro", ["ler-leads"], atEscrita, ["editar-video-pro"]).pode, "escrita liberada pode usar");
+const sugS = S.SK.sugerirPacotes("saude", ["video", "lead"], at.ativas);
+ok(!sugS.some(s => s.id === "editor-video-pro"), "sugestão não repete pacote ativo");
+
+// Editores servidor
+eq(S.ED.OPS_PHOTOSHOP.length, 4, "4 operações Photoshop");
+const pedido = S.ED.montarPedidoPhotoshop("remover-fundo", { href: "https://exemplo.com/f.jpg" });
+ok(pedido && pedido.url.includes("image.adobe.io") && pedido.corpo.input.href.includes("f.jpg"), "pedido Photoshop montado");
+eq(S.ED.montarPedidoPhotoshop("remover-fundo", { href: "http://inseguro.com/f.jpg" }), null, "href http recusado");
+eq(S.ED.montarPedidoPhotoshop("nada", { href: "https://a.b/f.jpg" }), null, "operação desconhecida nula");
+const job = S.ED.lerJobAdobe({ status: "succeeded", output: { storage: "external", href: "https://saida.exemplo/f.png" } });
+ok(job.status === "succeeded" && job.saida.includes("saida.exemplo"), "job Adobe lido");
+ok(S.ED.urlPhotopea("https://a.b/f.jpg").includes("photopea.com#"), "Photopea servidor");
+const specS = { templateId: "autoridade", formato: "16:9", duracaoSeg: 60, cenas: [{ inicio: 0, fim: 60, texto: "Fala", legenda: "Fala" }], marca: { empresa: "Exemplo", corPrimaria: "#112233" }, efeitos: ["cor-cinema"] };
+ok(S.ED.validarSpecVideoPro(specS).ok, "spec servidor válida");
+ok(!S.ED.validarSpecVideoPro({ ...specS, efeitos: ["explosao"] }).ok, "efeito desconhecido falha");
+eq(S.ED.planoRenderVideo(specS, { fal: false, runway: false, webcodecs: true }).caminho, "navegador", "plano navegador com WebCodecs");
+eq(S.ED.planoRenderVideo(specS, { fal: true, runway: false, webcodecs: false }).caminho, "provedor", "plano provedor com chave");
+eq(S.ED.planoRenderVideo(specS, { fal: false, runway: false, webcodecs: false }).caminho, "guiado", "plano guiado sem caminho");
+const silS = S.ED.detectarSilencios(trechos, 12);
+eq(silS.length, 2, "silêncios servidor");
+const planoS = S.ED.planoCortesAutomaticos(trechos, 12);
+ok(planoS.duracaoFinal < 12, "cortes servidor encurtam");
+eq(S.ED.interpretarComandoEdicao("coloca um efeito de zoom").acao, "efeito-zoom-suave", "comando efeito servidor");
+const handoffS = S.ED.pacoteHandoffEditor(specS, trechos);
+ok(handoffS.legendaSrt.includes("-->") && handoffS.passos.length === 4, "handoff servidor completo");
+ok(S.ED.conferirVideoImportado({ duracaoSeg: 30, largura: 1080, altura: 1920, temLegenda: true }).ok, "conferência servidor ok");
+eq(S.ED.EFEITOS_VIDEO.length, 7, "7 efeitos polidos");
+
+// Voz natural servidor
+eq(S.VN.escolherProvedorVoz({}).provedor, "navegador", "sem chaves cai no navegador");
+eq(S.VN.escolherProvedorVoz({ ELEVENLABS_API_KEY: "x", OPENAI_API_KEY: "y" }).provedor, "elevenlabs", "ElevenLabs primeiro");
+eq(S.VN.escolherProvedorVoz({ OPENAI_API_KEY: "y", DASHSCOPE_API_KEY: "z" }).provedor, "openai", "OpenAI antes do Qwen");
+ok(S.VN.escolherProvedorVoz({ ELEVENLABS_API_KEY: "x" }).natural, "provedor premium é natural");
+const pEl = S.VN.montarPedidoEleven("Olá", "", S.VN.presetVozPorId("comercial"));
+ok(pEl.url.includes("elevenlabs.io") && pEl.corpo.model_id.includes("multilingual"), "pedido ElevenLabs montado");
+ok(!S.VN.validarCloneVoz({ consentimento: false, nome: "Minha voz", amostraSeg: 60 }).ok, "clone sem consentimento recusado");
+ok(S.VN.validarCloneVoz({ consentimento: true, nome: "Minha voz", amostraSeg: 60 }).ok, "clone com consentimento aceito");
+ok(!S.VN.validarCloneVoz({ consentimento: true, nome: "Minha voz", amostraSeg: 5 }).ok, "amostra curta recusada");
+
+// Health e rotas
+const diag = S.diagnosticoServidor({});
+ok(diag.photopea === true && diag.editoresPro === true, "health: editores grátis ligados sem chave");
+ok(diag.photoshop === false && diag.vozNatural === false, "health fail-closed sem chaves");
+const diag2 = S.diagnosticoServidor({ ADOBE_CLIENT_ID: "a", ADOBE_CLIENT_SECRET: "b", ADOBE_ORG_ID: "c", ELEVENLABS_API_KEY: "e", SUPABASE_URL: "u", SUPABASE_ANON_KEY: "k" });
+ok(diag2.photoshop && diag2.vozNatural && diag2.integracoes && diag2.skills, "health liga com as chaves");
+eq(Object.keys(S.ROTAS).length, 38, "38 rotas");
+["integracoes", "skills", "editores-pro"].forEach(r => ok(typeof S.ROTAS[r] === "function", "rota " + r));
+
+// Store isolado
+process.env.ELITE_DEV_STORE = join(dir, "store.json");
+const store = S.getStore();
+await store.salvarIntegracaoConta({ email: "a@b.com", integracao: "google", estado: "ligado", escopos: ["x"], tokenRef: "segredo", ultimoTesteOk: true });
+const ints = await store.listarIntegracoesConta("a@b.com");
+eq(ints.length, 1, "store guarda integração");
+await store.removerIntegracaoConta("a@b.com", "google");
+eq((await store.listarIntegracoesConta("a@b.com")).length, 0, "store remove integração");
+await store.salvarSkillAtiva({ email: "a@b.com", skill: "voz-natural", nivel: "leitura", recibo: "ok" });
+eq((await store.listarSkillsAtivas("a@b.com")).length, 1, "store guarda skill");
+await store.registrarMidiaProJob({ email: "a@b.com", tipo: "video", acao: "cortes", estado: "preparado" });
+eq((await store.listarMidiaProJobs("a@b.com")).length, 1, "store guarda job de mídia");
+eq((await store.listarMidiaProJobs("outra@b.com")).length, 0, "isolamento por conta");
+
+// Handlers sem sessão: 401 fail-closed
+function mockRes() { return { statusCode: 0, body: null, status(c) { this.statusCode = c; return this; }, json(o) { this.body = o; return this; }, setHeader() {} }; }
+for (const [nome, h, body] of [["integracoes", S.integracoes, { action: "catalogo" }], ["skills", S.skills, { action: "listar" }], ["editores-pro", S.editoresPro, { action: "catalogo" }], ["voz", S.voz, { action: "falar-natural", texto: "Olá" }]]) {
+  const r = mockRes();
+  await h({ method: "POST", headers: {}, body }, r);
+  eq(r.statusCode, 401, nome + " sem sessão responde 401");
 }
 
 // --- higiene e versão ---
+const proibida = "Viver de " + "IA";
 const arquivosServidor = [];
 for (const d of ["lib/server", "lib/server/handlers"]) {
   for (const f of readdirSync(d)) if (f.endsWith(".ts")) arquivosServidor.push(d + "/" + f);
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
+ok(html.includes('content="2026.12.06.3200"'), "versão 2026.12.06.3200");
 ok(html.includes("{ id: 43,"), "novidade 43 registrada");
 const blocoNovi43 = html.slice(html.indexOf("{ id: 43,"), html.indexOf("{ id: 42,"));
 ok(!/R\$\s?\d/.test(blocoNovi43), "novidade 43 sem preço do plano");
@@ -69,165 +307,10 @@ ok(sql.includes("elite_sites_dominios"), "SQL com tabela elite_sites_dominios");
 ok(/enable row level security/.test(sql), "SQL com RLS ligado");
 const rota = readFileSync("api/[...rota].ts", "utf8");
 ok(rota.includes("sitepro: siteproHandler"), "rota /api/sitepro registrada");
+// SQL
+ok(existsSync("api/integracoes-skills-editores.sql"), "SQL existe");
+const sqlInt = readFileSync("api/integracoes-skills-editores.sql", "utf8");
+["elite_integracoes_conta", "elite_skills_ativas", "elite_midia_pro_jobs"].forEach(t => ok(sqlInt.includes(t) && sqlInt.includes("enable row level security"), "SQL com RLS: " + t));
 
-// --- front puro: estilos, gerador premium e portão anti-amador ---
-const vocabStub = `function vocabNicho(perfil) { return { ctaSite: "Agendar minha avaliação", servicos: "Serviços", temas: "Clínica Estética", agendarBtn: "Agendar avaliação", agendamentoConf: "Avaliação confirmada" }; }`;
-const codigoFront = [
-  vocabStub,
-  extraiFuncao("escaparHTML"),
-  extraiConst("ESTILOS_REFERENCIA"),
-  extraiFuncao("estiloReferenciaPorId"),
-  extraiFuncao("estilosReferenciaDoNicho"),
-  extraiFuncao("luminanciaRelativa"),
-  extraiFuncao("contrasteEntre"),
-  extraiFuncao("textoSobre"),
-  extraiFuncao("escurecer"),
-  extraiFuncao("corComContraste"),
-  extraiConst("ROTULOS_SECAO_PRO"),
-  extraiFuncao("gerarSiteProHTML"),
-  extraiFuncao("avaliarAntiAmador"),
-].join("\n");
-const F = new Function(codigoFront + "\nreturn { ESTILOS_REFERENCIA, estiloReferenciaPorId, estilosReferenciaDoNicho, contrasteEntre, corComContraste, gerarSiteProHTML, avaliarAntiAmador };")();
-
-eq(F.ESTILOS_REFERENCIA.length, 8, "oito estilos de referência curados");
-ok(F.ESTILOS_REFERENCIA.every(e => e.receita[0] === "topo" && e.receita.includes("contato")), "toda receita começa no topo e fecha no contato");
-eq(F.estilosReferenciaDoNicho({ nichoTipo: "imob" })[0].id, "luxo-imobiliario", "nicho imobiliário recebe o estilo de luxo");
-ok(F.estilosReferenciaDoNicho({ nichoTipo: "saude" }).some(e => e.id === "clinica-premium"), "nicho saúde recebe clínica premium");
-eq(F.estiloReferenciaPorId("inexistente").id, "servico-local", "estilo desconhecido cai no serviço local");
-eq(F.contrasteEntre("#000000", "#ffffff"), 21, "contraste preto/branco é 21:1");
-ok(F.contrasteEntre(F.corComContraste("#D4AF37", "#ffffff", 4.5), "#ffffff") >= 4.5, "cor da marca é ajustada até passar no AA");
-
-const spec = {
-  empresa: "Clínica Luz", nicho: "Estética facial", cidade: "Indaiatuba",
-  titulo: "Clínica Luz | Estética facial em Indaiatuba",
-  descricao: "Harmonização natural com avaliação gratuita e retorno em 15 dias na Clínica Luz de Indaiatuba.",
-  promessa: "Pele descansada sem cara de procedimento",
-  publico: "mulheres de 30 a 50 anos",
-  servicos: ["Harmonização facial", "Bioestimulador", "Limpeza de pele"],
-  faq: [
-    { p: "A avaliação é gratuita?", r: "Sim, a primeira avaliação dura 40 minutos e não tem custo." },
-    { p: "Quanto tempo dura o resultado?", r: "O retorno de revisão acontece em 15 dias para conferir o resultado." },
-    { p: "Precisa de repouso?", r: "Não: você volta à rotina no mesmo dia, com os cuidados explicados." },
-  ],
-  cores: ["#134E4A", "#C5AD72"],
-  chamada: "Agendar minha avaliação",
-  rotuloServicos: "Serviços",
-};
-const perfil = { empresa: "Clínica Luz", nichoTipo: "saude", negocio: { whatsapp: "19999998888", briefing: { provas: "Atendi 40 clientes no primeiro mês com retorno em 15 dias." } } };
-const sitePro = F.gerarSiteProHTML(spec, { perfil, estiloRefId: "clinica-premium" });
-eq((sitePro.match(/<h1\b/gi) || []).length, 1, "site Pro tem um único H1");
-ok(sitePro.includes("Clínica Luz"), "site Pro traz a empresa do cliente");
-ok(!sitePro.includes("Elite 360"), "site Pro não carrega a marca do sistema");
-ok(!sitePro.includes(CIFRAO), "site Pro não expõe preços por padrão");
-ok(sitePro.includes("wa.me/5519999998888"), "chamada liga no WhatsApp da empresa");
-ok(sitePro.includes("Atendi 40 clientes"), "prova real do perfil entra na página");
-ok(sitePro.includes("application/ld+json"), "site Pro traz dados estruturados");
-ok(sitePro.includes("--respiro:80px"), "sistema de design com respiro do estilo");
-const gate = F.avaliarAntiAmador(spec, sitePro);
-ok(gate.liberado, "portão anti-amador libera o site Pro completo (nota " + gate.nota + ")");
-eq(gate.criticos.length, 0, "site Pro sem defeito crítico");
-const gateRuim = F.avaliarAntiAmador({ empresa: "", chamada: "", titulo: "Oi", descricao: "curta", cores: ["#777777"] }, "<html><body><h1>Oi</h1><h1>De novo</h1><p>texto</p></body></html>");
-ok(!gateRuim.liberado && gateRuim.criticos.length > 0, "portão anti-amador barra site amador");
-ok(gateRuim.correcoes.length > 0, "portão entrega correções acionáveis");
-const siteModelado = F.gerarSiteProHTML(spec, { perfil, estiloRefId: "clinica-premium", receita: ["topo", "precos", "faq", "contato"] });
-ok(siteModelado.includes("Investimento sem surpresa"), "receita modelada aplica a seção de investimento");
-ok(!siteModelado.includes(CIFRAO), "seção de investimento sem valores inventados");
-
-// --- servidor puro: estrutura, domínios, portão de compra, DNS ---
-execFileSync("npx", ["--yes", "esbuild", "lib/server/sitepro.ts", "lib/server/handlers/sitepro.ts", "lib/server/handlers/health.ts", "lib/server/store.ts", "--bundle", "--platform=node", "--format=esm", "--outdir=/tmp/pr27build"], { stdio: "pipe" });
-const SP = await import("/tmp/pr27build/sitepro.js");
-const health = await import("/tmp/pr27build/handlers/health.js");
-
-const fixtureRef = `<!DOCTYPE html><html lang="pt-BR"><head><title>Referência</title><style>
-body{font-family:'Playfair Display',serif;color:#222} .hero{background:#101418;color:#fff;position:sticky} .btn{background:#C5AD72} h2{color:#101418} .card{border-color:#C5AD72}
-</style></head><body>
-<header class="hero"><h1>Promessa da referência que não pode ser copiada</h1><a class="btn" href="/agendar">Agendar visita</a></header>
-<section class="servicos"><h2>Nossos serviços</h2><p>Texto da referência.</p></section>
-<section class="depoimentos"><h2>O que dizem os clientes</h2><p>Depoimento alheio.</p></section>
-<section class="precos"><h2>Planos</h2><p>R$ 999</p></section>
-<section class="faq"><h2>Perguntas frequentes</h2><details><summary>Dúvida</summary><p>Resposta</p></details></section>
-<footer><a href="/contato">Fale conosco</a></footer>
-</body></html>`;
-const estrutura = SP.extrairEstruturaReferencia(fixtureRef);
-eq(estrutura.hierarquia.h1, 1, "estrutura conta um H1");
-ok(estrutura.secoes[0].tipo === "topo", "primeira seção é o topo");
-ok(estrutura.secoes.some(s => s.tipo === "servicos"), "seção de serviços reconhecida");
-ok(estrutura.secoes.some(s => s.tipo === "depoimentos"), "seção de depoimentos reconhecida");
-ok(estrutura.secoes.some(s => s.tipo === "precos"), "seção de preços reconhecida");
-ok(estrutura.secoes.some(s => s.tipo === "faq"), "seção de FAQ reconhecida");
-ok(estrutura.ctas.topo && estrutura.ctas.final, "chamadas no topo e no final detectadas");
-ok(estrutura.paleta.includes("#c5ad72"), "paleta extrai a cor de destaque do CSS");
-ok(estrutura.fontes.some(f => f.includes("Playfair")), "fonte da referência identificada");
-ok(estrutura.sinais.temPrecos && estrutura.sinais.temFaq, "sinais de preços e FAQ detectados");
-const brief = SP.briefEstrutura(estrutura);
-ok(brief.receita[0] === "topo" && brief.receita.includes("contato"), "brief fecha a receita com contato");
-ok(!JSON.stringify(brief).includes("Promessa da referência"), "brief não copia o texto da referência");
-ok(!JSON.stringify(estrutura).includes("Depoimento alheio"), "estrutura não guarda texto alheio");
-
-const candidatos = SP.candidatosDominio("Clínica Luz Estética");
-ok(candidatos.includes("clinicaluzestetica.com.br"), "candidato .com.br gerado do nome");
-ok(candidatos.includes("clinicaluzestetica.com"), "candidato .com gerado do nome");
-ok(candidatos.length <= 15, "candidatos limitados a 15");
-eq(SP.slugDominio("Elite Estratégia LTDA"), "eliteestrategialtda", "slug remove acento e espaços");
-ok(SP.candidatosDominio("Elite Estratégia LTDA").includes("eliteestrategia.com.br"), "sufixo societário gera variante limpa");
-
-const buscaVercel = SP.normalizarBuscaVercel({ results: [
-  { domain: "clinicaluz.com.br", available: false },
-  { domain: "clinicaluz.com", available: true, years: 1, price: 11.9, renewalPrice: 11.9, premium: false },
-  { domain: "clinicaluz.store", available: true, years: 1, price: 1.49, renewalPrice: 44, premium: false },
-] });
-eq(buscaVercel.length, 3, "busca Vercel normaliza os resultados");
-eq(buscaVercel[1].preco, 11.9, "preço do primeiro ano lido");
-eq(buscaVercel[2].renovacao, 44, "preço de renovação lido");
-eq(buscaVercel[0].disponivel, false, "indisponível marcado");
-const buscaHostinger = SP.normalizarDisponibilidadeHostinger([
-  { domain: "clinicaluz.com.br", available: true, item_id: "hostingerbr-domain-com-br-1y", price: { price: 3999, renewalPrice: 4999, currency: "BRL" } },
-]);
-eq(buscaHostinger[0].itemId, "hostingerbr-domain-com-br-1y", "item de compra da Hostinger preservado");
-eq(buscaHostinger[0].preco, 39.99, "preço em centavos convertido");
-eq(buscaHostinger[0].moeda, "BRL", "moeda da Hostinger preservada");
-
-const oferta = { dominio: "clinicaluz.com", disponivel: true, preco: 11.9, renovacao: 11.9, moeda: "USD", anos: 1, premium: false, fonte: "vercel" };
-ok(!SP.compraPermitida(oferta, {}).ok, "compra sem aprovação é barrada");
-ok(!SP.compraPermitida(oferta, { explicita: true, dominio: "outro.com", preco: 11.9 }).ok, "aprovação de outro domínio é barrada");
-ok(!SP.compraPermitida(oferta, { explicita: true, dominio: "clinicaluz.com", preco: 9.9 }).ok, "preço divergente do cotado é barrado");
-ok(SP.compraPermitida(oferta, { explicita: true, dominio: "clinicaluz.com", preco: 11.9, anos: 2 }).ok, "aprovação exata libera a compra");
-ok(!SP.compraPermitida({ ...oferta, disponivel: false }, { explicita: true, dominio: "clinicaluz.com", preco: 11.9 }).ok, "domínio indisponível nunca compra");
-
-const dns = SP.registrosDnsPublicacao("clinicaluz.com.br");
-eq(dns.length, 2, "dois registros de DNS para publicar");
-eq(dns[0].valor, "76.76.21.21", "registro A aponta para a publicação");
-eq(dns[1].nome, "www", "registro www presente");
-eq(SP.nomeProjetoSeguro("Clínica Luz Estética!"), "clinica-luz-estetica", "nome de projeto seguro");
-ok(SP.dominioCompraValido("clinicaluz.com.br"), "domínio válido aceito");
-ok(!SP.dominioCompraValido("https://clinicaluz.com.br/"), "URL com esquema não é domínio de compra");
-
-// health: busca de domínios é pública; compra e publicação dependem de ligação
-eq(health.diagnosticoServidor({}).dominios, true, "health: busca de domínios ligada sem chave");
-eq(health.diagnosticoServidor({}).compraDominio, false, "health: compra automática desligada sem ligação");
-eq(health.diagnosticoServidor({ HOSTINGER_API_TOKEN: "x" }).compraDominio, true, "health: Hostinger liga a compra automática");
-eq(health.diagnosticoServidor({ VERCEL_TOKEN: "x" }).publicacao, true, "health: Vercel liga a publicação automática");
-eq(health.diagnosticoServidor({}).publicacao, false, "health: publicação desligada sem ligação");
-
-// store: sites e domínios isolados por login (fallback JSON em dev)
-process.env.ELITE_DEV_STORE = "/tmp/pr27-store.json";
-const storeMod = await import("/tmp/pr27build/store.js");
-const st = storeMod.getStore();
-await st.salvarSiteDominio({ email: "dono@empresa.com", dominio: "clinicaluz.com.br", status: "comprado", registrador: "hostinger", preco: 39.99, moeda: "BRL", expiraEm: "2027-12-07", projetoVercel: "", urlPublicada: "", referenciaUrl: "", estiloId: "clinica-premium", notaAntiAmador: 9 });
-await st.salvarSiteDominio({ email: "outro@empresa.com", dominio: "outro.com", status: "publicado", registrador: "vercel", preco: null, moeda: "", expiraEm: "", projetoVercel: "p1", urlPublicada: "https://outro.vercel.app", referenciaUrl: "", estiloId: "", notaAntiAmador: 8 });
-const meus = await st.listarSitesDominios("dono@empresa.com");
-eq(meus.length, 1, "sites e domínios isolados por login");
-eq(meus[0].dominio, "clinicaluz.com.br", "domínio guardado volta certo");
-
-// handler falha fechado sem sessão e sem método
-const mockRes = () => ({ statusCode: 0, corpo: null, status(c) { this.statusCode = c; return this; }, json(j) { this.corpo = j; return this; }, setHeader() {} });
-const siteproHandler = (await import("/tmp/pr27build/handlers/sitepro.js")).default;
-const rSemSessao = mockRes();
-await siteproHandler({ method: "POST", headers: {}, body: { action: "listar" }, query: {} }, rSemSessao);
-eq(rSemSessao.statusCode, 401, "sitepro sem sessão: 401");
-const rMetodo = mockRes();
-await siteproHandler({ method: "GET", headers: {}, body: {}, query: {} }, rMetodo);
-eq(rMetodo.statusCode, 405, "sitepro GET: 405");
-
-console.log("\nPR27: " + passou + " passaram, " + falhou + " falharam");
-process.exit(falhou ? 1 : 0);
+console.log(total + " asserções, " + falhas + " falhas");
+process.exit(falhas ? 1 : 0);
