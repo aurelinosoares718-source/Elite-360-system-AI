@@ -64,6 +64,7 @@ import integracoesHandler from "../lib/server/handlers/integracoes";
 import skillsHandler from "../lib/server/handlers/skills";
 import editoresProHandler from "../lib/server/handlers/editores-pro";
 import ugcHandler from "../lib/server/handlers/ugc";
+import leadsExternoHandler from "../lib/server/handlers/leads-externo";
 
 export const config = { api: { bodyParser: false } };
 
@@ -112,6 +113,7 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   skills: skillsHandler,
   "editores-pro": editoresProHandler,
   ugc: ugcHandler,
+  "leads-externo": leadsExternoHandler,
 };
 
 /** Segmentos do caminho depois de /api/ (o parâmetro catch-all "rota"). Puro, testável. */
@@ -171,6 +173,14 @@ export default async function handler(req: Req, res: Res) {
   if (seg[0] === "whatsapp" && seg.length >= 2) {
     (req.query as any).action = seg[1];
     return whatsappPainelHandler(req, res);
+  }
+  // Webhooks de leads externos (PR 57): CRM parceiro e automação de
+  // Direct empurram o lead para a caixa da conta (e-mail como chave).
+  if (seg[0] === "webhooks" && (seg[1] === "bolten" || seg[1] === "instagram-automacao") && seg.length === 2) {
+    const lido = await lerCorpoJson(req);
+    if (!lido.ok) return res.status(400).json({ error: "corpo inválido" });
+    (req as any).body = { ...(lido.corpo && typeof lido.corpo === "object" ? lido.corpo : {}), canal: seg[1] };
+    try { return await leadsExternoHandler(req, res); } catch { return res.status(503).json({ error: "serviço indisponível no momento, tente de novo em instantes" }); }
   }
   const alvo = seg.length === 1 ? ROTAS[seg[0]] : undefined;
   if (!alvo) return res.status(404).json({ error: "rota desconhecida" });

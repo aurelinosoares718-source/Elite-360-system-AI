@@ -23,7 +23,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5000"') && html.includes('{ id: 62, v: "2026.12.06.4700"'), "versao 4700 e novidade 62");
+ok(html.includes('content="2026.12.06.5100"') && html.includes('{ id: 62, v: "2026.12.06.4700"'), "versao 4700 e novidade 62");
 ok(html.includes("pedePostChat") && html.includes("function pedidoPostComArte"), "intencao de post com arte reconhecida");
 ok(html.includes("dividirFrasesInstrucao") && html.includes("OBJETOS_META"), "divisao de frases a prova de juncao e objetos de meta");
 ok(html.includes("removerInstrucoesVazadas(garantirEstruturaPost(honrado") && html.includes("if (typeof removerInstrucoesVazadas === \"function\") t = removerInstrucoesVazadas(t);"), "filtro na legenda final montada, depois das juncoes");

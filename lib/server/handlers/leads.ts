@@ -15,7 +15,7 @@ import { cors, type Req, type Res } from "../http";
 import { getStore } from "../store";
 import { montarItemCaixa, type LeadCaixa } from "../leads";
 
-const ORIGENS_CAIXA = ["meta", "instagram", "whatsapp", "google", "agendamento"];
+const ORIGENS_CAIXA = ["meta", "instagram", "whatsapp", "google", "agendamento", "bolten"];
 
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;

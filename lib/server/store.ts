@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export interface EventoIn { owner: string; canal: "whatsapp" | "instagram" | "meta" | "google" | "agendamento"; tipo: string; direcao: "in" | "out"; nome: string; contato: string; texto: string; ts: string; extId?: string; temperatura?: string }
+export interface EventoIn { owner: string; canal: "whatsapp" | "instagram" | "meta" | "google" | "agendamento" | "bolten"; tipo: string; direcao: "in" | "out"; nome: string; contato: string; texto: string; ts: string; extId?: string; temperatura?: string }
 export interface EventoOut { seq: number; canal: string; tipo: string; direcao: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string }
 export interface Assinatura { email: string; plano: "vitalicio" | "mensal" | "trial"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null }
 export interface Instancia { owner: string; instance: string; status: string; qr: string | null; updated_at?: string }

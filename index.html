@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.5000">
+<meta name="app-version" content="2026.12.06.5100">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -76,6 +76,27 @@ section>p{line-height:1.7}
 .led-tit{font-weight:800;margin-right:.45em}
 .led-sep{font-style:normal;color:#D4AF37;margin:0 30px;font-size:9px}
 @keyframes ledrola{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* ===== PR 57: acabamento premium preto e dourado ===== */
+:root{--ouro:#C5AD72;--ouro-claro:#E2C97A;--ouro-escuro:#9A8552}
+::selection{background:rgba(197,173,114,.35);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(197,173,114,.35);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+button{transition:transform .12s ease,filter .15s ease,opacity .15s ease,border-color .15s ease,background-color .15s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active:not(:disabled){transform:scale(.97);filter:brightness(1.18)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+button:disabled{cursor:wait}
+a{transition:filter .15s ease,opacity .15s ease}a:active{filter:brightness(1.25)}
+input,textarea,select{transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(197,173,114,.18)}
+@keyframes giraOuro{to{transform:rotate(360deg)}}
+.girando{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.25);border-top-color:#000;animation:giraOuro .7s linear infinite;vertical-align:-2px}
+.girando-claro{border-color:rgba(197,173,114,.3);border-top-color:var(--ouro)}
+.estado-vazio{border:1px dashed rgba(197,173,114,.35);border-radius:1rem;padding:22px 16px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(197,173,114,.07),transparent 60%)}
+.estado-vazio .ev-titulo{font-weight:800;color:#fff;font-size:13px;letter-spacing:.01em}
+.estado-vazio .ev-texto{margin-top:4px;font-size:12px;line-height:1.6;color:#a1a1aa}
+@keyframes brilhoEspera{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.espera-brilho{background:linear-gradient(100deg,rgba(255,255,255,.04) 40%,rgba(197,173,114,.12) 50%,rgba(255,255,255,.04) 60%);background-size:200% 100%;animation:brilhoEspera 1.4s linear infinite;border-radius:.75rem}
+.cartao-premium{box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(197,173,114,.12)}
+@media (prefers-reduced-motion:reduce){button,a,input,textarea,select{transition:none}.girando,.espera-brilho{animation:none}}
 </style>
 </head>
 <body>
@@ -5797,7 +5818,7 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
 
       <label className="mt-4 flex items-center gap-2 text-sm text-gray-300 cursor-pointer"><input type="checkbox" className="accent-[#39FF14] w-4 h-4" checked={perfil.som !== false} onChange={e => onSave({ som: e.target.checked })} />Som de venda (caixa registradora) ao registrar venda</label>
       {onTour && <button onClick={onTour} className="mt-3 block text-xs text-[#D4AF37] underline">Rever tour de boas-vindas</button>}
-      {typeof window !== "undefined" && window.__eliteSW && <button onClick={() => { try { window.__eliteSW.update(); } catch (e) {} setErr("Verificação enviada. Se houver versão nova, o aviso aparece no topo."); }} className="mt-3 block text-xs text-[#D4AF37] underline">Verificar atualização do app</button>}
+      {typeof window !== "undefined" && window.__eliteSW && <button onClick={(ev) => { const b = ev.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = "Verificando..."; setErr("Verificando atualização..."); try { const p = window.__eliteSW.update(); if (p && p.then) p.then(() => { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; }).catch(() => { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; }); } catch (e) { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; } }} className="mt-3 block text-xs text-[#D4AF37] underline disabled:opacity-60">Verificar atualização do app</button>}
       {err && ed === null && <p className="mt-2 text-xs text-gray-400">{err}</p>}
     </Modal>
   );
@@ -7212,6 +7233,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 66, v: "2026.12.06.5100", t: "Atualização que responde na hora, visual de alto padrão e leads do CRM e do Instagram na sua caixa", x: "Três melhorias a partir do uso real. Primeiro: o botão de atualizar agora responde no toque, mostra Atualizando na hora e trava o toque duplo, sem aquela espera em silêncio; a atualização entra em seguida, sem você ficar apertando. Segundo: o sistema inteiro ganhou acabamento de alto padrão em preto e dourado: todo botão reage ao toque, campos acendem em dourado ao focar, telas vazias ficaram elegantes e as esperas mostram brilho de carregamento em vez de parecerem travadas. Terceiro: seus leads chegam sozinhos. Com o mesmo e-mail no Elite 360 System CRM e aqui, quem chama no WhatsApp do CRM cai direto na sua caixa de leads. E o Instagram ganhou duas vias: a automação de Direct que você já usa empurra o lead para a caixa pelo endereço seguro mostrado em Integrações, e os leads da Meta caem na mesma caixa quando a permissão estiver liberada. Cada lead chega com a origem marcada e a próxima ação pronta. Nada muda nos seus dados, acessos ou vendas." },
   { id: 65, v: "2026.12.06.5000", t: "Legenda com palavra inteira e hashtags do seu nicho", x: "Correções a partir da reprova ao vivo. A legenda não parte mais verbo comum: \"Muita gente adia o tratamento\" sai inteiro, nunca \"a dia\"; verbos como adia, agenda, agende e garante são protegidos e a legenda final montada passa pela conferência de palavras inteiras antes de chegar a você, sem tocar em frase válida como \"dia a dia\" ou \"a gente faz\". E hashtag agora é do seu nicho: post de implante não sai mais com hashtag genérica de estética; pelo menos duas hashtags precisam carregar o vocabulário do seu mercado (implante, saúde bucal, odontologia). Se vier genérico, o post é refeito e, persistindo, as hashtags do seu pacote de nicho entram no lugar. As hashtags também ficam sempre na legenda, antes do texto da arte. Nada muda nos seus dados, acessos ou vendas." },
   { id: 64, v: "2026.12.06.4900", t: "Legenda com uma chamada só, conferida no fim", x: "Correção a partir da reprova ao vivo. A chamada de agendamento repetida escapava quando a segunda vinha isolada depois de linha em branco (\"Agende sua avaliação hoje para conhecer o seu plano detalhado.\" e, no parágrafo seguinte, \"Agende sua avaliação.\"). Agora a legenda final montada é conferida inteira, atravessando parágrafos: fica só a primeira chamada de cada objeto (avaliação, visita, consulta, horário, WhatsApp) e a repetida sai, mesmo com o verbo no meio da frase. Se ainda assim sobrar chamada duplicada, a conferência de estrutura recusa o post e ele é refeito antes de chegar a você. Nada muda nos seus dados, acessos ou vendas." },
   { id: 63, v: "2026.12.06.4800", t: "Palavra inteira de verdade e legenda com uma chamada só", x: "Correções a partir da reprova ao vivo. A palavra \"agente\" não é mais partida em \"a gente\": o reparo de espaços agora conhece o vocabulário do sistema (agente, triagem, aprovação, avaliação, tomografia), nunca insere espaço dentro de palavra ao juntar os pedaços da resposta e, se um espaço indevido partir uma palavra, ela volta a ser inteira no contexto certo (\"o agente responsável\"), sem tocar em frase válida como \"a gente faz\". E a legenda do post ficou com uma chamada só: se a chamada de agendamento aparecer repetida (\"Agende sua avaliação hoje...\" e depois \"Agende sua avaliação.\"), fica só a primeira, completa. Nada muda nos seus dados, acessos ou vendas." },
@@ -16383,6 +16405,65 @@ function NotasReuniao({ d, setD }) {
 function falarConfirmacao(texto, presetId) {
   falarUnificado(texto, { diag: { voz: true }, preset: presetId || "natural" });
 }
+function LeadsExternosCard() {
+  const [cfg, setCfg] = useState(null);
+  const [msg, setMsg] = useState("");
+  const [copiado, setCopiado] = useState("");
+  React.useEffect(() => {
+    let vivo = true;
+    chamarApiElite("/api/leads-externo", { action: "config" }).then(r => { if (vivo && r.ok) setCfg(r.j); });
+    return () => { vivo = false; };
+  }, []);
+  const copiar = async (texto, rotulo) => {
+    try { await navigator.clipboard.writeText(texto); setCopiado(rotulo); setMsg(rotulo + " copiado. Cole no painel da ferramenta e pronto."); }
+    catch (e) { setMsg("Não consegui copiar sozinho: toque e segure no texto para copiar."); }
+  };
+  const canal = (id) => (cfg && Array.isArray(cfg.canais) ? cfg.canais.find(c => c.canal === id) : null);
+  const bolten = canal("bolten");
+  const insta = canal("instagram-automacao");
+  const selo = (c) => !c ? <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase text-zinc-300">Carregando</span>
+    : c.estado === "recebendo" ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300">Recebendo</span>
+    : c.estado === "aguardando" ? <span className="rounded-full bg-[#C5AD72]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#E2C97A]">Ligado, aguardando o primeiro lead</span>
+    : <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase text-zinc-300">Em breve</span>;
+  const blocoWebhook = (c, rotulo) => c && c.aberta ? (
+    <div className="mt-2 space-y-2">
+      <div>
+        <p className="text-[11px] font-bold text-zinc-400">Endereço do webhook</p>
+        <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{c.url}</p>
+        <button onClick={() => copiar(c.url, "Endereço do webhook")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Endereço do webhook" ? "Copiado" : "Copiar endereço"}</button>
+      </div>
+      <div>
+        <p className="text-[11px] font-bold text-zinc-400">Token da sua conta (cabeçalho x-elite-token)</p>
+        <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{c.token}</p>
+        <button onClick={() => copiar(c.token, "Token")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Token" ? "Copiado" : "Copiar token"}</button>
+      </div>
+      <p className="text-[11px] leading-4 text-zinc-400">{c.recebidos > 0 ? c.recebidos + " lead(s) já chegaram por aqui" + (c.ultimoEm ? ", o último em " + new Date(c.ultimoEm).toLocaleString("pt-BR") : "") + "." : "Nenhum lead chegou ainda por esta via: assim que o primeiro cair, ele aparece na sua caixa de leads."}</p>
+    </div>
+  ) : <p className="mt-2 text-[11px] leading-4 text-zinc-400">Esta entrada liga sozinha assim que o servidor estiver pronto. Nada para você fazer aqui.</p>;
+  return (
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="cartao-premium rounded-2xl border border-[#C5AD72]/30 bg-black/30 p-3">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-xs font-extrabold text-white">Leads do CRM no Elite 360</p>
+          {selo(bolten)}
+        </div>
+        <p className="mt-1 text-xs leading-5 text-zinc-300">Use o <b>mesmo e-mail</b> no Elite 360 System CRM e aqui. Quem chama no WhatsApp do CRM cai direto na sua caixa de leads, com a origem marcada e a próxima ação pronta.</p>
+        <p className="mt-1 text-[11px] leading-4 text-zinc-400">Para ligar: no painel do CRM, cole o endereço abaixo no webhook de novo lead e o token no cabeçalho. Sem o mesmo e-mail nos dois, o lead não encontra a sua caixa.</p>
+        {blocoWebhook(bolten, "CRM")}
+      </div>
+      <div className="cartao-premium rounded-2xl border border-[#C5AD72]/30 bg-black/30 p-3">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-xs font-extrabold text-white">Leads do Instagram, duas vias</p>
+          {selo(insta)}
+        </div>
+        <p className="mt-1 text-xs leading-5 text-zinc-300"><b>Via 1, automação de Direct:</b> a ferramenta que responde seus comentários e directs empurra o lead para cá pelo webhook abaixo. Funciona hoje, sem depender de permissão externa.</p>
+        {blocoWebhook(insta, "Instagram")}
+        <p className="mt-2 text-xs leading-5 text-zinc-300"><b>Via 2, direta da Meta:</b> os leads dos seus anúncios e formulários caem na mesma caixa quando a permissão da Meta estiver liberada para a sua conta. Enquanto ela não libera, a via 1 já mantém ninguém sem resposta, e a caixa mostra a origem de cada lead.</p>
+      </div>
+      {msg ? <p className="rounded-xl bg-[#C5AD72]/10 p-3 text-xs leading-5 text-zinc-100 sm:col-span-2">{msg}</p> : null}
+    </div>
+  );
+}
 function CentralIntegracoes({ d, setD }) {
   const [remotos, setRemotos] = useState(null);
   const [msg, setMsg] = useState("");
@@ -16447,6 +16528,7 @@ function CentralIntegracoes({ d, setD }) {
     <div id="sec-integracoes" className="rounded-2xl border border-[#D4AF37]/30 bg-white/[0.03] p-4">
       <p className="text-sm font-extrabold text-[#D4AF37]">Central de Integrações</p>
       <p className="mt-1 text-xs leading-5 text-zinc-300">Peça por voz ou toque em Ligar: o sistema abre a página oficial do provedor, você autoriza lá, e ele configura, testa ao vivo e confirma falando. Sua senha nunca é pedida aqui.</p>
+      <LeadsExternosCard />
       {msg ? <p className="mt-2 rounded-xl bg-[#D4AF37]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {itens.map(({ def, estado, wd, centralPendente }) => {
@@ -16670,7 +16752,7 @@ function CaixaLeads({ d, setD }) {
     processar(item);
     setMsg((item.nome || "Contato") + " entrou no CRM com a próxima ação pronta.");
   };
-  const rotuloOrigemFront = (o) => ({ meta: "Anúncio Meta", instagram: "Instagram", whatsapp: "WhatsApp", google: "Avaliação do Google", agendamento: "Página de agendamento" }[o] || "Contato");
+  const rotuloOrigemFront = (o) => ({ meta: "Anúncio Meta", instagram: "Instagram", whatsapp: "WhatsApp", google: "Avaliação do Google", agendamento: "Página de agendamento", bolten: "CRM (WhatsApp)" }[o] || "Contato");
   const pendentes = (itens || []).filter(i => !i.processado);
   return (
     <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
@@ -16680,11 +16762,11 @@ function CaixaLeads({ d, setD }) {
       </div>
       <p className="mt-1 text-xs text-gray-400">Anúncio da Meta, Instagram, WhatsApp, avaliações do Google e página de agendamento caem aqui, com origem, hora e próxima ação na linguagem do seu nicho.</p>
       {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
-      {itens === null && <p className="mt-3 text-xs text-gray-500">Buscando os contatos...</p>}
-      {itens !== null && itens.length === 0 && <p className="mt-3 text-xs text-gray-500">Nenhum contato novo por aqui ainda. Conecte os canais em O que está ligado e os próximos caem direto nesta caixa.</p>}
+      {itens === null && <div className="mt-3 grid gap-2" aria-label="Buscando os contatos"><div className="espera-brilho h-16"></div><div className="espera-brilho h-16"></div></div>}
+      {itens !== null && itens.length === 0 && <div className="estado-vazio mt-3"><p className="ev-titulo">Sua caixa está em dia</p><p className="ev-texto">Nenhum contato novo por aqui ainda. Ligue os canais em Integrações, incluindo o CRM e o Instagram, e os próximos leads caem direto nesta caixa, com a próxima ação pronta.</p></div>}
       <div className="mt-3 grid gap-2">
         {(itens || []).slice(0, 30).map((i, idx) => (
-          <div key={(i.dono || "") + "-" + i.seq + "-" + idx} className={"rounded-xl border p-3 " + (i.processado ? "border-[#27272a] opacity-70" : i.temperatura === "QUENTE" ? "border-[#39FF14]/50 bg-[#39FF14]/5" : "border-[#27272a] bg-[#09090b]")}>
+          <div key={(i.dono || "") + "-" + i.seq + "-" + idx} className={"rounded-xl border p-3 " + (i.processado ? "border-[#27272a] opacity-70" : i.temperatura === "QUENTE" ? "border-[#C5AD72]/60 bg-[#C5AD72]/5" : "border-[#27272a] bg-[#09090b]")}>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-bold text-gray-100">{i.nome || i.contato || "Contato sem nome"}</p>
               <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">{rotuloOrigemFront(i.origem)}</span>
@@ -21242,7 +21324,24 @@ function App({ email, onLogout, demo }) {
     navigator.serviceWorker.addEventListener("message", pushMudou);
     return () => { clearInterval(t); navigator.serviceWorker.removeEventListener("controllerchange", rl); navigator.serviceWorker.removeEventListener("message", pushMudou); };
   }, []);
-  const aplicarAtualizacao = () => { atualizando.current = true; const w = novaVersao && novaVersao.waiting; if (w) w.postMessage({ type: "SKIP_WAITING" }); else window.location.reload(); };
+  const [atualizandoUI, setAtualizandoUI] = useState(false);
+  const aplicarAtualizacao = () => {
+    // Resposta imediata ao toque: o botão muda na hora, trava o
+    // duplo toque e mostra que a atualização está andando. O
+    // recarregamento vem do controllerchange; se ele não vier em
+    // 2,5s (service worker lento), recarrega direto, sem espera
+    // silenciosa.
+    if (atualizando.current) return;
+    atualizando.current = true;
+    setAtualizandoUI(true);
+    const w = novaVersao && novaVersao.waiting;
+    if (w) {
+      w.postMessage({ type: "SKIP_WAITING" });
+      setTimeout(() => { window.location.reload(); }, 2500);
+    } else {
+      window.location.reload();
+    }
+  };
   React.useEffect(() => {
     precarregarSom();
     const f = () => precarregarSom();
@@ -21401,10 +21500,10 @@ function App({ email, onLogout, demo }) {
       </header>
       <Banner />
       {trialDias != null && trialDias > 0 && trialDias <= 5 && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#EAB308]/40 bg-[#EAB308]/5 px-4 py-2 text-xs text-gray-200"><span>Seu teste vence em {trialDias} {trialDias === 1 ? "dia" : "dias"}. Renove para não perder seus dados.</span><a href={LINK_RENOVACAO} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: NEON }}>Renovar</a></div>}
-      {(novaVersao || avisoUp) && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#39FF14]/40 bg-[#39FF14]/5 px-4 py-2 text-xs text-gray-200">
+      {(novaVersao || avisoUp) && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#C5AD72]/40 bg-[#C5AD72]/5 px-4 py-2 text-xs text-gray-200">
         {avisoUp === "atualizado" && !novaVersao
           ? <><span>✨ O Elite 360 System AI foi atualizado com novas melhorias.</span><button onClick={() => { setAvisoUp(null); abrirNovi(); }} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: NEON }}>Ver novidades</button><button onClick={() => setAvisoUp(null)} className="rounded-lg border border-[#27272a] px-3 py-1 text-gray-300">Fechar</button></>
-          : <><span>Nova versão do Elite 360 System AI disponível.</span><button onClick={novaVersao ? aplicarAtualizacao : () => window.location.reload()} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: NEON }}>Atualizar agora</button></>}
+          : <><span>Nova versão do Elite 360 System AI disponível.</span><button onClick={aplicarAtualizacao} disabled={atualizandoUI} aria-live="polite" className="inline-flex items-center gap-2 rounded-lg px-3 py-1 font-bold text-black disabled:opacity-80" style={{ background: "linear-gradient(90deg,#C5AD72,#E2C97A)" }}>{atualizandoUI ? <><span className="girando" aria-hidden="true"></span>Atualizando...</> : "Atualizar agora"}</button></>}
       </div>}
       {govOpen && <GovModal email={email} temGov={temGov} gerente={gerente} abas={abasBloq} onAbas={setAbasBloq} onClose={() => setGovOpen(false)} onUnlock={() => { setGerente(true); setGovOpen(false); }} onLock={() => { setGerente(false); setGovOpen(false); }} onDefined={() => { setTemGov(true); setGerente(true); setGovOpen(false); }} />}
       {modalTopo === "inst" && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}

@@ -1,0 +1,89 @@
+/**
+ * /api/leads-externo — entrada de leads do CRM parceiro e das
+ * automações de Direct (PR 57), com o e-mail como chave.
+ *
+ * - { action: "config" } (sessão) → endereço do webhook e token da
+ *   conta para cada canal, com o estado honesto: "aguardando o
+ *   primeiro lead" ou "recebendo" (com a data do último).
+ * - POST público (webhook) com token válido → grava o lead na caixa
+ *   da conta do e-mail informado, origem identificada. O e-mail da
+ *   conta vem no corpo ("email") ou na URL (?email=). Token no
+ *   cabeçalho "x-elite-token" ou no corpo ("token").
+ * - { action: "testar" } (sessão) → confere se a entrada está aberta
+ *   para a conta (segredo do servidor presente) sem criar lead.
+ *
+ * Nada aqui responde ao lead: responder continua sendo aprovação do
+ * dono. Sem o segredo do servidor, a entrada fica fechada.
+ */
+import { usuarioDaSessao } from "../auth";
+import { cors, type Req, type Res } from "../http";
+import { getStore } from "../store";
+import { canalDaCaixa, parsearLeadExterno, segredoServidor, temperaturaLeadExterno, tokenConfere, tokenConta } from "../leads-externos";
+
+const CANAIS = ["bolten", "instagram-automacao"];
+
+function origemPublica(req: Req): string {
+  const host = String((req.headers as any)?.host || "");
+  const proto = String((req.headers as any)?.["x-forwarded-proto"] || "https");
+  return host ? proto + "://" + host : "";
+}
+
+export default async function handler(req: Req, res: Res) {
+  if (cors(req, res)) return;
+  if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
+  const segredo = segredoServidor();
+  const action = String(req.body?.action || "");
+
+  try {
+    if (action === "config" || action === "testar") {
+      const u = await usuarioDaSessao(req);
+      if (!u) return res.status(401).json({ error: "sessão inválida" });
+      const email = String(u.email || "").toLowerCase();
+      if (!email) return res.status(400).json({ error: "conta sem e-mail" });
+      const base = origemPublica(req);
+      const st = getStore();
+      const eventos = await st.listarEventos(email, 0, 400).catch(() => []);
+      const canais = CANAIS.map((canal) => {
+        const caixa = canalDaCaixa(canal);
+        const doCanal = eventos.filter((e) => e.canal === caixa && e.direcao === "in" && String(e.tipo || "").startsWith("externo"));
+        const ultimo = doCanal.length ? doCanal[doCanal.length - 1].ts : "";
+        return {
+          canal,
+          url: base + "/api/webhooks/" + canal + "?email=" + encodeURIComponent(email),
+          token: segredo ? tokenConta(email, canal, segredo) : "",
+          aberta: !!segredo,
+          estado: !segredo ? "fechada" : doCanal.length ? "recebendo" : "aguardando",
+          recebidos: doCanal.length,
+          ultimoEm: ultimo,
+        };
+      });
+      return res.status(200).json({ ok: true, email, canais });
+    }
+
+    // Webhook público: token por conta, e-mail como chave.
+    const canal = String(req.body?.canal || (req.query as any)?.canal || "");
+    const caixa = canalDaCaixa(canal);
+    if (!caixa) return res.status(400).json({ error: "canal desconhecido" });
+    const email = String(req.body?.email || (req.query as any)?.email || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: "e-mail da conta ausente" });
+    const token = String((req.headers as any)?.["x-elite-token"] || req.body?.token || (req.query as any)?.token || "");
+    if (!tokenConfere(email, canal, token, segredo)) return res.status(401).json({ error: "token inválido" });
+    const lead = parsearLeadExterno(req.body);
+    const st = getStore();
+    await st.salvarEvento({
+      owner: email,
+      canal: caixa as any,
+      tipo: "externo-" + canal,
+      direcao: "in",
+      nome: lead.nome,
+      contato: lead.contato,
+      texto: lead.texto,
+      ts: new Date().toISOString(),
+      extId: lead.extId ? canal + ":" + lead.extId : undefined,
+      temperatura: temperaturaLeadExterno(lead) || undefined,
+    });
+    return res.status(200).json({ ok: true, recebido: true });
+  } catch {
+    return res.status(503).json({ error: "entrada indisponível no momento" });
+  }
+}
