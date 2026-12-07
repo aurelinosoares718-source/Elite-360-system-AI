@@ -63,7 +63,6 @@ const deps = [
   extrai("const BLOCOS_CONTEXTO =", "function blocosContexto"),
   extraiFuncao("blocosContexto"),
   extrai("const normDados =", "const lerDados"),
-  extrai("// ===== PR 21:", "const NOVIDADES = ["),
 ].join("\n");
 const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
 const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normAgentes, somaDiasISO, AGENTES, agentePorId, executarAgente, verificarEntrega, rodarAgente, aplicarAprovacao, painelHoje, textoMordomo, biNegocio, planoDiretor, revisaoSemanalCanais, ganchosCopy, notaGancho, aceitacaoSite, especificacaoSite, contratoSaida, linhaPulado, reciboConferencia, painelRevisao, medirCapturaPainel, lintVisualIA, briefing30Dias, conferirTemposPlanos, conferirSincronia, leitorRetencao, lintTituloThumb, mapaAssinaturas, cortarVideoLongo, orcamentoAgente, registrarUsoAgente, PASSAGENS_AGENTE, registrarAtividade, passagensAposAprovacao, rodarCadeiaAgentes, triagemVermelhaJuridico, specArteDesign, importarICS, importarLeadsCSV, analyticsResumo, regraPalavraChaveDM, TETO_AGENTE_PADRAO };");
@@ -270,7 +269,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 7. Versão, Novidades, higiene e UI ----------
 {
-  ok(html.includes('content="2026.12.06.2500"'), "versão 2026.12.06.2500");
+  ok(html.includes('content="2026.12.06.2400"'), "versão 2026.12.06.2400");
   const nov36 = extrai("id: 41,", "id: 40,");
   ok(nov36.includes("Agentes que trabalham em equipe"), "Novidades 41 anuncia a parte 4");
   ok(!nov36.includes(CIFRAO) && !nov36.includes(proibida), "Novidades 41 sem preço e sem a marca proibida");

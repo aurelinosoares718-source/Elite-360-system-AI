@@ -26,8 +26,6 @@ export interface GoogleLocal { email: string; accountId: string; locationId: str
 export interface EventoAgendaHub { id?: number; email: string; titulo: string; data: string; hora?: string | null; origem: string; ext_id?: string | null; created_at?: string }
 export interface LeadMeta { id?: number; email: string; nome: string; tel?: string | null; contato_email?: string | null; origem: string; leadgen_id?: string | null; created_at?: string }
 export interface EventoAnalytics { id?: number; email: string; tipo: string; pagina: string; botao?: string | null; etapa?: string | null; data: string; created_at?: string }
-export interface GoogleMetricasMes { email: string; mes: string; origem: "api" | "manual"; metricas: Record<string, number>; palavras: { termo: string; buscas: number }[]; updated_at?: string }
-export interface AuditoriaMelhoria { email: string; data: string; verificou: string[]; achados: { id: string; titulo: string; impacto: number }[]; propostas: number; criadoEm?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -84,10 +82,6 @@ export interface Store {
   listarLeadsMeta(email: string): Promise<LeadMeta[]>;
   salvarEventosAnalytics(email: string, eventos: EventoAnalytics[]): Promise<number>;
   listarEventosAnalytics(email: string, limite: number): Promise<EventoAnalytics[]>;
-  salvarGoogleMetricas(g: GoogleMetricasMes): Promise<void>;
-  listarGoogleMetricas(email: string): Promise<GoogleMetricasMes[]>;
-  registrarAuditoriaMelhoria(a: AuditoriaMelhoria): Promise<void>;
-  listarAuditoriasMelhoria(email: string): Promise<AuditoriaMelhoria[]>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -182,14 +176,11 @@ const supabaseStore: Store = {
     await sb("elite_analytics_site", { method: "POST", prefer: "return=minimal", body: linhas });
     return linhas.length;
   },
-  async salvarGoogleMetricas(g) { await sb("elite_google_metricas?on_conflict=email,mes", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: g.email.toLowerCase(), mes: g.mes, origem: g.origem === "api" ? "api" : "manual", metricas: g.metricas || {}, palavras: g.palavras || [], updated_at: new Date().toISOString() }] }); },
-  async listarGoogleMetricas(email) { const r = await sb(`elite_google_metricas?email=eq.${enc(email.toLowerCase())}&order=mes.desc&limit=24&select=email,mes,origem,metricas,palavras,updated_at`); return (r || []).map((x: any) => ({ email: x.email, mes: x.mes, origem: x.origem === "api" ? "api" : "manual", metricas: x.metricas && typeof x.metricas === "object" ? x.metricas : {}, palavras: Array.isArray(x.palavras) ? x.palavras : [], updated_at: x.updated_at })); },
-  async registrarAuditoriaMelhoria(a) { await sb("elite_melhoria_auditorias", { method: "POST", prefer: "return=minimal", body: [{ email: a.email.toLowerCase(), data: a.data, verificou: a.verificou || [], achados: a.achados || [], propostas: Math.max(0, Math.floor(Number(a.propostas) || 0)) }] }); },
-  async listarAuditoriasMelhoria(email) { const r = await sb(`elite_melhoria_auditorias?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=24&select=email,data,verificou,achados,propostas,created_at`); return (r || []).map((x: any) => ({ email: x.email, data: x.data, verificou: Array.isArray(x.verificou) ? x.verificou : [], achados: Array.isArray(x.achados) ? x.achados : [], propostas: Number(x.propostas) || 0, criadoEm: x.created_at || "" })); },
+  listarEventosAnalytics: (email, limite) => sb(`elite_analytics_site?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=${Math.min(3000, Math.max(1, limite | 0))}&select=id,email,tipo,pagina,botao,etapa,data,created_at`),
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[]; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[] }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[] }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -250,10 +241,6 @@ const jsonStore: Store = {
   async listarLeadsMeta(email) { return (ler().leadsMeta || []).filter((x) => x.email === email.toLowerCase()).slice(0, 200); },
   async salvarEventosAnalytics(email, eventos) { const d = ler(); d.analytics = d.analytics || []; const novos = eventos.slice(0, 500).map((e) => ({ ...e, email: email.toLowerCase(), created_at: new Date().toISOString() })); d.analytics = [...novos, ...d.analytics].slice(0, 10000); gravar(d); return novos.length; },
   async listarEventosAnalytics(email, limite) { return (ler().analytics || []).filter((x) => x.email === email.toLowerCase()).slice(0, Math.min(3000, Math.max(1, limite | 0))); },
-  async salvarGoogleMetricas(g) { const d = ler(); const em = g.email.toLowerCase(); d.googleMetricas = (d.googleMetricas || []).filter((x) => !(x.email === em && x.mes === g.mes)); d.googleMetricas.push({ ...g, email: em, updated_at: new Date().toISOString() }); gravar(d); },
-  async listarGoogleMetricas(email) { return (ler().googleMetricas || []).filter((x) => x.email === email.toLowerCase()).sort((a, b) => String(b.mes).localeCompare(String(a.mes))).slice(0, 24); },
-  async registrarAuditoriaMelhoria(a) { const d = ler(); d.melhoriaAuditorias = d.melhoriaAuditorias || []; d.melhoriaAuditorias.unshift({ ...a, email: a.email.toLowerCase(), criadoEm: new Date().toISOString() }); d.melhoriaAuditorias = d.melhoriaAuditorias.slice(0, 200); gravar(d); },
-  async listarAuditoriasMelhoria(email) { return (ler().melhoriaAuditorias || []).filter((x) => x.email === email.toLowerCase()).slice(0, 24); },
 };
 
 export function getStore(): Store {
