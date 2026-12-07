@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4400">
+<meta name="app-version" content="2026.12.06.4500">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -7199,6 +7199,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 60, v: "2026.12.06.4500", t: "Espaços no lugar, cérebro que desvia da cota e arte sem corte", x: "Correções a partir da reprova ao vivo. As palavras coladas (quedade, antesdo) acabaram: o texto do provedor agora é montado preservando cada espaço entre os pedaços, com uma rede de reparo que separa palavra colada sem partir palavra certa. O cérebro ficou adaptativo: modelo que bate o limite de cota do provedor entra em pausa por 30 minutos e sai da fila, e o modelo que está respondendo abre as tentativas, então o post e a conversa não caem para o guiado por cota passageira. O diagnóstico do servidor mostra a pausa de cada modelo. E a arte parou de cortar o gancho: o texto da arte entra inteiro, medido e quebrado em linhas dentro da moldura, sem reticências no meio da frase. Nada muda nos seus dados, acessos ou vendas." },
   { id: 59, v: "2026.12.06.4400", t: "Cérebro estável, post limpo e resposta de vendas com passo concreto", x: "Correções a partir da reprova ao vivo. O cérebro ficou estável: o modelo que responde de verdade abre a fila, os modelos antigos que o provedor fechou para contas novas saíram da cadeia, e um erro passageiro de demanda alta ganha uma nova tentativa antes de trocar de modelo. O post saiu limpo: texto interno em inglês e início cortado no meio da frase são barrados antes de chegar a você; se o post vier incompleto, o sistema refaz uma vez e, se ainda faltar estrutura, entrega o post guiado completo, com gancho, legenda, chamada para agendar, hashtags e texto da arte. Resposta de vendas rasa não passa mais: problema de receita exige diagnóstico e primeiro passo concreto de receita para hoje, nunca só reconhecer e pedir permissão. Pedir uma frase entrega só a frase, com o selo de resposta guiada fora do texto. O texto de baixo da arte agora é medido e cabe inteiro dentro da moldura. Nada muda nos seus dados, acessos ou vendas." },
   { id: 58, v: "2026.12.06.4300", t: "Cérebro com autodiagnóstico, mercado só com sinal do seu subnicho e post completo", x: "Correções a partir da prova ao vivo. O cérebro agora se diagnostica sozinho: ele lista os modelos que a chave do servidor enxerga, prova qual combinação de versão e modelo responde e guarda essa combinação; se um modelo voltar a falhar, a verificação recomeça na mesma chamada e o diagnóstico do servidor mostra o erro exato, sem segredo nenhum. A leitura de mercado ficou mais exigente: notícia negativa e escândalo nunca entram, o vídeo precisa falar a língua do seu subnicho (implante, dentário, odontologia) e a ordem é relevância antes de views; sem sinal que passe, o sistema diz isso com honestidade. O post voltou completo: gancho, legenda, chamada, hashtags do nicho e a linha do texto da arte, e o texto da arte agora cabe inteiro na arte, sem cortar no meio da palavra. Pedir uma frase entrega só a frase, com o aviso de resposta guiada separado, fora da frase. Nada muda nos seus dados, acessos ou vendas." },
   { id: 57, v: "2026.12.06.4200", t: "Cérebro estável: cadeia de modelos conferida e respostas completas", x: "Correções a partir da prova ao vivo. A cadeia de modelos do cérebro foi conferida modelo a modelo: só modelos vivos entram, cada um com o seu relógio próprio, e se um modelo falhar ou bater o limite do dia, o próximo responde na mesma hora, sem derrubar a conversa. O diagnóstico do servidor agora mostra o estado de cada modelo, então qualquer falha fica visível com precisão. Respostas que cortavam no meio da frase foram corrigidas: o sistema pede a continuação ao provedor e nunca entrega texto cortado. Pedir um resumo em uma frase agora entrega a frase com o conteúdo, em português, sem vazamento de instrução. E a leitura de mercado do dia busca vídeos pelos termos do seu subnicho em português (implante dentário, harmonização facial) e só aceita vídeo que fala do seu assunto: sinal fora do nicho não entra mais. Nada muda nos seus dados, acessos ou vendas." },
@@ -8052,10 +8053,37 @@ function palavrasConteudo(texto) {
 // no meio da frase nunca chegam ao cliente. Linhas de andaime do
 // prompt saem; espaços colados depois de pontuação são corrigidos.
 function corrigirEspacosTexto(texto) {
-  return String(texto || "")
+  return repararEspacosColados(String(texto || "")
     .replace(/([.!?;:])([A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, "$1 $2")
     .replace(/(^|\s)eo(\s)/g, "$1e o$2")
-    .replace(/[ \t]{2,}/g, " ");
+    .replace(/[ \t]{2,}/g, " "));
+}
+// Rede de segurança para espaço colado entre pedaços do provedor
+// (quedade, antesdo, de35): palavra conhecida nunca é partida.
+const FUNC_COLADAS = new Set(["de","do","da","dos","das","em","no","na","nos","nas","para","com","sem","uma","um","que","e","ou","ao","a","o","por","pelo","pela","se","mas","como","mais","antes","depois","entre","sobre","até","após","semana"]);
+const CONTEUDO_COLADAS = new Set(["contato","resultado","plano","mensagem","tratamento","retenção","etapas","mordida","fechamento","agendamento","implante","paciente","clínica","venda","preço","valor","visita","proposta","página","anúncio","equipe","empresa","mercado","serviço","trabalho","duradouro","firme","sorrir","comer","hora","vez","dia","mês","ano","tempo","forma","parte","coisa","gente","pessoa","cliente","casa","caso","porta","início","começo"]);
+const CONHECIDAS_COLADAS = new Set([...FUNC_COLADAS, ...CONTEUDO_COLADAS, "queda","porque","porquê","comum","parada","parado","comigo","consigo","nada","cada","todo","toda","dois","duas","três","novo","nova","bem","mal","menos","já","não","sim","só","aqui","ali","dentro","fora","cima","baixo","frente","lado","meio","fim","quando","onde","quem","qual","tudo","algo","outro","outra","mesmo","mesma","esse","essa","isso","este","esta","isto","aquele","aquela","aquilo","pode","poder","deve","dever","quer","querer","fazer","dizer","chegar","olhar","falar","ficar","passar","deixar","levar","trazer","saber","achar","pensar","sentir","ouvir","beber","viver","morar","trabalhar","comprar","vender","pagar","receber","entrar","sair","voltar","começar","terminar","continuar","ajudar","mostrar","contar","perguntar","responder","durante","sempre","agora","hoje","ontem","amanhã","muito","pouco","quase","também","ainda","desde","contra","portanto","porém","semanas","meses","anos","dias","horas","vezes","coisas","pessoas","clientes","pacientes","tratamentos","resultados","planos","mensagens","contatos","vendas","preços","visitas","propostas","páginas","equipes","empresas","mercados","serviços","trabalhos","formas","partes","tempos","casas","casos","portas","implantes","clínicas","valores","etapa","mordidas","fechamentos","agendamentos","anúncios","retenções","duradouros","duradoura","firmes"]);
+const SUBST_ESQ_COLADAS = new Set(["resultado","plano","queda","antes","mensagem","tratamento","implante","paciente","clínica","fechamento","agendamento","contato","retenção","mordida","venda","preço","valor","visita","proposta","página","anúncio","equipe","empresa","mercado","serviço","trabalho","forma","parte","tempo","coisa","gente","pessoa","cliente","casa","caso","porta","semana","hora","vez","dia","mês","ano","início","começo"]);
+function repararEspacosColados(texto) {
+  let t = String(texto || "");
+  t = t.replace(/(^|\s)(de|em|a|o|para|com|entre|até)(\d)/gi, "$1$2 $3");
+  t = t.replace(/[A-Za-zÀ-ÿ]+/g, (token) => {
+    const baixo = token.toLowerCase();
+    if (baixo.length < 4 || CONHECIDAS_COLADAS.has(baixo)) return token;
+    for (let i = baixo.length - 1; i >= 1; i--) {
+      const esq = baixo.slice(0, i);
+      const dir = baixo.slice(i);
+      const regraA = FUNC_COLADAS.has(esq) && (FUNC_COLADAS.has(dir) || CONTEUDO_COLADAS.has(dir));
+      const regraB = SUBST_ESQ_COLADAS.has(esq) && (dir.length >= 3 || FUNC_COLADAS.has(dir));
+      if (regraA || regraB) {
+        const esqOriginal = token.slice(0, i);
+        const dirOriginal = token.slice(i);
+        return esqOriginal + " " + dirOriginal.charAt(0).toLowerCase() + dirOriginal.slice(1);
+      }
+    }
+    return token;
+  });
+  return t;
 }
 function linhaAndaimePrompt(linha) {
   const l = String(linha || "").trim();
@@ -8330,9 +8358,9 @@ function apararPalavras(texto, max) {
 }
 function textoArteDoPost(post) {
   const m = String(post || "").match(/TEXTO DA ARTE:\s*(.+)/i);
-  if (m && m[1].trim()) return apararPalavras(m[1], 48);
+  if (m && m[1].trim()) return apararPalavras(m[1], 120);
   const g = String(post || "").match(/GANCHO:\s*(.+)/i);
-  if (g && g[1].trim()) return apararPalavras(g[1], 48);
+  if (g && g[1].trim()) return apararPalavras(g[1], 120);
   return "";
 }
 // Post completo é lei: gancho, legenda, chamada, hashtags do nicho e
@@ -10835,7 +10863,7 @@ function textoArteInline(pedido, perfil, postTexto) {
   const doPost = textoArteDoPost(postTexto || "");
   const pk = pacoteComandoNicho({ ...pf, nicho: String(pf.nicho || "") + " " + String(pedido || "") });
   const titulo = doPost || arteDoPacote(pk);
-  return { titulo: apararPalavras(titulo, 48), subtitulo: apararPalavras(pf.empresa || "Sua empresa", 42), rodape: pf.empresa || "Sua empresa" };
+  return { titulo: apararPalavras(titulo, 120), subtitulo: apararPalavras(pf.empresa || "Sua empresa", 42), rodape: pf.empresa || "Sua empresa" };
 }
 function roteiroVideoInline(pedido, perfil) {
   const pf = perfil || {};
@@ -10951,32 +10979,32 @@ async function montarArteInline(pedido, perfil, postTexto) {
     ctx.fillStyle = "#ffffff";
     let tamTitulo = 64;
     let linhasTitulo = [];
-    while (tamTitulo >= 30) {
+    while (tamTitulo >= 24) {
       ctx.font = "800 " + tamTitulo + "px Arial, sans-serif";
       linhasTitulo = quebrarMedida(t.titulo, 880);
-      if (linhasTitulo.length <= 4) break;
-      tamTitulo -= 5;
+      if (linhasTitulo.length <= 5) break;
+      tamTitulo -= 4;
     }
     let y = topo + 90;
     const alturaLinha = Math.round(tamTitulo * 1.18);
-    linhasTitulo.slice(0, 4).forEach(l => { ctx.fillText(l, 90, y); y += alturaLinha; });
+    linhasTitulo.slice(0, 5).forEach(l => { ctx.fillText(l, 90, y); y += alturaLinha; });
     // Subtítulo medido e encolhido até caber inteiro em 2 linhas:
     // linha longa nunca é cortada no meio da palavra nem some.
     let tamSub = 34;
     let linhasSub = [];
-    while (tamSub >= 22) {
+    while (tamSub >= 16) {
       ctx.font = "400 " + tamSub + "px Arial, sans-serif";
       linhasSub = quebrarMedida(t.subtitulo, 880);
-      if (linhasSub.length <= 2) break;
+      if (linhasSub.length <= 3) break;
       tamSub -= 3;
     }
     ctx.fillStyle = "#d4d4d8";
-    linhasSub.slice(0, 2).forEach(l => { ctx.fillText(l, 90, y + 28); y += Math.round(tamSub * 1.25); });
+    linhasSub.slice(0, 3).forEach(l => { ctx.fillText(l, 90, y + 28); y += Math.round(tamSub * 1.25); });
     // Rodapé (linha de baixo): mede, encolhe e quebra em até 2
     // linhas dentro da moldura, com margem.
     let tamRodape = 30;
     let linhasRodape = [];
-    while (tamRodape >= 18) {
+    while (tamRodape >= 14) {
       ctx.font = "700 " + tamRodape + "px Arial, sans-serif";
       linhasRodape = quebrarMedida(t.rodape, 880);
       if (linhasRodape.length <= 2) break;

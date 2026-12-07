@@ -24,7 +24,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.4400"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
+ok(html.includes('content="2026.12.06.4500"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
 ok(llm.includes("autodiagnosticoGemini") && llm.includes("listarModelosGemini") && llm.includes("urlGemini") && llm.includes("sanitizarErroGemini"), "autodiagnostico do Gemini no servidor");
 ok(llm.includes("registrarComboGeminiVerificado") && llm.includes("invalidarComboGemini") && llm.includes("campoRejeitadoGemini"), "combinacao verificada guardada e campo rejeitado detectado");
 ok(health.includes("llmUltimoErro") && health.includes("geminiComboVerificado") && health.includes("geminiDiagnostico") && health.includes("diag=ia"), "health expoe erro saneado e autodiagnostico");
@@ -141,7 +141,7 @@ try {
   const restaurado = tela.garantirEstruturaPost("GANCHO: Volte a mastigar sem medo.\n\nLEGENDA:\nCada etapa é explicada antes de você decidir.\n\nChame no WhatsApp para agendar.", "Cria um post de implante dentário", conta);
   ok(/(^|\n)\s*#[a-z0-9_]/i.test(restaurado) && restaurado.includes("TEXTO DA ARTE:"), "estrutura do post restaurada: hashtags e texto da arte");
   ok(tela.apararPalavras("O implante devolve a mordida firme e o sorriso", 24) === "O implante devolve a", "corte de arte respeita a palavra inteira");
-  ok(tela.textoArteDoPost("GANCHO: O implante devolve a mordida firme para comer sem medo todos os dias") === "O implante devolve a mordida firme para comer", "texto da arte longo aparado sem palavra cortada");
+  ok(tela.textoArteDoPost("GANCHO: O implante devolve a mordida firme para comer sem medo todos os dias") === "O implante devolve a mordida firme para comer sem medo todos os dias", "texto da arte longo inteiro, sem corte (4500)");
   ok(tela.sinalNegativoMercado("Falsos cirurgiões de implante presos") && !tela.sinalNegativoMercado("Implante dentário sem dor"), "barreira de negativos na tela");
   const geral = tela.respostaGuiadaInteligente("Como atraio mais pacientes esse mês?", conta, null);
   ok(!geral.includes("sem resposta), Com") && geral.includes("sem resposta). Com o seu posicionamento"), "gramatica: ponto e maiuscula na juncao do contexto");

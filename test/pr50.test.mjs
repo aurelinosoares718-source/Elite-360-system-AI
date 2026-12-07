@@ -19,7 +19,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.4400"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
+ok(html.includes('content="2026.12.06.4500"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4500 com historico 4400");
 ok(html.includes("limparTextoProvedor") && html.includes("linhaAndaimePrompt") && html.includes("validarEstruturaPost") && html.includes("inicioCortado"), "limpeza e validacao do post na tela");
 ok(html.includes("sem primeiro passo concreto de receita") && html.includes("só pede permissão"), "portao exige passo concreto de receita");
 ok(html.includes('avisoGuiado: "Resposta guiada, pronta para revisar"'), "uma frase: selo curto fora do texto");
@@ -36,8 +36,8 @@ function resp(status, corpo) { return { ok: status >= 200 && status < 300, statu
 const corpoOk = { candidates: [{ content: { parts: [{ text: "Resposta viva do provedor." }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } };
 
 const cadeia = mod.modelosGemini(env, "padrao");
-ok(cadeia[0] === "gemini-3.5-flash" && !cadeia.some((m) => m.startsWith("gemini-2.5")), "cadeia abre no 3.5 e nao tem 2.5: " + cadeia.join(","));
-ok(mod.pontuarModeloGemini("gemini-3.5-flash") < mod.pontuarModeloGemini("gemini-flash-latest") && mod.pontuarModeloGemini("gemini-flash-latest") < mod.pontuarModeloGemini("gemini-3.1-flash-lite") && mod.pontuarModeloGemini("gemini-2.5-flash") === 999, "pontuacao: 3.5, latest, 3.1; 2.5 fora");
+ok(cadeia[0] === "gemini-3.1-flash-lite" && !cadeia.some((m) => m.startsWith("gemini-2.5")), "cadeia abre no 3.1 (4500) e nao tem 2.5: " + cadeia.join(","));
+ok(mod.pontuarModeloGemini("gemini-3.1-flash-lite") < mod.pontuarModeloGemini("gemini-3.5-flash") && mod.pontuarModeloGemini("gemini-3.5-flash") < mod.pontuarModeloGemini("gemini-flash-latest") && mod.pontuarModeloGemini("gemini-2.5-flash") === 999, "pontuacao: 3.1, 3.5, latest; 2.5 fora (4500)");
 
 // 503 passageiro: nova tentativa no mesmo modelo responde
 let chamadas503 = 0;

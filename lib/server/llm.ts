@@ -198,10 +198,40 @@ export function ultimoMotivoLLM(): { motivo: string; status: number; quando: str
  * gemini-flash-latest e gemini-3.1-flash-lite como reservas vivas.
  */
 export function modelosGemini(env: Record<string, string | undefined>, nivel: NivelIA): string[] {
+  // Ordem adaptativa (4500): a prova ao vivo mostrou 429 de cota no
+  // 3.5-flash e no flash-latest com o 3.1-flash-lite respondendo
+  // 200. O que responde abre a fila; modelo com cota esgotada entra
+  // em pausa (cooldown) e sai das próximas tentativas.
+  const ordem = ["gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
   const info = catalogoProvedores(env).find((p) => p.id === "gemini");
-  const primario = info ? modeloDoNivel(info, nivel) : "gemini-3.5-flash";
-  const cadeia = [primario, "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.1-flash-lite"];
+  const primario = info ? modeloDoNivel(info, nivel) : "";
+  const forcado = !!(env.GEMINI_MODEL || env.GEMINI_MODEL_BARATO || env.GEMINI_MODEL_FORTE);
+  const cadeia = forcado && primario ? [primario, ...ordem] : ordem;
   return [...new Set(cadeia.map((m) => String(m || "").trim()).filter(Boolean).filter((m) => !/^gemini-2\.5/.test(m)))];
+}
+
+/** Pausa de cota por modelo (429): fora da fila por 30 minutos. */
+export const COOLDOWN_COTA_MS = 30 * 60000;
+export function registrarCooldownGemini(modelo: string): void {
+  try {
+    const mapa = (globalThis as any).__eliteGeminiCooldown || {};
+    mapa[String(modelo || "").slice(0, 60)] = Date.now() + COOLDOWN_COTA_MS;
+    (globalThis as any).__eliteGeminiCooldown = mapa;
+  } catch {}
+}
+export function modeloGeminiEmCooldown(modelo: string): boolean {
+  try {
+    const mapa = (globalThis as any).__eliteGeminiCooldown || {};
+    return Number(mapa[String(modelo || "")] || 0) > Date.now();
+  } catch { return false; }
+}
+export function cooldownModelosGemini(): Record<string, string> {
+  try {
+    const mapa = (globalThis as any).__eliteGeminiCooldown || {};
+    const saida: Record<string, string> = {};
+    for (const [m, ate] of Object.entries(mapa)) if (Number(ate) > Date.now()) saida[m] = new Date(Number(ate)).toISOString();
+    return saida;
+  } catch { return {}; }
 }
 
 /** Diagnóstico interno: último status por modelo Gemini (só códigos). */
@@ -212,8 +242,12 @@ export function registrarStatusModeloGemini(modelo: string, status: number, moti
     (globalThis as any).__eliteGeminiPorModelo = mapa;
   } catch {}
 }
-export function statusModelosGemini(): Record<string, { status: number; motivo: string; quando: string }> {
-  try { return (globalThis as any).__eliteGeminiPorModelo || {}; } catch { return {}; }
+export function statusModelosGemini(): Record<string, { status: number; motivo: string; quando: string; cooldownAte?: string }> {
+  try {
+    const base = { ...((globalThis as any).__eliteGeminiPorModelo || {}) };
+    for (const [m, ate] of Object.entries(cooldownModelosGemini())) base[m] = { ...(base[m] || { status: 429, motivo: "gemini_limite", quando: "" }), cooldownAte: ate };
+    return base;
+  } catch { return {}; }
 }
 
 /**
@@ -281,9 +315,10 @@ export function pontuarModeloGemini(id: string): number {
   // Linha 2.5 fora: 404 "no longer available to new users" para esta
   // chave, mesmo aparecendo na lista de modelos.
   if (/^gemini-2\.5/.test(m)) return 999;
-  if (m === "gemini-3.5-flash") return 10;
-  if (m === "gemini-flash-latest") return 20;
-  if (m === "gemini-3.1-flash-lite") return 30;
+  if (m === "gemini-3.1-flash-lite") return 10;
+  if (m === "gemini-3.5-flash") return 20;
+  if (m === "gemini-3.5-flash-lite") return 25;
+  if (m === "gemini-flash-latest") return 30;
   if (/^gemini-3\.5-flash/.test(m) && !/preview|exp/.test(m)) return 35;
   if (/^gemini-3/.test(m) && /flash/.test(m) && !/preview|exp/.test(m)) return 40;
   if (/flash/.test(m) && !/preview|exp/.test(m)) return 60;
@@ -406,8 +441,12 @@ async function tentarGemini(chave: string, pedido: { nivel: NivelIA; stream?: bo
   for (const modelo of modelosOrdenados.slice(0, 4)) { add(modelo, "v1beta"); add(modelo, "v1"); }
   let ultimo: ResultadoTentativaGemini = { ok: false, status: 0, j: {}, resposta: null, modelo: "", versao: "", erro: null, tentativas };
   const modelosSemCota = new Set<string>();
+  // Modelo em pausa de cota sai da fila desta chamada; se todos
+  // estiverem em pausa, tenta mesmo assim (pausa é memória, não lei).
+  const combosAtivos = combos.filter((c) => !modeloGeminiEmCooldown(c.modelo));
+  const combosFinais = combosAtivos.length ? combosAtivos : combos;
   let feitas = 0;
-  for (const combo of combos) {
+  for (const combo of combosFinais) {
     if (feitas >= 8) break;
     if (modelosSemCota.has(combo.modelo)) continue;
     const ajustes: { semRaciocinio?: boolean; semInstrucaoSistema?: boolean } = {};
@@ -444,7 +483,7 @@ async function tentarGemini(chave: string, pedido: { nivel: NivelIA; stream?: bo
       if (campo === "raciocinio" && !ajustes.semRaciocinio) { ajustes.semRaciocinio = true; continue; }
       if (campo === "sistema" && !ajustes.semInstrucaoSistema) { ajustes.semInstrucaoSistema = true; continue; }
       if (status === 404 && valido && valido.modelo === combo.modelo) invalidarComboGemini();
-      if (status === 429) modelosSemCota.add(combo.modelo);
+      if (status === 429) { modelosSemCota.add(combo.modelo); registrarCooldownGemini(combo.modelo); }
       // 503 é demanda alta passageira: uma nova tentativa no mesmo
       // modelo após pausa curta antes de descer a fila.
       if (status === 503 && !retentou503) { retentou503 = true; await new Promise((r2) => setTimeout(r2, 500)); continue; }
@@ -477,7 +516,7 @@ export async function autodiagnosticoGemini(env: Record<string, string | undefin
   const lista = await listarModelosGemini(chave, fetchImpl);
   const modelosDisponiveis = lista.modelos.filter((m) => m.metodos.length === 0 || m.metodos.includes("generateContent")).map((m) => m.id).slice(0, 40);
   const r = await tentarGemini(chave, { nivel: "barata", montarCorpo: (modelo, ajustes) => montarCorpoGemini("", "Responda apenas: ok", 100, modelo, ajustes) }, fetchImpl);
-  const textoProva = r.ok ? extrairTextoGemini(r.j) : "";
+  const textoProva = r.ok ? extrairTextoGemini(r.j).trim() : "";
   if (r.ok && !textoProva) invalidarComboGemini();
   const diag: DiagnosticoGemini = { ligado: true, quando: new Date().toISOString(), versaoLista: lista.versao, modelosDisponiveis, tentativas: r.tentativas, verificado: r.ok && textoProva ? { modelo: r.modelo, versao: r.versao } : null, erroLista: lista.erro };
   try { (globalThis as any).__eliteGeminiDiagnostico = diag; } catch {}
@@ -558,11 +597,49 @@ export function extrairTextoLLM(j: any): string {
   return t;
 }
 
-/** Pura, testável: tira o texto da resposta do Gemini. */
+/** Pura, testável: tira o texto da resposta do Gemini.
+ * Sem trim: no fluxo, cada pedaço chega como delta e aparar as
+ * pontas colava as palavras ("quedade", "antesdo"). Quem monta o
+ * texto final apara uma vez só, no fim. */
 export function extrairTextoGemini(j: any): string {
   const partes = j?.candidates?.[0]?.content?.parts;
   if (!Array.isArray(partes)) return "";
-  return partes.map((p: any) => String(p?.text || "")).join("").trim();
+  return partes.map((p: any) => String(p?.text || "")).join("");
+}
+
+
+/**
+ * Pura, testável: rede de segurança para espaço colado entre
+ * pedaços do provedor ("quedade", "antesdo", "resultadoduradouro",
+ * "de35"). Conservadora: palavra conhecida nunca é partida; só
+ * separa quando o lado esquerdo é palavra de função ou substantivo
+ * comum e o direito começa palavra conhecida (ou é resto longo
+ * após substantivo comum).
+ */
+const FUNC_COLADAS = new Set(["de","do","da","dos","das","em","no","na","nos","nas","para","com","sem","uma","um","que","e","ou","ao","a","o","por","pelo","pela","se","mas","como","mais","antes","depois","entre","sobre","até","após","semana"]);
+const CONTEUDO_COLADAS = new Set(["contato","resultado","plano","mensagem","tratamento","retenção","etapas","mordida","fechamento","agendamento","implante","paciente","clínica","venda","preço","valor","visita","proposta","página","anúncio","equipe","empresa","mercado","serviço","trabalho","duradouro","firme","sorrir","comer","hora","vez","dia","mês","ano","tempo","forma","parte","coisa","gente","pessoa","cliente","casa","caso","porta","início","começo"]);
+const CONHECIDAS_COLADAS = new Set([...FUNC_COLADAS, ...CONTEUDO_COLADAS, "queda","porque","porquê","comum","parada","parado","comigo","consigo","nada","cada","todo","toda","dois","duas","três","novo","nova","bem","mal","menos","já","não","sim","só","aqui","ali","dentro","fora","cima","baixo","frente","lado","meio","fim","quando","onde","quem","qual","tudo","algo","outro","outra","mesmo","mesma","esse","essa","isso","este","esta","isto","aquele","aquela","aquilo","pode","poder","deve","dever","quer","querer","fazer","dizer","chegar","olhar","falar","ficar","passar","deixar","levar","trazer","saber","achar","pensar","sentir","ouvir","comer","beber","viver","morar","trabalhar","comprar","vender","pagar","receber","entrar","sair","voltar","começar","terminar","continuar","ajudar","mostrar","contar","perguntar","responder","durante","sempre","agora","hoje","ontem","amanhã","muito","pouco","quase","também","ainda","desde","contra","portanto","porém","depois","antes","semana","semanas","meses","anos","dias","horas","vezes","coisas","pessoas","clientes","pacientes","tratamentos","resultados","planos","mensagens","contatos","vendas","preços","visitas","propostas","páginas","equipes","empresas","mercados","serviços","trabalhos","formas","partes","tempos","casas","casos","portas","implantes","clínicas","valores","etapa","mordidas","fechamentos","agendamentos","anúncios","retenções","duradouros","duradoura","firme","firmes"]);
+const SUBST_ESQ_COLADAS = new Set(["resultado","plano","queda","antes","mensagem","tratamento","implante","paciente","clínica","fechamento","agendamento","contato","retenção","mordida","venda","preço","valor","visita","proposta","página","anúncio","equipe","empresa","mercado","serviço","trabalho","forma","parte","tempo","coisa","gente","pessoa","cliente","casa","caso","porta","semana","hora","vez","dia","mês","ano","início","começo"]);
+export function repararEspacosColados(texto: string): string {
+  let t = String(texto || "");
+  t = t.replace(/(^|\s)(de|em|a|o|para|com|entre|até)(\d)/gi, "$1$2 $3");
+  t = t.replace(/[A-Za-zÀ-ÿ]+/g, (token) => {
+    const baixo = token.toLowerCase();
+    if (baixo.length < 4 || CONHECIDAS_COLADAS.has(baixo)) return token;
+    for (let i = baixo.length - 1; i >= 1; i--) {
+      const esq = baixo.slice(0, i);
+      const dir = baixo.slice(i);
+      const regraA = FUNC_COLADAS.has(esq) && (FUNC_COLADAS.has(dir) || CONTEUDO_COLADAS.has(dir));
+      const regraB = SUBST_ESQ_COLADAS.has(esq) && (dir.length >= 3 || FUNC_COLADAS.has(dir));
+      if (regraA || regraB) {
+        const esqOriginal = token.slice(0, i);
+        const dirOriginal = token.slice(i);
+        return esqOriginal + " " + dirOriginal.charAt(0).toLowerCase() + dirOriginal.slice(1);
+      }
+    }
+    return token;
+  });
+  return t;
 }
 
 /** Pura, testável: tira o texto da resposta do Claude. */
@@ -661,7 +738,7 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
       // mais fica sem causa visível no diagnóstico.
       const rt = await tentarGemini(chave, { nivel: pedido.nivel, montarCorpo: (modeloTentativa, ajustes) => montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloTentativa, ajustes) }, fetchImpl, comTempo);
       if (rt.ok) {
-        let textoT = extrairTextoGemini(rt.j);
+        let textoT = extrairTextoGemini(rt.j).trim();
         const usoT = extrairUsoIA("gemini", rt.j);
         if (textoT && parouPorTetoSaida("gemini", rt.j)) {
           // Cortou no teto de saída: continua de onde parou, uma vez,
@@ -687,7 +764,7 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
           textoT = apararFraseCompleta(textoT);
         }
         if (textoT) {
-          return { ...base, modelo: rt.modelo, ms: Date.now() - inicio, texto: textoT, tokensEntrada: usoT.tokensEntrada, tokensSaida: usoT.tokensSaida, custoUSD: estimarCustoIA(rt.modelo, usoT.tokensEntrada, usoT.tokensSaida) };
+          return { ...base, modelo: rt.modelo, ms: Date.now() - inicio, texto: repararEspacosColados(textoT).trim(), tokensEntrada: usoT.tokensEntrada, tokensSaida: usoT.tokensSaida, custoUSD: estimarCustoIA(rt.modelo, usoT.tokensEntrada, usoT.tokensSaida) };
         }
         registrarStatusModeloGemini(rt.modelo, rt.status, "gemini_vazio");
         return { ...base, modelo: rt.modelo, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
@@ -715,6 +792,7 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
       const motivo = classificarMotivoErroLLM(r.status, info.id); registrarMotivoLLM(motivo, r.status); return { ...base, motivo, erro: detalhe || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     }
     let texto = info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
+    texto = repararEspacosColados(texto);
     if (texto && parouPorTetoSaida(info.id, j)) texto = apararFraseCompleta(texto);
     const uso = extrairUsoIA(info.id, j);
     base.tokensEntrada = uso.tokensEntrada;
@@ -837,7 +915,7 @@ async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: {
       base.tokensSaida += uso.tokensSaida;
       const chamadas = extrairChamadasFerramenta(info.id, j);
       if (!chamadas.length) {
-        base.texto = info.id === "gemini" ? extrairTextoGemini(j) : info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
+        base.texto = repararEspacosColados(info.id === "gemini" ? extrairTextoGemini(j) : info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j)).trim();
         if (base.texto && parouPorTetoSaida(info.id, j)) base.texto = apararFraseCompleta(base.texto);
         base.ms = Date.now() - inicio;
         base.custoUSD = estimarCustoIA(modelo, base.tokensEntrada, base.tokensSaida);
@@ -984,7 +1062,7 @@ export async function chamarLLMStream(env: Record<string, string | undefined>, p
       for (const linha of linhas) processar(linha);
     }
     if (resto.trim()) processar(resto);
-    texto = texto.trim();
+    texto = repararEspacosColados(texto).trim();
     if (!texto) return { ...vazio, provedor: info.id, modelo, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
     if (!uso.tokensEntrada && !uso.tokensSaida) uso = { tokensEntrada: estimarTokensTexto(pedido.sistema + " " + pedido.usuario), tokensSaida: estimarTokensTexto(texto) };
     return { texto, erro: "", provedor: info.id, modelo: modeloStream, nivel, tokensEntrada: uso.tokensEntrada, tokensSaida: uso.tokensSaida, custoUSD: estimarCustoIA(modeloStream, uso.tokensEntrada, uso.tokensSaida), ms: Date.now() - inicio };
