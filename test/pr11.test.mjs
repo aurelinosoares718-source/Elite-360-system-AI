@@ -63,14 +63,14 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
   eq(funcoes, ["[...rota].ts", "instagram.ts"], "funções: só o roteador e o webhook do Instagram em api/");
   ok(funcoes.length <= 10, "funções: " + funcoes.length + " arquivos .ts em api/ (limite 12, meta 10)");
   const handlers = readdirSync(path.join(raiz, "lib", "server", "handlers")).filter((f) => f.endsWith(".ts"));
-  eq(handlers.length, 36, "handlers: 36 módulos em lib/server/handlers/ (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica)");
+  eq(handlers.length, 35, "handlers: 35 módulos em lib/server/handlers/ (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro)");
 }
 
 // ============ 2. Tabela de rotas: todas as URLs do front existem ============
 {
   const esperadas = ["health", "llm", "transcribe", "fal", "voz", "tribunal", "stock", "canva-oauth", "outliers", "ad-library", "google-oauth", "google-reviews", "google-calendar", "ads-account", "finder", "subscription", "trial", "notify", "cakto-webhook"];
   for (const rota of esperadas) ok(typeof roteador.ROTAS[rota] === "function", "rotas: /api/" + rota + " existe no roteador");
-  eq(Object.keys(roteador.ROTAS).length, 34, "rotas: 34 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica)");
+  eq(Object.keys(roteador.ROTAS).length, 33, "rotas: 33 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro)");
   // Cada /api/<nome> chamado pelo front tem rota (ou é o webhook do Instagram, arquivo próprio).
   const chamadas = [...new Set([...html.matchAll(/\/api\/([a-z-]+)/g)].map((m) => m[1]))].sort();
   for (const nome of chamadas) ok(roteador.ROTAS[nome] || nome === "instagram", "front: /api/" + nome + " tem destino no roteador");
@@ -165,7 +165,7 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
   const readme = readFileSync(path.join(raiz, "api", "README.md"), "utf8");
   ok(readme.includes("[...rota].ts") && readme.includes("lib/server/handlers"), "regras: README documenta o roteador e os handlers");
   ok(readme.includes("12 funções") || readme.includes("12 fun"), "regras: README explica o limite do plano Hobby");
-  ok(html.includes("2026.12.06.2700"), "render: versão 2026.12.06.2700");
+  ok(html.includes("2026.12.06.2600"), "render: versão 2026.12.06.2600");
 }
 
 console.log("\nPR 11: " + passou + " passaram, " + falhou + " falharam.");

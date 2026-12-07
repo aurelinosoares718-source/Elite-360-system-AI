@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.2700">
+<meta name="app-version" content="2026.12.06.2600">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -856,7 +856,7 @@ const normDados = (d) => {
     iaUso: normUsoIA(o.iaUso), batalhasModelos: normBatalhasModelos(o.batalhasModelos), site: normSite(o.site), ofertas: normOfertas(o.ofertas),
     canal: normCanal(o.canal), leadsPro: normLeadsPro(o.leadsPro), marca: normMarca(o.marca), videoProjetos: normVideoProjetos(o.videoProjetos),
     presetTime: normPresetTime(o.presetTime), pesquisas: normPesquisas(o.pesquisas),
-    googleMetricas: normGoogleMetricas(o.googleMetricas), melhoria: normMelhoria(o.melhoria), comandos: normComandos(o.comandos), vozEstudio: normVozEstudio(o.vozEstudio),
+    googleMetricas: normGoogleMetricas(o.googleMetricas), melhoria: normMelhoria(o.melhoria), comandos: normComandos(o.comandos),
     permissoesConectores: normPermissoesConectores(o.permissoesConectores), ponteAutomacao: normPonteAutomacao(o.ponteAutomacao),
     radarUsadas: (Array.isArray(o.radarUsadas) ? o.radarUsadas : []).map(x => String(x || "").slice(0, 60)).filter(Boolean).slice(0, 90),
     adsEntrevista: (() => { const e = o.adsEntrevista && typeof o.adsEntrevista === "object" && !Array.isArray(o.adsEntrevista) ? o.adsEntrevista : {}; const t = (v) => String(v || "").slice(0, 200); return { objetivo: t(e.objetivo), publico: t(e.publico), oferta: t(e.oferta), prova: t(e.prova), prazoReal: t(e.prazoReal) }; })(),
@@ -3695,7 +3695,7 @@ const ROTAS_PEDIDO = [
   { id: "leads", departamento: "Vendas", skill: "Leads e funil", agente: "funil", tab: "leads", sec: "sec-leads", palavras: ["lead", "leads", "funil", "cliente novo", "captar", "captacao", "isca", "prospeccao"], descricao: "organiza a captação, a qualificação e o próximo passo de cada lead" },
   { id: "agenda", departamento: "Operação", skill: "Agenda e agendamento", agente: "operacoes", tab: "agenda", sec: "sec-agenda", palavras: ["agenda", "agendar", "agendamento", "horario", "marcar", "compromisso"], descricao: "cuida dos horários e da página pública de agendamento" },
   { id: "financeiro", departamento: "Finanças", skill: "Governança financeira", agente: "operacoes", tab: "crescer", sec: "sec-oferta", palavras: ["financeiro", "preco", "precificar", "margem", "lucro", "custo", "meta do mes", "caixa", "ponto de equilibrio"], descricao: "calcula piso de preço, margem, ponto de equilíbrio e ritmo da meta" },
-  { id: "site", departamento: "Marketing", skill: "Site e páginas", agente: "seo-local", tab: "crescer", sec: "sec-site", palavras: ["site", "pagina", "landing", "seo", "google", "busca", "pagina de vendas"], descricao: "monta o site em um arquivo, audita busca e conversão e lê o seu site atual" },
+  { id: "site", departamento: "Marketing", skill: "Site e páginas", agente: "seo-local", tab: "crescer", sec: "sec-site", palavras: ["site", "pagina", "landing", "seo", "google", "busca", "pagina de vendas", "dominio", "comprar dominio", "publicar site", "modelar site", "referencia de site", "site igual", "colocar site no ar"], descricao: "modela a estrutura de uma referência ou estilo do nicho, passa pelo portão anti-amador, compra o domínio com a sua aprovação e publica o site" },
   { id: "oferta", departamento: "Vendas", skill: "Oferta", agente: "copy", tab: "crescer", sec: "sec-oferta", palavras: ["oferta", "proposta", "vender", "promocao", "pacote", "bonus", "garantia"], descricao: "monta a oferta com piso de preço e teste do comprador simulado" },
   { id: "video", departamento: "Marketing", skill: "Vídeo", agente: "conteudo", tab: "crescer", sec: "sec-video", palavras: ["video", "videos", "animacao", "motion", "filmar", "gravar video"], descricao: "previz, imagem aprovada e modelos de vídeo prontos para gerar" },
   { id: "canal", departamento: "Marketing", skill: "Canal sem aparecer", agente: "conteudo", tab: "crescer", sec: "sec-canal", palavras: ["youtube", "canal", "thumbnail", "sem aparecer", "faceless", "inscritos"], descricao: "dossiê do canal, vídeos que estouraram e laboratório de thumbnail" },
@@ -3707,7 +3707,6 @@ const ROTAS_PEDIDO = [
   { id: "ponte", departamento: "Operação", skill: "Ponte de automação", agente: "operacoes", tab: "crescer", sec: "sec-ponte", palavras: ["webhook", "n8n", "make", "zapier", "integrar com outro sistema", "ponte de automacao", "fluxo externo", "lead novo", "venda fechada", "disparar fluxo"], descricao: "dispara os seus fluxos externos quando um evento acontece no sistema" },
   { id: "melhoria", departamento: "Governança", skill: "Melhoria contínua", agente: "melhoria", tab: "agentes", sec: "sec-melhoria", palavras: ["otimiza", "otimizar", "melhoria", "melhorar o sistema", "auditoria", "auditar", "o que esta faltando", "organizar a conta", "plano de melhoria"], descricao: "audita a conta com evidência e entrega o plano de melhoria com rascunhos para aprovar" },
   { id: "google-numeros", departamento: "Marketing", skill: "Seu Google em números", agente: "seo-local", tab: "reputacao", sec: "sec-google-numeros", palavras: ["numeros do google", "google em numeros", "visualizacoes do perfil", "ligacoes do google", "pedidos de rota", "meu negocio em numeros", "quantas pessoas viram"], descricao: "mostra visualizações, ligações, rotas e buscas do perfil no Google comparados mês a mês, com o que fazer" },
-  { id: "estudio-voz", departamento: "Marketing", skill: "Estúdio de Voz e Vídeo", agente: "conteudo", tab: "conteudo", sec: "sec-estudio-voz", palavras: ["editar o video", "editar video", "legenda no video", "conversar por voz", "falar com o sistema", "estudio de voz", "narrar o video", "corta o silencio", "trilha do video", "musica de fundo"], descricao: "conversa por voz com o sistema, cria foto e vídeo pelo pedido e edita o seu vídeo com legenda, cortes e trilha gratuita" },
 ];
 function semAcento(s) {
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -3979,6 +3978,198 @@ function roteiroFlyoverSite(spec) {
     ],
     promptBase: "Smooth 3D flyover of a clean business website on a floating browser window, gentle camera dolly from the hero section down through services and FAQ, soft studio light, no text overlays, no people, vertical 9:16, cinematic ease in and out",
   };
+}
+
+// ----- Site Pro: modelar referência, seções premium e portão anti-amador -----
+const ESTILOS_REFERENCIA = [
+  { id: "luxo-imobiliario", nome: "Luxo imobiliário", nichos: ["imob"], descricao: "Foto grande, respiro generoso, tipografia elegante e chamada de visita discreta e firme.", receita: ["topo", "prova", "servicos", "processo", "faq", "contato"], fonteTitulo: "Georgia, 'Times New Roman', serif", fonteTexto: "Arial, sans-serif", raio: 4, respiro: 96, paleta: ["#101418", "#C5AD72"] },
+  { id: "clinica-premium", nome: "Clínica premium", nichos: ["saude"], descricao: "Claro, acolhedor e preciso: confiança no topo, processo explicado e avaliação fácil de marcar.", receita: ["topo", "beneficios", "servicos", "processo", "prova", "faq", "contato"], fonteTitulo: "Georgia, serif", fonteTexto: "Verdana, sans-serif", raio: 16, respiro: 80, paleta: ["#134E4A", "#C5AD72"] },
+  { id: "restaurante-vivo", nome: "Restaurante vivo", nichos: ["produto"], descricao: "Apetite visual: pratos em destaque, pedido em um toque e prova de quem já provou.", receita: ["topo", "servicos", "prova", "beneficios", "faq", "contato"], fonteTitulo: "Georgia, serif", fonteTexto: "Arial, sans-serif", raio: 20, respiro: 72, paleta: ["#7C2D12", "#F59E0B"] },
+  { id: "loja-direta", nome: "Loja direta", nichos: ["produto"], descricao: "Catálogo limpo, condição clara e pedido sem atrito, do celular ao computador.", receita: ["topo", "servicos", "beneficios", "prova", "faq", "contato"], fonteTitulo: "Arial, sans-serif", fonteTexto: "Arial, sans-serif", raio: 12, respiro: 72, paleta: ["#1D4ED8", "#0EA5E9"] },
+  { id: "curso-autoridade", nome: "Curso com autoridade", nichos: ["info"], descricao: "Método em destaque, prova de alunos com autorização e vaga com próximo passo claro.", receita: ["topo", "beneficios", "processo", "prova", "faq", "contato"], fonteTitulo: "Arial, sans-serif", fonteTexto: "Verdana, sans-serif", raio: 14, respiro: 80, paleta: ["#312E81", "#F59E0B"] },
+  { id: "servico-local", nome: "Serviço local confiável", nichos: ["servicos", "outros"], descricao: "Direto ao ponto: o que faz, onde atende, como funciona e chamada no topo e no fim.", receita: ["topo", "servicos", "processo", "beneficios", "faq", "contato"], fonteTitulo: "Arial, sans-serif", fonteTexto: "Arial, sans-serif", raio: 10, respiro: 72, paleta: ["#14532D", "#EAB308"] },
+  { id: "consultoria-seria", nome: "Consultoria séria", nichos: ["servicos"], descricao: "Sobriedade que vende: diagnóstico claro, processo em etapas e prova sem exagero.", receita: ["topo", "beneficios", "processo", "servicos", "faq", "contato"], fonteTitulo: "Georgia, serif", fonteTexto: "Arial, sans-serif", raio: 6, respiro: 88, paleta: ["#0F172A", "#38BDF8"] },
+  { id: "beleza-leve", nome: "Beleza leve", nichos: ["saude"], descricao: "Leveza visual, transformação em destaque e horário fácil de agendar.", receita: ["topo", "prova", "servicos", "beneficios", "faq", "contato"], fonteTitulo: "Georgia, serif", fonteTexto: "Verdana, sans-serif", raio: 24, respiro: 80, paleta: ["#831843", "#F9A8D4"] },
+];
+function estiloReferenciaPorId(id) {
+  return ESTILOS_REFERENCIA.find(e => e.id === id) || ESTILOS_REFERENCIA[5];
+}
+function estilosReferenciaDoNicho(perfil) {
+  const tipo = String((perfil && perfil.nichoTipo) || "outros");
+  const doNicho = ESTILOS_REFERENCIA.filter(e => e.nichos.includes(tipo));
+  return doNicho.length ? doNicho : ESTILOS_REFERENCIA.slice(0, 3);
+}
+function luminanciaRelativa(hex) {
+  const h = String(hex || "").replace("#", "");
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return 0;
+  const canal = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+  return 0.2126 * canal(parseInt(h.slice(0, 2), 16)) + 0.7152 * canal(parseInt(h.slice(2, 4), 16)) + 0.0722 * canal(parseInt(h.slice(4, 6), 16));
+}
+function contrasteEntre(a, b) {
+  const la = luminanciaRelativa(a), lb = luminanciaRelativa(b);
+  const claro = Math.max(la, lb), escuro = Math.min(la, lb);
+  return Math.round(((claro + 0.05) / (escuro + 0.05)) * 100) / 100;
+}
+function textoSobre(fundo) {
+  return contrasteEntre(fundo, "#ffffff") >= contrasteEntre(fundo, "#111111") ? "#ffffff" : "#111111";
+}
+function escurecer(hex, fator) {
+  const h = String(hex || "").replace("#", "");
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return "#111111";
+  const c = (i) => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * fator)));
+  return "#" + [c(0), c(2), c(4)].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+function corComContraste(cor, fundo, minimo) {
+  let c = String(cor || "#111111");
+  for (let i = 0; i < 8 && contrasteEntre(c, fundo) < (minimo || 4.5); i++) c = escurecer(c, 0.82);
+  return c;
+}
+const ROTULOS_SECAO_PRO = { topo: "Topo com promessa e chamada", servicos: "Serviços", beneficios: "Benefícios", processo: "Como funciona", prova: "Prova e bastidores", depoimentos: "Depoimentos de clientes", precos: "Planos e investimento", faq: "Perguntas frequentes", sobre: "Sobre a empresa", contato: "Contato e chamada final" };
+function gerarSiteProHTML(spec, opcoes) {
+  const s = spec || {}, o = opcoes || {};
+  const perfil = o.perfil || {};
+  const v = vocabNicho(perfil);
+  const ref = estiloReferenciaPorId(o.estiloRefId || (s.tema && s.tema.estiloRefId) || "");
+  const receitaBruta = (Array.isArray(o.receita) && o.receita.length ? o.receita : ref.receita).filter(t => ROTULOS_SECAO_PRO[t]);
+  const receita = [];
+  receitaBruta.forEach(t => { if (!receita.includes(t)) receita.push(t); });
+  if (!receita.length || receita[0] !== "topo") receita.unshift("topo");
+  if (!receita.includes("contato")) receita.push("contato");
+  const marca = (s.cores && s.cores[0]) || ref.paleta[0] || "#111111";
+  const apoio = (s.cores && s.cores[1]) || ref.paleta[1] || "#D4AF37";
+  const fundoClaro = "#ffffff";
+  const textoPrincipal = "#1a1a1a";
+  const corTitulo = corComContraste(marca, fundoClaro, 4.5);
+  const corCta = corComContraste(marca, "#ffffff", 4.5);
+  const textoCta = textoSobre(corCta);
+  const escuro = luminanciaRelativa(marca) < 0.12;
+  const fundoHero = escuro ? marca : "#0f1115";
+  const textoHero = textoSobre(fundoHero);
+  const chamada = s.chamada || v.ctaSite || "Falar com a gente";
+  const empresa = s.empresa || "Sua empresa";
+  const primeiroParagrafo = empresa + " é " + (s.nicho ? "especialista em " + s.nicho : "uma empresa") + (s.cidade ? " em " + s.cidade : "") + ". " + (s.promessa || s.descricao || "");
+  const provas = String((perfil.negocio && perfil.negocio.briefing && perfil.negocio.briefing.provas) || "").trim();
+  const tel = String((perfil.negocio && (perfil.negocio.whatsapp || perfil.negocio.telefone)) || perfil.whatsapp || "").replace(/\D/g, "");
+  const linkCta = tel ? "https://wa.me/55" + tel.replace(/^55/, "") : "#contato";
+  const ld = { "@context": "https://schema.org", "@type": "LocalBusiness", name: empresa, description: s.descricao || "" };
+  if (s.cidade) ld.areaServed = s.cidade;
+  if ((s.servicos || []).length) ld.makesOffer = s.servicos.map(n => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: n } }));
+  const secao = (id, titulo, corpo) => '<section class="secao" id="' + id + '"><div class="miolo"><p class="rotulo">' + escaparHTML(ROTULOS_SECAO_PRO[id] || titulo) + '</p><h2>' + escaparHTML(titulo) + "</h2>" + corpo + "</div></section>";
+  const partes = [];
+  receita.forEach(tipo => {
+    if (tipo === "topo") {
+      partes.push(
+        '<header class="topo"><div class="miolo topo-linha"><span class="marca">' + escaparHTML(empresa) + '</span><a class="cta cta-mini" href="' + linkCta + '">' + escaparHTML(chamada) + "</a></div></header>" +
+        '<section class="hero"><div class="miolo"><p class="rotulo rotulo-claro">' + escaparHTML(s.nicho || v.temas || "Atendimento") + (s.cidade ? " em " + escaparHTML(s.cidade) : "") + "</p><h1>" + escaparHTML(s.promessa || s.titulo) + "</h1><p class=\"hero-sub\">" + escaparHTML(primeiroParagrafo) + '</p><p class="hero-acoes"><a class="cta" href="' + linkCta + '">' + escaparHTML(chamada) + '</a><a class="cta cta-fantasma" href="#servicos">Ver ' + escaparHTML(String(v.servicos || "serviços").toLowerCase()) + "</a></p>" +
+        ((s.servicos || []).length ? '<p class="hero-prova">' + (s.servicos || []).slice(0, 3).map(n => escaparHTML(n)).join(" · ") + "</p>" : "") + "</div></section>"
+      );
+    } else if (tipo === "servicos") {
+      const cards = (s.servicos || []).map(n => '<article class="card"><h3>' + escaparHTML(n) + "</h3><p>Atendimento com processo claro, do primeiro contato à entrega, com retorno em cada etapa.</p></article>").join("");
+      partes.push(secao("servicos", s.rotuloServicos || "Serviços", '<div class="grade">' + (cards || '<article class="card"><h3>Atendimento</h3><p>Conte o que você procura e receba o próximo passo com clareza.</p></article>') + "</div>"));
+    } else if (tipo === "beneficios") {
+      const itens = [
+        { t: "Clareza antes de decidir", x: "Você entende o que está incluso, os prazos e o próximo passo antes de fechar qualquer coisa." },
+        { t: "Processo sem surpresa", x: "Cada etapa tem retorno: você sabe onde está e o que vem depois, sem ficar no escuro." },
+        { t: "Atendimento do seu jeito", x: "Chamada direta em um toque, sem formulário longo e sem espera desnecessária." },
+      ];
+      partes.push(secao("beneficios", "Por que escolher a " + empresa, '<div class="grade">' + itens.map(i => '<article class="card"><h3>' + escaparHTML(i.t) + "</h3><p>" + escaparHTML(i.x) + "</p></article>").join("") + "</div>"));
+    } else if (tipo === "processo") {
+      const passos = [
+        { t: "1. " + (v.agendarBtn || "Primeiro contato"), x: "Você chama em um toque e conta o que procura. A resposta vem com o próximo passo, sem enrolação." },
+        { t: "2. " + (v.agendamentoConf || "Atendimento"), x: "O atendimento acontece com escopo claro: o que será feito, em quanto tempo e o que você recebe." },
+        { t: "3. Retorno e acompanhamento", x: "Depois da entrega, você recebe o retorno combinado e sabe exatamente como seguir." },
+      ];
+      partes.push(secao("processo", "Como funciona", '<div class="grade">' + passos.map(p => '<article class="card"><h3>' + escaparHTML(p.t) + "</h3><p>" + escaparHTML(p.x) + "</p></article>").join("") + "</div>"));
+    } else if (tipo === "prova" || tipo === "depoimentos") {
+      const corpo = provas
+        ? '<blockquote class="prova">' + escaparHTML(provas) + "</blockquote><p>Prova real da " + escaparHTML(empresa) + ", publicada com autorização.</p>"
+        : "<p>" + escaparHTML(s.publico ? "Atendemos " + s.publico + ", com processo claro do primeiro contato à entrega." : "Processo claro do primeiro contato à entrega, com retorno em cada etapa.") + "</p><p>" + escaparHTML("São " + (s.servicos || []).length + " frentes de atendimento" + (s.cidade ? " em " + s.cidade : "") + ", com as perguntas mais comuns respondidas aqui na página.") + "</p>";
+      partes.push(secao(tipo, tipo === "depoimentos" ? "Quem já passou por aqui" : "Bastidores e prova", corpo));
+    } else if (tipo === "precos") {
+      const linhas = (s.servicos || []).map(n => '<li><span>' + escaparHTML(n) + '</span><span class="preco-nota">valor fechado antes de começar</span></li>').join("");
+      partes.push(secao("precos", "Investimento sem surpresa", '<ul class="precos">' + linhas + '</ul><p>O valor exato é fechado com você antes de qualquer compromisso, com o que está incluso por escrito.</p><p><a class="cta" href="' + linkCta + '">' + escaparHTML(chamada) + "</a></p>"));
+    } else if (tipo === "faq") {
+      const itens = (s.faq || []).map(f => "<details><summary>" + escaparHTML(f.p) + "</summary><p>" + escaparHTML(f.r) + "</p></details>").join("");
+      partes.push(secao("faq", "Perguntas frequentes", itens || "<p>Chame no botão abaixo e tire a sua dúvida direto com a equipe.</p>"));
+    } else if (tipo === "sobre") {
+      partes.push(secao("sobre", "Sobre a " + empresa, "<p>" + escaparHTML(primeiroParagrafo) + "</p><p>" + escaparHTML(s.descricao || "") + "</p>"));
+    } else if (tipo === "contato") {
+      partes.push('<section class="secao secao-final" id="contato"><div class="miolo"><p class="rotulo">Próximo passo</p><h2>Vamos conversar?</h2><p>' + escaparHTML(s.descricao || "") + '</p><p><a class="cta" href="' + linkCta + '">' + escaparHTML(chamada) + "</a></p></div></section>");
+    }
+  });
+  const css = [
+    ":root{--marca:" + corTitulo + ";--cta:" + corCta + ";--cta-texto:" + textoCta + ";--apoio:" + apoio + ";--fundo:" + fundoClaro + ";--texto:" + textoPrincipal + ";--hero:" + fundoHero + ";--hero-texto:" + textoHero + ";--raio:" + ref.raio + "px;--respiro:" + ref.respiro + "px}",
+    "*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:" + ref.fonteTexto + ";font-size:17px;line-height:1.65;background:var(--fundo);color:var(--texto)}",
+    ".miolo{max-width:1080px;margin:0 auto;padding:0 22px}",
+    ".topo{position:sticky;top:0;background:var(--hero);color:var(--hero-texto);z-index:10}.topo-linha{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;padding-bottom:16px}.marca{font-family:" + ref.fonteTitulo + ";font-weight:700;font-size:20px;letter-spacing:.02em}",
+    ".hero{background:var(--hero);color:var(--hero-texto);padding:calc(var(--respiro) * 1.1) 0 var(--respiro)}h1{font-family:" + ref.fonteTitulo + ";font-size:clamp(32px,5.4vw,54px);line-height:1.12;margin:10px 0 18px;max-width:16ch}.hero-sub{font-size:19px;max-width:56ch;opacity:.92}.hero-acoes{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 10px}.hero-prova{font-size:14px;letter-spacing:.04em;text-transform:uppercase;opacity:.85}",
+    ".secao{padding:var(--respiro) 0}.secao:nth-of-type(even){background:#f7f5f0}.secao-final{background:var(--hero);color:var(--hero-texto);text-align:center}.secao-final .rotulo{color:var(--apoio)}",
+    "h2{font-family:" + ref.fonteTitulo + ";font-size:clamp(26px,3.4vw,36px);line-height:1.2;margin:8px 0 26px;color:var(--marca)}.secao-final h2{color:var(--hero-texto)}h3{font-size:19px;margin:0 0 8px;color:var(--marca)}",
+    ".rotulo{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--marca);margin:0}.rotulo-claro{color:var(--apoio)}",
+    ".cta{display:inline-block;background:var(--cta);color:var(--cta-texto);padding:15px 30px;border-radius:var(--raio);text-decoration:none;font-weight:700;font-size:16px;transition:transform .18s ease,opacity .18s ease}.cta:hover{transform:translateY(-1px);opacity:.94}.cta-mini{padding:10px 20px;font-size:14px}.cta-fantasma{background:transparent;color:var(--hero-texto);border:1.5px solid var(--hero-texto)}",
+    ".grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.card{background:#fff;border:1px solid #e7e2d9;border-radius:var(--raio);padding:24px}.card p{margin:0;color:#3f3f46}",
+    "details{border:1px solid #e7e2d9;border-radius:var(--raio);padding:16px 20px;margin:10px 0;background:#fff}summary{font-weight:700;cursor:pointer;color:var(--marca)}",
+    ".prova{font-family:" + ref.fonteTitulo + ";font-size:22px;line-height:1.45;border-left:4px solid var(--apoio);margin:0 0 16px;padding:6px 0 6px 20px}",
+    ".precos{list-style:none;padding:0;margin:0 0 20px}.precos li{display:flex;justify-content:space-between;gap:16px;padding:14px 4px;border-bottom:1px solid #e7e2d9}.preco-nota{color:#52525b;font-size:14px}",
+    "footer{background:#0b0d10;color:#d4d4d8;text-align:center;padding:34px 20px;font-size:14px}img{max-width:100%;height:auto;border-radius:var(--raio)}",
+    "@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta{transition:none}}",
+    "@media (max-width:640px){body{font-size:16px}.hero{padding:64px 0 56px}.secao{padding:56px 0}.cta{width:100%;text-align:center}.cta-mini{width:auto}}",
+  ].join("\n");
+  return [
+    "<!DOCTYPE html>",
+    '<html lang="pt-BR">',
+    "<head>",
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    "<title>" + escaparHTML(s.titulo) + "</title>",
+    '<meta name="description" content="' + escaparHTML(s.descricao) + '">',
+    '<meta property="og:title" content="' + escaparHTML(s.titulo) + '">',
+    '<meta property="og:description" content="' + escaparHTML(s.descricao) + '">',
+    '<meta property="og:type" content="website">',
+    '<script type="application/ld+json">' + JSON.stringify(ld) + "</" + "script>",
+    "<style>" + css + "</style>",
+    "</head>",
+    "<body>",
+    partes.join("\n"),
+    "<footer>" + escaparHTML(empresa) + (s.cidade ? " · " + escaparHTML(s.cidade) : "") + "</footer>",
+    "</body>",
+    "</html>",
+  ].join("\n");
+}
+function avaliarAntiAmador(spec, html) {
+  const s = spec || {}, h = String(html || "");
+  const checks = [];
+  const add = (id, nome, ok, critico, detalhe, correcao) => checks.push({ id, nome, ok: !!ok, critico: !!critico, detalhe: detalhe || "", correcao: correcao || "" });
+  const h1s = (h.match(/<h1\b/gi) || []).length;
+  add("h1-unico", "Um único título principal", h1s === 1, true, h1s + " título(s) principal(is)", "deixe um só título principal com a promessa");
+  const h2s = (h.match(/<h2\b/gi) || []).length;
+  add("hierarquia", "Hierarquia de seções clara", h2s >= 3, false, h2s + " seções com título", "organize o conteúdo em seções com título próprio");
+  add("viewport", "Adaptado ao celular", /name="viewport"/i.test(h), true, "", "declare a adaptação ao celular");
+  const corPrincipal = (s.cores && s.cores[0]) || "#111111";
+  const contrasteTexto = contrasteEntre("#1a1a1a", "#ffffff");
+  add("contraste-texto", "Contraste do texto principal (AA)", contrasteTexto >= 4.5, true, contrasteTexto + ":1", "escureça o texto ou clareie o fundo até passar de 4.5:1");
+  const contrasteCta = contrasteEntre(corComContraste(corPrincipal, "#ffffff", 4.5), textoSobre(corComContraste(corPrincipal, "#ffffff", 4.5)));
+  add("contraste-cta", "Contraste do botão principal (AA)", contrasteCta >= 4.5, true, contrasteCta + ":1", "ajuste a cor do botão para o texto ficar legível");
+  const ctas = (h.match(/class="cta/g) || []).length;
+  add("cta-clara", "Chamada clara no topo e no fim", ctas >= 2 && !!s.chamada, true, ctas + " chamada(s)", "repita a mesma chamada no topo e no fechamento");
+  add("cta-texto", "Texto da chamada direto", !!s.chamada && s.chamada.length >= 8 && s.chamada.length <= 40, false, s.chamada || "", "use uma chamada curta e específica do nicho");
+  const imgs = h.match(/<img\b[^>]*>/gi) || [];
+  const semAlt = imgs.filter(i => !/alt="[^"]+"/i.test(i)).length;
+  add("imagens-alt", "Imagens com texto alternativo", semAlt === 0, false, imgs.length ? semAlt + " sem texto de " + imgs.length : "sem imagens embutidas", "descreva cada imagem para leitores de tela e busca");
+  const kb = Math.round(h.length / 1024);
+  add("velocidade", "Arquivo leve (orçamento de velocidade)", kb <= 150, kb > 300, kb + " KB", "reduza imagens embutidas e código repetido");
+  add("sem-scripts-externos", "Sem scripts externos pesados", !/<script[^>]+src=/i.test(h), false, "", "mantenha a página autossuficiente");
+  add("fonte-legivel", "Fonte base legível (16px ou mais)", /font-size:\s*(1[6-9]|[2-9]\d)px/i.test(h), false, "", "suba a fonte base para 16px ou mais");
+  add("respiro", "Respiro entre seções", /--respiro:\s*(5[6-9]|[6-9]\d|\d{3})px|padding:\s*(4[8-9]|[5-9]\d|\d{3})px/i.test(h), false, "", "aumente o espaçamento vertical das seções");
+  const titulo = String(s.titulo || "");
+  add("titulo-busca", "Título pronto para busca", titulo.length >= 30 && titulo.length <= 60, false, titulo.length + " caracteres", "ajuste o título para 30 a 60 caracteres");
+  const desc = String(s.descricao || "");
+  add("descricao-busca", "Descrição pronta para busca", desc.length >= 80 && desc.length <= 160, false, desc.length + " caracteres", "ajuste a descrição para 80 a 160 caracteres");
+  add("marca-cliente", "Só a marca da sua empresa", !!s.empresa && h.includes(s.empresa) && !h.includes("Elite 360"), true, "", "o site publicado carrega só a sua marca");
+  const criticos = checks.filter(c => c.critico && !c.ok);
+  const nota = Math.round(checks.filter(c => c.ok).length / checks.length * 10);
+  const correcoes = checks.filter(c => !c.ok).map(c => c.correcao || c.nome);
+  return { checks, nota, criticos: criticos.map(c => c.nome), correcoes, liberado: criticos.length === 0 && nota >= 7 };
 }
 
 // ----- Oferta e finanças de governança -----
@@ -5592,233 +5783,8 @@ function reciboComandoTexto(comando) {
   return "Comando distribuído pelo Diretor. " + partes.join(" · ") + ". Aprove em um toque o que passou no conferente; nada é enviado sem a sua aprovação.";
 }
 
-// ===== PR 27: Estúdio de Voz e Vídeo com IA (conversa por voz, criar por
-// voz e editor de vídeo por pedido) =====
-// A pessoa fala com o sistema e ele responde falando, instrui e cria foto
-// e vídeo pelo pedido, sempre com custo declarado e aprovação antes de
-// gerar. O editor recebe vídeo de até 5 minutos, transcreve com tempos por
-// palavra, monta a legenda estilizada, sugere cortes de silêncio e
-// repetição, coloca trilha gratuita com volume automático sob a voz e
-// exporta pronto para Reels, TikTok, Shorts e feed. Nada publica sozinho.
-const ESTILOS_VOZ_FRONT = [
-  { id: "natural", nome: "Natural", desc: "Conversa do dia a dia, como uma pessoa falando com você", tom: 1.0, ritmo: 1.0 },
-  { id: "locutor", nome: "Locutor", desc: "Voz de rádio e anúncio, firme e presente", tom: 0.85, ritmo: 0.98 },
-  { id: "animado", nome: "Animado", desc: "Energia alta para ofertas e chamadas", tom: 1.15, ritmo: 1.08 },
-  { id: "calmo", nome: "Calmo", desc: "Suave e acolhedor, para cuidar e explicar", tom: 0.95, ritmo: 0.9 },
-  { id: "comercial", nome: "Comercial", desc: "Direto e confiante, feito para vender", tom: 1.05, ritmo: 1.02 },
-  { id: "narrador", nome: "Narrador", desc: "Tom de documentário para contar histórias", tom: 0.8, ritmo: 0.92 },
-];
-function estiloVozFront(id) {
-  return ESTILOS_VOZ_FRONT.find(e => e.id === String(id || "").trim().toLowerCase()) || ESTILOS_VOZ_FRONT[0];
-}
-const LIMITE_VIDEO_SEG = 300;
-const LIMITE_VIDEO_BYTES = 120 * 1024 * 1024;
-function validarVideoEstudio(duracaoSeg, tamanhoBytes) {
-  const dur = Number(duracaoSeg) || 0;
-  const tam = Number(tamanhoBytes) || 0;
-  if (dur > 0 && dur > LIMITE_VIDEO_SEG) return { ok: false, erro: "O vídeo passou de 5 minutos (" + Math.round(dur) + "s). Corte para até 5 minutos e envie de novo: o editor trabalha melhor com vídeos curtos." };
-  if (tam > LIMITE_VIDEO_BYTES) return { ok: false, erro: "O arquivo passou de 120 MB. Exporte em qualidade média ou corte o vídeo e envie de novo." };
-  return { ok: true, erro: "" };
-}
-const FORMATOS_EXPORTACAO = [
-  { id: "9:16", nome: "Vertical 9:16 · Reels, TikTok e Shorts", largura: 720, altura: 1280 },
-  { id: "1:1", nome: "Quadrado 1:1 · feed", largura: 1080, altura: 1080 },
-  { id: "4:5", nome: "Retrato 4:5 · feed", largura: 1080, altura: 1350 },
-  { id: "16:9", nome: "Horizontal 16:9 · YouTube", largura: 1280, altura: 720 },
-];
-function formatoExportacao(id) {
-  return FORMATOS_EXPORTACAO.find(f => f.id === id) || FORMATOS_EXPORTACAO[0];
-}
-const ESTILOS_LEGENDA = [
-  { id: "classica", nome: "Clássica", fontePct: 0.045, cor: "#ffffff", fundo: "rgba(0,0,0,0.55)", posicao: "baixo", maiusculas: false },
-  { id: "grande", nome: "Grande", fontePct: 0.065, cor: "#ffffff", fundo: "rgba(0,0,0,0.55)", posicao: "baixo", maiusculas: false },
-  { id: "palavra", nome: "Palavra destacada", fontePct: 0.055, cor: "#ffffff", destaque: "#D4AF37", fundo: "rgba(0,0,0,0.45)", posicao: "baixo", maiusculas: true },
-  { id: "caixa", nome: "Caixa central", fontePct: 0.05, cor: "#09090b", fundo: "#D4AF37", posicao: "centro", maiusculas: false },
-];
-function estiloLegendaPorId(id) {
-  return ESTILOS_LEGENDA.find(e => e.id === id) || ESTILOS_LEGENDA[0];
-}
-function limparPalavrasVideo(palavras) {
-  return (Array.isArray(palavras) ? palavras : []).filter(p => p && typeof p === "object").map(p => ({
-    palavra: String(p.palavra || "").trim(),
-    inicio: Math.max(0, Math.round((Number(p.inicio) || 0) * 100) / 100),
-    fim: Math.max(0, Math.round((Number(p.fim) || 0) * 100) / 100),
-  })).filter(p => p.palavra && p.fim >= p.inicio).sort((a, b) => a.inicio - b.inicio).slice(0, 4000);
-}
-// Agrupa as palavras em legendas curtas e legíveis (no máximo 6 palavras e
-// 2,8 segundos por legenda, quebrando em pausa de fala).
-function montarLegendas(palavras, opcoes) {
-  const o = opcoes || {};
-  const maxPalavras = Math.max(2, Math.min(10, Number(o.maxPalavras) || 6));
-  const maxDur = Math.max(1, Math.min(5, Number(o.maxDur) || 2.8));
-  const pausa = Math.max(0.2, Number(o.pausa) || 0.6);
-  const ws = limparPalavrasVideo(palavras);
-  const legendas = [];
-  let atual = [];
-  const fechar = () => {
-    if (!atual.length) return;
-    legendas.push({
-      inicio: atual[0].inicio,
-      fim: Math.max(atual[atual.length - 1].fim, atual[0].inicio + 0.4),
-      texto: atual.map(w => w.palavra).join(" "),
-      palavras: atual.slice(),
-    });
-    atual = [];
-  };
-  ws.forEach(w => {
-    if (atual.length) {
-      const anterior = atual[atual.length - 1];
-      const dur = w.fim - atual[0].inicio;
-      if (atual.length >= maxPalavras || dur > maxDur || (w.inicio - anterior.fim) > pausa) fechar();
-    }
-    atual.push(w);
-  });
-  fechar();
-  return legendas;
-}
-function tempoLegenda(seg, formato) {
-  const s = Math.max(0, Number(seg) || 0);
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = Math.floor(s % 60);
-  const ms = Math.round((s - Math.floor(s)) * 1000);
-  const sep = formato === "vtt" ? "." : ",";
-  return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0") + sep + String(ms).padStart(3, "0");
-}
-function gerarSRT(legendas) {
-  return (legendas || []).map((l, i) => (i + 1) + "\n" + tempoLegenda(l.inicio, "srt") + " --> " + tempoLegenda(l.fim, "srt") + "\n" + l.texto).join("\n\n") + "\n";
-}
-function gerarVTT(legendas) {
-  return "WEBVTT\n\n" + (legendas || []).map(l => tempoLegenda(l.inicio, "vtt") + " --> " + tempoLegenda(l.fim, "vtt") + "\n" + l.texto).join("\n\n") + "\n";
-}
-// Sugere cortes: silêncios longos entre falas e repetições imediatas.
-// Cada sugestão tem início, fim e motivo; aplicar é decisão da pessoa.
-function sugerirCortesVideo(palavras, opcoes) {
-  const o = opcoes || {};
-  const silencioMin = Math.max(0.4, Number(o.silencioMin) || 0.9);
-  const ws = limparPalavrasVideo(palavras);
-  const cortes = [];
-  for (let i = 1; i < ws.length; i++) {
-    const gap = ws[i].inicio - ws[i - 1].fim;
-    if (gap >= silencioMin) cortes.push({ inicio: Math.round((ws[i - 1].fim + 0.15) * 100) / 100, fim: Math.round((ws[i].inicio - 0.1) * 100) / 100, motivo: "silêncio de " + gap.toFixed(1).replace(".", ",") + "s" });
-  }
-  const norm = (s) => semAcento(s).replace(/[^a-z0-9 ]/g, "").trim();
-  for (let i = 1; i < ws.length; i++) {
-    if (norm(ws[i].palavra) && norm(ws[i].palavra) === norm(ws[i - 1].palavra)) {
-      cortes.push({ inicio: ws[i - 1].inicio, fim: ws[i].fim, motivo: "palavra repetida: " + ws[i].palavra });
-    }
-  }
-  for (let i = 2; i < ws.length; i++) {
-    const a = norm(ws[i - 2].palavra + " " + ws[i - 1].palavra);
-    const b = norm(ws[i].palavra + " " + (ws[i + 1] ? ws[i + 1].palavra : ""));
-    if (a && a === b) cortes.push({ inicio: ws[i - 2].inicio, fim: ws[i - 1].fim, motivo: "trecho repetido" });
-  }
-  return cortes.filter(c => c.fim > c.inicio).sort((a, b) => a.inicio - b.inicio).slice(0, 60);
-}
-// Trechos que ficam depois dos cortes aplicados (para prévia e exportação).
-function segmentosAposCortes(duracaoSeg, cortes) {
-  const dur = Math.max(0, Number(duracaoSeg) || 0);
-  const cs = (Array.isArray(cortes) ? cortes : []).filter(c => c && Number(c.fim) > Number(c.inicio)).map(c => ({ inicio: Math.max(0, Number(c.inicio)), fim: Math.min(dur || Number(c.fim), Number(c.fim)) })).sort((a, b) => a.inicio - b.inicio);
-  const segmentos = [];
-  let cursor = 0;
-  cs.forEach(c => {
-    if (c.inicio > cursor) segmentos.push({ inicio: cursor, fim: c.inicio });
-    cursor = Math.max(cursor, c.fim);
-  });
-  if (dur > cursor) segmentos.push({ inicio: cursor, fim: dur });
-  if (!dur && !segmentos.length) return [{ inicio: 0, fim: 0 }];
-  return segmentos.filter(s => s.fim > s.inicio);
-}
-// Volume da trilha com redução automática sob a voz (ducking): durante a
-// fala a música cai para 18% do volume escolhido; nas pausas, volta.
-function ganhoTrilhaEm(t, palavras, volumeBase) {
-  const base = Math.min(1, Math.max(0, Number(volumeBase) || 0.25));
-  const ws = limparPalavrasVideo(palavras);
-  const falando = ws.some(w => t >= w.inicio - 0.08 && t <= w.fim + 0.12);
-  return Math.round((falando ? base * 0.18 : base) * 1000) / 1000;
-}
-// Plano de transcrição em pedaços: o áudio do vídeo é extraído em 16 kHz
-// mono e enviado em pedaços de até 55 segundos (cabe no limite do envio),
-// com os tempos deslocados de volta para o relógio do vídeo.
-function planoPedacosTranscricao(duracaoSeg, pedacoSeg) {
-  const dur = Math.max(0, Number(duracaoSeg) || 0);
-  const tam = Math.max(10, Math.min(55, Number(pedacoSeg) || 55));
-  const pedacos = [];
-  for (let ini = 0; ini < dur; ini += tam) pedacos.push({ inicio: Math.round(ini * 100) / 100, fim: Math.round(Math.min(dur, ini + tam) * 100) / 100 });
-  return pedacos.length ? pedacos : [{ inicio: 0, fim: dur }];
-}
-function juntarPalavrasPedacos(pedacosComPalavras) {
-  const todas = [];
-  (pedacosComPalavras || []).forEach(p => {
-    const desloc = Number(p.inicio) || 0;
-    (p.palavras || []).forEach(w => todas.push({ palavra: w.palavra, inicio: Math.round(((Number(w.inicio) || 0) + desloc) * 100) / 100, fim: Math.round(((Number(w.fim) || 0) + desloc) * 100) / 100 }));
-  });
-  return limparPalavrasVideo(todas);
-}
-// Entende o pedido falado no Estúdio: criar foto, criar vídeo, editar o
-// vídeo aberto ou conversar (pergunta/instrução geral).
-function classificarPedidoVoz(texto) {
-  const t = semAcento(texto);
-  const querFoto = /(cria|criar|faz|fazer|gera|gerar|desenha|monta).{0,24}(foto|imagem|arte|post|criativo)/.test(t) || /^(foto|imagem|arte)\b/.test(t);
-  const querVideoNovo = /(cria|criar|faz|fazer|gera|gerar|monta).{0,24}(video|reels|clipe|animacao)/.test(t);
-  const querEditar = /(edita|editar|corta|cortar|legenda|musica|trilha|som de fundo|capa|miniatura|exporta|exportar|tira o silencio|remove o silencio)/.test(t);
-  if (querEditar && !querVideoNovo) return { tipo: "editar-video", descricao: "editar o vídeo aberto no Estúdio" };
-  if (querFoto) return { tipo: "criar-foto", descricao: "criar uma foto ou arte pelo pedido" };
-  if (querVideoNovo) return { tipo: "criar-video", descricao: "criar um vídeo pelo pedido" };
-  return { tipo: "conversa", descricao: "conversar e instruir pelo Peça ao sistema" };
-}
-// Comandos do editor por voz ou texto. Devolve a ação estruturada ou null.
-function interpretarComandoEditor(texto) {
-  const t = semAcento(texto);
-  if (/legenda (grande|maior)/.test(t)) return { acao: "estilo-legenda", estilo: "grande", resposta: "Legenda grande aplicada." };
-  if (/legenda (classica|normal|padrao)/.test(t)) return { acao: "estilo-legenda", estilo: "classica", resposta: "Legenda clássica aplicada." };
-  if (/(palavra destacada|destaca.*palavra|karaoke)/.test(t)) return { acao: "estilo-legenda", estilo: "palavra", resposta: "Legenda com palavra destacada aplicada." };
-  if (/caixa (central|amarela)/.test(t)) return { acao: "estilo-legenda", estilo: "caixa", resposta: "Legenda em caixa central aplicada." };
-  if (/(tira|remove|sem) (a )?legenda/.test(t)) return { acao: "legenda-off", resposta: "Legenda desligada na prévia. O arquivo de legenda continua disponível." };
-  if (/(coloca|liga|volta) (a )?legenda/.test(t)) return { acao: "legenda-on", resposta: "Legenda ligada." };
-  if (/(troca|outra|muda).{0,16}(musica|trilha|som)/.test(t)) return { acao: "trocar-musica", resposta: "Buscando outra trilha gratuita para você escolher." };
-  if (/(tira|remove|sem) (a )?(musica|trilha)/.test(t)) return { acao: "musica-off", resposta: "Trilha removida." };
-  if (/(musica|trilha).{0,12}(mais baixa|baixa|diminui)/.test(t)) return { acao: "musica-volume", volume: 0.12, resposta: "Trilha mais baixa, com redução automática sob a sua voz." };
-  if (/(musica|trilha).{0,12}(mais alta|alta|aumenta)/.test(t)) return { acao: "musica-volume", volume: 0.4, resposta: "Trilha mais alta, com redução automática sob a sua voz." };
-  if (/(corta|tira|remove).{0,16}(silencio|pausas)/.test(t)) return { acao: "aplicar-cortes", resposta: "Cortes de silêncio aplicados. Você pode desfazer um por um." };
-  if (/(corta|tira).{0,16}(comeco|inicio)/.test(t)) return { acao: "cortar-comeco", resposta: "Começo cortado até a primeira fala." };
-  if (/(corta|tira).{0,16}(final|fim)/.test(t)) return { acao: "cortar-final", resposta: "Final cortado depois da última fala." };
-  if (/(vertical|reels|tiktok|shorts|9:16)/.test(t)) return { acao: "formato", formato: "9:16", resposta: "Formato vertical 9:16 aplicado." };
-  if (/(quadrado|1:1)/.test(t)) return { acao: "formato", formato: "1:1", resposta: "Formato quadrado 1:1 aplicado." };
-  if (/(retrato|4:5)/.test(t)) return { acao: "formato", formato: "4:5", resposta: "Formato retrato 4:5 aplicado." };
-  if (/(horizontal|youtube|16:9)/.test(t)) return { acao: "formato", formato: "16:9", resposta: "Formato horizontal 16:9 aplicado." };
-  if (/(capa|miniatura|thumbnail)/.test(t)) return { acao: "capa", resposta: "Capa gerada do quadro atual do vídeo." };
-  if (/(exporta|exportar|baixa|baixar|gera o video|finaliza)/.test(t)) return { acao: "exportar", resposta: "Exportando o vídeo com legenda e trilha. Mantenha esta tela aberta até terminar." };
-  return null;
-}
-const normVozEstudio = (v) => {
-  const o = v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  const projetos = (Array.isArray(o.projetos) ? o.projetos : []).filter(p => p && typeof p === "object").slice(0, 40).map(p => ({
-    id: String(p.id || "").slice(0, 60), titulo: String(p.titulo || "").slice(0, 160), duracaoSeg: Math.max(0, Number(p.duracaoSeg) || 0),
-    formato: FORMATOS_EXPORTACAO.some(f => f.id === p.formato) ? p.formato : "9:16",
-    estiloLegenda: ESTILOS_LEGENDA.some(e => e.id === p.estiloLegenda) ? p.estiloLegenda : "classica",
-    cortes: (Array.isArray(p.cortes) ? p.cortes : []).filter(c => c && typeof c === "object").slice(0, 120).map(c => ({ inicio: Math.max(0, Number(c.inicio) || 0), fim: Math.max(0, Number(c.fim) || 0), motivo: String(c.motivo || "").slice(0, 80) })).filter(c => c.fim > c.inicio),
-    musica: (() => { const m = p.musica && typeof p.musica === "object" ? p.musica : {}; return { titulo: String(m.titulo || "").slice(0, 160), autor: String(m.autor || "").slice(0, 120), url: String(m.url || "").slice(0, 500), volume: Math.min(1, Math.max(0, Number(m.volume) || 0.25)) }; })(),
-    transcricao: String(p.transcricao || "").slice(0, 20000),
-    palavras: limparPalavrasVideo(p.palavras),
-    capaSeg: Math.max(0, Number(p.capaSeg) || 0),
-    atualizadoEm: String(p.atualizadoEm || "").slice(0, 24),
-  })).filter(p => p.id);
-  return {
-    estiloVoz: ESTILOS_VOZ_FRONT.some(e => e.id === o.estiloVoz) ? o.estiloVoz : "natural",
-    responderFalando: o.responderFalando !== false,
-    projetos,
-  };
-};
-function respostaFaladaEstudio(pedido, rota, classificacao) {
-  const tipo = classificacao && classificacao.tipo;
-  if (tipo === "criar-foto") return "Entendi: você quer uma foto ou arte. Montei o pedido com a sua marca e o custo declarado. Aprove para gerar, ou ajuste a descrição.";
-  if (tipo === "criar-video") return "Entendi: você quer um vídeo novo. Preparei o roteiro curto e o custo declarado. Aprove para gerar, ou ajuste a descrição.";
-  if (tipo === "editar-video") return "Entendi: é edição do vídeo aberto. Já apliquei o que você pediu na prévia. Confira e exporte quando estiver do seu jeito.";
-  if (rota && rota.encaixa) return "Isso é com " + rota.skill + ", do departamento " + rota.departamento + ". " + rota.motivo + ". Próximo passo: " + rota.proximoPasso + ". Posso abrir a ferramenta para você.";
-  return "Entendi. Descreva o resultado que você quer com outras palavras, ou peça uma foto, um vídeo ou uma edição, que eu preparo para você aprovar.";
-}
-
 const NOVIDADES = [
-  { id: 44, t: "Estúdio de Voz e Vídeo: converse falando, crie e edite por pedido", x: "Chegou o Estúdio de Voz e Vídeo com IA, na aba Conteúdo. Toque no microfone e fale: o sistema entende o pedido, responde falando no estilo de voz que você escolher (natural, locutor, animado, calmo, comercial ou narrador, com prévia de cada voz) e instrui o próximo passo. Peça uma foto ou um vídeo falando: o pedido vira arte ou vídeo com a sua marca, sempre com o custo declarado antes e a sua aprovação para gerar. No editor, envie ou grave um vídeo de até 5 minutos: a fala vira legenda estilizada automaticamente (clássica, grande, palavra destacada ou caixa central), com arquivo de legenda para baixar. O sistema sugere cortes de silêncio e repetições para aplicar em um toque, busca trilha gratuita nas bibliotecas ligadas com volume automático sob a sua voz, gera a capa do quadro que você escolher e exporta pronto para Reels, TikTok e Shorts ou para o feed. Você comanda a edição falando ou escrevendo: legenda grande, troca a música, corta o começo, exporta. A renderização roda no seu aparelho com progresso visível; vídeos pesados ganham fila guiada em breve. Nada é publicado sem a sua aprovação, e os projetos ficam separados por login." },
+  { id: 43, t: "Site de alto padrão: modele uma referência, compre o domínio e publique em um toque", x: "O construtor de site virou Site Pro. Viu um site com a cara que você quer? Cole o endereço em Modelar uma referência: o sistema lê a estrutura da página (ordem das seções, chamadas, paleta e fontes) e remonta o seu site seguindo esse caminho, com a sua marca, a linguagem do seu nicho e textos originais. Nada é copiado da referência. Sem referência em mente, escolha um estilo curado do seu nicho: luxo imobiliário, clínica premium, restaurante vivo, loja direta, curso com autoridade, serviço local, consultoria séria e beleza leve, cada um com a sua receita de seções. O site nasce com sistema de design de verdade: escala de títulos, respiro entre seções, contraste conferido e movimento discreto. Antes de entregar, o portão anti-amador confere hierarquia, contraste, celular, chamada clara e velocidade, com nota e correções: site amador não passa. O domínio você busca aqui dentro, com disponibilidade e preço reais: a compra só acontece na tela de confirmação, com o domínio e o valor exatos aprovados por você, e o endereço fica no seu nome. Com a compra automática ligada, o registro acontece na hora; enquanto isso, o checkout já abre com o domínio escolhido e o botão Já comprei confere o DNS para você. Publicar é um toque: o site entra no ar já conectado ao domínio, com os registros de DNS mostrados e a conferência ao vivo no final. Sem a publicação automática, você baixa o pacote e segue os passos guiados com os registros exatos. Tudo continua com a sua aprovação em cada passo: nada é comprado ou publicado sem você confirmar." },
   { id: 42, t: "Seu Google em números, Agente de Melhoria Contínua e comandos pro time", x: "O perfil da sua empresa no Google virou número governado: visualizações na Busca e no Mapas, ligações, pedidos de rota, cliques no site, fotos vistas e as buscas que trouxeram a pessoa até você, comparados mês a mês na aba Reputação, com o que fazer em linguagem do seu nicho. Conectando a conta Google, a leitura é automática; enquanto isso, você lança os números do painel do Google e a comparação funciona do mesmo jeito, sem número inventado. Chegou o Agente de Melhoria Contínua: ele audita a sua conta de tempos em tempos (leads parados, avaliações sem resposta, automações desligadas, conteúdo atrasado, números do Google caindo, funções sem uso e cota de IA), entrega o plano de melhoria com a evidência de cada ponto e prepara os rascunhos para aprovar em um toque. Ele só cria rascunho e lembrete: nunca muda dado, preço ou login, e nunca envia nada para fora sem a sua aprovação. Cada auditoria deixa recibo do que foi verificado. E o painel Hoje ganhou Comandos pro time: você escreve ou dita um comando só, o Diretor distribui para os agentes certos, cada um devolve o recibo do que fez, e você aprova tudo que passou no conferente em um toque. Pedir para otimizar qualquer coisa no Peça ao sistema cai direto na Melhoria Contínua." },
   { id: 41, t: "Agentes que trabalham em equipe: passagens, recibo de conferência e aprovações em um toque", x: "O time de agentes agora trabalha em cadeia: a Captação passa o lead para a Copy, a Copy para as Respostas, a Resposta aprovada vira próxima ação datada no Funil, avaliação negativa vira recuperação, a pauta aprovada gera a especificação de arte e entra no calendário, anúncio cansando pede variantes novas e a empresa encontrada na prospecção entra como lead candidato com mensagem pronta. Cada passagem aparece no painel Hoje em O que o time fez, e o resumo da manhã conta o movimento. Toda entrega agora tem contrato de saída: sem evidência do conferente, conferências rodadas e próxima ação registrada, ela não chega até você. O recibo de conferência mostra o que foi checado, por quem e quando, no cartão de aprovação. Um painel de revisão independente faz a segunda passada e mede a própria captura plantando erros conhecidos em cópias. O que for pulado aparece declarado e entra no livro de pendências com data de revisão. Correções importantes: o Diretor voltou a enxergar a conversão por origem e a próxima aposta com os seus números, o Funil respeita o prazo calculado, a Cobrança prepara o lembrete gentil antes do vencimento, o SEO Local entrega checklist de aprovação e três novidades por nicho, o Jurídico ganhou a triagem vermelha (promessa de resultado, garantia incondicional e urgência falsa), o POP de Operações nasce do gargalo medido e o Design entrega a especificação de arte pronta. Ganchos agora têm nota e modos de falha declarados, o briefing social de 30 dias alimenta o radar, o site passa por um lint anti-visual-de-IA com relatório no recibo, e vídeo ganha conferência de tempos por plano e de sincronia. O leitor de retenção mostra o segundo exato em que o público sai e o que era falado ali, o cortador transforma vídeo longo em cortes verticais com legenda por palavra, e o título com thumbnail passa por lint conjunto. Novos blocos: hub de agendamento com importação de agenda por arquivo, captação de leads do Meta com importação guiada, analítica do seu site com visitas, cliques e onde a pessoa parou, mapa honesto das suas assinaturas, palavra-chave de comentário que vira rascunho de DM e teto mensal por agente com parada dura. No Hoje, aprovar o que está pronto virou o botão principal, com aprovação em um toque. Nada continua sendo enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 40, t: "Artes e vídeos com pedidos mais bem montados", x: "A geração de imagem e de vídeo ganhou direção de verdade: o pedido sai com composição, luz, espaço reservado para o título e as cores da sua marca, e o vídeo sai com direção de câmera, som ambiente e fala sincronizada. Antes de gerar, o custo estimado no provedor aparece na tela, para você decidir sabendo. Nada mudou nos seus dados, nos seus acessos ou nas suas vendas." },
@@ -6140,7 +6106,7 @@ const ITENS_EM_BREVE = [
   { id: "agendamento", t: "Agendamento de posts", x: "Agenda os posts prontos para sair na hora certa, sem publicar na mão." },
   { id: "enriquecimento", t: "E-mail do prospecto na Prospecção", x: "Na Prospecção Ativa, além do perfil, o sistema entrega o e-mail da empresa com a mensagem pronta." },
   { id: "assinatura", t: "Assinatura eletrônica do contrato", x: "A proposta aprovada vira contrato e o cliente assina sem sair do sistema." },
-  { id: "edicao-nuvem", t: "Renderização pesada de vídeo na nuvem", x: "Vídeos longos e efeitos pesados renderizados fora do seu aparelho, com aviso quando ficar pronto." },
+  { id: "edicao-mac", t: "Edição de vídeo no computador", x: "Monta o corte bruto do reel no computador, para você revisar e publicar." },
 ];
 // ===== Biblioteca de Anúncios: ranking por cópias ao longo do tempo =====
 // Um anúncio sozinho no ar por muito tempo pode ser só um post turbinado.
@@ -7957,608 +7923,6 @@ function VozIA({ perfil }) {
           <div className="mt-2 flex flex-wrap gap-2"><a href={audioUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar o áudio</a><CopyBtn texto={audioUrl} label="Copiar link do áudio" /></div>
         </div>}
       </div>
-    </section>
-  );
-}
-// ===== PR 27: Estúdio de Voz e Vídeo (componentes) =====
-async function falarEstudio(texto, estiloId, empresa) {
-  const estilo = estiloVozFront(estiloId);
-  const falarNavegador = () => {
-    try {
-      const synth = window.speechSynthesis;
-      if (!synth) return false;
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance(String(texto || ""));
-      const v = synth.getVoices().find(x => x.lang === "pt-BR") || synth.getVoices().find(x => (x.lang || "").toLowerCase().startsWith("pt")) || null;
-      if (v) u.voice = v;
-      u.lang = "pt-BR"; u.pitch = estilo.tom; u.rate = estilo.ritmo;
-      synth.speak(u);
-      return true;
-    } catch (e) { return false; }
-  };
-  try {
-    const r = await chamarApiElite("/api/voz-estudio", { action: "falar", texto: String(texto || "").slice(0, 1200), estilo: estilo.id, empresa: empresa || "" });
-    if (r.ok && r.j && !r.j.navegador && (r.j.audioBase64 || r.j.audioUrl)) {
-      const src = r.j.audioUrl || ("data:" + (r.j.mime || "audio/mpeg") + ";base64," + r.j.audioBase64);
-      const audio = new Audio(src);
-      await audio.play().catch(() => {});
-      return { fonte: r.j.nomeProvedor || "IA", custoUSD: r.j.custoUSD || 0 };
-    }
-    if (r.ok && r.j && r.j.aviso) { falarNavegador(); return { fonte: "navegador", aviso: r.j.aviso, custoUSD: 0 }; }
-  } catch (e) {}
-  falarNavegador();
-  return { fonte: "navegador", custoUSD: 0 };
-}
-function codificarWAV16k(amostras, taxa) {
-  const n = amostras.length;
-  const buf = new ArrayBuffer(44 + n * 2);
-  const dv = new DataView(buf);
-  const escrever = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
-  escrever(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); escrever(8, "WAVEfmt ");
-  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-  dv.setUint32(24, taxa, true); dv.setUint32(28, taxa * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-  escrever(36, "data"); dv.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, amostras[i])); dv.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true); }
-  return new Blob([buf], { type: "audio/wav" });
-}
-async function blobParaBase64(blob) {
-  const buf = await blob.arrayBuffer();
-  const bytes = new Uint8Array(buf);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-  return btoa(bin);
-}
-function EstudioVozVideo({ d, setD, email, irParaSec }) {
-  const cfg = normVozEstudio(d && d.vozEstudio);
-  const perfil = (d && d.perfil) || {};
-  const [estiloVoz, setEstiloVoz] = useState(cfg.estiloVoz);
-  const [responderFalando, setResponderFalando] = useState(cfg.responderFalando);
-  const [diagVoz, setDiagVoz] = useState(null);
-  const [conversa, setConversa] = useState([]);
-  const [ouvindo, setOuvindo] = useState(false);
-  const [pensando, setPensando] = useState(false);
-  const [pedidoTexto, setPedidoTexto] = useState("");
-  const [aprovacao, setAprovacao] = useState(null);
-  const [criado, setCriado] = useState(null);
-  const [erro, setErro] = useState("");
-  const recRef = React.useRef(null);
-  // Editor
-  const [videoUrl, setVideoUrl] = useState("");
-  const [videoNome, setVideoNome] = useState("");
-  const [duracao, setDuracao] = useState(0);
-  const [gravando, setGravando] = useState(false);
-  const [tempoGravacao, setTempoGravacao] = useState(0);
-  const [transcrevendo, setTranscrevendo] = useState(0);
-  const [palavras, setPalavras] = useState([]);
-  const [transcricao, setTranscricao] = useState("");
-  const [estiloLegenda, setEstiloLegenda] = useState("classica");
-  const [legendaLigada, setLegendaLigada] = useState(true);
-  const [tempoAtual, setTempoAtual] = useState(0);
-  const [cortesSugeridos, setCortesSugeridos] = useState([]);
-  const [cortesAplicados, setCortesAplicados] = useState([]);
-  const [musicas, setMusicas] = useState([]);
-  const [musica, setMusica] = useState(null);
-  const [volumeMusica, setVolumeMusica] = useState(0.25);
-  const [formato, setFormato] = useState("9:16");
-  const [exportando, setExportando] = useState(0);
-  const [exportado, setExportado] = useState(null);
-  const [capaUrl, setCapaUrl] = useState("");
-  const [comando, setComando] = useState("");
-  const [msgEditor, setMsgEditor] = useState("");
-  const [projetoId, setProjetoId] = useState("");
-  const videoRef = React.useRef(null);
-  const audioMusicaRef = React.useRef(null);
-  const gravRef = React.useRef(null);
-  const legendas = React.useMemo(() => montarLegendas(palavras), [palavras]);
-  const legendaAtual = legendas.find(l => tempoAtual >= l.inicio && tempoAtual <= l.fim) || null;
-  const estiloLeg = estiloLegendaPorId(estiloLegenda);
-  const fmt = formatoExportacao(formato);
-
-  React.useEffect(() => {
-    let vivo = true;
-    chamarApiElite("/api/voz-estudio", { action: "estilos" }).then(r => { if (vivo && r.ok) setDiagVoz(r.j); });
-    return () => { vivo = false; };
-  }, []);
-  const guardarCfg = (patch) => {
-    setD(x => ({ ...x, vozEstudio: { ...normVozEstudio(x.vozEstudio), ...patch } }));
-  };
-  const escolherEstilo = (id) => { setEstiloVoz(id); guardarCfg({ estiloVoz: id }); };
-  const ouvirPrevia = async (id) => {
-    const estilo = estiloVozFront(id);
-    const frase = "Olá! Eu sou a voz do sistema" + (perfil.empresa ? " da " + perfil.empresa : "") + ". É assim que eu falo no estilo " + estilo.nome.toLowerCase() + ".";
-    setErro("");
-    await falarEstudio(frase, id, perfil.empresa || "");
-  };
-  const dizer = async (texto) => {
-    if (!responderFalando) return;
-    await falarEstudio(texto, estiloVoz, perfil.empresa || "");
-  };
-  const processarPedido = async (textoPedido) => {
-    const texto = String(textoPedido || "").trim();
-    if (!texto) return;
-    setErro(""); setCriado(null); setAprovacao(null);
-    setConversa(c => [...c, { quem: "voce", texto }].slice(-20));
-    setPensando(true);
-    const classificacao = classificarPedidoVoz(texto);
-    const rota = rotearPedido(texto, d);
-    if (classificacao.tipo === "criar-foto" || classificacao.tipo === "criar-video") {
-      const video = classificacao.tipo === "criar-video";
-      const custo = video ? 0.4 : 0.003;
-      const detalhe = video ? "vídeo de 5s no MiniMax H3 Max (768p), estimativa do provedor" : "imagem no FLUX schnell (1 MP), estimativa do provedor";
-      setAprovacao({ tipo: classificacao.tipo, pedido: texto, custoUSD: custo, detalhe });
-      const resposta = respostaFaladaEstudio(texto, rota, classificacao);
-      setConversa(c => [...c, { quem: "sistema", texto: resposta }].slice(-20));
-      setPensando(false);
-      dizer(resposta);
-      return;
-    }
-    if (classificacao.tipo === "editar-video") {
-      const cmd = interpretarComandoEditor(texto);
-      const resposta = cmd ? cmd.resposta : respostaFaladaEstudio(texto, rota, classificacao);
-      if (cmd) aplicarComando(cmd);
-      setConversa(c => [...c, { quem: "sistema", texto: resposta }].slice(-20));
-      setPensando(false);
-      dizer(resposta);
-      return;
-    }
-    const sistemaBase = "Você é o sistema de governança e vendas da empresa " + (perfil.empresa || "") + " (" + (perfil.nicho || "") + "). Responda em português, direto e curto (no máximo 4 frases), como quem conversa por voz. Nunca invente números, clientes ou depoimentos. Instrua o próximo passo dentro do sistema.";
-    const r = await gerarTextoIA({ sistema: sistemaBase, usuario: "Pedido falado: " + texto + (rota.encaixa ? "\nDepartamento: " + rota.departamento + ". Habilidade: " + rota.skill + "." : ""), fallback: respostaFaladaEstudio(texto, rota, classificacao), tarefa: "voz-estudio", perfil });
-    const resposta = limpar(r.texto);
-    if (r.origem === "ia") registrarUsoLocalIA(setD, r.custoUSD);
-    setConversa(c => [...c, { quem: "sistema", texto: resposta, rota: rota.encaixa ? rota : null }].slice(-20));
-    setPensando(false);
-    dizer(resposta);
-  };
-  const aprovarCriacao = async () => {
-    if (!aprovacao) return;
-    setPensando(true); setErro("");
-    const video = aprovacao.tipo === "criar-video";
-    const r = await chamarApiElite("/api/fal", video
-      ? { action: "video", prompt: aprovacao.pedido, formato: "stories", duracao: 5, nicho: perfil.nicho || "", empresa: perfil.empresa || "" }
-      : { action: "generate", prompt: aprovacao.pedido, formato: "feed", nicho: perfil.nicho || "", empresa: perfil.empresa || "" });
-    if (!r.ok) {
-      setErro(r.j.error || "A geração não respondeu agora.");
-      const resposta = "A geração por IA está a caminho. Enquanto isso, eu preparo a arte com foto gratuita e a sua marca no Planejador, ou você edita um vídeo seu aqui no Estúdio.";
-      setConversa(c => [...c, { quem: "sistema", texto: resposta }].slice(-20));
-      dizer(resposta);
-      setPensando(false);
-      return;
-    }
-    if (video && r.j.pendente) {
-      setCriado({ tipo: "video-pendente", statusUrl: r.j.statusUrl, aviso: r.j.aviso || "O vídeo está sendo gerado." });
-      dizer("O vídeo está sendo gerado. Toque em verificar em instantes, sem gerar de novo.");
-    } else {
-      setCriado({ tipo: video ? "video" : "foto", url: r.j.url || "", modelo: r.j.modelo || "" });
-      dizer(video ? "Vídeo pronto. Confira e baixe quando quiser." : "Foto pronta, com a sua marca. Confira e baixe quando quiser.");
-    }
-    registrarUsoLocalIA(setD, r.j.custoEstimadoUSD || aprovacao.custoUSD);
-    setAprovacao(null);
-    setPensando(false);
-  };
-  const verificarVideo = async () => {
-    if (!criado || !criado.statusUrl) return;
-    setPensando(true);
-    const r = await chamarApiElite("/api/fal", { action: "video-status", statusUrl: criado.statusUrl });
-    if (r.ok && !r.j.pendente && r.j.url) { setCriado({ tipo: "video", url: r.j.url, modelo: r.j.modelo || "" }); dizer("Vídeo pronto. Confira e baixe quando quiser."); }
-    else if (r.ok && r.j.pendente) setErro("Ainda gerando. Aguarde um pouco e verifique de novo, sem gerar outro.");
-    else setErro(r.j.error || "O vídeo não ficou pronto. Tente gerar de novo.");
-    setPensando(false);
-  };
-  const gravarAudio = () => {
-    setErro("");
-    if (ouvindo) { if (recRef.current) recRef.current.stop(); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") { setErro("Este navegador não grava áudio aqui. Use o campo de texto ou outro navegador."); return; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-      const mr = new MediaRecorder(stream);
-      const partes = [];
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
-      mr.onstop = async () => {
-        stream.getTracks().forEach(t => t.stop());
-        setOuvindo(false);
-        const blob = new Blob(partes, { type: mr.mimeType || "audio/webm" });
-        setPensando(true);
-        try {
-          const b64 = await blobParaBase64(blob);
-          const r = await chamarApiElite("/api/transcribe", { action: "transcribe", audioBase64: b64, mime: blob.type || "audio/webm" });
-          if (r.ok && r.j.transcricao) { setPensando(false); processarPedido(r.j.transcricao.trim()); return; }
-          setErro(r.j.error || "Não ouvi nada dessa vez. Tente de novo, falando perto do microfone.");
-        } catch (e) { setErro("Não foi possível transcrever agora. Você também pode digitar."); }
-        setPensando(false);
-      };
-      recRef.current = mr; setOuvindo(true); mr.start();
-      setTimeout(() => { if (mr.state === "recording") mr.stop(); }, 60000);
-    }).catch(() => setErro("O microfone não foi liberado. Confira a permissão do navegador ou digite o pedido."));
-  };
-  const carregarVideo = (arquivo, nome) => {
-    const url = URL.createObjectURL(arquivo);
-    const sonda = document.createElement("video");
-    sonda.preload = "metadata";
-    sonda.onloadedmetadata = () => {
-      const v = validarVideoEstudio(sonda.duration, arquivo.size);
-      if (!v.ok) { setErro(v.erro); URL.revokeObjectURL(url); return; }
-      setVideoUrl(url); setVideoNome(nome || arquivo.name || "Vídeo"); setDuracao(sonda.duration || 0);
-      setPalavras([]); setTranscricao(""); setCortesSugeridos([]); setCortesAplicados([]); setExportado(null); setCapaUrl(""); setProjetoId("");
-      setMsgEditor("Vídeo carregado (" + Math.round(sonda.duration || 0) + "s). Toque em Transcrever e legendar para montar a legenda automática.");
-    };
-    sonda.onerror = () => setErro("Não consegui ler esse vídeo. Envie um MP4, MOV ou WebM de até 5 minutos.");
-    sonda.src = url;
-  };
-  const gravarVideo = () => {
-    setErro("");
-    if (gravando) { if (gravRef.current) gravRef.current.stop(); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") { setErro("Este navegador não grava vídeo aqui. Envie um vídeo pronto pelo botão de upload."); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }).then(stream => {
-      const mr = new MediaRecorder(stream);
-      const partes = [];
-      const inicio = Date.now();
-      const relogio = setInterval(() => setTempoGravacao(Math.floor((Date.now() - inicio) / 1000)), 500);
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
-      mr.onstop = () => {
-        clearInterval(relogio);
-        stream.getTracks().forEach(t => t.stop());
-        setGravando(false); setTempoGravacao(0);
-        carregarVideo(new Blob(partes, { type: mr.mimeType || "video/webm" }), "Vídeo gravado agora");
-      };
-      gravRef.current = mr; setGravando(true); mr.start();
-      setTimeout(() => { if (mr.state === "recording") mr.stop(); }, LIMITE_VIDEO_SEG * 1000);
-    }).catch(() => setErro("A câmera não foi liberada. Confira a permissão do navegador ou envie um vídeo pronto."));
-  };
-  const transcreverVideo = async () => {
-    if (!videoUrl || !duracao) { setErro("Carregue ou grave um vídeo primeiro."); return; }
-    setErro(""); setTranscrevendo(1);
-    try {
-      const resp = await fetch(videoUrl);
-      const blob = await resp.blob();
-      const buf = await blob.arrayBuffer();
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AC();
-      const audioBuf = await ctx.decodeAudioData(buf.slice(0));
-      const taxaDestino = 16000;
-      const offline = new OfflineAudioContext(1, Math.ceil(audioBuf.duration * taxaDestino), taxaDestino);
-      const fonte = offline.createBufferSource();
-      fonte.buffer = audioBuf;
-      fonte.connect(offline.destination);
-      fonte.start();
-      const renderizado = await offline.startRendering();
-      const amostras = renderizado.getChannelData(0);
-      const pedacos = planoPedacosTranscricao(duracao);
-      const comPalavras = [];
-      for (let i = 0; i < pedacos.length; i++) {
-        const p = pedacos[i];
-        const ini = Math.floor(p.inicio * taxaDestino), fim = Math.min(amostras.length, Math.ceil(p.fim * taxaDestino));
-        const wav = codificarWAV16k(amostras.subarray(ini, fim), taxaDestino);
-        const b64 = await blobParaBase64(wav);
-        const r = await chamarApiElite("/api/transcribe", { action: "transcribe", audioBase64: b64, mime: "audio/wav" });
-        if (!r.ok) { setErro(r.j.error || "A transcrição não respondeu agora."); setTranscrevendo(0); return; }
-        comPalavras.push({ inicio: p.inicio, palavras: r.j.palavras || [] });
-        setTranscrevendo(Math.round(((i + 1) / pedacos.length) * 100));
-      }
-      const todas = juntarPalavrasPedacos(comPalavras);
-      setPalavras(todas);
-      setTranscricao(todas.map(w => w.palavra).join(" "));
-      setCortesSugeridos(sugerirCortesVideo(todas));
-      setMsgEditor(todas.length ? "Legenda automática pronta: " + montarLegendas(todas).length + " legendas. Ajuste o estilo, aplique os cortes e escolha a trilha." : "Não ouvi fala nesse vídeo. Confira se o áudio está audível e tente de novo.");
-      dizer(todas.length ? "Legenda pronta. Confira a prévia e ajuste do seu jeito." : "Não ouvi fala nesse vídeo.");
-    } catch (e) {
-      setErro("Não consegui extrair o áudio desse vídeo neste navegador. Tente um MP4 comum ou grave pelo botão do Estúdio.");
-    }
-    setTranscrevendo(0);
-  };
-  const buscarMusicas = async (termo) => {
-    setErro("");
-    const r = await chamarApiElite("/api/stock", { action: "audio", q: termo || "background music" });
-    if (r.ok && r.j.sons) { setMusicas(r.j.sons); setMsgEditor("Trilhas gratuitas encontradas. Ouça e escolha uma: o volume cai sozinho quando você fala."); }
-    else setErro(r.j.error || "Nenhuma trilha para essa busca. Tente outra palavra.");
-  };
-  const aplicarComando = (cmd) => {
-    if (!cmd) return;
-    if (cmd.acao === "estilo-legenda") { setEstiloLegenda(cmd.estilo); setLegendaLigada(true); }
-    if (cmd.acao === "legenda-off") setLegendaLigada(false);
-    if (cmd.acao === "legenda-on") setLegendaLigada(true);
-    if (cmd.acao === "trocar-musica") buscarMusicas("background music");
-    if (cmd.acao === "musica-off") { setMusica(null); if (audioMusicaRef.current) audioMusicaRef.current.pause(); }
-    if (cmd.acao === "musica-volume") setVolumeMusica(cmd.volume);
-    if (cmd.acao === "aplicar-cortes") setCortesAplicados(cortesSugeridos);
-    if (cmd.acao === "cortar-comeco" && palavras.length) setCortesAplicados(c => [...c, { inicio: 0, fim: Math.max(0, palavras[0].inicio - 0.1), motivo: "começo até a primeira fala" }]);
-    if (cmd.acao === "cortar-final" && palavras.length) setCortesAplicados(c => [...c, { inicio: palavras[palavras.length - 1].fim + 0.15, fim: duracao, motivo: "final depois da última fala" }]);
-    if (cmd.acao === "formato") setFormato(cmd.formato);
-    if (cmd.acao === "capa") gerarCapa();
-    if (cmd.acao === "exportar") exportarVideo();
-    setMsgEditor(cmd.resposta);
-  };
-  const executarComando = () => {
-    const cmd = interpretarComandoEditor(comando);
-    if (!cmd) { setMsgEditor("Não entendi esse comando. Tente: legenda grande, troca a música, corta os silêncios, formato vertical ou exporta."); return; }
-    aplicarComando(cmd);
-    setComando("");
-  };
-  const gerarCapa = () => {
-    const v = videoRef.current;
-    if (!v) { setErro("Carregue um vídeo para gerar a capa."); return; }
-    const c = document.createElement("canvas");
-    c.width = fmt.largura; c.height = fmt.altura;
-    const ctx = c.getContext("2d");
-    desenharVideoNoCanvas(ctx, v, c.width, c.height);
-    setCapaUrl(c.toDataURL("image/png"));
-    setMsgEditor("Capa gerada do quadro atual (" + Math.round(v.currentTime) + "s). Baixe e use como miniatura.");
-  };
-  const desenharVideoNoCanvas = (ctx, v, largura, altura) => {
-    const vw = v.videoWidth || largura, vh = v.videoHeight || altura;
-    const escala = Math.max(largura / vw, altura / vh);
-    const dw = vw * escala, dh = vh * escala;
-    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, largura, altura);
-    ctx.drawImage(v, (largura - dw) / 2, (altura - dh) / 2, dw, dh);
-  };
-  const desenharLegendaNoCanvas = (ctx, legenda, t, largura, altura) => {
-    if (!legendaLigada || !legenda) return;
-    const estilo = estiloLeg;
-    const fontePx = Math.round(altura * estilo.fontePct);
-    ctx.font = "800 " + fontePx + "px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    const texto = estilo.maiusculas ? legenda.texto.toUpperCase() : legenda.texto;
-    const palavrasLinha = texto.split(" ");
-    const linhas = [];
-    let linha = "";
-    palavrasLinha.forEach(p => {
-      const tentativa = linha ? linha + " " + p : p;
-      if (ctx.measureText(tentativa).width > largura * 0.86 && linha) { linhas.push(linha); linha = p; } else linha = tentativa;
-    });
-    if (linha) linhas.push(linha);
-    const alturaLinha = fontePx * 1.25;
-    const blocoH = linhas.length * alturaLinha + fontePx * 0.6;
-    const yBase = estilo.posicao === "centro" ? (altura - blocoH) / 2 : altura - blocoH - altura * 0.06;
-    const maiorLargura = Math.max(...linhas.map(l => ctx.measureText(l).width));
-    ctx.fillStyle = estilo.fundo;
-    const rx = (largura - maiorLargura) / 2 - fontePx * 0.5;
-    ctx.beginPath();
-    ctx.roundRect(rx, yBase, maiorLargura + fontePx, blocoH, fontePx * 0.35);
-    ctx.fill();
-    ctx.fillStyle = estilo.cor;
-    linhas.forEach((l, i) => ctx.fillText(l, largura / 2, yBase + fontePx * 0.35 + (i + 1) * alturaLinha - fontePx * 0.25));
-    if (estilo.id === "palavra" && estilo.destaque) {
-      const atual = legenda.palavras.find(w => t >= w.inicio && t <= w.fim);
-      if (atual) {
-        ctx.fillStyle = estilo.destaque;
-        ctx.font = "800 " + Math.round(fontePx * 0.5) + "px system-ui, sans-serif";
-        ctx.fillText(String(atual.palavra).toUpperCase(), largura / 2, yBase - fontePx * 0.4);
-      }
-    }
-  };
-  const exportarVideo = async () => {
-    const v = videoRef.current;
-    if (!v || !videoUrl) { setErro("Carregue um vídeo para exportar."); return; }
-    if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) { setErro("Este navegador não renderiza vídeo aqui. Baixe a legenda e a capa, e exporte pelo computador."); return; }
-    setErro(""); setExportado(null); setExportando(1);
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = fmt.largura; canvas.height = fmt.altura;
-      const ctx = canvas.getContext("2d");
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const actx = new AC();
-      const destino = actx.createMediaStreamDestination();
-      const fonteVideo = actx.createMediaElementSource(v);
-      fonteVideo.connect(destino); fonteVideo.connect(actx.destination);
-      let ganhoMusica = null;
-      if (musica && audioMusicaRef.current) {
-        const fonteMusica = actx.createMediaElementSource(audioMusicaRef.current);
-        ganhoMusica = actx.createGain();
-        ganhoMusica.gain.value = volumeMusica;
-        fonteMusica.connect(ganhoMusica); ganhoMusica.connect(destino);
-      }
-      const streamCanvas = canvas.captureStream(30);
-      const stream = new MediaStream([...streamCanvas.getVideoTracks(), ...destino.stream.getAudioTracks()]);
-      const mime = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
-      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : { videoBitsPerSecond: 4000000 });
-      const partes = [];
-      rec.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
-      const segmentos = segmentosAposCortes(duracao, cortesAplicados);
-      const duracaoFinal = segmentos.reduce((s, x) => s + (x.fim - x.inicio), 0) || duracao;
-      let decorrido = 0;
-      const desenhar = () => {
-        desenharVideoNoCanvas(ctx, v, canvas.width, canvas.height);
-        const leg = legendas.find(l => v.currentTime >= l.inicio && v.currentTime <= l.fim);
-        desenharLegendaNoCanvas(ctx, leg, v.currentTime, canvas.width, canvas.height);
-        if (ganhoMusica) ganhoMusica.gain.value = ganhoTrilhaEm(v.currentTime, palavras, volumeMusica);
-        setExportando(Math.min(99, Math.round((decorrido / Math.max(1, duracaoFinal)) * 100)));
-      };
-      rec.onstop = () => {
-        const blob = new Blob(partes, { type: mime || "video/webm" });
-        setExportado({ url: URL.createObjectURL(blob), ext: (mime || "").includes("mp4") ? "mp4" : "webm", tamanhoMB: Math.round(blob.size / 104857.6) / 10 });
-        setExportando(0);
-        setMsgEditor("Vídeo exportado com legenda e trilha. Baixe e publique onde quiser: nada sai sem a sua aprovação.");
-        dizer("Vídeo exportado. Baixe quando quiser.");
-        actx.close().catch(() => {});
-      };
-      rec.start(500);
-      if (musica && audioMusicaRef.current) { audioMusicaRef.current.currentTime = 0; audioMusicaRef.current.play().catch(() => {}); }
-      for (const seg of segmentos) {
-        await new Promise((resolve) => {
-          v.currentTime = seg.inicio;
-          const aoEntrar = () => {
-            v.removeEventListener("seeked", aoEntrar);
-            v.play().catch(() => {});
-            const passo = () => {
-              desenhar();
-              if (v.currentTime >= seg.fim || v.ended) { v.pause(); decorrido += seg.fim - seg.inicio; resolve(); return; }
-              requestAnimationFrame(passo);
-            };
-            requestAnimationFrame(passo);
-          };
-          v.addEventListener("seeked", aoEntrar);
-        });
-      }
-      if (audioMusicaRef.current) audioMusicaRef.current.pause();
-      rec.stop();
-    } catch (e) {
-      setExportando(0);
-      setErro("A exportação não concluiu neste navegador. Baixe a legenda e a capa, e tente de novo com o vídeo em MP4.");
-    }
-  };
-  const aoAtualizarTempo = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    setTempoAtual(v.currentTime);
-    const corte = cortesAplicados.find(c => v.currentTime >= c.inicio && v.currentTime < c.fim);
-    if (corte) v.currentTime = corte.fim;
-    if (audioMusicaRef.current && musica) audioMusicaRef.current.volume = ganhoTrilhaEm(v.currentTime, palavras, volumeMusica);
-  };
-  const salvarProjeto = async () => {
-    const id = projetoId || ("midia-" + Date.now());
-    const projeto = { id, titulo: videoNome || "Vídeo do Estúdio", duracaoSeg: duracao, formato, estiloLegenda, cortes: cortesAplicados, musica: musica ? { titulo: musica.titulo, autor: musica.autor, url: musica.url, volume: volumeMusica } : { titulo: "", autor: "", url: "", volume: volumeMusica }, transcricao, palavras, capaSeg: videoRef.current ? Math.round(videoRef.current.currentTime) : 0, atualizadoEm: new Date().toISOString() };
-    setD(x => { const c = normVozEstudio(x.vozEstudio); return { ...x, vozEstudio: { ...c, projetos: [projeto, ...c.projetos.filter(p => p.id !== id)].slice(0, 40) } }; });
-    setProjetoId(id);
-    const r = await chamarApiElite("/api/midia-projetos", { action: "salvar", projeto });
-    setMsgEditor(r.ok && r.j.nuvem ? "Projeto guardado na sua conta: legenda, cortes, trilha e formato. O arquivo de vídeo fica neste aparelho." : "Projeto guardado neste aparelho. A cópia na nuvem entra quando o banco estiver liberado.");
-  };
-  const abrirProjeto = (p) => {
-    setProjetoId(p.id); setVideoNome(p.titulo); setDuracao(p.duracaoSeg || 0); setFormato(p.formato); setEstiloLegenda(p.estiloLegenda);
-    setCortesAplicados(p.cortes || []); setPalavras(p.palavras || []); setTranscricao(p.transcricao || "");
-    setMusica(p.musica && p.musica.url ? p.musica : null); setVolumeMusica(p.musica ? p.musica.volume : 0.25);
-    setCortesSugeridos(sugerirCortesVideo(p.palavras || []));
-    setMsgEditor("Projeto aberto: " + p.titulo + ". Envie o mesmo arquivo de vídeo para continuar a edição com a legenda e os cortes guardados.");
-  };
-  const baixarTexto = (nome, texto) => {
-    const url = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = nome; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  };
-  return (
-    <section id="sec-estudio-voz" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Estúdio de Voz e Vídeo com IA</h2>
-      <p className="text-xs text-gray-500 mb-3">Fale com o sistema e ele responde falando, instrui e cria foto e vídeo pelo seu pedido. No editor, envie ou grave um vídeo de até 5 minutos: a legenda nasce automática, os cortes de silêncio vêm sugeridos, a trilha gratuita abaixa sozinha sob a sua voz e a exportação sai pronta para Reels, TikTok, Shorts e feed. Custo declarado antes de gerar e nada publica sem a sua aprovação.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
-        <p className="text-sm font-extrabold text-gray-100">Converse por voz</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button onClick={gravarAudio} aria-label="Falar com o sistema" className={"rounded-full px-5 py-3 text-sm font-extrabold text-black " + (ouvindo ? "bg-red-400" : "bg-[#D4AF37] hover:bg-[#EAB308]")}>{ouvindo ? "● Ouvindo... toque para parar" : "🎙 Falar com o sistema"}</button>
-          <label className="flex items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={responderFalando} onChange={e => { setResponderFalando(e.target.checked); guardarCfg({ responderFalando: e.target.checked }); }} /> Responder falando</label>
-          <span className="text-[11px] text-gray-500">{diagVoz ? (diagVoz.premium ? "Voz premium ligada: " + diagVoz.nomeProvedor + "." : "Voz do navegador ativa. A voz premium com IA está a caminho.") : "Conferindo a voz..."}</span>
-        </div>
-        <div className="mt-3">
-          <label className={lbl}>Estilo de voz do sistema</label>
-          <div className="flex flex-wrap gap-2">
-            {ESTILOS_VOZ_FRONT.map(e => (
-              <span key={e.id} className="inline-flex items-center gap-1">
-                <button onClick={() => escolherEstilo(e.id)} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (estiloVoz === e.id ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{e.nome}</button>
-                <button onClick={() => ouvirPrevia(e.id)} aria-label={"Ouvir prévia " + e.nome} className="rounded-full border border-[#27272a] px-2 py-1.5 text-[10px] font-bold text-gray-400">▶ prévia</button>
-              </span>
-            ))}
-          </div>
-          <p className="mt-1 text-[11px] text-gray-500">{estiloVozFront(estiloVoz).desc}. A voz escolhida segue a sua conta.</p>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <input className={field + " min-w-[220px] flex-1"} placeholder="Ou escreva: cria uma foto de..., faz um vídeo de..., quanto falta vender?" value={pedidoTexto} onChange={e => setPedidoTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { processarPedido(pedidoTexto); setPedidoTexto(""); } }} />
-          <button onClick={() => { processarPedido(pedidoTexto); setPedidoTexto(""); }} disabled={!pedidoTexto.trim() || pensando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black disabled:opacity-50">Pedir</button>
-        </div>
-        {conversa.length > 0 && <div className="mt-3 grid gap-2">
-          {conversa.map((m, i) => (
-            <div key={i} className={"rounded-xl border p-3 " + (m.quem === "voce" ? "border-[#27272a] bg-[#09090b]" : "border-[#D4AF37]/40 bg-[#09090b]")}>
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{m.quem === "voce" ? "Você" : "Sistema"}</p>
-              <p className="mt-1 text-sm text-gray-100">{m.texto}</p>
-              {m.rota && <button onClick={() => irParaSec(m.rota.tab, m.rota.sec)} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir a ferramenta</button>}
-            </div>
-          ))}
-        </div>}
-        {pensando && <p className="mt-2 text-xs text-gray-400">Pensando...</p>}
-        {aprovacao && <div className="mt-3 rounded-xl border border-[#D4AF37]/60 bg-[#09090b] p-3">
-          <p className="text-sm font-extrabold text-gray-100">Aprovar geração?</p>
-          <p className="mt-1 text-xs text-gray-300">Pedido: {aprovacao.pedido}</p>
-          <p className="mt-1 text-[11px] text-gray-400">Custo declarado antes de gerar: {fmtUSD(aprovacao.custoUSD)} ({aprovacao.detalhe}). O custo realizado aparece no painel de custo.</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button onClick={aprovarCriacao} disabled={pensando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Aprovar e gerar</button>
-            <button onClick={() => setAprovacao(null)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Agora não</button>
-          </div>
-        </div>}
-        {criado && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <p className="text-xs font-bold text-gray-100">{criado.tipo === "video-pendente" ? "Vídeo sendo gerado" : criado.tipo === "video" ? "Vídeo pronto" : "Foto pronta"}{criado.modelo ? " · " + criado.modelo : ""}</p>
-          {criado.tipo === "foto" && criado.url && <img src={criado.url} alt="Foto gerada pelo pedido" className="mt-2 max-h-80 rounded-lg" />}
-          {criado.tipo === "video" && criado.url && <video src={criado.url} controls className="mt-2 max-h-80 rounded-lg" />}
-          {criado.tipo === "video-pendente" && <button onClick={verificarVideo} disabled={pensando} className="mt-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Verificar vídeo</button>}
-          {criado.url && <div className="mt-2"><a href={criado.url} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar</a></div>}
-        </div>}
-      </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
-        <p className="text-sm font-extrabold text-gray-100">Editor de vídeo por pedido</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <label className="cursor-pointer rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Enviar vídeo (até 5 min)<input type="file" accept="video/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) carregarVideo(f, f.name); }} /></label>
-          <button onClick={gravarVideo} className={"rounded-xl px-4 py-2 text-sm font-bold " + (gravando ? "bg-red-400 text-black" : "border border-[#D4AF37]/50 text-[#D4AF37]")}>{gravando ? "● Gravando " + tempoGravacao + "s · parar" : "Gravar com a câmera"}</button>
-          {videoUrl && <button onClick={transcreverVideo} disabled={transcrevendo > 0} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{transcrevendo > 0 ? "Transcrevendo... " + transcrevendo + "%" : "Transcrever e legendar"}</button>}
-        </div>
-        {videoUrl && <div className="mt-3">
-          <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-xl bg-black" style={{ aspectRatio: fmt.largura + " / " + fmt.altura }}>
-            <video ref={videoRef} src={videoUrl} controls className="h-full w-full object-cover" onTimeUpdate={aoAtualizarTempo} onLoadedMetadata={e => setDuracao(e.target.duration || duracao)} />
-            {legendaLigada && legendaAtual && (
-              <div className={"pointer-events-none absolute left-1/2 w-[88%] -translate-x-1/2 text-center " + (estiloLeg.posicao === "centro" ? "top-1/2 -translate-y-1/2" : "bottom-3")}>
-                <span className="inline-block rounded-lg px-3 py-1.5 font-extrabold leading-snug" style={{ background: estiloLeg.fundo, color: estiloLeg.cor, fontSize: estiloLeg.id === "grande" ? 20 : 16, textTransform: estiloLeg.maiusculas ? "uppercase" : "none" }}>
-                  {estiloLeg.id === "palavra" ? legendaAtual.palavras.map((w, i) => <span key={i} style={{ color: tempoAtual >= w.inicio && tempoAtual <= w.fim ? estiloLeg.destaque : estiloLeg.cor }}>{w.palavra} </span>) : legendaAtual.texto}
-                </span>
-              </div>
-            )}
-          </div>
-          <p className="mt-2 text-center text-[11px] text-gray-500">{videoNome} · {Math.round(duracao)}s · formato {formato}{cortesAplicados.length ? " · " + cortesAplicados.length + " corte(s) aplicado(s)" : ""}</p>
-          {musica && <audio ref={audioMusicaRef} src={musica.url} loop preload="auto" />}
-        </div>}
-        {palavras.length > 0 && <div className="mt-3 grid gap-3">
-          <div>
-            <label className={lbl}>Estilo da legenda</label>
-            <div className="flex flex-wrap gap-2">{ESTILOS_LEGENDA.map(e => <button key={e.id} onClick={() => { setEstiloLegenda(e.id); setLegendaLigada(true); }} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (estiloLegenda === e.id && legendaLigada ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{e.nome}</button>)}
-              <button onClick={() => setLegendaLigada(!legendaLigada)} className="rounded-full border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{legendaLigada ? "Desligar legenda" : "Ligar legenda"}</button></div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button onClick={() => baixarTexto("legenda.srt", gerarSRT(legendas))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Baixar legenda .srt</button>
-              <button onClick={() => baixarTexto("legenda.vtt", gerarVTT(legendas))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Baixar legenda .vtt</button>
-            </div>
-          </div>
-          {cortesSugeridos.length > 0 && <div>
-            <label className={lbl}>Cortes sugeridos ({cortesSugeridos.length})</label>
-            <div className="grid gap-1.5">{cortesSugeridos.slice(0, 12).map((c, i) => {
-              const aplicado = cortesAplicados.some(x => x.inicio === c.inicio && x.fim === c.fim);
-              return <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2"><span className="flex-1 text-xs text-gray-300">{c.motivo} · {c.inicio.toFixed(1)}s a {c.fim.toFixed(1)}s</span><button onClick={() => setCortesAplicados(a => aplicado ? a.filter(x => !(x.inicio === c.inicio && x.fim === c.fim)) : [...a, c])} className={"rounded-lg px-3 py-1 text-xs font-bold " + (aplicado ? "border border-[#27272a] text-gray-300" : "bg-[#D4AF37] text-black")}>{aplicado ? "Desfazer" : "Aplicar corte"}</button></div>;
-            })}</div>
-            <button onClick={() => setCortesAplicados(cortesSugeridos)} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Aplicar todos os cortes</button>
-          </div>}
-          <div>
-            <label className={lbl}>Trilha gratuita de fundo</label>
-            <div className="flex flex-wrap gap-2">
-              <button onClick={() => buscarMusicas("background music")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Buscar trilhas</button>
-              {musica && <span className="text-xs text-gray-300">Tocando: {musica.titulo} · {musica.autor} (volume cai sozinho sob a sua voz)</span>}
-              {musica && <button onClick={() => aplicarComando({ acao: "musica-off", resposta: "Trilha removida." })} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover trilha</button>}
-            </div>
-            {musicas.length > 0 && <div className="mt-2 grid gap-1.5">{musicas.map((m, i) => (
-              <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2">
-                <span className="min-w-0 flex-1 text-xs text-gray-300">{m.titulo} · {m.autor} · {m.fonte}</span>
-                <audio controls src={m.url} className="h-8 max-w-[180px]" preload="none" />
-                <button onClick={() => { setMusica(m); setMsgEditor("Trilha escolhida: " + m.titulo + ". Na exportação ela entra com volume automático sob a sua voz."); }} className="rounded-lg bg-[#D4AF37] px-3 py-1 text-xs font-bold text-black">Usar esta</button>
-              </div>))}</div>}
-          </div>
-          <div>
-            <label className={lbl}>Formato de exportação</label>
-            <div className="flex flex-wrap gap-2">{FORMATOS_EXPORTACAO.map(f => <button key={f.id} onClick={() => setFormato(f.id)} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (formato === f.id ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{f.nome}</button>)}</div>
-          </div>
-        </div>}
-        <div className="mt-3 flex flex-wrap gap-2">
-          <input className={field + " min-w-[220px] flex-1"} placeholder="Comando: legenda grande, troca a música, corta os silêncios, exporta..." value={comando} onChange={e => setComando(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executarComando(); }} />
-          <BotaoDitar onTexto={t => { setComando(t); const cmd = interpretarComandoEditor(t); if (cmd) aplicarComando(cmd); }} rotulo="Ditar comando" />
-          <button onClick={executarComando} disabled={!comando.trim()} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Executar</button>
-        </div>
-        {videoUrl && <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={gerarCapa} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Gerar capa do quadro atual</button>
-          <button onClick={exportarVideo} disabled={exportando > 0} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{exportando > 0 ? "Exportando... " + exportando + "%" : "Exportar vídeo pronto"}</button>
-          <button onClick={salvarProjeto} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Guardar projeto</button>
-        </div>}
-        {exportando > 0 && <p className="mt-2 text-[11px] text-gray-400">A exportação roda em tempo real neste aparelho: mantenha esta tela aberta e o vídeo tocando até terminar.</p>}
-        {capaUrl && <div className="mt-3"><img src={capaUrl} alt="Capa do vídeo" className="max-h-64 rounded-lg" /><div className="mt-2"><a href={capaUrl} download="capa-video.png" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar capa</a></div></div>}
-        {exportado && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Vídeo exportado ({exportado.tamanhoMB} MB)</p><video src={exportado.url} controls className="mt-2 max-h-80 rounded-lg" /><div className="mt-2"><a href={exportado.url} download={"video-pronto." + exportado.ext} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Baixar vídeo pronto</a></div></div>}
-        {msgEditor && <p className="mt-3 text-xs text-gray-300">{msgEditor}</p>}
-        {cfg.projetos.length > 0 && <div className="mt-3">
-          <label className={lbl}>Projetos guardados</label>
-          <div className="grid gap-1.5">{cfg.projetos.map(p => (
-            <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2">
-              <span className="min-w-0 flex-1 text-xs text-gray-300">{p.titulo} · {Math.round(p.duracaoSeg)}s · {p.formato} · {p.cortes.length} corte(s)</span>
-              <button onClick={() => abrirProjeto(p)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1 text-xs font-bold text-[#D4AF37]">Abrir</button>
-            </div>))}</div>
-        </div>}
-      </div>
-      {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
     </section>
   );
 }
@@ -12077,8 +11441,6 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Conta na nuvem", "Seus dados salvos e sincronizados entre aparelhos, separados por login.", !!dg.supabase)}
         {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir agentes</button>)}
         {card("Voz com IA", "Ouça o resumo da manhã e os relatórios falados.", !!dg.voz)}
-        {card("Estúdio de Voz e Vídeo", "Converse falando com o sistema, crie foto e vídeo pelo pedido e edite o seu vídeo com legenda automática, cortes e trilha gratuita.", !!dg.estudioVoz, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o Estúdio</button>)}
-        {card("Voz premium com IA", "Seis estilos de voz naturais para o sistema falar, narrar e responder, com prévia de cada voz.", !!dg.vozIA, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Escolher a voz</button>)}
         {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Conectar o WhatsApp</button>)}
         {card("Avisos no celular", "Lead quente, avaliação nova, agendamento e rascunho esperando aprovação na tela do celular, mesmo com o sistema fechado.", !!dg.push)}
         {card("SMS de alerta", "Lead quente e agendamento também avisam por SMS, dentro do teto que você escolhe, com custo declarado.", !!dg.sms)}
@@ -12097,6 +11459,10 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Cérebro de IA (OpenAI, Gemini e Claude)", "Escrita com IA com custo declarado antes de gerar, batalha de modelos na sua tarefa e painel de custo do mês.", !!dg.llm, <button onClick={() => irPara("pedir")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir Peça ao sistema</button>)}
         {card("Vídeo com IA (fal.ai e Runway)", "Gere vídeos a partir do roteiro aprovado, com prévia e imagem de partida aprovadas antes do final.", !!(dg.fal || dg.runway), <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o estúdio de vídeo</button>)}
         {card("Página pública de agendamento", "Um link para a bio e o WhatsApp: o cliente escolhe o horário livre e agenda sozinho.", !!(d.agendamentoPublico && d.agendamentoPublico.publicado), <button onClick={() => irPara("agenda")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Configurar na Agenda</button>)}
+        {card("Domínio do seu site", "Busque o endereço da sua empresa com disponibilidade e preço reais, aprove a compra na tela e o domínio fica no seu nome.", !!dg.dominios, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Buscar meu domínio</button>)}
+        {card("Compra de domínio em um toque", "Aprove o domínio e o valor na tela e o registro acontece na hora, sem sair do sistema.", !!dg.compraDominio)}
+        {card("Publicação do site", "Um toque e o site entra no ar já conectado ao domínio, com a conferência ao vivo no final.", !!dg.publicacao, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Publicar meu site</button>)}
+        {card("Modelar referência de site", "Cole o endereço de um site que você admira e o seu nasce seguindo a mesma estrutura, com a sua marca e textos originais, passando pelo portão anti-amador.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Modelar uma referência</button>)}
       </div>
       {email && <AvisosPushCard d={d} setD={setD} email={email} irPara={irPara} />}
       {email && <MetaLeadsCard />}
@@ -13103,7 +12469,7 @@ function Indicadores({ time, setD }) {
 const GUIA_TEXTO = {
   pedir: { apelido: "Peça ao sistema", desc: "Você pede em linguagem natural e o sistema declara o departamento e a habilidade antes de agir. Se o pedido não couber, ele diz na hora e mostra o caminho certo, com recomendações de configuração tiradas dos seus dados reais.", dica: "Escreva o resultado que você quer, não a ferramenta: o sistema escolhe o caminho e gera o primeiro rascunho para você revisar." },
   ia: { apelido: "Cérebro de IA e custo", desc: "Vários provedores de IA com o custo declarado antes de gerar e o custo realizado depois, cota do plano no mês e batalha de modelos na sua tarefa de verdade: o vencedor vira a rota daquela tarefa.", dica: "Rode a batalha nas tarefas que você mais usa e escolha o vencedor: as próximas gerações já nascem pelo provedor certo. Se você tem a sua própria chave, ela libera gerações sem consumir a cota." },
-  site: { apelido: "Construtor de site", desc: "O site da empresa em um arquivo só, montado dos dados reais do perfil, com auditoria de busca, de busca por IA e de conversão, leitura do site atual apontando os problemas e páginas por cidade.", dica: "Preencha promessa, serviços e perguntas frequentes no perfil: é isso que enche o site. Aceite só quando o portão liberar, e baixe o resumo para IAs junto." },
+  site: { apelido: "Construtor de site", desc: "O site da empresa em alto padrão: modele a estrutura de uma referência ou escolha um estilo do seu nicho, passe pelo portão anti-amador, compre o domínio com preço real e publique em um toque.", dica: "Cole o endereço de um site que você admira em Modelar uma referência, confira a prévia e a nota anti-amador, aprove o domínio na tela de confirmação e publique. A compra e a publicação só acontecem com a sua aprovação." },
   oferta: { apelido: "Oferta e finanças", desc: "Oferta com piso de preço calculado do seu custo, teste do comprador simulado com as objeções reais e checklist de psicologia honesta, mais a governança financeira do mês.", dica: "Comece pelo piso: ele mostra o mínimo para não perder dinheiro. Depois responda às objeções que o teste apontar antes de vender." },
   pesquisa: { apelido: "Pesquisa e inteligência", desc: "Pesquisa com fontes citadas e verificáveis, mapa do negócio com serviços, origens e etapas reais, auditoria ranqueada por impacto e documentos e planilhas gerados dos seus dados.", dica: "Cole os endereços das fontes e confira a confiança de cada uma antes de usar qualquer número no conteúdo." },
   canal: { apelido: "Canal sem aparecer", desc: "Dossiê do canal, pesquisa do nicho verificável, vídeos que estouraram em relação à média do próprio canal, laboratório de thumbnail 16:9 e plano de produção com portões de originalidade e de fatos.", dica: "Cole as visualizações típicas do canal para a mediana sair certa: é contra ela que um vídeo conta como estouro." },
@@ -14651,8 +14017,22 @@ function ConstrutorSite({ d, setD }) {
   const [busy, setBusy] = useState(false);
   const [estiloId, setEstiloId] = useState((d.marca || {}).estiloSite || "classico");
   const [dominio, setDominio] = useState((d.site || {}).dominio || "");
+  const [estiloRefId, setEstiloRefId] = useState((d.site || {}).estiloRefId || estilosReferenciaDoNicho(d.perfil)[0].id);
+  const [verTodosEstilos, setVerTodosEstilos] = useState(false);
+  const [urlRef, setUrlRef] = useState((d.site || {}).referenciaUrl || "");
+  const [briefRef, setBriefRef] = useState(null);
+  const [receitaRef, setReceitaRef] = useState((d.site || {}).receitaRef || null);
+  const [termoDominio, setTermoDominio] = useState("");
+  const [ofertas, setOfertas] = useState([]);
+  const [ofertaSel, setOfertaSel] = useState(null);
+  const [aprovouCompra, setAprovouCompra] = useState(false);
+  const [anosDominio, setAnosDominio] = useState(1);
+  const [compraRes, setCompraRes] = useState(null);
+  const [pubRes, setPubRes] = useState(null);
+  const [busyPro, setBusyPro] = useState("");
   const spec = especificacaoSite(d.perfil, { cidade, estiloId, marca: d.marca });
-  const html = gerarSiteHTML(spec);
+  const html = gerarSiteProHTML(spec, { perfil: d.perfil, estiloRefId, receita: receitaRef });
+  const antiAmador = avaliarAntiAmador(spec, html);
   const seo = auditoriaSEO(spec, html);
   const buscaIA = auditoriaBuscaIA(spec);
   const cro = auditoriaCRO(spec);
@@ -14669,8 +14049,73 @@ function ConstrutorSite({ d, setD }) {
     setBusy(false);
   };
   const aceitar = () => {
-    setD(x => ({ ...x, site: { ...(x.site || {}), titulo: spec.titulo, descricao: spec.descricao, cidades: cidadesTxt.split(/[,\n]/).map(c => c.trim()).filter(Boolean), aceitoEm: hojeISO(), publicadoEm: (x.site || {}).publicadoEm || "" } }));
-    setMsg("Site aceito e registrado. Baixe o arquivo e publique onde você hospeda hoje: o arquivo é único e não depende do sistema.");
+    setD(x => ({ ...x, site: { ...(x.site || {}), titulo: spec.titulo, descricao: spec.descricao, cidades: cidadesTxt.split(/[,\n]/).map(c => c.trim()).filter(Boolean), aceitoEm: hojeISO(), publicadoEm: (x.site || {}).publicadoEm || "", estiloRefId, receitaRef: receitaRef || estiloReferenciaPorId(estiloRefId).receita, referenciaUrl: urlRef.trim(), notaAntiAmador: antiAmador.nota } }));
+    setMsg("Site aceito e registrado. Agora escolha o domínio e publique: o sistema cuida do resto com a sua aprovação em cada passo.");
+    chamarApiElite("/api/sitepro", { action: "salvar", registro: { dominio: (d.site || {}).dominio || "", status: "aceito", estiloId: estiloRefId, referenciaUrl: urlRef.trim(), notaAntiAmador: antiAmador.nota } }).catch(() => {});
+  };
+  const modelarReferencia = async () => {
+    if (!urlRef.trim()) return;
+    setBusyPro("referencia"); setMsg("");
+    const r = await chamarApiElite("/api/sitepro", { action: "referencia", url: urlRef.trim() });
+    if (r.ok && r.j.brief) {
+      setBriefRef(r.j.brief);
+      setReceitaRef(r.j.brief.receita);
+      setD(x => ({ ...x, site: { ...(x.site || {}), referenciaUrl: r.j.url, receitaRef: r.j.brief.receita } }));
+      setMsg("Estrutura modelada: o site já foi remontado seguindo essa ordem de seções, com a sua marca e textos originais. Confira a prévia abaixo.");
+    } else setMsg(r.j.error || "Não foi possível ler essa referência agora. Confira o endereço e tente de novo.");
+    setBusyPro("");
+  };
+  const escolherEstiloRef = (id) => {
+    setEstiloRefId(id);
+    setReceitaRef(null);
+    setD(x => ({ ...x, site: { ...(x.site || {}), estiloRefId: id, receitaRef: null } }));
+  };
+  const buscarDominios = async () => {
+    setBusyPro("dominios"); setMsg(""); setOfertaSel(null); setCompraRes(null); setAprovouCompra(false);
+    const r = await chamarApiElite("/api/sitepro", { action: "buscar-dominios", termo: termoDominio.trim(), empresa: d.perfil.empresa || "" });
+    if (r.ok && Array.isArray(r.j.ofertas)) setOfertas(r.j.ofertas);
+    else setMsg(r.j.error || "Não foi possível buscar domínios agora. Tente de novo em instantes.");
+    setBusyPro("");
+  };
+  const fmtPrecoDominio = (o) => o.preco === null || o.preco === undefined ? "preço no checkout" : (o.moeda === "BRL" ? "R$ " : "US$ ") + Number(o.preco).toFixed(2).replace(".", ",");
+  const comprarDominio = async () => {
+    if (!ofertaSel || !aprovouCompra) return;
+    setBusyPro("compra"); setMsg("");
+    const ng = d.perfil.negocio || {};
+    const r = await chamarApiElite("/api/sitepro", {
+      action: "comprar-dominio", dominio: ofertaSel.dominio,
+      aprovacao: { explicita: true, dominio: ofertaSel.dominio, preco: ofertaSel.preco, moeda: ofertaSel.moeda, anos: anosDominio },
+      contato: { nome: d.perfil.empresa || "", email: d.perfil.email || "", telefone: ng.whatsapp || ng.telefone || "", endereco: ng.endereco || "", cidade: cidade || ng.cidade || "", estado: ng.estado || "", cep: ng.cep || "" },
+      referenciaUrl: urlRef.trim(), estiloId: estiloRefId, notaAntiAmador: antiAmador.nota,
+    });
+    if (r.ok && r.j.ok) {
+      setCompraRes(r.j);
+      setDominio(ofertaSel.dominio);
+      setD(x => ({ ...x, site: { ...(x.site || {}), dominio: ofertaSel.dominio, dominioStatus: r.j.modo === "automatico" ? "comprado" : "aguardando-compra" } }));
+      setMsg(r.j.mensagem || "Domínio registrado.");
+    } else setMsg(r.j.error || "A compra não concluiu agora. Confira a aprovação e tente de novo.");
+    setBusyPro("");
+  };
+  const jaComprei = async () => {
+    const dom = (ofertaSel ? ofertaSel.dominio : dominio).trim().toLowerCase();
+    if (!dominioValido(dom)) { setMsg("Confira o domínio: use o formato seusite.com.br, sem https e sem barra no fim."); return; }
+    setBusyPro("verificar"); setMsg("");
+    const r = await chamarApiElite("/api/sitepro", { action: "verificar-dominio", dominio: dom, empresa: d.perfil.empresa || "" });
+    if (r.ok) {
+      setD(x => ({ ...x, site: { ...(x.site || {}), dominio: dom, dominioStatus: r.j.confere ? "verificado" : "aguardando-dns", publicadoEm: r.j.confere ? hojeISO() : (x.site || {}).publicadoEm || "" } }));
+      setMsg(r.j.mensagem);
+    } else setMsg(r.j.error || "Não foi possível verificar agora.");
+    setBusyPro("");
+  };
+  const publicarSite = async () => {
+    setBusyPro("publicar"); setMsg("");
+    const r = await chamarApiElite("/api/sitepro", { action: "publicar", html, nome: spec.empresa, dominio: dominio.trim().toLowerCase(), referenciaUrl: urlRef.trim(), estiloId: estiloRefId, notaAntiAmador: antiAmador.nota });
+    if (r.ok && r.j.ok) {
+      setPubRes(r.j);
+      if (r.j.url) setD(x => ({ ...x, site: { ...(x.site || {}), urlPublicada: r.j.url, publicadoEm: hojeISO() } }));
+      setMsg(r.j.mensagem || "Publicação concluída.");
+    } else setMsg(r.j.error || "A publicação não concluiu agora. Tente de novo em instantes.");
+    setBusyPro("");
   };
   const escolherEstilo = (id) => {
     setEstiloId(id);
@@ -14696,6 +14141,35 @@ function ConstrutorSite({ d, setD }) {
       <div className="grid gap-2 sm:grid-cols-2">
         <div><label className={lbl}>Cidade principal (para a busca local)</label><input className={field} placeholder="Ex.: Indaiatuba" value={cidade} onChange={e => setCidade(e.target.value)} /></div>
         <div><label className={lbl}>Cidades atendidas (páginas locais, uma por linha)</label><textarea rows={2} className={field} placeholder={"Indaiatuba\nCampinas"} value={cidadesTxt} onChange={e => setCidadesTxt(e.target.value)} /></div>
+      </div>
+      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+        <p className="text-sm font-extrabold text-gray-100">Modelar uma referência</p>
+        <p className="mt-1 text-xs text-gray-400">Viu um site com a cara que você quer? Cole o endereço: o sistema lê a estrutura (ordem das seções, chamadas, paleta e fontes) e remonta o seu site seguindo esse caminho, com a sua marca e textos originais. Nada é copiado da referência.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <input className={field + " flex-1 min-w-[220px]"} placeholder="https://site-que-voce-admira.com.br" value={urlRef} onChange={e => setUrlRef(e.target.value)} />
+          <button onClick={modelarReferencia} disabled={busyPro === "referencia" || !urlRef.trim()} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "referencia" ? "Lendo a referência..." : "Modelar esta estrutura"}</button>
+        </div>
+        {briefRef && (
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <p className="text-xs font-bold text-gray-100">Estrutura lida da referência</p>
+            <p className="mt-1 text-[11px] text-gray-400">{briefRef.resumo}</p>
+            <p className="mt-1 text-[11px] text-gray-400">Seções: {briefRef.rotulos.join(" → ")}</p>
+            {briefRef.paleta && briefRef.paleta.length ? <p className="mt-1 text-[11px] text-gray-400">Paleta da referência: {briefRef.paleta.join(", ")} (as cores da sua marca continuam mandando).</p> : null}
+            {briefRef.fontes && briefRef.fontes.length ? <p className="mt-1 text-[11px] text-gray-400">Fontes da referência: {briefRef.fontes.join(", ")}.</p> : null}
+          </div>
+        )}
+        <p className="mt-3 text-xs font-bold text-gray-100">Ou escolha um estilo de referência do seu nicho</p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {(verTodosEstilos ? ESTILOS_REFERENCIA : estilosReferenciaDoNicho(d.perfil)).map(e => (
+            <button key={e.id} onClick={() => escolherEstiloRef(e.id)} className={"rounded-xl border p-3 text-left " + (estiloRefId === e.id && !receitaRef ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
+              <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full border border-black/20" style={{ background: e.paleta[0] }} /><span className="inline-block h-3 w-3 rounded-full border border-black/20" style={{ background: e.paleta[1] }} /><span className="text-xs font-extrabold text-gray-100">{e.nome}</span></span>
+              <span className="mt-1 block text-[11px] text-gray-400">{e.descricao}</span>
+              <span className="mt-1 block text-[11px] text-[#D4AF37]">{e.receita.map(t => ROTULOS_SECAO_PRO[t] || t).join(" → ")}</span>
+            </button>
+          ))}
+        </div>
+        <button onClick={() => setVerTodosEstilos(!verTodosEstilos)} className="mt-2 text-[11px] font-bold text-[#D4AF37]">{verTodosEstilos ? "Mostrar só os do meu nicho" : "Ver todos os estilos"}</button>
+        {receitaRef && <p className="mt-1 text-[11px] text-gray-400">Estrutura em uso: a da referência modelada. Escolher um estilo acima volta para a receita do estilo.</p>}
       </div>
       <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <p className="text-sm font-extrabold text-gray-100">Biblioteca de estilos</p>
@@ -14724,6 +14198,11 @@ function ConstrutorSite({ d, setD }) {
           <ListaChecks titulo={"Conversão (CRO) · nota " + cro.nota + "/10"} checks={cro.checks} />
         </div>
         <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-xs font-bold text-gray-100">Portão anti-amador · nota {antiAmador.nota}/10 {antiAmador.liberado ? "(liberado)" : "(ainda não passa)"}</p>
+          <p className="mt-1 text-[11px] text-gray-500">Hierarquia, contraste, celular, chamada clara e velocidade conferidos antes de entregar. Site amador não passa daqui.</p>
+          {antiAmador.checks.map(c => <p key={c.id} className={"mt-1 text-[11px] " + (c.ok ? "text-gray-400" : "text-[#EAB308]")}>{c.ok ? "✓" : "✗"} {c.nome}{c.detalhe ? " · " + c.detalhe : ""}{!c.ok && c.correcao ? " · correção: " + c.correcao : ""}</p>)}
+        </div>
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
           <p className="text-xs font-bold text-gray-100">Teste visual do site gerado</p>
           <p className="mt-1 text-[11px] text-gray-500">Prévia ao vivo do arquivo que será baixado, com as checagens automáticas acima. Confira no celular e no computador antes de aceitar.</p>
           <iframe title="Prévia do site gerado" srcDoc={html} sandbox="" className="mt-2 h-80 w-full rounded-lg border border-[#27272a] bg-white" />
@@ -14731,9 +14210,10 @@ function ConstrutorSite({ d, setD }) {
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={() => baixarArquivo(slugEmpresa(spec.empresa) + "-site.html", html, "text/html;charset=utf-8")} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Baixar o site (arquivo único)</button>
           <button onClick={() => baixarArquivo("llms.txt", gerarLlmsTxt(spec), "text/plain;charset=utf-8")} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Baixar o resumo para IAs (llms.txt)</button>
-          <button onClick={aceitar} disabled={!aceit.liberado} className="rounded-lg border border-[#27272a] px-4 py-2 text-xs font-bold text-gray-200 disabled:opacity-50">Aceitar o site</button>
+          <button onClick={aceitar} disabled={!aceit.liberado || !antiAmador.liberado} className="rounded-lg border border-[#27272a] px-4 py-2 text-xs font-bold text-gray-200 disabled:opacity-50">Aceitar o site</button>
         </div>
         {!aceit.liberado && <p className="mt-2 text-[11px] text-[#EAB308]">Portão de aceitação: ainda falta {aceit.faltam.join(", ")}. Corrija no perfil e o portão abre.</p>}
+        {aceit.liberado && !antiAmador.liberado && <p className="mt-2 text-[11px] text-[#EAB308]">Portão anti-amador: {antiAmador.criticos.length ? "corrija " + antiAmador.criticos.join(", ") : "suba a nota para 7 ou mais com as correções acima"}.</p>}
         {d.site && d.site.aceitoEm && <p className="mt-2 text-[11px] text-gray-400">Site aceito em {fmtData(d.site.aceitoEm)}: {d.site.titulo}</p>}
       </div>
       {locais.length ? (
@@ -14771,15 +14251,74 @@ function ConstrutorSite({ d, setD }) {
         {anti.ajustes.map((a, i) => <p key={"aj" + i} className="mt-1 text-[11px] text-gray-400">Ajuste: {a}</p>)}
       </div>
       <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-        <p className="text-sm font-extrabold text-gray-100">Colocar no ar no seu domínio</p>
-        <p className="mt-1 text-xs text-gray-400">O caminho guiado, passo a passo, até o site responder no seu endereço. O status é honesto: verificado só quando a leitura do domínio confirma o seu site.</p>
+        <p className="text-sm font-extrabold text-gray-100">Domínio do seu site</p>
+        <p className="mt-1 text-xs text-gray-400">Busque o endereço da sua empresa com disponibilidade e preço reais. A compra só acontece na tela de confirmação, com o domínio e o valor exatos aprovados por você. O domínio fica no seu nome.</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <input className={field + " flex-1 min-w-[220px]"} placeholder="seusite.com.br" value={dominio} onChange={e => setDominio(e.target.value)} />
-          <button onClick={verificarDominio} disabled={busy || !dominio.trim()} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Verificando..." : "Verificar o domínio"}</button>
+          <input className={field + " flex-1 min-w-[220px]"} placeholder={"Ex.: " + (spec.empresa || "suaempresa")} value={termoDominio} onChange={e => setTermoDominio(e.target.value)} />
+          <button onClick={buscarDominios} disabled={busyPro === "dominios"} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "dominios" ? "Buscando..." : "Buscar domínios"}</button>
+        </div>
+        {ofertas.length ? (
+          <div className="mt-3 grid gap-2">
+            {ofertas.map(o => (
+              <button key={o.dominio} onClick={() => { setOfertaSel(o); setAprovouCompra(false); setCompraRes(null); }} disabled={!o.disponivel} className={"flex flex-wrap items-center gap-2 rounded-xl border p-3 text-left disabled:opacity-50 " + (ofertaSel && ofertaSel.dominio === o.dominio ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
+                <span className="min-w-0 flex-1"><span className="block text-xs font-extrabold text-gray-100">{o.dominio}</span><span className="block text-[11px] text-gray-400">{o.disponivel ? "Disponível" : "Indisponível"}{o.nota ? " · " + o.nota : ""}</span></span>
+                <span className="text-xs font-bold text-[#D4AF37]">{o.disponivel ? fmtPrecoDominio(o) + " no 1º ano" : ""}</span>
+                {o.disponivel && o.renovacao !== null && o.renovacao !== undefined ? <span className="text-[11px] text-gray-400">renova {(o.moeda === "BRL" ? "R$ " : "US$ ") + Number(o.renovacao).toFixed(2).replace(".", ",")}/ano</span> : null}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {ofertaSel && ofertaSel.disponivel && !compraRes && (
+          <div className="mt-3 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+            <p className="text-xs font-extrabold text-gray-100">Confirmar a compra</p>
+            <p className="mt-1 text-[11px] text-gray-400">Domínio: <b className="text-gray-100">{ofertaSel.dominio}</b> · Valor: <b className="text-gray-100">{fmtPrecoDominio(ofertaSel)}</b>{ofertaSel.renovacao !== null && ofertaSel.renovacao !== undefined ? " no primeiro ano, renovação de " + (ofertaSel.moeda === "BRL" ? "R$ " : "US$ ") + Number(ofertaSel.renovacao).toFixed(2).replace(".", ",") + " por ano" : ""}. Registrado no nome da sua empresa.</p>
+            <label className="mt-2 flex items-center gap-2 text-[11px] text-gray-300">Período
+              <select className={field + " w-auto"} value={anosDominio} onChange={e => setAnosDominio(Number(e.target.value))}>
+                {[1, 2, 3, 5].map(a => <option key={a} value={a}>{a} ano{a > 1 ? "s" : ""}</option>)}
+              </select>
+            </label>
+            <label className="mt-2 flex items-start gap-2 text-[11px] text-gray-300">
+              <input type="checkbox" checked={aprovouCompra} onChange={e => setAprovouCompra(e.target.checked)} className="mt-0.5" />
+              <span>Aprovo a compra de <b className="text-gray-100">{ofertaSel.dominio}</b> por <b className="text-gray-100">{fmtPrecoDominio(ofertaSel)}</b> por {anosDominio} ano{anosDominio > 1 ? "s" : ""}. Nada é cobrado sem esta aprovação.</span>
+            </label>
+            <button onClick={comprarDominio} disabled={!aprovouCompra || busyPro === "compra"} className="mt-3 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "compra" ? "Registrando..." : "Aprovar e comprar o domínio"}</button>
+          </div>
+        )}
+        {compraRes && compraRes.modo === "guiado" && (
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <p className="text-xs font-bold text-gray-100">Conclua a compra no checkout</p>
+            <p className="mt-1 text-[11px] text-gray-400">{compraRes.mensagem}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(compraRes.checkout || []).map(c => <a key={c.nome} href={c.url} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Comprar na {c.nome}</a>)}
+              <button onClick={jaComprei} disabled={busyPro === "verificar"} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50">{busyPro === "verificar" ? "Conferindo..." : "Já comprei, conferir"}</button>
+            </div>
+          </div>
+        )}
+        {compraRes && compraRes.modo === "automatico" && <p className="mt-2 text-xs text-[#39FF14]">✓ {compraRes.mensagem}</p>}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <input className={field + " flex-1 min-w-[220px]"} placeholder="Já tem domínio? seusite.com.br" value={dominio} onChange={e => setDominio(e.target.value)} />
+          <button onClick={jaComprei} disabled={busyPro === "verificar" || !dominio.trim()} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{busyPro === "verificar" ? "Verificando..." : "Verificar o domínio"}</button>
         </div>
         {(d.site || {}).dominioStatus === "verificado" && <p className="mt-2 text-xs text-[#39FF14]">✓ Domínio verificado: https://{(d.site || {}).dominio} está no ar com o seu site.</p>}
-        {(d.site || {}).dominioStatus === "nao-encontrado" && <p className="mt-2 text-xs text-[#EAB308]">Ainda não verificado: o domínio não respondeu com o seu site na última leitura. Siga os passos e verifique de novo.</p>}
-        {(d.site || {}).dominioStatus === "aguardando-dns" && <p className="mt-2 text-xs text-gray-400">Verificação em andamento ou aguardando a propagação do DNS.</p>}
+        {(d.site || {}).dominioStatus === "aguardando-dns" && <p className="mt-2 text-xs text-gray-400">Domínio registrado ou aguardando a propagação do DNS. Publique o site e verifique de novo.</p>}
+        {(d.site || {}).dominioStatus === "comprado" && <p className="mt-2 text-xs text-[#39FF14]">✓ Domínio comprado e no seu nome. Agora publique o site aqui embaixo.</p>}
+      </div>
+      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+        <p className="text-sm font-extrabold text-gray-100">Publicar o site</p>
+        <p className="mt-1 text-xs text-gray-400">Um toque e o site entra no ar já conectado ao domínio, com a conferência ao vivo no final. Nada é publicado sem você tocar no botão.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button onClick={publicarSite} disabled={busyPro === "publicar" || !antiAmador.liberado} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "publicar" ? "Publicando..." : "Publicar o site agora"}</button>
+          <button onClick={() => baixarArquivo(slugEmpresa(spec.empresa) + "-site.html", html, "text/html;charset=utf-8")} className="rounded-lg border border-[#27272a] px-4 py-2 text-xs font-bold text-gray-200">Baixar o pacote do site</button>
+        </div>
+        {!antiAmador.liberado && <p className="mt-2 text-[11px] text-[#EAB308]">O portão anti-amador ainda não liberou: corrija os pontos acima para publicar um site de alto padrão.</p>}
+        {pubRes && pubRes.url && <p className="mt-2 text-xs text-[#39FF14]">✓ No ar: <a href={pubRes.url} target="_blank" rel="noreferrer" className="underline">{pubRes.url}</a>{pubRes.aoVivo ? " (conferido ao vivo)" : ""}</p>}
+        {pubRes && pubRes.registros && pubRes.registros.length ? (
+          <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <p className="text-xs font-bold text-gray-100">Registros de DNS do domínio</p>
+            {pubRes.registros.map((r, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{r.tipo} · nome {r.nome} · valor {r.valor} · TTL {r.ttl}</p>)}
+            <p className="mt-1 text-[11px] text-gray-500">{pubRes.dnsConfigurado ? "DNS já apontado automaticamente. A propagação pode levar algumas horas." : "Se o DNS não foi apontado automaticamente, crie esses dois registros na área de DNS do seu registrador."}</p>
+          </div>
+        ) : null}
         {passosDominioProprio(dominio.trim() || (d.site || {}).dominio).map(p => (
           <div key={p.passo} className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
             <p className="text-xs font-bold text-gray-100">Passo {p.passo}: {p.titulo}</p>
@@ -15629,7 +15168,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PecaAoSistema d={d} setD={setD} irParaSec={irParaSec} /><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
@@ -16036,7 +15575,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Peça ao sistema", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Estúdio de Voz e Vídeo com IA", "conteudo", "sec-estudio-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Peça ao sistema", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Domínio e publicação do site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }

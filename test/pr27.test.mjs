@@ -1,187 +1,233 @@
-// Suíte PR 27: Estúdio de Voz e Vídeo com IA.
-import fs from "node:fs";
-import { execSync } from "node:child_process";
+// Suíte PR 27: Site Builder Pro — Modelar Referência (estrutura sem cópia),
+// estilos curados por nicho, gerador premium com portão anti-amador, busca de
+// domínios com preço real, portão de compra (nunca sem aprovação explícita),
+// publicação com DNS e registros por conta. Mesmo padrão das suítes
+// anteriores: funções puras extraídas do index.html + módulos do servidor
+// compilados com esbuild. Nenhuma rede real nos testes: respostas dos
+// registradores entram como fixtures no formato verificado ao vivo.
+import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 let passou = 0, falhou = 0;
-function ok(cond, nome) { if (cond) { passou++; } else { falhou++; console.log("FALHOU:", nome); } }
+function ok(cond, nome) {
+  if (cond) { passou++; console.log("  ok  " + nome); }
+  else { falhou++; console.log("FALHOU  " + nome); }
+}
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
-const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-ok(html.includes('content="2026.12.06.2700"'), "versão 2026.12.06.2700");
-ok(html.includes("{ id: 44,"), "novidade 44 registrada");
-ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 44,"), html.indexOf("{ id: 42,"))), "novidade 44 sem preço");
-ok(html.includes('id="sec-estudio-voz"'), "seção do Estúdio existe");
-ok(html.includes("EstudioVozVideo"), "componente do Estúdio existe");
-ok(!html.includes("edicao-mac"), "Em breve de edição no Mac saiu (o editor existe no navegador)");
-ok(html.includes("Renderização pesada de vídeo na nuvem"), "Em breve honesto: renderização pesada na nuvem");
-const sqlMidia = fs.readFileSync(new URL("../api/midia-projetos.sql", import.meta.url), "utf8");
-ok(sqlMidia.includes("enable row level security"), "SQL de projetos: RLS ligado");
-ok(!/create policy/i.test(sqlMidia), "SQL de projetos: sem policy pública");
+const html = readFileSync("index.html", "utf8");
+const proibida = "Viver de " + "IA";
+const CIFRAO = "R" + "$";
 
-function extrai(inicio, fim) {
-  const i = html.indexOf(inicio), f = html.indexOf(fim);
-  if (i < 0 || f <= i) throw new Error("bloco não encontrado: " + inicio);
-  return html.slice(i, f);
+function extraiFuncao(nome) {
+  const i = html.indexOf("function " + nome + "(");
+  if (i < 0) throw new Error("função não encontrada: " + nome);
+  let prof = 0, j = i;
+  for (; j < html.length; j++) {
+    if (html[j] === "{") prof++;
+    else if (html[j] === "}") { prof--; if (prof === 0) { j++; break; } }
+  }
+  return html.slice(i, j);
 }
-const blocoPuro = [
-  extrai("function semAcento", "function rotearPedido"),
-  extrai("const ROTAS_PEDIDO = [", "function rotearPedido"),
-  extrai("function rotearPedido", "function recomendacoesConfiguracao"),
-  extrai("// ===== PR 27: Estúdio de Voz e Vídeo com IA", "const NOVIDADES = ["),
+function extraiConst(nome) {
+  const i = html.indexOf("const " + nome + " = ");
+  if (i < 0) throw new Error("const não encontrada: " + nome);
+  const abre = html.indexOf("[", i);
+  const abreObj = html.indexOf("{", i);
+  const inicio = abre >= 0 && (abreObj < 0 || abre < abreObj) ? abre : abreObj;
+  const fecha = html[inicio] === "[" ? "]" : "}";
+  let prof = 0, j = inicio;
+  for (; j < html.length; j++) {
+    if (html[j] === html[inicio]) prof++;
+    else if (html[j] === fecha) { prof--; if (prof === 0) { j++; break; } }
+  }
+  return html.slice(i, j) + ";";
+}
+
+// --- higiene e versão ---
+const arquivosServidor = [];
+for (const d of ["lib/server", "lib/server/handlers"]) {
+  for (const f of readdirSync(d)) if (f.endsWith(".ts")) arquivosServidor.push(d + "/" + f);
+}
+const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
+ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
+ok(html.includes('content="2026.12.06.2600"'), "versão 2026.12.06.2600");
+ok(html.includes("{ id: 43,"), "novidade 43 registrada");
+const blocoNovi43 = html.slice(html.indexOf("{ id: 43,"), html.indexOf("{ id: 42,"));
+ok(!/R\$\s?\d/.test(blocoNovi43), "novidade 43 sem preço do plano");
+ok(html.includes("Modelar uma referência"), "bloco de modelar referência presente");
+ok(html.includes("Portão anti-amador"), "portão anti-amador presente");
+ok(html.includes("Domínio do seu site"), "bloco de domínio presente");
+ok(html.includes("Publicar o site agora"), "botão de publicar presente");
+ok(html.includes("Aprovar e comprar o domínio"), "aprovação de compra presente");
+ok(html.includes("/api/sitepro"), "front chama o Site Pro");
+ok(!/confira a chave|confira o token/i.test(html), "front sem 'confira a chave/token'");
+ok(!/confira (a chave|o token)/i.test(servidorTodo), "servidor sem 'confira a chave/token'");
+eq(readdirSync("api").filter(f => f.endsWith(".ts")).length, 2, "exatamente 2 arquivos api/*.ts");
+const sql = readFileSync("api/sites-dominios.sql", "utf8");
+ok(sql.includes("elite_sites_dominios"), "SQL com tabela elite_sites_dominios");
+ok(/enable row level security/.test(sql), "SQL com RLS ligado");
+const rota = readFileSync("api/[...rota].ts", "utf8");
+ok(rota.includes("sitepro: siteproHandler"), "rota /api/sitepro registrada");
+
+// --- front puro: estilos, gerador premium e portão anti-amador ---
+const vocabStub = `function vocabNicho(perfil) { return { ctaSite: "Agendar minha avaliação", servicos: "Serviços", temas: "Clínica Estética", agendarBtn: "Agendar avaliação", agendamentoConf: "Avaliação confirmada" }; }`;
+const codigoFront = [
+  vocabStub,
+  extraiFuncao("escaparHTML"),
+  extraiConst("ESTILOS_REFERENCIA"),
+  extraiFuncao("estiloReferenciaPorId"),
+  extraiFuncao("estilosReferenciaDoNicho"),
+  extraiFuncao("luminanciaRelativa"),
+  extraiFuncao("contrasteEntre"),
+  extraiFuncao("textoSobre"),
+  extraiFuncao("escurecer"),
+  extraiFuncao("corComContraste"),
+  extraiConst("ROTULOS_SECAO_PRO"),
+  extraiFuncao("gerarSiteProHTML"),
+  extraiFuncao("avaliarAntiAmador"),
 ].join("\n");
-const P = new Function("function vocabNicho() { return { sinonimosAgenda: [] }; }\nfunction perfilNegocioCompleto() { return { pct: 100, faltantes: [] }; }\n" + blocoPuro + "; return { ESTILOS_VOZ_FRONT, estiloVozFront, validarVideoEstudio, FORMATOS_EXPORTACAO, formatoExportacao, ESTILOS_LEGENDA, estiloLegendaPorId, limparPalavrasVideo, montarLegendas, tempoLegenda, gerarSRT, gerarVTT, sugerirCortesVideo, segmentosAposCortes, ganhoTrilhaEm, planoPedacosTranscricao, juntarPalavrasPedacos, classificarPedidoVoz, interpretarComandoEditor, normVozEstudio, respostaFaladaEstudio, rotearPedido, LIMITE_VIDEO_SEG, LIMITE_VIDEO_BYTES };")();
+const F = new Function(codigoFront + "\nreturn { ESTILOS_REFERENCIA, estiloReferenciaPorId, estilosReferenciaDoNicho, contrasteEntre, corComContraste, gerarSiteProHTML, avaliarAntiAmador };")();
 
-// Portões de vídeo
-eq(P.validarVideoEstudio(299, 1000000).ok, true, "vídeo de 299s passa");
-eq(P.validarVideoEstudio(301, 1000000).ok, false, "vídeo de 301s barra");
-ok(P.validarVideoEstudio(301, 1000000).erro.includes("5 minutos"), "mensagem do limite fala dos 5 minutos");
-eq(P.validarVideoEstudio(60, P.LIMITE_VIDEO_BYTES + 1).ok, false, "arquivo acima do limite barra");
-eq(P.LIMITE_VIDEO_SEG, 300, "limite de 5 minutos");
+eq(F.ESTILOS_REFERENCIA.length, 8, "oito estilos de referência curados");
+ok(F.ESTILOS_REFERENCIA.every(e => e.receita[0] === "topo" && e.receita.includes("contato")), "toda receita começa no topo e fecha no contato");
+eq(F.estilosReferenciaDoNicho({ nichoTipo: "imob" })[0].id, "luxo-imobiliario", "nicho imobiliário recebe o estilo de luxo");
+ok(F.estilosReferenciaDoNicho({ nichoTipo: "saude" }).some(e => e.id === "clinica-premium"), "nicho saúde recebe clínica premium");
+eq(F.estiloReferenciaPorId("inexistente").id, "servico-local", "estilo desconhecido cai no serviço local");
+eq(F.contrasteEntre("#000000", "#ffffff"), 21, "contraste preto/branco é 21:1");
+ok(F.contrasteEntre(F.corComContraste("#D4AF37", "#ffffff", 4.5), "#ffffff") >= 4.5, "cor da marca é ajustada até passar no AA");
 
-// Legendas a partir de transcrição com tempos
-const fala = [
-  { palavra: "Oi", inicio: 0.1, fim: 0.4 }, { palavra: "pessoal", inicio: 0.45, fim: 0.8 },
-  { palavra: "hoje", inicio: 0.85, fim: 1.1 }, { palavra: "tem", inicio: 1.15, fim: 1.3 },
-  { palavra: "novidade", inicio: 1.35, fim: 1.9 }, { palavra: "boa", inicio: 1.95, fim: 2.2 },
-  { palavra: "demais", inicio: 2.25, fim: 2.6 }, { palavra: "confere", inicio: 4.5, fim: 4.9 },
-  { palavra: "aqui", inicio: 4.95, fim: 5.2 },
-];
-const legendas = P.montarLegendas(fala);
-eq(legendas.length, 3, "legendas: 6 palavras, pausa de 1.9s quebra");
-eq(legendas[0].texto, "Oi pessoal hoje tem novidade boa", "primeira legenda junta 6 palavras");
-eq(legendas[0].inicio, 0.1, "legenda começa na primeira palavra");
-eq(legendas[2].texto, "confere aqui", "depois da pausa, legenda nova");
-ok(P.montarLegendas([]).length === 0, "sem palavras, sem legenda");
-const srt = P.gerarSRT(legendas);
-ok(srt.includes("00:00:00,100 --> 00:00:02,200"), "SRT: tempo com vírgula");
-ok(srt.includes("Oi pessoal hoje tem novidade boa"), "SRT: texto da legenda");
-const vtt = P.gerarVTT(legendas);
-ok(vtt.startsWith("WEBVTT"), "VTT: cabeçalho");
-ok(vtt.includes("00:00:00.100 --> 00:00:02.200"), "VTT: tempo com ponto");
-eq(P.tempoLegenda(3661.5, ","), "01:01:01,500", "tempoLegenda formata hora");
+const spec = {
+  empresa: "Clínica Luz", nicho: "Estética facial", cidade: "Indaiatuba",
+  titulo: "Clínica Luz | Estética facial em Indaiatuba",
+  descricao: "Harmonização natural com avaliação gratuita e retorno em 15 dias na Clínica Luz de Indaiatuba.",
+  promessa: "Pele descansada sem cara de procedimento",
+  publico: "mulheres de 30 a 50 anos",
+  servicos: ["Harmonização facial", "Bioestimulador", "Limpeza de pele"],
+  faq: [
+    { p: "A avaliação é gratuita?", r: "Sim, a primeira avaliação dura 40 minutos e não tem custo." },
+    { p: "Quanto tempo dura o resultado?", r: "O retorno de revisão acontece em 15 dias para conferir o resultado." },
+    { p: "Precisa de repouso?", r: "Não: você volta à rotina no mesmo dia, com os cuidados explicados." },
+  ],
+  cores: ["#134E4A", "#C5AD72"],
+  chamada: "Agendar minha avaliação",
+  rotuloServicos: "Serviços",
+};
+const perfil = { empresa: "Clínica Luz", nichoTipo: "saude", negocio: { whatsapp: "19999998888", briefing: { provas: "Atendi 40 clientes no primeiro mês com retorno em 15 dias." } } };
+const sitePro = F.gerarSiteProHTML(spec, { perfil, estiloRefId: "clinica-premium" });
+eq((sitePro.match(/<h1\b/gi) || []).length, 1, "site Pro tem um único H1");
+ok(sitePro.includes("Clínica Luz"), "site Pro traz a empresa do cliente");
+ok(!sitePro.includes("Elite 360"), "site Pro não carrega a marca do sistema");
+ok(!sitePro.includes(CIFRAO), "site Pro não expõe preços por padrão");
+ok(sitePro.includes("wa.me/5519999998888"), "chamada liga no WhatsApp da empresa");
+ok(sitePro.includes("Atendi 40 clientes"), "prova real do perfil entra na página");
+ok(sitePro.includes("application/ld+json"), "site Pro traz dados estruturados");
+ok(sitePro.includes("--respiro:80px"), "sistema de design com respiro do estilo");
+const gate = F.avaliarAntiAmador(spec, sitePro);
+ok(gate.liberado, "portão anti-amador libera o site Pro completo (nota " + gate.nota + ")");
+eq(gate.criticos.length, 0, "site Pro sem defeito crítico");
+const gateRuim = F.avaliarAntiAmador({ empresa: "", chamada: "", titulo: "Oi", descricao: "curta", cores: ["#777777"] }, "<html><body><h1>Oi</h1><h1>De novo</h1><p>texto</p></body></html>");
+ok(!gateRuim.liberado && gateRuim.criticos.length > 0, "portão anti-amador barra site amador");
+ok(gateRuim.correcoes.length > 0, "portão entrega correções acionáveis");
+const siteModelado = F.gerarSiteProHTML(spec, { perfil, estiloRefId: "clinica-premium", receita: ["topo", "precos", "faq", "contato"] });
+ok(siteModelado.includes("Investimento sem surpresa"), "receita modelada aplica a seção de investimento");
+ok(!siteModelado.includes(CIFRAO), "seção de investimento sem valores inventados");
 
-// Estilos de legenda e formatos
-eq(P.ESTILOS_LEGENDA.length, 4, "quatro estilos de legenda");
-eq(P.estiloLegendaPorId("palavra").destaque, "#D4AF37", "estilo palavra destaca em dourado");
-eq(P.estiloLegendaPorId("inexistente").id, "classica", "estilo desconhecido cai no clássico");
-eq(P.formatoExportacao("9:16").largura, 720, "9:16 tem 720 de largura");
-eq(P.formatoExportacao("1:1").altura, 1080, "1:1 tem 1080 de altura");
-eq(P.formatoExportacao("4:5").altura, 1350, "4:5 tem 1350 de altura");
-eq(P.formatoExportacao("nada").id, "9:16", "formato desconhecido cai no vertical");
+// --- servidor puro: estrutura, domínios, portão de compra, DNS ---
+execFileSync("npx", ["--yes", "esbuild", "lib/server/sitepro.ts", "lib/server/handlers/sitepro.ts", "lib/server/handlers/health.ts", "lib/server/store.ts", "--bundle", "--platform=node", "--format=esm", "--outdir=/tmp/pr27build"], { stdio: "pipe" });
+const SP = await import("/tmp/pr27build/sitepro.js");
+const health = await import("/tmp/pr27build/handlers/health.js");
 
-// Cortes sugeridos
-const cortes = P.sugerirCortesVideo(fala);
-eq(cortes.length, 1, "um silêncio longo vira um corte");
-eq(cortes[0].inicio, 2.75, "corte começa depois da respiração");
-ok(cortes[0].motivo.includes("silêncio"), "motivo do corte é silêncio");
-const comRep = [
-  { palavra: "vem", inicio: 0, fim: 0.3 }, { palavra: "vem", inicio: 0.4, fim: 0.7 }, { palavra: "conferir", inicio: 0.8, fim: 1.2 },
-];
-const cortesRep = P.sugerirCortesVideo(comRep);
-eq(cortesRep.length, 1, "palavra repetida vira corte");
-ok(cortesRep[0].motivo.includes("repetida"), "motivo do corte é repetição");
-const segmentos = P.segmentosAposCortes(10, [{ inicio: 3, fim: 5 }]);
-eq(segmentos.length, 2, "corte divide em dois segmentos");
-eq(segmentos[1].inicio, 5, "segundo segmento começa no fim do corte");
-eq(P.segmentosAposCortes(10, []).length, 1, "sem cortes, um segmento só");
+const fixtureRef = `<!DOCTYPE html><html lang="pt-BR"><head><title>Referência</title><style>
+body{font-family:'Playfair Display',serif;color:#222} .hero{background:#101418;color:#fff;position:sticky} .btn{background:#C5AD72} h2{color:#101418} .card{border-color:#C5AD72}
+</style></head><body>
+<header class="hero"><h1>Promessa da referência que não pode ser copiada</h1><a class="btn" href="/agendar">Agendar visita</a></header>
+<section class="servicos"><h2>Nossos serviços</h2><p>Texto da referência.</p></section>
+<section class="depoimentos"><h2>O que dizem os clientes</h2><p>Depoimento alheio.</p></section>
+<section class="precos"><h2>Planos</h2><p>R$ 999</p></section>
+<section class="faq"><h2>Perguntas frequentes</h2><details><summary>Dúvida</summary><p>Resposta</p></details></section>
+<footer><a href="/contato">Fale conosco</a></footer>
+</body></html>`;
+const estrutura = SP.extrairEstruturaReferencia(fixtureRef);
+eq(estrutura.hierarquia.h1, 1, "estrutura conta um H1");
+ok(estrutura.secoes[0].tipo === "topo", "primeira seção é o topo");
+ok(estrutura.secoes.some(s => s.tipo === "servicos"), "seção de serviços reconhecida");
+ok(estrutura.secoes.some(s => s.tipo === "depoimentos"), "seção de depoimentos reconhecida");
+ok(estrutura.secoes.some(s => s.tipo === "precos"), "seção de preços reconhecida");
+ok(estrutura.secoes.some(s => s.tipo === "faq"), "seção de FAQ reconhecida");
+ok(estrutura.ctas.topo && estrutura.ctas.final, "chamadas no topo e no final detectadas");
+ok(estrutura.paleta.includes("#c5ad72"), "paleta extrai a cor de destaque do CSS");
+ok(estrutura.fontes.some(f => f.includes("Playfair")), "fonte da referência identificada");
+ok(estrutura.sinais.temPrecos && estrutura.sinais.temFaq, "sinais de preços e FAQ detectados");
+const brief = SP.briefEstrutura(estrutura);
+ok(brief.receita[0] === "topo" && brief.receita.includes("contato"), "brief fecha a receita com contato");
+ok(!JSON.stringify(brief).includes("Promessa da referência"), "brief não copia o texto da referência");
+ok(!JSON.stringify(estrutura).includes("Depoimento alheio"), "estrutura não guarda texto alheio");
 
-// Trilha com ducking
-eq(P.ganhoTrilhaEm(1.0, fala, 0.25), 0.045, "durante a fala a trilha cai para 18% do volume");
-eq(P.ganhoTrilhaEm(3.5, fala, 0.25), 0.25, "no silêncio a trilha volta ao volume cheio");
+const candidatos = SP.candidatosDominio("Clínica Luz Estética");
+ok(candidatos.includes("clinicaluzestetica.com.br"), "candidato .com.br gerado do nome");
+ok(candidatos.includes("clinicaluzestetica.com"), "candidato .com gerado do nome");
+ok(candidatos.length <= 15, "candidatos limitados a 15");
+eq(SP.slugDominio("Elite Estratégia LTDA"), "eliteestrategialtda", "slug remove acento e espaços");
+ok(SP.candidatosDominio("Elite Estratégia LTDA").includes("eliteestrategia.com.br"), "sufixo societário gera variante limpa");
 
-// Pedaços de transcrição
-const pedacos = P.planoPedacosTranscricao(180);
-eq(pedacos.length, 4, "3 minutos viram 4 pedaços de até 55s");
-eq(pedacos[3].fim, 180, "último pedaço fecha no fim do vídeo");
-const juntadas = P.juntarPalavrasPedacos([
-  { inicio: 0, palavras: [{ palavra: "oi", inicio: 0.1, fim: 0.3 }] },
-  { inicio: 55, palavras: [{ palavra: "tchau", inicio: 1, fim: 1.4 }] },
+const buscaVercel = SP.normalizarBuscaVercel({ results: [
+  { domain: "clinicaluz.com.br", available: false },
+  { domain: "clinicaluz.com", available: true, years: 1, price: 11.9, renewalPrice: 11.9, premium: false },
+  { domain: "clinicaluz.store", available: true, years: 1, price: 1.49, renewalPrice: 44, premium: false },
+] });
+eq(buscaVercel.length, 3, "busca Vercel normaliza os resultados");
+eq(buscaVercel[1].preco, 11.9, "preço do primeiro ano lido");
+eq(buscaVercel[2].renovacao, 44, "preço de renovação lido");
+eq(buscaVercel[0].disponivel, false, "indisponível marcado");
+const buscaHostinger = SP.normalizarDisponibilidadeHostinger([
+  { domain: "clinicaluz.com.br", available: true, item_id: "hostingerbr-domain-com-br-1y", price: { price: 3999, renewalPrice: 4999, currency: "BRL" } },
 ]);
-eq(juntadas[1].inicio, 56, "pedaço desloca os tempos para o vídeo inteiro");
+eq(buscaHostinger[0].itemId, "hostingerbr-domain-com-br-1y", "item de compra da Hostinger preservado");
+eq(buscaHostinger[0].preco, 39.99, "preço em centavos convertido");
+eq(buscaHostinger[0].moeda, "BRL", "moeda da Hostinger preservada");
 
-// Voz: estilos e pedidos
-eq(P.ESTILOS_VOZ_FRONT.length, 6, "seis estilos de voz");
-eq(P.estiloVozFront("locutor").tom, 0.85, "locutor tem tom grave");
-eq(P.estiloVozFront("nada").id, "natural", "estilo desconhecido cai no natural");
-eq(P.classificarPedidoVoz("cria uma foto de um bolo de chocolate").tipo, "criar-foto", "pedido de foto roteado");
-eq(P.classificarPedidoVoz("faz um vídeo de um cachorro correndo").tipo, "criar-video", "pedido de vídeo roteado");
-eq(P.classificarPedidoVoz("corta o silêncio do vídeo").tipo, "editar-video", "pedido de edição roteado");
-eq(P.classificarPedidoVoz("como estão minhas vendas?").tipo, "conversa", "pergunta vira conversa");
-const cmd = P.interpretarComandoEditor("legenda grande, por favor");
-eq(cmd.acao, "estilo-legenda", "comando de legenda grande entendido");
-eq(cmd.estilo, "grande", "comando escolhe o estilo grande");
-eq(P.interpretarComandoEditor("troca a música").acao, "trocar-musica", "comando de música entendido");
-eq(P.interpretarComandoEditor("corta os silêncios").acao, "aplicar-cortes", "comando de cortes entendido");
-eq(P.interpretarComandoEditor("formato vertical").formato, "9:16", "comando de formato vertical");
-eq(P.interpretarComandoEditor("exporta").acao, "exportar", "comando de exportar entendido");
-eq(P.interpretarComandoEditor("faz um bolo"), null, "comando estranho não vira ação");
-const rota = P.rotearPedido("quero editar o video com legenda", {});
-eq(rota.encaixa, true, "roteador encaixa edição no Estúdio");
-eq(rota.sec, "sec-estudio-voz", "rota aponta para a seção do Estúdio");
-const resp = P.respostaFaladaEstudio("cria uma foto de um bolo", rota, { tipo: "criar-foto" });
-ok(resp.includes("custo"), "resposta falada declara custo antes de gerar");
+const oferta = { dominio: "clinicaluz.com", disponivel: true, preco: 11.9, renovacao: 11.9, moeda: "USD", anos: 1, premium: false, fonte: "vercel" };
+ok(!SP.compraPermitida(oferta, {}).ok, "compra sem aprovação é barrada");
+ok(!SP.compraPermitida(oferta, { explicita: true, dominio: "outro.com", preco: 11.9 }).ok, "aprovação de outro domínio é barrada");
+ok(!SP.compraPermitida(oferta, { explicita: true, dominio: "clinicaluz.com", preco: 9.9 }).ok, "preço divergente do cotado é barrado");
+ok(SP.compraPermitida(oferta, { explicita: true, dominio: "clinicaluz.com", preco: 11.9, anos: 2 }).ok, "aprovação exata libera a compra");
+ok(!SP.compraPermitida({ ...oferta, disponivel: false }, { explicita: true, dominio: "clinicaluz.com", preco: 11.9 }).ok, "domínio indisponível nunca compra");
 
-// normVozEstudio
-const cfg = P.normVozEstudio({ estiloVoz: "locutor", responderFalando: false, projetos: [{ id: "a", titulo: "Vídeo", duracaoSeg: 30, palavras: fala, cortes: [{ inicio: 1, fim: 2, motivo: "x" }], musica: { url: "https://x", volume: 0.3 } }, { sem: "id" }] });
-eq(cfg.estiloVoz, "locutor", "voz escolhida guardada");
-eq(cfg.responderFalando, false, "responder falando desligado guardado");
-eq(cfg.projetos.length, 1, "projeto sem id é descartado");
-eq(cfg.projetos[0].palavras.length, fala.length, "palavras do projeto guardadas");
-eq(P.normVozEstudio({ estiloVoz: "xyz" }).estiloVoz, "natural", "estilo inválido cai no natural");
-eq(P.normVozEstudio(null).responderFalando, true, "padrão: responde falando");
+const dns = SP.registrosDnsPublicacao("clinicaluz.com.br");
+eq(dns.length, 2, "dois registros de DNS para publicar");
+eq(dns[0].valor, "76.76.21.21", "registro A aponta para a publicação");
+eq(dns[1].nome, "www", "registro www presente");
+eq(SP.nomeProjetoSeguro("Clínica Luz Estética!"), "clinica-luz-estetica", "nome de projeto seguro");
+ok(SP.dominioCompraValido("clinicaluz.com.br"), "domínio válido aceito");
+ok(!SP.dominioCompraValido("https://clinicaluz.com.br/"), "URL com esquema não é domínio de compra");
 
-// Servidor: escada de voz e projetos
-execSync("npx esbuild lib/server/tts.ts lib/server/handlers/voz-estudio.ts lib/server/handlers/midia-projetos.ts lib/server/handlers/health.ts --bundle --platform=node --format=esm --outdir=test/_tmp_pr27", { stdio: "pipe" });
-const tts = await import("./_tmp_pr27/tts.js");
-const vozHandler = await import("./_tmp_pr27/handlers/voz-estudio.js");
-const midiaHandler = await import("./_tmp_pr27/handlers/midia-projetos.js");
-const health = await import("./_tmp_pr27/handlers/health.js");
+// health: busca de domínios é pública; compra e publicação dependem de ligação
+eq(health.diagnosticoServidor({}).dominios, true, "health: busca de domínios ligada sem chave");
+eq(health.diagnosticoServidor({}).compraDominio, false, "health: compra automática desligada sem ligação");
+eq(health.diagnosticoServidor({ HOSTINGER_API_TOKEN: "x" }).compraDominio, true, "health: Hostinger liga a compra automática");
+eq(health.diagnosticoServidor({ VERCEL_TOKEN: "x" }).publicacao, true, "health: Vercel liga a publicação automática");
+eq(health.diagnosticoServidor({}).publicacao, false, "health: publicação desligada sem ligação");
 
-eq(tts.ESTILOS_VOZ.length, 6, "servidor: seis estilos de voz");
-eq(tts.estiloVozPorId("narrador").openai, "fable", "narrador usa voz de história no OpenAI");
-eq(tts.escadaVoz({}).length, 5, "escada tem cinco degraus");
-eq(tts.provedorVozAtivo({}).id, "navegador", "sem chaves, a voz ativa é o navegador");
-eq(tts.provedorVozAtivo({ OPENAI_API_KEY: "x" }).id, "openai", "com OpenAI, OpenAI lidera");
-eq(tts.provedorVozAtivo({ ELEVENLABS_API_KEY: "x", OPENAI_API_KEY: "y" }).id, "elevenlabs", "ElevenLabs lidera quando presente");
-eq(tts.provedorVozAtivo({ GEMINI_API_KEY: "x" }).id, "gemini", "com Gemini, Gemini lidera");
-eq(tts.provedorVozAtivo({ DASHSCOPE_API_KEY: "x" }).id, "qwen", "com Qwen, Qwen lidera");
-ok(tts.custoEstimadoVoz("x".repeat(1000), tts.provedorVozAtivo({ OPENAI_API_KEY: "x" })).custoUSD === 0.015, "custo OpenAI por mil caracteres");
-eq(tts.validarPedidoFala("x".repeat(2000), "natural").ok, false, "texto gigante de fala barra");
-eq(tts.validarPedidoFala("oi", "natural").ok, true, "texto curto de fala passa");
-const corpoEL = tts.montarCorpoElevenLabs("olá", tts.estiloVozPorId("comercial"));
-eq(corpoEL.model_id, "eleven_multilingual_v2", "ElevenLabs usa o modelo multilíngue");
-const audioGem = tts.extrairAudioGemini({ candidates: [{ content: { parts: [{ inlineData: { data: "QUJD", mimeType: "audio/L16" } }] } }] });
-eq(audioGem.audioBase64, "QUJD", "Gemini: áudio extraído da resposta");
-ok(tts.frasePreviaVoz(tts.estiloVozPorId("natural"), "Loja Bela").includes("Loja Bela"), "prévia fala o nome da empresa");
-ok(!/\b(chave|token|saldo|api key)\b/i.test(tts.frasePreviaVoz(tts.estiloVozPorId("natural"), "X")), "prévia sem termo técnico");
+// store: sites e domínios isolados por login (fallback JSON em dev)
+process.env.ELITE_DEV_STORE = "/tmp/pr27-store.json";
+const storeMod = await import("/tmp/pr27build/store.js");
+const st = storeMod.getStore();
+await st.salvarSiteDominio({ email: "dono@empresa.com", dominio: "clinicaluz.com.br", status: "comprado", registrador: "hostinger", preco: 39.99, moeda: "BRL", expiraEm: "2027-12-07", projetoVercel: "", urlPublicada: "", referenciaUrl: "", estiloId: "clinica-premium", notaAntiAmador: 9 });
+await st.salvarSiteDominio({ email: "outro@empresa.com", dominio: "outro.com", status: "publicado", registrador: "vercel", preco: null, moeda: "", expiraEm: "", projetoVercel: "p1", urlPublicada: "https://outro.vercel.app", referenciaUrl: "", estiloId: "", notaAntiAmador: 8 });
+const meus = await st.listarSitesDominios("dono@empresa.com");
+eq(meus.length, 1, "sites e domínios isolados por login");
+eq(meus[0].dominio, "clinicaluz.com.br", "domínio guardado volta certo");
 
-const limpo = midiaHandler.limparProjetoMidia({ id: "abc", titulo: "Vídeo", duracaoSeg: 400, formato: "9:16", estiloLegenda: "palavra", palavras: fala, cortes: [{ inicio: 1, fim: 2 }], musica: { url: "https://x", volume: 2 }, segredo: "nao" }, "dona@loja.com");
-eq(limpo.duracaoSeg, 400, "projeto: duração guardada como veio (o limite de 5 min é aplicado na entrada do vídeo)");
-eq(limpo.musica.volume, 1, "projeto: volume limitado");
-eq(limpo.segredo, undefined, "projeto: campo estranho fora");
-eq(midiaHandler.limparProjetoMidia({ titulo: "sem id" }, "dona@loja.com"), null, "projeto sem id é recusado");
+// handler falha fechado sem sessão e sem método
+const mockRes = () => ({ statusCode: 0, corpo: null, status(c) { this.statusCode = c; return this; }, json(j) { this.corpo = j; return this; }, setHeader() {} });
+const siteproHandler = (await import("/tmp/pr27build/handlers/sitepro.js")).default;
+const rSemSessao = mockRes();
+await siteproHandler({ method: "POST", headers: {}, body: { action: "listar" }, query: {} }, rSemSessao);
+eq(rSemSessao.statusCode, 401, "sitepro sem sessão: 401");
+const rMetodo = mockRes();
+await siteproHandler({ method: "GET", headers: {}, body: {}, query: {} }, rMetodo);
+eq(rMetodo.statusCode, 405, "sitepro GET: 405");
 
-const h = health.diagnosticoServidor({ DEEPGRAM_API_KEY: "x" });
-eq(h.estudioVoz, true, "health: estúdio ligado com transcrição");
-eq(h.vozIA, false, "health: sem provedor de voz, vozIA desligada");
-eq(health.diagnosticoServidor({ OPENAI_API_KEY: "x" }).vozIA, true, "health: OpenAI liga a voz premium");
-eq(health.diagnosticoServidor({ ELEVENLABS_API_KEY: "x" }).vozIA, true, "health: ElevenLabs liga a voz premium");
-eq(health.diagnosticoServidor({}).estudioVoz, false, "health: sem transcrição, estúdio desligado");
-
-// Handlers sem sessão: fail-closed (401), nunca vazam nem quebram
-function reqRes(corpo) {
-  const res = { statusCode: 0, corpo: null, status(c) { this.statusCode = c; return this; }, json(j) { this.corpo = j; return this; }, setHeader() {} };
-  return [{ method: "POST", headers: {}, body: corpo }, res];
-}
-let [req1, res1] = reqRes({ action: "falar", texto: "Olá, tudo bem?", estilo: "natural" });
-await vozHandler.default(req1, res1);
-eq(res1.statusCode, 401, "voz: sem sessão, 401 (fail-closed)");
-let [req5, res5] = reqRes({ action: "salvar", projeto: { id: "p1", titulo: "Vídeo", duracaoSeg: 30 } });
-await midiaHandler.default(req5, res5);
-eq(res5.statusCode, 401, "projetos: sem sessão, 401 (fail-closed)");
-let [req7, res7] = reqRes({ action: "listar" });
-await midiaHandler.default(req7, res7);
-eq(res7.statusCode, 401, "projetos: listar sem sessão, 401");
-
-console.log("PR27: " + passou + " passaram, " + falhou + " falharam");
+console.log("\nPR27: " + passou + " passaram, " + falhou + " falharam");
 process.exit(falhou ? 1 : 0);
