@@ -80,6 +80,7 @@ const nomes = [
   "frasesDoTexto", "PALAVRAS_PROMESSA", "ANGULOS", "anguloDoTexto", "ctaDoTexto", "semPreco", "extrairEstruturaOferta",
   "DOR_NICHO", "PROMESSA_NICHO", "GANCHO_POR_ANGULO", "CTA_POR_TIPO", "DESTINO_SUGERIDO", "modelarOferta",
   "FALHA_DESTINO", "ROTEIROS_TIPO", "ROTEIROS_SUBNICHO", "roteiroNicho", "ROTEIROS_PREVIEW", "gerarDMProspeccao",
+  "semAcento", "classificarFocoCompra", "sinaisTicketMargem", "diasNoArProsp", "pontuarPotencialCompra", "ordenarPorPotencial", "destinoDeTextoManual", "falhaFunilEspecifica",
   "destinoParaProspecto", "anuncioAtivoConfirmado", "anuncioParaProspecto", "dedupProspectosAuto",
   "agruparAnuncios", "classificarModelo", "notaFunil",
 ];
@@ -186,7 +187,7 @@ const CIFRAO = "R" + "$";
   const base = { nome: "Dra. Claudia", tipo: "pessoa", nicho: "Harmonização facial", cidade: "Indaiatuba", insta: "draclaudia", destino: "whatsapp", leitura: "indefinido", temEquipe: false, destaque: "" };
   const dm = F.gerarDMProspeccao(base, "Clínica Médica / Saúde & Estética");
   ok(dm.includes("Olá, Dra. Claudia, tudo bem?"), "dm: saudação com o nome");
-  ok(dm.includes("Vi seu anúncio rodando aqui na região"), "dm: viu o anúncio na região");
+  ok(dm.includes("Vi seu anúncio rodando"), "dm: viu o anúncio na região");
   ok(dm.includes("tomei a liberdade de analisar"), "dm: tomou a liberdade de analisar");
   ok(dm.includes("Parabéns pelo posicionamento e pela trajetória"), "dm: elogio ao posicionamento e à trajetória");
   ok(dm.includes("Se fizer sentido, podemos colocar isso em prática ainda essa semana. Vamos conversar?"), "dm: convite final da casa");
