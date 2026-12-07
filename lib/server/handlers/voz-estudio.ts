@@ -17,6 +17,7 @@ import { getStore } from "../store";
 import { avaliarCotaIA, mesUsoIA, usoQueContaCota } from "../uso-ia";
 import {
   ESTILOS_VOZ,
+  classificarErroProvedorVoz,
   custoEstimadoVoz,
   escadaVoz,
   estiloVozPorId,
@@ -25,6 +26,7 @@ import {
   montarCorpoElevenLabs,
   montarCorpoGemini,
   montarCorpoOpenAI,
+  ordemProvedoresVoz,
   provedorVozAtivo,
   validarPedidoFala,
   type EstiloVoz,
@@ -36,60 +38,84 @@ const URL_OPENAI = "https://api.openai.com/v1/audio/speech";
 const URL_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent";
 const URL_QWEN = "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation";
 
-async function falarElevenLabs(texto: string, estilo: EstiloVoz, chave: string): Promise<{ audioBase64: string; mime: string } | null> {
+type ResultadoFala = { audioBase64?: string; audioUrl?: string; mime?: string; status: number; corpo?: unknown };
+
+async function falarElevenLabs(texto: string, estilo: EstiloVoz, chave: string): Promise<ResultadoFala> {
   const r = await fetch(URL_ELEVENLABS + estilo.elevenlabs, {
     method: "POST",
     headers: { "Content-Type": "application/json", "xi-api-key": chave },
     body: JSON.stringify(montarCorpoElevenLabs(texto, estilo)),
   });
-  if (!r.ok) return null;
+  if (!r.ok) return { status: r.status, corpo: await r.text().catch(() => "") };
   const buf = Buffer.from(await r.arrayBuffer());
-  if (!buf.length) return null;
-  return { audioBase64: buf.toString("base64"), mime: "audio/mpeg" };
+  if (!buf.length) return { status: 502 };
+  return { audioBase64: buf.toString("base64"), mime: "audio/mpeg", status: 200 };
 }
 
-async function falarOpenAI(texto: string, estilo: EstiloVoz, chave: string): Promise<{ audioBase64: string; mime: string } | null> {
+async function falarOpenAI(texto: string, estilo: EstiloVoz, chave: string): Promise<ResultadoFala> {
   const r = await fetch(URL_OPENAI, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave },
     body: JSON.stringify(montarCorpoOpenAI(texto, estilo)),
   });
-  if (!r.ok) return null;
+  if (!r.ok) return { status: r.status, corpo: await r.text().catch(() => "") };
   const buf = Buffer.from(await r.arrayBuffer());
-  if (!buf.length) return null;
-  return { audioBase64: buf.toString("base64"), mime: "audio/mpeg" };
+  if (!buf.length) return { status: 502 };
+  return { audioBase64: buf.toString("base64"), mime: "audio/mpeg", status: 200 };
 }
 
-async function falarGemini(texto: string, estilo: EstiloVoz, chave: string): Promise<{ audioBase64: string; mime: string } | null> {
+async function falarGemini(texto: string, estilo: EstiloVoz, chave: string): Promise<ResultadoFala> {
   const r = await fetch(URL_GEMINI, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
     body: JSON.stringify(montarCorpoGemini(texto, estilo)),
   });
   const j: any = await r.json().catch(() => ({}));
-  if (!r.ok) return null;
+  if (!r.ok) return { status: r.status, corpo: j };
   const a = extrairAudioGemini(j);
-  return a.audioBase64 ? a : null;
+  return a.audioBase64 ? { ...a, status: 200 } : { status: 502 };
 }
 
-async function falarQwen(texto: string, estilo: EstiloVoz, chave: string): Promise<{ audioUrl: string } | null> {
+async function falarQwen(texto: string, estilo: EstiloVoz, chave: string): Promise<ResultadoFala> {
   const r = await fetch(URL_QWEN, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave },
     body: JSON.stringify({ model: "qwen3-tts-flash", input: { text: String(texto).trim().slice(0, 600), voice: estilo.qwen, language_type: "Portuguese" } }),
   });
   const j: any = await r.json().catch(() => ({}));
-  if (!r.ok) return null;
+  if (!r.ok) return { status: r.status, corpo: j };
   const url = String(j?.output?.audio?.url || "").trim();
-  return url ? { audioUrl: url } : null;
+  return url ? { audioUrl: url, status: 200 } : { status: 502 };
 }
 
-async function gerarFala(texto: string, estilo: EstiloVoz, provedor: ProvedorVoz): Promise<{ audioBase64?: string; audioUrl?: string; mime?: string } | null> {
+async function gerarFalaUm(texto: string, estilo: EstiloVoz, provedor: ProvedorVoz): Promise<ResultadoFala> {
   if (provedor.id === "elevenlabs") return falarElevenLabs(texto, estilo, String(process.env.ELEVENLABS_API_KEY || "").trim());
   if (provedor.id === "openai") return falarOpenAI(texto, estilo, String(process.env.OPENAI_API_KEY || "").trim());
   if (provedor.id === "gemini") return falarGemini(texto, estilo, String(process.env.GEMINI_API_KEY || "").trim());
   if (provedor.id === "qwen") return falarQwen(texto, estilo, String(process.env.DASHSCOPE_API_KEY || "").trim());
-  return null;
+  return { status: 400 };
+}
+
+/** Escada de verdade: tenta cada provedor ligado em ordem; o primeiro que
+ * entrega áudio vence. Falha de um nunca silencia a fala. */
+async function gerarFala(texto: string, estilo: EstiloVoz): Promise<{ ok: true; audio: ResultadoFala; provedor: ProvedorVoz } | { ok: false; aviso: string; classe: string }> {
+  const ordem = ordemProvedoresVoz(process.env);
+  let ultimoAviso = "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho.";
+  let ultimaClasse = "temporario";
+  for (const p of ordem) {
+    try {
+      const r = await gerarFalaUm(texto, estilo, p);
+      if (r.audioBase64 || r.audioUrl) return { ok: true, audio: r, provedor: p };
+      const c = classificarErroProvedorVoz(r.status, r.corpo);
+      ultimoAviso = c.aviso;
+      ultimaClasse = c.classe;
+    } catch {
+      const c = classificarErroProvedorVoz(0, "");
+      ultimoAviso = c.aviso;
+      ultimaClasse = c.classe;
+    }
+  }
+  return { ok: false, aviso: ultimoAviso, classe: ultimaClasse };
 }
 
 export default async function handler(req: Req, res: Res) {
@@ -101,6 +127,10 @@ export default async function handler(req: Req, res: Res) {
     const email = String((u as any).email || "").toLowerCase();
     const action = String(req.body?.action || "");
     const provedor = provedorVozAtivo(process.env);
+
+    if (action === "ping") {
+      return res.status(200).json({ ok: true, premium: provedor.id !== "navegador", provedor: provedor.id, nomeProvedor: provedor.nome });
+    }
 
     if (action === "estilos") {
       return res.status(200).json({
@@ -134,31 +164,38 @@ export default async function handler(req: Req, res: Res) {
     let registros: Awaited<ReturnType<ReturnType<typeof getStore>["listarUsoIA"]>> = [];
     try { const a = await getStore().obterAssinatura(email); if (a) plano = a.plano; } catch {}
     try { registros = await getStore().listarUsoIA(email, mes); } catch {}
-    const cota = avaliarCotaIA(plano, usoQueContaCota(registros), false);
-    if (!cota.permitido) {
+    // A contagem de uso nunca silencia a voz: se a medição falhar, a fala
+    // continua (o registro local do aparelho segue contando).
+    let permitido = true;
+    try { permitido = avaliarCotaIA(plano, usoQueContaCota(registros), false).permitido; } catch { permitido = true; }
+    if (!permitido) {
       return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, cotaEsgotada: true, aviso: "Você já usou as ações de IA deste mês do seu plano. A voz do navegador continua falando no estilo escolhido." });
     }
 
-    const audio = await gerarFala(texto, estilo, provedor);
-    if (!audio) {
-      return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, aviso: "A voz premium não respondeu agora: quem fala é a voz do seu navegador, no estilo escolhido." });
+    const resultado = await gerarFala(texto, estilo);
+    if (resultado.ok === false) {
+      const falha = resultado;
+      return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, classeErro: falha.classe, aviso: falha.aviso });
     }
+    const audio = resultado.audio;
+    const provedorUsado = resultado.provedor;
+    const custoReal = custoEstimadoVoz(texto, provedorUsado);
 
     try {
-      await getStore().registrarUsoIA({ email, mes, provedor: provedor.id, modelo: "tts-" + provedor.id, tarefa: previa ? "voz-previa" : "voz-estudio", tokensEntrada: est.caracteres, tokensSaida: 0, custoUSD: est.custoUSD, chavePropria: false });
+      await getStore().registrarUsoIA({ email, mes, provedor: provedorUsado.id, modelo: "tts-" + provedorUsado.id, tarefa: previa ? "voz-previa" : "voz-estudio", tokensEntrada: custoReal.caracteres, tokensSaida: 0, custoUSD: custoReal.custoUSD, chavePropria: false });
     } catch {}
 
     return res.status(200).json({
       ok: true,
       navegador: false,
-      provedor: provedor.id,
-      nomeProvedor: provedor.nome,
+      provedor: provedorUsado.id,
+      nomeProvedor: provedorUsado.nome,
       estilo: estilo.id,
       audioBase64: audio.audioBase64 || "",
       audioUrl: audio.audioUrl || "",
       mime: audio.mime || "audio/mpeg",
-      custoUSD: est.custoUSD,
-      caracteres: est.caracteres,
+      custoUSD: custoReal.custoUSD,
+      caracteres: custoReal.caracteres,
     });
   } catch {
     return res.status(500).json({ error: "falha ao gerar a fala" });

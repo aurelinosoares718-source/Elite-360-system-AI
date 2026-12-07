@@ -96,10 +96,11 @@ export default async function handler(req: Req, res: Res) {
       const vc = validarCloneVoz({ consentimento: req.body?.consentimento, nome: req.body?.nome, amostraSeg: req.body?.amostraSeg });
       return res.status(vc.ok ? 200 : 400).json(vc.ok ? { ok: true, aviso: "clone autorizado: a voz nasce só com o seu aceite e fica ligada à sua conta" } : { error: vc.erro });
     }
-    if (action === "falar-natural") {
+    const speakSemVoz = action === "speak" && !String(req.body?.voz || "").trim() && !String(req.body?.vozPersonalizada || "").trim();
+    if (action === "falar-natural" || speakSemVoz) {
       const textoBruto = String(req.body?.texto || "");
       if (textoBruto.trim().length < 3) return res.status(400).json({ error: "escreva o texto que você quer ouvir" });
-      const preset = presetVozPorId(String(req.body?.preset || "natural"));
+      const preset = presetVozPorId(String(req.body?.preset || req.body?.estilo || "natural"));
       const texto = prepararTextoFalado(textoBruto, preset);
       const esc = escolherProvedorVoz(process.env);
       if (esc.provedor === "navegador") {
@@ -108,14 +109,14 @@ export default async function handler(req: Req, res: Res) {
       if (esc.provedor === "elevenlabs") {
         const p = montarPedidoEleven(texto, String(req.body?.vozEleven || ""), preset);
         const r = await fetch(p.url, { method: "POST", headers: { "xi-api-key": String(process.env.ELEVENLABS_API_KEY || ""), "Content-Type": "application/json", Accept: "audio/mpeg" }, body: JSON.stringify(p.corpo) });
-        if (!r.ok) return res.status(502).json({ error: "a voz não respondeu agora: tente de novo em instantes" });
+        if (!r.ok) return res.status(200).json({ ok: true, caminho: "navegador", navegador: true, preset, texto, aviso: "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho." });
         const buf = Buffer.from(await r.arrayBuffer());
         return res.status(200).json({ ok: true, caminho: "elevenlabs", preset: preset.id, audioBase64: buf.toString("base64"), formato: "mp3" });
       }
       if (esc.provedor === "openai") {
         const p = montarPedidoOpenAI(texto, preset);
         const r = await fetch(p.url, { method: "POST", headers: { Authorization: "Bearer " + String(process.env.OPENAI_API_KEY || ""), "Content-Type": "application/json" }, body: JSON.stringify(p.corpo) });
-        if (!r.ok) return res.status(502).json({ error: "a voz não respondeu agora: tente de novo em instantes" });
+        if (!r.ok) return res.status(200).json({ ok: true, caminho: "navegador", navegador: true, preset, texto, aviso: "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho." });
         const buf = Buffer.from(await r.arrayBuffer());
         return res.status(200).json({ ok: true, caminho: "openai", preset: preset.id, audioBase64: buf.toString("base64"), formato: "mp3" });
       }
@@ -124,7 +125,7 @@ export default async function handler(req: Req, res: Res) {
         const r = await fetch(p.url + "?key=" + encodeURIComponent(String(process.env.GEMINI_API_KEY || "")), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p.corpo) });
         const j: any = await r.json().catch(() => ({}));
         const dados = j?.candidates?.[0]?.content?.parts?.find((x: any) => x?.inlineData?.data)?.inlineData?.data || "";
-        if (!r.ok || !dados) return res.status(502).json({ error: "a voz não respondeu agora: tente de novo em instantes" });
+        if (!r.ok || !dados) return res.status(200).json({ ok: true, caminho: "navegador", navegador: true, preset, texto, aviso: "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho." });
         return res.status(200).json({ ok: true, caminho: "gemini", preset: preset.id, audioBase64: dados, formato: "pcm" });
       }
       // qwen: cai no fluxo speak abaixo

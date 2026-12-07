@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.3300">
+<meta name="app-version" content="2026.12.06.3400">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -54,6 +54,9 @@ select,input,textarea{color-scheme:dark}
 .btn-rodape *{color:#FFFFFF !important;font-weight:600 !important}
 @media print{body *{visibility:hidden!important}#relatorio,#relatorio *{visibility:visible!important}#relatorio{position:absolute;left:0;top:0;width:100%;background:#121212!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.35}}.pulse2{animation:pulse2 1.2s infinite}
+@keyframes anelOuro{0%{box-shadow:0 0 0 0 rgba(212,175,55,.55)}70%{box-shadow:0 0 0 12px rgba(212,175,55,0)}100%{box-shadow:0 0 0 0 rgba(212,175,55,0)}}.gravando-anel{animation:anelOuro 1.4s ease-out infinite;border-color:#D4AF37!important;color:#EAB308!important;background:rgba(212,175,55,.14)!important}
+@keyframes ondaBarra{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}.onda-barra{display:inline-block;width:3px;height:14px;border-radius:2px;background:#D4AF37;transform-origin:center;animation:ondaBarra .9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gravando-anel,.onda-barra{animation:none}}
 
 html,body{background:#050505!important;line-height:1.6;letter-spacing:.005em;-webkit-font-smoothing:antialiased}
 h1,h2,h3{letter-spacing:.01em}
@@ -443,7 +446,7 @@ function Calc() {
   const perdido = l * 4.33 * t * 0.3;
   return (
     <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-5 sm:p-7 max-w-2xl mx-auto">
-      <h2 className="text-lg font-bold text-[#D4AF37] mb-1">Calculadora de Caixa Perdido</h2>
+      <h2 className="text-lg font-bold text-[#D4AF37] mb-1">Calculadora de Perdidos</h2>
       <p className="text-xs text-gray-400 mb-5">Estimativa com 4,33 semanas por mês e 30% de conversão média dos leads recuperáveis.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className={lbl}>Leads sem resposta por semana</label><input type="number" min="0" className={field} placeholder="Ex: 15" value={leads} onChange={e => setLeads(e.target.value)} /></div>
@@ -1139,7 +1142,7 @@ function Auth({ onLogin }) {
   );
 }
 
-const diasDesde = (iso) => { const [y, m, d] = iso.split("-").map(Number); const a = new Date(y, m - 1, d); const h = new Date(); return Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - a) / 86400000); };
+const diasDesde = (iso, ref) => { const [y, m, d] = String(iso || "").split("-").map(Number); const a = new Date(y, m - 1, d); const r = ref ? String(ref).split("-").map(Number) : null; const h = r ? new Date(r[0], r[1] - 1, r[2]) : new Date(); return Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - a) / 86400000); };
 function statusLead(l) {
   if (l.convertido) return { txt: "✅ Convertido", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", ord: 3 };
   const d = diasDesde(l.data);
@@ -1298,8 +1301,8 @@ function proximaAcaoLead(l, hoje) {
   const h = hoje || hojeISO();
   if (!l || l.convertido) return null;
   if (l.proxAcao && String(l.proxAcao).trim()) return { acao: String(l.proxAcao).trim(), data: l.proxAcaoData || h, manual: true, vencida: (l.proxAcaoData || h) < h };
-  const dias = diasDesde(l.data || h), int = intencaoLead(l);
-  if (l.pensarEm && diasDesde(l.pensarEm) >= 3) return { acao: "Fazer o follow-up: perguntar se ficou alguma dúvida", data: h, manual: false, vencida: true };
+  const dias = diasDesde(l.data || h, h), int = intencaoLead(l);
+  if (l.pensarEm && diasDesde(l.pensarEm, h) >= 3) return { acao: "Fazer o follow-up: perguntar se ficou alguma dúvida", data: h, manual: false, vencida: true };
   if (int === "nao") return { acao: "Encerrar com educação e registrar o motivo", data: h, manual: false, vencida: false };
   if (int === "preco") return { acao: "Enviar a proposta com o valor e combinar um prazo para decidir", data: h, manual: false, vencida: dias >= 1 };
   if (int === "depois") return { acao: "Retomar na data combinada com uma pergunta simples", data: somaDiasISO(h, 3), manual: false, vencida: false };
@@ -1310,10 +1313,10 @@ function proximaAcaoLead(l, hoje) {
 function alertasLeads(leads, hoje) {
   const h = hoje || hojeISO();
   const abertos = (Array.isArray(leads) ? leads : []).filter(l => l && !l.convertido);
-  const semRespostaHoje = (l) => !l.ultimaInteracao || diasDesde(String(l.ultimaInteracao).slice(0, 10)) >= 1;
-  const quentesSemResposta = abertos.filter(l => { const dd = diasDesde(l.data || h); return dd >= 1 && dd <= 3 && semRespostaHoje(l); });
+  const semRespostaHoje = (l) => !l.ultimaInteracao || diasDesde(String(l.ultimaInteracao).slice(0, 10), h) >= 1;
+  const quentesSemResposta = abertos.filter(l => { const dd = diasDesde(l.data || h, h); return dd >= 1 && dd <= 3 && semRespostaHoje(l); });
   const vencidas = abertos.filter(l => { const pa = proximaAcaoLead(l, h); return pa && pa.vencida; });
-  const parados = abertos.filter(l => diasDesde(l.data || h) >= 4 && semRespostaHoje(l));
+  const parados = abertos.filter(l => diasDesde(l.data || h, h) >= 4 && semRespostaHoje(l));
   const semAcaoManual = abertos.filter(l => !l.proxAcao);
   return { quentesSemResposta, vencidas, parados, semAcaoManual, abertos: abertos.length };
 }
@@ -6346,9 +6349,9 @@ function pessoaDoAgente(id) {
   return a ? { id: a.id, pessoa: a.pessoa || a.nome, inicial: a.inicial || (a.pessoa || a.nome || "?").charAt(0), nome: a.nome, cargo: a.cargo, personalidade: a.personalidade || "" } : { id: String(id || ""), pessoa: "Time", inicial: "T", nome: "Time", cargo: "", personalidade: "" };
 }
 const NAV_GRUPOS_FRONT = [
-  { id: "hoje", nome: "Hoje", abas: [["hoje", "Conversa"], ["motor", "Resumo do dia"], ["pedir", "Peça ao sistema"], ["guia", "Guia & Tour"]] },
+  { id: "hoje", nome: "Hoje", abas: [["hoje", "Conversa"], ["motor", "Resumo do dia"], ["pedir", "Pedidos"], ["guia", "Guia & Tour"]] },
   { id: "conteudo", nome: "Conteúdo", abas: [["conteudo", "Conteúdo"], ["criativos", "Criativos"]] },
-  { id: "vendas", nome: "Vendas", abas: [["leads", "CRM de Leads"], ["crescer", "Crescimento"], ["calc", "Caixa Perdido"], ["pf", "Pró-Labore"], ["mercado", "Mercado"], ["conquistas", "Conquistas"]] },
+  { id: "vendas", nome: "Vendas", abas: [["leads", "Leads"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["pf", "Meu salário"], ["mercado", "Mercado"], ["conquistas", "Conquistas"]] },
   { id: "clientes", nome: "Clientes", abas: [["agenda", "Agenda"], ["notas", "Notas"], ["reputacao", "Reputação"]] },
   { id: "time", nome: "Time", abas: [["agentes", "Agentes"], ["equipe", "Indicadores"]] },
   { id: "conexoes", nome: "Conexões", abas: [["conexoes", "O que está ligado"], ["integ", "Integrações"], ["feedback", "Sugestões"]] },
@@ -6544,9 +6547,18 @@ function resumoExtrativo(texto, maxFrases) {
   const escolhidas = pontuadas.slice().sort((a, b) => b.nota - a.nota).slice(0, maxFrases || 3).sort((a, b) => a.i - b.i).map(x => x.f);
   return { resumo: escolhidas.join(" "), frases: escolhidas, totalFrases: limpas.length };
 }
+function intencaoEditarFoto(texto) {
+  const t = semAcento(texto);
+  if (/tira o fundo|tirar o fundo|remove o fundo|remover o fundo|fundo transparente/.test(t)) return true;
+  const verbo = /edita|editar|melhora|melhorar|arruma|ajusta|recorta|recortar|mexe|deixa mais|deixa essa|deixa esse/.test(t);
+  const objeto = /foto|arte|imagem|isso|essa|esse|fundo/.test(t);
+  return verbo && objeto;
+}
 function intencaoChat(texto) {
   const t = semAcento(texto);
   if (/bombando|viral|o que esta funcionando|pesquisa.*nicho|conteudo.*nicho|ideias? de (post|conteudo)|o que postar/.test(t)) return "pesquisar-conteudo";
+  if (/cria(r)? (meu |o meu |um )?site|faz(er)? (meu |o meu |um )?site|quero um site|site para (minha|a minha) empresa/.test(t)) return "criar-site";
+  if (intencaoEditarFoto(texto)) return "editar-foto";
   if (/cria(r)? (uma )?(foto|arte|imagem)|faz(er)? (uma )?(arte|foto|imagem)/.test(t)) return "criar-foto";
   if (/\bugc\b|video caseiro|video de cliente|depoimento em video|video de depoimento/.test(t)) return "criar-ugc";
   if (/cria(r)? (um )?video|faz(er)? (um )?video/.test(t)) return "criar-video";
@@ -6766,6 +6778,7 @@ const rotaFalaUGCFront = (dg) => {
 };
 
 const NOVIDADES = [
+  { id: 49, v: "2026.12.06.3400", t: "Microfone que funciona, voz que nunca fica muda e foto que chega ao editor", x: "Correções profundas a partir do uso real. O microfone agora funciona no iPhone: o sistema confere a permissão antes, grava no formato certo para transcrever e, se algo bloquear, explica o caminho exato no seu navegador (Ajustes do iPhone, cadeado do Chrome) com botão de tentar de novo e o campo de texto sempre à mão. Gravando virou dourado, com ondas e cronômetro: vermelho só para erro de verdade. A voz nunca fica muda: o Ouvir tenta a voz premium, cai para a voz mais natural do aparelho se ela não responder e avisa na tela quando isso acontece; em O que está ligado, o cartão da voz mostra o teste de som deste aparelho com botão para testar agora. A foto anexada no chat agora chega ao editor: peça \"edita essa foto\" que o sistema melhora luz, cor e contraste e mostra o antes e depois para você aprovar, abrir no editor profissional com a foto carregada ou mandar para a Sofia, do Design. O editor também aceita foto enviada do aparelho, e o vídeo anexado abre carregado no Estúdio. E a tela inicial ganhou Seu dia em números no topo: leads novos, vendas do mês, avaliações, tarefas e aprovações dos seus registros, tocáveis, com a conversa logo abaixo. A conversa agora entrega resultado na hora: arte montada, roteiro de vídeo, estado das conexões e o esqueleto do seu site aparecem na conversa, e falar no chat já envia a mensagem. Navegação com nomes claros e áreas extras atrás de Mais, anexos com limite declarado, PDF lido de verdade e rodapé comercial recolhido. Nada muda nos seus dados, acessos ou vendas." },
   { id: 48, v: "2026.12.06.3300", t: "Construtor de UGC: vídeo com cara de pessoa comum", x: "Novo Construtor de UGC em Conteúdo (ou peça na conversa: “faz um UGC do meu produto”). Você escolhe quem aparece entre personas do seu nicho, o estilo da fala (indicação de amiga, reação ou mostrando o produto) e onde vai publicar. A frase que a pessoa fala nasce curta, com até 18 palavras, na língua do seu nicho e com a evidência do radar quando ela existe; a sua oferta entra só como contexto e a fala só afirma o que a oferta prova. O portão de autenticidade confere o vídeo antes de gerar (selfie na mão, luz natural, sem legenda, sem logo, sem filtro, sem linguagem de anúncio) e barra o que parecer propaganda, dizendo o ajuste em palavras simples. O custo aparece declarado antes de gerar e nada é publicado sem você assistir e aprovar: cada vídeo fica guardado com o recibo do prompt, da persona e da evidência que geraram ele." },
   { id: 47, v: "2026.12.06.3200", t: "Conversa primeiro, time com nome e conteúdo com evidência", x: "A porta de entrada agora é uma conversa: escreva ou fale, anexe foto, vídeo, arquivo ou link, e o sistema pesquisa, cria e mostra o resultado na conversa, respondendo com voz natural. A navegação virou 6 áreas claras (Hoje, Conteúdo, Vendas, Clientes, Time e Conexões) e cada tela mostra só o que pertence a ela. Cada agente tem nome e cargo (Lia, Caio, Marina, Rafael e o time todo), com prova de trabalho na Sala do time e varredura automática ao abrir. Aprovação só aparece quando algo sai do sistema, com o que vai acontecer, a prévia exata e os botões Fazer e Ajustar. O conteúdo nasce de pesquisa do nicho: cada pauta cita a evidência (vídeo que provou ou anúncio no ar há dias) e pauta genérica sem evidência não passa no portão." },
   { id: 46, t: "Avisos automáticos com agendador e conexões mais claras", x: "Os avisos de atraso de atendimento, o resumo da manhã e a conferência de avaliações novas ganharam agendador próprio: o sistema verifica sozinho, em intervalos curtos, mesmo com a tela fechada, sempre dentro das suas regras de aprovação, sem enviar nada por conta própria. A tela O que está ligado ficou mais precisa: o cartão Conta na nuvem mostra o seu login e a sincronização dos seus dados entre aparelhos, e o novo cartão Registros automáticos na nuvem mostra quando reservas, avisos e métricas estão guardados no servidor trabalhando por você. A caixa de leads também ganhou leitura fiel dos canais: captura manual, importação e página de agendamento já caem nela com próxima ação pronta, e o selo acompanha os canais automáticos ligados na sua conta. Os textos do sistema passaram ainda por uma revisão de linguagem: tudo descrito pelo benefício, direto ao ponto, sem conversa de bastidor." },
@@ -8907,7 +8920,621 @@ function VozIA({ perfil }) {
     </section>
   );
 }
+
 // ===== PR 30: motor de voz único =====
+// ===== PR 31: microfone que funciona + voz que nunca fica muda =====
+// Diagnostico do campo: no iPhone o ditado do navegador existe, mas falha
+// depois da permissao, e o sistema parava ali. Agora: pre-checagem de
+// permissao, ditado so onde ele e confiavel, gravador como caminho
+// principal no iPhone (audio/mp4) e reserva automatica ditado->gravador.
+// Erros viram orientacao clara por navegador, sempre com tentar de novo e
+// o campo de texto visivel.
+function detectarNavegadorMic(ua) {
+  const u = String(ua || "");
+  if (/Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|musical_ly|TikTok/i.test(u)) return "inapp";
+  if (/CriOS/i.test(u)) return "chrome-ios";
+  if (/EdgiOS|FxiOS/i.test(u)) return "safari-ios";
+  if (/(iPhone|iPad|iPod)/i.test(u)) return "safari-ios";
+  if (/Edg\//i.test(u)) return "chrome";
+  if (/Chrome\/|Chromium/i.test(u)) return "chrome";
+  if (/Firefox\//i.test(u)) return "firefox";
+  if (/Android/i.test(u)) return "android";
+  if (/Safari\//i.test(u)) return "safari";
+  return "outro";
+}
+function orientacaoMicrofone(navegador) {
+  if (navegador === "safari-ios") return ["Abra os Ajustes do iPhone", "Toque em Safari (se você instalou o sistema na tela inicial, toque no nome do app)", "Toque em Microfone e escolha Permitir", "Volte aqui e toque em Tentar de novo"];
+  if (navegador === "chrome-ios") return ["Abra os Ajustes do iPhone", "Toque em Chrome", "Ative o Microfone", "Volte aqui e toque em Tentar de novo"];
+  if (navegador === "inapp") return ["Este navegador de dentro do app costuma bloquear o microfone", "Toque nos três pontinhos e escolha Abrir no Safari (ou no Chrome)", "Lá, permita o microfone e tente de novo"];
+  if (navegador === "chrome") return ["Toque no cadeado ao lado do endereço do site", "Em Microfone, escolha Permitir", "Toque em Tentar de novo"];
+  if (navegador === "android") return ["Toque no cadeado ao lado do endereço do site", "Em Permissões, ative o Microfone", "Toque em Tentar de novo"];
+  if (navegador === "firefox") return ["Toque no ícone de microfone na barra de endereço", "Escolha Permitir e lembrar", "Toque em Tentar de novo"];
+  if (navegador === "safari") return ["Abra Safari > Ajustes > Sites > Microfone", "Escolha Permitir para este site", "Toque em Tentar de novo"];
+  return ["Permita o microfone nas configurações do navegador para este site", "Toque em Tentar de novo"];
+}
+function mensagemErroMicrofone(codigo, navegador, recurso) {
+  const c = String(codigo || "");
+  const rec = recurso === "camera" ? "a câmera" : "o microfone";
+  if (c === "NotAllowedError" || c === "NotAllowed" || c === "not-allowed" || c === "service-not-allowed" || c === "perm-negada") return { titulo: "O " + (recurso === "camera" ? "acesso à câmera" : "microfone") + " está bloqueado neste navegador", passos: orientacaoMicrofone(navegador), tentarDeNovo: true };
+  if (c === "NotFoundError" || c === "DevicesNotFoundError" || c === "OverconstrainedError") return { titulo: "Não encontrei " + rec + " neste aparelho", passos: ["Confira se há um microfone conectado ou um fone com microfone", "Reconecte o fone, se for o caso, e toque em Tentar de novo"], tentarDeNovo: true };
+  if (c === "NotReadableError" || c === "TrackStartError" || c === "audio-capture") return { titulo: "O microfone está ocupado por outro app", passos: ["Feche apps que estejam usando o microfone (ligação, gravador, reunião)", "Toque em Tentar de novo"], tentarDeNovo: true };
+  if (c === "SecurityError" || c === "inseguro") return { titulo: "Este endereço não permite usar o microfone", passos: ["Abra o sistema pelo endereço oficial, com o cadeado no navegador", "Toque em Tentar de novo"], tentarDeNovo: true };
+  if (c === "sem-suporte") return { titulo: "Este navegador não grava áudio aqui", passos: navegador === "inapp" ? orientacaoMicrofone("inapp") : ["Abra o sistema no Safari ou no Chrome para falar", "Você também pode digitar: o campo de texto continua aqui"], tentarDeNovo: true };
+  if (c === "sem-audio" || c === "no-speech") return { titulo: "Não ouvi nada dessa vez", passos: ["Fale perto do microfone, num lugar sem muito barulho", "Toque em Tentar de novo"], tentarDeNovo: true };
+  if (c === "network") return { titulo: "O ditado do navegador não respondeu", passos: ["Confira a internet do aparelho", "Toque em Tentar de novo: o sistema grava e transcreve por outro caminho"], tentarDeNovo: true };
+  if (c === "abortado" || c === "aborted") return { titulo: "", passos: [], tentarDeNovo: false };
+  return { titulo: "O microfone não respondeu agora", passos: orientacaoMicrofone(navegador), tentarDeNovo: true };
+}
+function classificarFalhaDitado(codigo) {
+  const c = String(codigo || "");
+  if (c === "not-allowed" || c === "service-not-allowed") return { cairParaGravador: true, codigoMic: "perm-negada" };
+  if (c === "audio-capture") return { cairParaGravador: true, codigoMic: "audio-capture" };
+  if (c === "network") return { cairParaGravador: true, codigoMic: "network" };
+  if (c === "no-speech") return { cairParaGravador: false, codigoMic: "sem-audio" };
+  if (c === "aborted") return { cairParaGravador: false, codigoMic: "abortado" };
+  return { cairParaGravador: true, codigoMic: "generico" };
+}
+function escolherMimeAudio(suporta, navegador) {
+  const ehApple = navegador === "safari-ios" || navegador === "chrome-ios" || navegador === "safari";
+  const candidatos = ehApple ? ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm"] : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  if (typeof suporta === "function") { for (const m of candidatos) { try { if (suporta(m)) return m; } catch (e) {} } }
+  return ehApple ? "audio/mp4" : "";
+}
+function escolherMimeVideo(suporta, navegador) {
+  const ehApple = navegador === "safari-ios" || navegador === "chrome-ios" || navegador === "safari";
+  const candidatos = ehApple ? ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"] : ["video/webm;codecs=vp9,opus", "video/webm", "video/mp4"];
+  if (typeof suporta === "function") { for (const m of candidatos) { try { if (suporta(m)) return m; } catch (e) {} } }
+  return "";
+}
+function estrategiaMicrofone(amb) {
+  const a = amb || {};
+  if (a.seguro === false) return { caminho: "nenhum", codigo: "inseguro" };
+  const ditadoConfiavel = !!a.temSR && (a.navegador === "chrome" || a.navegador === "android");
+  if (ditadoConfiavel) return { caminho: "ditado", reserva: !!a.temGravador };
+  if (a.temGravador) return { caminho: "gravador", reserva: false };
+  if (a.temSR) return { caminho: "ditado", reserva: false };
+  return { caminho: "nenhum", codigo: "sem-suporte" };
+}
+function resolverFalaPremium(r) {
+  const j = (r && r.j) || {};
+  if (r && r.ok && j.audioBase64) return { tocar: true, src: "data:" + (j.mime || "audio/mpeg") + ";base64," + j.audioBase64, via: "premium", aviso: "" };
+  if (r && r.ok && j.audioUrl) return { tocar: true, src: j.audioUrl, via: "premium", aviso: "" };
+  if (r && r.audioBase64) return { tocar: true, src: "data:" + (r.mime || "audio/mpeg") + ";base64," + r.audioBase64, via: "premium", aviso: "" };
+  if (r && r.ok && j.navegador) return { tocar: false, src: "", via: "navegador", aviso: String(j.aviso || "") };
+  if (r && r.status === 401) return { tocar: false, src: "", via: "navegador", aviso: "voz do aparelho · entre com a sua conta da nuvem para ouvir a voz premium" };
+  return { tocar: false, src: "", via: "navegador", aviso: "" };
+}
+function classificarAutotesteVoz(a) {
+  if (!a) return { estado: "pendente", rotulo: "Teste de som pendente", detalhe: "Toque em Ouvir em qualquer resumo para testar o som neste aparelho." };
+  if (a.premiumOk) return { estado: "premium", rotulo: "Voz premium falando", detalhe: "O teste confirmou a voz natural com IA neste aparelho." };
+  if (a.sessao === false && a.navegadorOk) return { estado: "aparelho-sem-sessao", rotulo: "Voz do aparelho falando", detalhe: "Neste aparelho você entrou só localmente: quem fala é a voz mais natural do aparelho. Entre com a sua conta da nuvem (selo da nuvem no topo) para ouvir a voz premium." };
+  if (a.navegadorOk && a.premiumLigado) return { estado: "reserva", rotulo: "Voz do aparelho falando", detalhe: "A voz premium não respondeu no teste: quem fala é a voz mais natural do seu aparelho, sem silêncio." };
+  if (a.navegadorOk) return { estado: "aparelho", rotulo: "Voz do aparelho falando", detalhe: "O sistema fala com a voz mais natural do seu aparelho neste navegador." };
+  return { estado: "sem-voz", rotulo: "Som bloqueado neste navegador", detalhe: "Toque em Ouvir em qualquer resumo: o sistema tenta de novo e mostra o caminho para liberar o som." };
+}
+function numerosDoDia(d, hoje) {
+  const dd = d || {};
+  const leads = Array.isArray(dd.leads) ? dd.leads : [];
+  const vendas = Array.isArray(dd.vendas) ? dd.vendas : [];
+  const mes = String(hoje || "").slice(0, 7);
+  const leadsNovosHoje = leads.filter(l => l && l.data === hoje).length;
+  const fechadasMes = vendas.filter(v => v && String(v.data || "").slice(0, 7) === mes);
+  const vendasMes = fechadasMes.length;
+  const receitaMes = fechadasMes.reduce((s, v) => s + (Number(v.valor) || 0), 0);
+  const avaliacoesSemResposta = (Array.isArray(dd.reputacao) ? dd.reputacao : []).filter(r => r && !r.respondida).length;
+  const agendaHoje = (Array.isArray(dd.agenda) ? dd.agenda : []).filter(a => a && a.data === hoje && a.status === "Agendado").length;
+  const followHoje = leads.filter(l => l && l.proxAcaoData === hoje && l.status !== "Fechado" && l.status !== "Perdido").length;
+  const tarefasHoje = agendaHoje + followHoje;
+  const aprovacoes = ((dd.agentes && dd.agentes.aprovacoes) || []).filter(p => p && (p.estado === "pendente" || p.status === "pendente")).length;
+  return {
+    leadsNovosHoje, vendasMes, receitaMes, avaliacoesSemResposta, tarefasHoje, aprovacoes,
+    cartoes: [
+      { id: "leads", rotulo: "Leads novos hoje", valor: leadsNovosHoje, detalhe: leadsNovosHoje === 1 ? "1 contato novo para atender" : leadsNovosHoje + " contatos novos para atender", tab: "leads" },
+      { id: "vendas", rotulo: "Vendas do mês", valor: vendasMes, detalhe: "vendas fechadas neste mês", tab: "motor", receita: receitaMes },
+      { id: "avaliacoes", rotulo: "Avaliações novas", valor: avaliacoesSemResposta, detalhe: avaliacoesSemResposta ? "esperando a sua resposta" : "tudo respondido", tab: "reputacao" },
+      { id: "tarefas", rotulo: "Tarefas de hoje", valor: tarefasHoje, detalhe: agendaHoje + " compromisso(s) e " + followHoje + " retorno(s)", tab: "agenda" },
+      { id: "aprovacoes", rotulo: "Aprovações esperando", valor: aprovacoes, detalhe: aprovacoes ? "o time preparou para você decidir" : "nada esperando decisão", tab: "agentes" },
+    ],
+  };
+}
+function ambienteMicAtual() {
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  return {
+    navegador: detectarNavegadorMic(ua),
+    temSR: typeof window !== "undefined" && !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+    temGravador: typeof navigator !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof MediaRecorder !== "undefined",
+    seguro: typeof window === "undefined" || window.isSecureContext !== false,
+  };
+}
+async function estadoPermissaoMicrofone() {
+  try {
+    if (typeof navigator !== "undefined" && navigator.permissions && navigator.permissions.query) {
+      const s = await navigator.permissions.query({ name: "microphone" });
+      return s && s.state ? s.state : "desconhecido";
+    }
+  } catch (e) {}
+  return "desconhecido";
+}
+async function transcreverBlobAudio(blob) {
+  try {
+    const base64 = await blobParaBase64(blob);
+    const r = await chamarApiElite("/api/transcribe", { audioBase64: base64, mime: blob.type || "audio/webm" });
+    if (r.ok && r.j && r.j.transcricao) return { ok: true, texto: String(r.j.transcricao).trim() };
+    return { ok: false, texto: "", erro: (r.j && r.j.error) || "Não consegui transcrever agora. Tente de novo ou digite o texto." };
+  } catch (e) { return { ok: false, texto: "", erro: "Não consegui transcrever agora. Tente de novo ou digite o texto." }; }
+}
+function iniciarCapturaVoz(cb) {
+  const c = cb || {};
+  const amb = ambienteMicAtual();
+  const est = estrategiaMicrofone(amb);
+  let encerrado = false;
+  let rec = null;
+  let stream = null;
+  let timer = null;
+  let inicio = 0;
+  let analisador = null;
+  let rafNivel = 0;
+  const pararTudo = () => {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (rafNivel) { try { cancelAnimationFrame(rafNivel); } catch (e) {} rafNivel = 0; }
+    if (stream) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; }
+  };
+  const emitirErro = (codigo) => { pararTudo(); if (c.onEstado) c.onEstado({ gravando: false }); if (c.onErro) c.onErro(mensagemErroMicrofone(codigo, amb.navegador)); };
+  const comecarTimer = () => {
+    inicio = Date.now();
+    if (c.onEstado) c.onEstado({ gravando: true, segundos: 0 });
+    timer = setInterval(() => { if (c.onEstado) c.onEstado({ gravando: true, segundos: Math.floor((Date.now() - inicio) / 1000) }); }, 250);
+  };
+  const ligarNivel = () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !stream) return;
+      const ctx = audioCtxCompartilhado || new AC();
+      audioCtxCompartilhado = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+      const fonte = ctx.createMediaStreamSource(stream);
+      analisador = ctx.createAnalyser();
+      analisador.fftSize = 256;
+      fonte.connect(analisador);
+      const dados = new Uint8Array(analisador.frequencyBinCount);
+      const medir = () => {
+        if (encerrado || !analisador) return;
+        analisador.getByteFrequencyData(dados);
+        let soma = 0;
+        for (let i = 0; i < dados.length; i++) soma += dados[i];
+        if (c.onNivel) c.onNivel(Math.min(1, (soma / dados.length) / 90));
+        rafNivel = requestAnimationFrame(medir);
+      };
+      medir();
+    } catch (e) {}
+  };
+  const comecarGravador = async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) { emitirErro(e && e.name ? e.name : "generico"); return; }
+    if (encerrado) { pararTudo(); return; }
+    const mime = escolherMimeAudio(typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported ? (m) => MediaRecorder.isTypeSupported(m) : null, amb.navegador);
+    let gravador;
+    try { gravador = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+    catch (e) { try { gravador = new MediaRecorder(stream); } catch (e2) { emitirErro("sem-suporte"); return; } }
+    rec = gravador;
+    const partes = [];
+    gravador.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
+    gravador.onstop = () => {
+      pararTudo();
+      if (c.onEstado) c.onEstado({ gravando: false, transcrevendo: true });
+      const blob = new Blob(partes, { type: gravador.mimeType || mime || "audio/webm" });
+      if (!blob.size) { if (c.onEstado) c.onEstado({ gravando: false }); emitirErro("sem-audio"); return; }
+      if (c.onAudio) c.onAudio(blob);
+    };
+    gravador.onerror = () => emitirErro("generico");
+    gravador.start();
+    ligarNivel();
+    comecarTimer();
+  };
+  const comecarDitado = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let sr;
+    try { sr = new SR(); } catch (e) { if (est.reserva) { comecarGravador(); } else emitirErro("sem-suporte"); return; }
+    rec = sr;
+    sr.lang = "pt-BR";
+    sr.interimResults = false;
+    sr.maxAlternatives = 1;
+    let respondeu = false;
+    sr.onresult = (e) => {
+      respondeu = true;
+      const t = e.results && e.results[0] && e.results[0][0] ? String(e.results[0][0].transcript || "").trim() : "";
+      pararTudo();
+      if (c.onEstado) c.onEstado({ gravando: false });
+      if (t && c.onTexto) c.onTexto(t); else emitirErro("sem-audio");
+    };
+    sr.onerror = (e) => {
+      if (respondeu) return;
+      const falha = classificarFalhaDitado(e && e.error);
+      if (falha.cairParaGravador && est.reserva && !encerrado) { comecarGravador(); return; }
+      if (falha.codigoMic === "abortado") { pararTudo(); if (c.onEstado) c.onEstado({ gravando: false }); return; }
+      emitirErro(falha.codigoMic);
+    };
+    sr.onend = () => { if (!respondeu && !encerrado) { pararTudo(); if (c.onEstado) c.onEstado({ gravando: false }); } };
+    try { sr.start(); comecarTimer(); }
+    catch (e) { if (est.reserva) comecarGravador(); else emitirErro("generico"); }
+  };
+  (async () => {
+    if (est.caminho === "nenhum") { emitirErro(est.codigo || "sem-suporte"); return; }
+    const perm = await estadoPermissaoMicrofone();
+    if (encerrado) return;
+    if (perm === "denied") { emitirErro("perm-negada"); return; }
+    if (est.caminho === "ditado") comecarDitado(); else comecarGravador();
+  })();
+  return {
+    parar: () => {
+      encerrado = true;
+      if (rec) { try { if (rec.stop) rec.stop(); } catch (e) { pararTudo(); if (c.onEstado) c.onEstado({ gravando: false }); } }
+      else { pararTudo(); if (c.onEstado) c.onEstado({ gravando: false }); }
+    },
+  };
+}
+function proximoEstadoDitado(estado, evento) {
+  const e = String(estado || "parado");
+  const ev = String(evento || "");
+  if (e === "parado" && ev === "tocar") return "gravando";
+  if (e === "gravando" && ev === "parar") return "gravado";
+  if (e === "gravando" && ev === "erro") return "erro";
+  if (e === "gravado" && ev === "enviar") return "enviando";
+  if (e === "gravado" && ev === "cancelar") return "parado";
+  if (e === "enviando" && ev === "sucesso") return "parado";
+  if (e === "enviando" && ev === "erro") return "erro";
+  if (e === "erro" && ev === "tentar") return "gravando";
+  if (e === "erro" && ev === "reenviar") return "enviando";
+  if (e === "erro" && ev === "cancelar") return "parado";
+  return e;
+}
+function OndasGravacao({ nivel }) {
+  const alturas = [0.5, 0.8, 1, 0.7, 0.9, 0.6, 0.85];
+  const n = Math.max(0.15, Math.min(1, Number(nivel) || 0.4));
+  return <span className="inline-flex items-center gap-[3px]" aria-hidden="true">{alturas.map((a, i) => <span key={i} className="onda-barra" style={{ height: Math.round(6 + 12 * a * n) + "px", animationDelay: (i * 0.12) + "s" }} />)}</span>;
+}
+function NumerosDoDia({ d, rec, irPara }) {
+  const n = numerosDoDia(d, hojeISO());
+  return (
+    <section id="sec-numeros-dia" className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Seu dia em números</h2>
+        <span className="text-[11px] text-gray-500">direto dos seus registros · toque num número para abrir</span>
+      </div>
+      {n.leadsNovosHoje + n.vendasMes + n.avaliacoesSemResposta + n.tarefasHoje + n.aprovacoes === 0 && <p className="mt-2 text-xs text-gray-400">Comece pela conversa aqui embaixo: anexe uma foto para editar, peça uma arte ou toque em uma sugestão. Os números nascem dos seus registros.</p>}
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        {n.cartoes.map(c => (
+          <button key={c.id} onClick={() => irPara(c.tab)} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]">
+            <p className="text-2xl font-extrabold text-gray-50">{c.valor}</p>
+            <p className="mt-0.5 text-[11px] font-bold text-[#D4AF37]">{c.rotulo}</p>
+            <p className="mt-0.5 text-[10px] text-gray-500">{c.id === "vendas" && !rec && c.receita ? brl(c.receita) + " no mês" : c.detalhe}</p>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+// ===== PR 31b: foto anexada chega ao editor (fim do beco sem saida) =====
+// Causa do campo: "edita isso" nao tinha intencao propria (caia no caminho
+// generico do time) e a foto anexada nunca era entregue ao editor, que
+// abria vazio pedindo um endereco. Agora: intencao de editar foto, foto
+// preparada e guardada para o editor, melhoria automatica com antes/depois
+// para aprovar, e recuperacao guiada em todo erro.
+function planoEdicaoFoto(p) {
+  const x = p || {};
+  if (!x.temFoto) return { caminho: "pedir-foto", acoes: ["anexar-foto", "abrir-editor-vazio"] };
+  if (x.pedido === "fundo") return { caminho: "editor", acoes: ["abrir-editor-com-foto", "mandar-sofia"] };
+  return { caminho: "automatico", acoes: ["melhorar-automatico", "abrir-editor-com-foto", "mandar-sofia"] };
+}
+function mensagemErroEditor(codigo) {
+  const c = String(codigo || "");
+  if (c === "sem-foto") return { titulo: "Ainda não há foto para editar", passos: ["Anexe a foto no chat (botão de clipe) ou envie do aparelho aqui embaixo", "Depois toque em Abrir o editor profissional"], opcoes: ["enviar-foto", "abrir-editor-vazio", "mandar-sofia"] };
+  if (c === "formato") return { titulo: "Não consegui ler essa imagem", passos: ["Use uma foto em PNG, JPG ou WEBP", "Se ela veio de outro app, salve de novo como JPG e envie"], opcoes: ["enviar-foto", "abrir-editor-vazio", "mandar-sofia"] };
+  if (c === "grande") return { titulo: "A foto é grande demais para este caminho", passos: ["O sistema reduz a foto sozinho ao enviar pelo chat", "Anexe a foto no chat e peça a edição por lá"], opcoes: ["enviar-foto", "abrir-editor-vazio", "mandar-sofia"] };
+  return { titulo: "A edição não respondeu agora", passos: ["Toque em Tentar de novo: costuma ser instabilidade rápida", "Se continuar, abra o editor com a sua foto ou mande para a Sofia, do Design"], opcoes: ["tentar-de-novo", "abrir-editor-com-foto", "mandar-sofia"] };
+}
+function guiaOperacaoEditor(op) {
+  if (op === "remover-fundo") return "Editor aberto com a sua foto. Para remover o fundo: menu Selecionar > Remover fundo. Depois, Arquivo > Exportar como PNG para manter a transparência.";
+  if (op === "recorte-inteligente") return "Editor aberto com a sua foto. Para o recorte 4:5: ferramenta Corte (tecla C), proporção 4:5, enquadre o assunto e confirme. Exporte em 1080x1350.";
+  if (op === "exportacao-lote") return "Editor aberto com a sua foto. Para exportar nos tamanhos prontos: Arquivo > Exportar como, e escolha feed 1080x1350, story 1080x1920 ou quadrado 1080x1080.";
+  return "Editor aberto com a sua foto carregada. Edite e exporte no tamanho do destino: feed 1080x1350, story 1080x1920.";
+}
+function dimensoesReduzidas(w, h, max) {
+  const largura = Math.max(1, Math.round(Number(w) || 1));
+  const altura = Math.max(1, Math.round(Number(h) || 1));
+  const limite = Math.max(64, Math.round(Number(max) || 2048));
+  const maior = Math.max(largura, altura);
+  if (maior <= limite) return { largura, altura, reduziu: false };
+  const f = limite / maior;
+  return { largura: Math.max(1, Math.round(largura * f)), altura: Math.max(1, Math.round(altura * f)), reduziu: true };
+}
+function calcularRecorte(w, h, proporcao) {
+  const largura = Math.max(1, Number(w) || 1);
+  const altura = Math.max(1, Number(h) || 1);
+  const prop = Number(proporcao) > 0 ? Number(proporcao) : 0.8;
+  let cw = largura;
+  let ch = Math.round(largura / prop);
+  if (ch > altura) { ch = altura; cw = Math.round(altura * prop); }
+  return { x: Math.round((largura - cw) / 2), y: Math.round((altura - ch) / 2), largura: cw, altura: ch };
+}
+let fotoPendenteEditor = null;
+let videoPendenteEstudio = null;
+function guardarFotoPendente(f) {
+  fotoPendenteEditor = f || null;
+  try { if (f) sessionStorage.setItem("elite_foto_pendente", JSON.stringify(f)); else sessionStorage.removeItem("elite_foto_pendente"); } catch (e) {}
+}
+function lerFotoPendente() {
+  if (fotoPendenteEditor && fotoPendenteEditor.dataUrl) return fotoPendenteEditor;
+  try {
+    const j = JSON.parse(sessionStorage.getItem("elite_foto_pendente") || "null");
+    if (j && j.dataUrl) { fotoPendenteEditor = j; return j; }
+  } catch (e) {}
+  return null;
+}
+function guardarVideoPendente(f) { videoPendenteEstudio = f || null; }
+function lerVideoPendente() { return videoPendenteEstudio; }
+function carregarImagemDataUrl(dataUrl) {
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    } catch (e) { resolve(null); }
+  });
+}
+async function prepararFotoParaEditor(file) {
+  try {
+    const bruto = await new Promise((resolve) => {
+      const leitor = new FileReader();
+      leitor.onload = () => resolve(String(leitor.result || ""));
+      leitor.onerror = () => resolve("");
+      leitor.readAsDataURL(file);
+    });
+    if (!bruto) return null;
+    const img = await carregarImagemDataUrl(bruto);
+    if (!img) return null;
+    const dim = dimensoesReduzidas(img.naturalWidth || img.width, img.naturalHeight || img.height, 2048);
+    if (!dim.reduziu && bruto.length < 3500000) return { dataUrl: bruto, nome: (file && file.name) || "foto" };
+    const canvas = document.createElement("canvas");
+    canvas.width = dim.largura;
+    canvas.height = dim.altura;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, dim.largura, dim.altura);
+    const tipo = /png/i.test(String((file && file.type) || "")) ? "image/png" : "image/jpeg";
+    return { dataUrl: canvas.toDataURL(tipo, 0.88), nome: (file && file.name) || "foto" };
+  } catch (e) { return null; }
+}
+async function melhorarFotoAutomatico(dataUrl) {
+  try {
+    const img = await carregarImagemDataUrl(dataUrl);
+    if (!img) return "";
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    try { ctx.filter = "contrast(1.08) saturate(1.14) brightness(1.03)"; } catch (e) {}
+    ctx.drawImage(img, 0, 0, w, h);
+    try { ctx.filter = "none"; } catch (e) {}
+    return canvas.toDataURL("image/jpeg", 0.9);
+  } catch (e) { return ""; }
+}
+function textoArteInline(pedido, perfil) {
+  const pf = perfil || {};
+  const limpo = String(pedido || "").replace(/cria(r)?|faz(er)?|uma|um|arte|foto|imagem|para|pra/gi, " ").replace(/\s+/g, " ").trim();
+  const titulo = limpo ? limpo.charAt(0).toUpperCase() + limpo.slice(1) : (pf.empresa || "Sua empresa");
+  return { titulo: titulo.slice(0, 60), subtitulo: (pf.empresa || "Sua empresa") + " · " + (pf.nicho || "atendimento com padrão"), rodape: pf.empresa || "Sua empresa" };
+}
+function roteiroVideoInline(pedido, perfil) {
+  const pf = perfil || {};
+  const v = vocabNicho(pf);
+  const tema = String(pedido || "").replace(/cria(r)?|faz(er)?|um|video|vídeo|para|pra/gi, " ").replace(/\s+/g, " ").trim() || v.servico;
+  return [
+    "Cena 1 (0-3s): gancho direto para " + v.cliente.toLowerCase() + ": o problema que " + tema + " resolve.",
+    "Cena 2 (3-10s): mostre o processo em 2 passos, sem enrolação.",
+    "Cena 3 (10-20s): prova: resultado, bastidor ou número real do seu negócio.",
+    "Cena 4 (20-30s): chamada clara: " + v.ctaSite + ".",
+  ];
+}
+function resumoSiteInline(perfil) {
+  const pf = perfil || {};
+  const v = vocabNicho(pf);
+  return {
+    titulo: (pf.empresa || "Sua empresa") + " na internet, com padrão",
+    secoes: ["Abertura com a promessa para " + v.cliente.toLowerCase(), "Serviços: " + v.servico, "Como funciona em 3 passos", "Provas e avaliações", "Perguntas frequentes", "Chamada: " + v.ctaSite],
+  };
+}
+function avaliarAnexoGrande(classe, bytes) {
+  const b = Number(bytes) || 0;
+  const mb = Math.round((b / 1048576) * 10) / 10;
+  if (classe === "foto") {
+    if (b > 12582912) return { ok: false, mb, mensagem: "A foto tem " + mb + " MB e o limite aqui é 12 MB. Envie a foto pelo botão Foto (a câmera já entrega menor) ou reduza no aparelho e anexe de novo.", rota: "chat" };
+    return { ok: true, mb, mensagem: "", rota: "chat" };
+  }
+  if (classe === "video" || classe === "audio") {
+    if (b > 3145728) return { ok: false, mb, mensagem: "O arquivo tem " + mb + " MB. A transcrição direta aqui vai até 3 MB; acima disso o Estúdio segmenta e legenda sem travar. Já deixei o arquivo carregado lá.", rota: "estudio" };
+    return { ok: true, mb, mensagem: "", rota: "chat" };
+  }
+  if (b > 8388608) return { ok: false, mb, mensagem: "O arquivo tem " + mb + " MB e o limite aqui é 8 MB. Envie uma versão menor ou cole o texto na conversa.", rota: "chat" };
+  return { ok: true, mb, mensagem: "", rota: "chat" };
+}
+function textoDeStreamsPdf(conteudos) {
+  const partes = [];
+  for (const bruto of conteudos || []) {
+    const c = String(bruto || "");
+    const re = /\((?:\\.|[^\\()])*\)\s*(?:Tj|TJ|'|")/g;
+    let m;
+    while ((m = re.exec(c)) !== null) {
+      const dentro = m[0].slice(1, m[0].lastIndexOf(")"));
+      partes.push(dentro.replace(/\\n/g, " ").replace(/\\r/g, " ").replace(/\\\(/g, "(").replace(/\\\)/g, ")").replace(/\\\\/g, "\\"));
+    }
+    const reArr = /\[((?:\((?:\\.|[^\\()])*\)|-?\d+\.?\d*|\s)+)\]\s*TJ/g;
+    while ((m = reArr.exec(c)) !== null) {
+      const strs = m[1].match(/\((?:\\.|[^\\()])*\)/g) || [];
+      partes.push(strs.map(x => x.slice(1, -1).replace(/\\\(/g, "(").replace(/\\\)/g, ")")).join(""));
+    }
+  }
+  return partes.join(" ").replace(/\s+/g, " ").trim();
+}
+async function extrairTextoPdf(file) {
+  try {
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const textoBruto = new TextDecoder("latin1").decode(bytes);
+    const streams = [];
+    const re = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+    let m;
+    while ((m = re.exec(textoBruto)) !== null) streams.push(m[1]);
+    const conteudos = [];
+    for (const st of streams) {
+      if (st.includes("Tj") || st.includes("TJ")) { conteudos.push(st); continue; }
+      try {
+        const dados = new Uint8Array([...st].map(ch => ch.charCodeAt(0) & 0xff));
+        const ds = new DecompressionStream("deflate");
+        const descomprimido = await new Response(new Blob([dados]).stream().pipeThrough(ds)).text();
+        if (descomprimido.includes("Tj") || descomprimido.includes("TJ")) conteudos.push(descomprimido);
+      } catch (e) {}
+    }
+    return textoDeStreamsPdf(conteudos);
+  } catch (e) { return ""; }
+}
+async function montarArteInline(pedido, perfil) {
+  try {
+    const t = textoArteInline(pedido, perfil);
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#09090b";
+    ctx.fillRect(0, 0, 1080, 1350);
+    ctx.strokeStyle = "#D4AF37";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 36, 1008, 1278);
+    const fp = lerFotoPendente();
+    let topo = 180;
+    if (fp && fp.dataUrl) {
+      const img = await carregarImagemDataUrl(fp.dataUrl);
+      if (img) {
+        const rec = calcularRecorte(img.naturalWidth || img.width, img.naturalHeight || img.height, 1080 / 720);
+        ctx.drawImage(img, rec.x, rec.y, rec.largura, rec.altura, 90, 120, 900, 600);
+        topo = 780;
+      }
+    }
+    ctx.fillStyle = "#D4AF37";
+    ctx.fillRect(90, topo, 120, 6);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 64px Arial, sans-serif";
+    const palavras = t.titulo.split(" ");
+    let linha = "";
+    let y = topo + 90;
+    for (const p of palavras) {
+      if ((linha + " " + p).length > 22) { ctx.fillText(linha.trim(), 90, y); y += 76; linha = p; }
+      else linha += " " + p;
+    }
+    if (linha.trim()) ctx.fillText(linha.trim(), 90, y);
+    ctx.font = "400 34px Arial, sans-serif";
+    ctx.fillStyle = "#d4d4d8";
+    ctx.fillText(t.subtitulo.slice(0, 48), 90, y + 70);
+    ctx.font = "700 30px Arial, sans-serif";
+    ctx.fillStyle = "#D4AF37";
+    ctx.fillText(t.rodape, 90, 1240);
+    return canvas.toDataURL("image/jpeg", 0.9);
+  } catch (e) { return ""; }
+}
+function aprovacaoSofiaFoto(nome, hoje) {
+  return {
+    id: "sofia" + Date.now(), tipo: "arte",
+    titulo: "Editar arte enviada no chat: " + (nome || "foto"),
+    texto: "Editar a arte enviada no chat (" + (nome || "foto") + ") com a identidade da marca: melhorar luz e cor, recorte 4:5 para o feed e versão 9:16 para story. A foto já está carregada no editor.",
+    contexto: "Pedido pelo chat · foto anexada", estado: "pendente", criadoEm: hoje || hojeISO(),
+    agente: "design", tarefaId: "", tel: "", ref: "", prazo: "",
+  };
+}
+// Desbloqueio de audio: o iPhone so toca som ligado ao toque da pessoa.
+// O primeiro toque em qualquer lugar prepara o alto-falante; depois disso
+// a voz premium e a voz do aparelho tocam sem travar.
+let audioCtxCompartilhado = null;
+let audioElCompartilhado = null;
+let audioDesbloqueado = false;
+function desbloquearAudio() {
+  try {
+    const AC = typeof window !== "undefined" ? (window.AudioContext || window.webkitAudioContext) : null;
+    if (AC) {
+      if (!audioCtxCompartilhado) audioCtxCompartilhado = new AC();
+      if (audioCtxCompartilhado.state === "suspended") audioCtxCompartilhado.resume();
+      const buf = audioCtxCompartilhado.createBuffer(1, 1, 22050);
+      const src = audioCtxCompartilhado.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtxCompartilhado.destination);
+      src.start(0);
+    }
+  } catch (e) {}
+  try {
+    if (typeof Audio !== "undefined") {
+      if (!audioElCompartilhado) { audioElCompartilhado = new Audio(); audioElCompartilhado.setAttribute("playsinline", ""); }
+      if (!audioDesbloqueado) {
+        audioElCompartilhado.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+        const p = audioElCompartilhado.play();
+        if (p && p.catch) p.catch(() => {});
+      }
+    }
+  } catch (e) {}
+  try {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+  audioDesbloqueado = true;
+}
+if (typeof window !== "undefined" && !window.__eliteAudioUnlock) {
+  window.__eliteAudioUnlock = true;
+  ["pointerdown", "touchstart", "keydown"].forEach(ev => window.addEventListener(ev, () => desbloquearAudio(), { passive: true }));
+}
+function tocarAudioCompartilhado(src, estado, onFim) {
+  return new Promise((resolve) => {
+    try {
+      if (!audioElCompartilhado) { audioElCompartilhado = new Audio(); audioElCompartilhado.setAttribute("playsinline", ""); }
+      const el = audioElCompartilhado;
+      el.onended = () => { if (onFim) onFim(); };
+      el.onerror = () => resolve(false);
+      el.src = src;
+      if (estado) estado.audio = el;
+      const p = el.play();
+      if (p && p.then) p.then(() => resolve(true)).catch(() => resolve(false));
+      else resolve(true);
+    } catch (e) { resolve(false); }
+  });
+}
+let autotesteVozFeito = false;
+async function rodarAutotesteVoz() {
+  let premiumLigado = false;
+  let premiumOk = false;
+  let sessao = true;
+  try {
+    const r = await chamarApiElite("/api/voz-estudio", { action: "ping" });
+    if (r.status === 401) sessao = false;
+    if (r.ok && r.j) { premiumLigado = !!r.j.premium; premiumOk = !!r.j.premium; }
+  } catch (e) {}
+  let navegadorOk = false;
+  let vozesPt = 0;
+  try {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      navegadorOk = true;
+      const vozes = window.speechSynthesis.getVoices() || [];
+      vozesPt = vozes.filter(v => /^pt/i.test(String(v.lang || ""))).length;
+    }
+  } catch (e) {}
+  const cls = classificarAutotesteVoz({ premiumLigado, premiumOk, navegadorOk, vozesPt, sessao });
+  try { localStorage.setItem("elite_autoteste_voz", JSON.stringify({ ...cls, quando: new Date().toISOString() })); } catch (e) {}
+  return cls;
+}
+
+// (motor de voz: ver bloco PR 31 acima)
 // Toda fala do sistema passa por aqui: tenta a voz premium do servidor
 // (a escada natural) e, sem ela, escolhe a voz pt-BR mais natural do
 // aparelho com ritmo humano (pausas entre frases, velocidade do preset).
@@ -8915,44 +9542,82 @@ function VozIA({ perfil }) {
 let vozUnificadaAtual = null;
 async function falarUnificado(texto, opts) {
   const o = opts || {};
+  desbloquearAudio();
   pararFalaUnificada();
   const presetId = o.preset || "natural";
   const plano = planoFala(texto, presetId);
   if (!plano.trechos.length) return { ok: false, via: "vazio" };
-  const estado = { cancelado: false, pausado: false, idx: 0, audio: null, via: "navegador" };
+  const estado = { cancelado: false, pausado: false, idx: 0, audio: null, via: "navegador", falou: false };
   vozUnificadaAtual = estado;
+  if (!autotesteVozFeito) { autotesteVozFeito = true; rodarAutotesteVoz().catch(() => {}); }
   if (o.diag && o.diag.voz) {
     try {
-      const r = await chamarApiElite("/api/voz", { action: "speak", texto: plano.trechos.join(" ").slice(0, 900), estilo: presetId });
+      const r = await Promise.race([
+        chamarApiElite("/api/voz-estudio", { action: "falar", texto: plano.trechos.join(" ").slice(0, 900), estilo: presetId }),
+        new Promise(res => setTimeout(() => res(null), 9000)),
+      ]);
       if (estado.cancelado) return { ok: false, via: "cancelado" };
-      if (r && r.audioBase64) {
-        const audio = new Audio("data:" + (r.mime || "audio/mpeg") + ";base64," + r.audioBase64);
-        estado.audio = audio; estado.via = "premium";
-        audio.onended = () => { if (o.onFim) o.onFim(); };
-        audio.onerror = () => falarTrechosNavegador(estado, plano, o);
-        await audio.play();
-        return { ok: true, via: "premium" };
+      const res = resolverFalaPremium(r);
+      if (res.tocar) {
+        const tocou = await tocarAudioCompartilhado(res.src, estado, () => { if (o.onFim) o.onFim(); });
+        if (estado.cancelado) return { ok: false, via: "cancelado" };
+        if (tocou) { estado.via = "premium"; estado.falou = true; if (o.onVia) o.onVia("premium"); return { ok: true, via: "premium" }; }
       }
-    } catch (e) { /* cai para a voz do aparelho, sem erro na tela */ }
+      if (res.aviso && o.onAviso) o.onAviso(res.aviso);
+    } catch (e) { /* cai para a voz do aparelho, sem silencio */ }
   }
-  falarTrechosNavegador(estado, plano, o);
-  return { ok: true, via: "navegador" };
+  const okNav = await falarTrechosNavegador(estado, plano, o);
+  if (estado.cancelado) return { ok: false, via: "cancelado" };
+  if (okNav) { if (o.onVia) o.onVia("navegador"); return { ok: true, via: "navegador" }; }
+  if (o.onErro) o.onErro("O som não saiu neste navegador agora. Confira o volume do aparelho e toque em Ouvir de novo: o sistema tenta outra vez na hora.");
+  if (o.onFim) o.onFim();
+  return { ok: false, via: "sem-voz" };
 }
-function falarTrechosNavegador(estado, plano, o) {
-  if (!("speechSynthesis" in window)) { if (o.onFim) o.onFim(); return; }
-  const vozes = window.speechSynthesis.getVoices() || [];
+function vozesProntas() {
+  return new Promise((resolve) => {
+    let feito = false;
+    const fim = () => { if (!feito) { feito = true; resolve(window.speechSynthesis.getVoices() || []); } };
+    try {
+      const v = window.speechSynthesis.getVoices() || [];
+      if (v.length) { resolve(v); return; }
+      window.speechSynthesis.onvoiceschanged = fim;
+      setTimeout(fim, 500);
+    } catch (e) { resolve([]); }
+  });
+}
+async function falarTrechosNavegador(estado, plano, o) {
+  if (!("speechSynthesis" in window)) return false;
+  const vozes = await vozesProntas();
   const escolhida = escolherVozNatural(vozes);
-  const falarProximo = () => {
-    if (estado.cancelado || estado.idx >= plano.trechos.length) { if (!estado.cancelado && o.onFim) o.onFim(); return; }
-    const u = new SpeechSynthesisUtterance(plano.trechos[estado.idx]);
-    if (escolhida) { u.voice = escolhida; u.lang = escolhida.lang || "pt-BR"; } else u.lang = "pt-BR";
-    u.rate = plano.ritmo;
-    u.pitch = 1;
-    u.onend = () => { estado.idx++; setTimeout(falarProximo, plano.pausaMs); };
-    u.onerror = () => { estado.idx++; falarProximo(); };
-    window.speechSynthesis.speak(u);
-  };
-  falarProximo();
+  return new Promise((resolve) => {
+    let tentativas = 0;
+    let vigia = null;
+    const terminar = (ok) => { if (vigia) clearTimeout(vigia); resolve(ok); };
+    const falarProximo = () => {
+      if (estado.cancelado) { terminar(false); return; }
+      if (estado.idx >= plano.trechos.length) { if (o.onFim) o.onFim(); terminar(estado.falou); return; }
+      const u = new SpeechSynthesisUtterance(plano.trechos[estado.idx]);
+      if (escolhida) { u.voice = escolhida; u.lang = escolhida.lang || "pt-BR"; } else u.lang = "pt-BR";
+      u.rate = plano.ritmo;
+      u.pitch = 1;
+      u.onstart = () => { estado.falou = true; if (vigia) { clearTimeout(vigia); vigia = null; } };
+      u.onend = () => { estado.idx++; setTimeout(falarProximo, plano.pausaMs); };
+      u.onerror = (e) => {
+        const cod = String((e && e.error) || "");
+        if (cod === "interrupted" || cod === "canceled") { terminar(estado.falou); return; }
+        if (!estado.falou && tentativas < 1) { tentativas++; desbloquearAudio(); setTimeout(falarProximo, 120); return; }
+        estado.idx++; falarProximo();
+      };
+      if (vigia) clearTimeout(vigia);
+      vigia = setTimeout(() => {
+        if (estado.falou || estado.cancelado) return;
+        if (tentativas < 1) { tentativas++; desbloquearAudio(); try { window.speechSynthesis.cancel(); } catch (e) {} falarProximo(); }
+        else terminar(false);
+      }, 1600);
+      window.speechSynthesis.speak(u);
+    };
+    falarProximo();
+  });
 }
 function pararFalaUnificada() {
   if (vozUnificadaAtual) {
@@ -8976,16 +9641,27 @@ function continuarFalaUnificada() {
 }
 function BotaoOuvir({ texto, perfil, diag, rotulo }) {
   const [estado, setEstado] = useState("parado");
+  const [nota, setNota] = useState("");
   const ouvir = async () => {
+    desbloquearAudio();
     if (estado === "falando") { pausarFalaUnificada(); setEstado("pausado"); return; }
     if (estado === "pausado") { continuarFalaUnificada(); setEstado("falando"); return; }
+    setNota("");
     setEstado("falando");
-    await falarUnificado(texto, { diag, onFim: () => setEstado("parado") });
+    const r = await falarUnificado(texto, {
+      diag,
+      onFim: () => setEstado("parado"),
+      onVia: (via) => { if (via === "navegador") setNota("voz do aparelho"); },
+      onAviso: (av) => { if (av) setNota(av); },
+      onErro: (msg) => { setNota(msg); setEstado("parado"); },
+    });
+    if (r && !r.ok && r.via === "sem-voz") setEstado("parado");
   };
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex flex-wrap items-center gap-1.5">
       <button onClick={ouvir} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-semibold text-gray-200 hover:border-[#D4AF37]">🔊 {estado === "falando" ? "Pausar" : estado === "pausado" ? "Continuar" : (rotulo || "Ouvir")}</button>
       {estado !== "parado" && <button onClick={() => { pararFalaUnificada(); setEstado("parado"); }} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-300">Parar</button>}
+      {nota && <span className={"text-[10px] " + (nota === "voz do aparelho" ? "text-gray-500" : "text-amber-300")}>{nota}</span>}
     </span>
   );
 }
@@ -8998,9 +9674,11 @@ async function falarEstudio(texto, estiloId, empresa) {
     const r = await chamarApiElite("/api/voz-estudio", { action: "falar", texto: String(texto || "").slice(0, 1200), estilo: estilo.id, empresa: empresa || "" });
     if (r.ok && r.j && !r.j.navegador && (r.j.audioBase64 || r.j.audioUrl)) {
       const src = r.j.audioUrl || ("data:" + (r.j.mime || "audio/mpeg") + ";base64," + r.j.audioBase64);
-      const audio = new Audio(src);
-      await audio.play().catch(() => {});
-      return { fonte: r.j.nomeProvedor || "IA", custoUSD: r.j.custoUSD || 0 };
+      desbloquearAudio();
+      const tocou = await tocarAudioCompartilhado(src, null, null);
+      if (tocou) return { fonte: r.j.nomeProvedor || "IA", custoUSD: r.j.custoUSD || 0 };
+      await falarNavegador();
+      return { fonte: "navegador", aviso: "O som premium não tocou neste navegador: quem falou foi a voz do aparelho.", custoUSD: r.j.custoUSD || 0 };
     }
     if (r.ok && r.j && r.j.aviso) { await falarNavegador(); return { fonte: "navegador", aviso: r.j.aviso, custoUSD: 0 }; }
   } catch (e) {}
@@ -9384,30 +10062,33 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
     else setErro(r.j.error || "O vídeo não ficou pronto. Tente gerar de novo.");
     setPensando(false);
   };
+  const [tempoAudio, setTempoAudio] = useState(0);
+  const [nivelAudio, setNivelAudio] = useState(0.4);
+  const capturaEstudioRef = React.useRef(null);
+  const mostrarErroMic = (m) => { if (m && m.titulo) setErro(m.titulo + " " + (m.passos || []).join(" ")); };
+  const [audioPronto, setAudioPronto] = useState(null);
   const gravarAudio = () => {
     setErro("");
-    if (ouvindo) { if (recRef.current) recRef.current.stop(); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") { setErro("Este navegador não grava áudio aqui. Use o campo de texto ou outro navegador."); return; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-      const mr = new MediaRecorder(stream);
-      const partes = [];
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
-      mr.onstop = async () => {
-        stream.getTracks().forEach(t => t.stop());
-        setOuvindo(false);
-        const blob = new Blob(partes, { type: mr.mimeType || "audio/webm" });
-        setPensando(true);
-        try {
-          const b64 = await blobParaBase64(blob);
-          const r = await chamarApiElite("/api/transcribe", { action: "transcribe", audioBase64: b64, mime: blob.type || "audio/webm" });
-          if (r.ok && r.j.transcricao) { setPensando(false); processarPedido(r.j.transcricao.trim()); return; }
-          setErro(r.j.error || "Não ouvi nada dessa vez. Tente de novo, falando perto do microfone.");
-        } catch (e) { setErro("Não foi possível transcrever agora. Você também pode digitar."); }
-        setPensando(false);
-      };
-      recRef.current = mr; setOuvindo(true); mr.start();
-      setTimeout(() => { if (mr.state === "recording") mr.stop(); }, 60000);
-    }).catch(() => setErro("O microfone não foi liberado. Confira a permissão do navegador ou digite o pedido."));
+    if (ouvindo) { if (capturaEstudioRef.current) capturaEstudioRef.current.parar(); return; }
+    desbloquearAudio();
+    setTempoAudio(0);
+    setAudioPronto(null);
+    capturaEstudioRef.current = iniciarCapturaVoz({
+      onEstado: (e) => { if (e.gravando) { setOuvindo(true); setTempoAudio(e.segundos || 0); } else setOuvindo(false); },
+      onNivel: (n) => setNivelAudio(n),
+      onTexto: (t) => { setOuvindo(false); setAudioPronto({ texto: t }); },
+      onAudio: (blob) => { setOuvindo(false); setAudioPronto({ blob }); },
+      onErro: (m) => { setOuvindo(false); mostrarErroMic(m); },
+    });
+  };
+  const enviarAudioEstudio = async () => {
+    if (!audioPronto) return;
+    if (audioPronto.texto) { const t = audioPronto.texto; setAudioPronto(null); setPedidoTexto(t); processarPedido(t); return; }
+    setPensando(true);
+    const r = await transcreverBlobAudio(audioPronto.blob);
+    setPensando(false);
+    if (r.ok && r.texto) { setAudioPronto(null); setPedidoTexto(r.texto); processarPedido(r.texto); }
+    else setErro((r.erro || "Não consegui transcrever agora.") + " Toque em Enviar de novo: o áudio continua guardado aqui.");
   };
   const carregarVideo = (arquivo, nome) => {
     const url = URL.createObjectURL(arquivo);
@@ -9423,12 +10104,22 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
     sonda.onerror = () => setErro("Não consegui ler esse vídeo. Envie um MP4, MOV ou WebM de até 5 minutos.");
     sonda.src = url;
   };
+  React.useEffect(() => {
+    const vp = lerVideoPendente();
+    if (vp && vp.file) { carregarVideo(vp.file, vp.nome || "Vídeo do chat"); setMsgEditor("Vídeo do chat carregado. Toque em Transcrever e legendar para montar a legenda, os cortes e a exportação."); }
+  }, []);
   const gravarVideo = () => {
     setErro("");
     if (gravando) { if (gravRef.current) gravRef.current.stop(); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") { setErro("Este navegador não grava vídeo aqui. Envie um vídeo pronto pelo botão de upload."); return; }
+    desbloquearAudio();
+    const amb = ambienteMicAtual();
+    if (amb.seguro === false) { mostrarErroMic(mensagemErroMicrofone("inseguro", amb.navegador, "camera")); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") { mostrarErroMic(mensagemErroMicrofone("sem-suporte", amb.navegador, "camera")); return; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }).then(stream => {
-      const mr = new MediaRecorder(stream);
+      const mime = escolherMimeVideo(MediaRecorder.isTypeSupported ? (m) => MediaRecorder.isTypeSupported(m) : null, amb.navegador);
+      let mr;
+      try { mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { stream.getTracks().forEach(t => t.stop()); mostrarErroMic(mensagemErroMicrofone("sem-suporte", amb.navegador, "camera")); return; }
       const partes = [];
       const inicio = Date.now();
       const relogio = setInterval(() => setTempoGravacao(Math.floor((Date.now() - inicio) / 1000)), 500);
@@ -9437,11 +10128,13 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
         clearInterval(relogio);
         stream.getTracks().forEach(t => t.stop());
         setGravando(false); setTempoGravacao(0);
-        carregarVideo(new Blob(partes, { type: mr.mimeType || "video/webm" }), "Vídeo gravado agora");
+        const blob = new Blob(partes, { type: mr.mimeType || mime || "video/webm" });
+        if (!blob.size) { mostrarErroMic(mensagemErroMicrofone("sem-audio", amb.navegador, "camera")); return; }
+        carregarVideo(blob, "Vídeo gravado agora");
       };
       gravRef.current = mr; setGravando(true); mr.start();
       setTimeout(() => { if (mr.state === "recording") mr.stop(); }, LIMITE_VIDEO_SEG * 1000);
-    }).catch(() => setErro("A câmera não foi liberada. Confira a permissão do navegador ou envie um vídeo pronto."));
+    }).catch((e) => mostrarErroMic(mensagemErroMicrofone(e && e.name ? e.name : "generico", amb.navegador, "camera")));
   };
   const transcreverVideo = async () => {
     if (!videoUrl || !duracao) { setErro("Carregue ou grave um vídeo primeiro."); return; }
@@ -9670,7 +10363,8 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className="text-sm font-extrabold text-gray-100">Converse por voz</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button onClick={gravarAudio} aria-label="Falar com o sistema" className={"rounded-full px-5 py-3 text-sm font-extrabold text-black " + (ouvindo ? "bg-red-400" : "bg-[#D4AF37] hover:bg-[#EAB308]")}>{ouvindo ? "● Ouvindo... toque para parar" : "🎙 Falar com o sistema"}</button>
+          <button onClick={gravarAudio} aria-label="Falar com o sistema" className={"rounded-full px-5 py-3 text-sm font-extrabold " + (ouvindo ? "gravando-anel border" : "bg-[#D4AF37] text-black hover:bg-[#EAB308]")}>{ouvindo ? <span className="inline-flex items-center gap-2"><OndasGravacao nivel={nivelAudio} /> Gravando... {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")} · toque para parar</span> : "🎙 Falar com o sistema"}</button>
+          {audioPronto && <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-2"><span className="text-xs font-bold text-[#D4AF37]">Áudio pronto · {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")}</span><button onClick={enviarAudioEstudio} disabled={pensando} className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">Enviar</button><button onClick={() => setAudioPronto(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button></span>}
           <label className="flex items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={responderFalando} onChange={e => { setResponderFalando(e.target.checked); guardarCfg({ responderFalando: e.target.checked }); }} /> Responder falando</label>
           <span className="text-[11px] text-gray-500">{diagVoz ? (diagVoz.premium ? "Voz premium ligada: " + diagVoz.nomeProvedor + "." : "Voz do navegador ativa. A voz premium com IA está a caminho.") : "Conferindo a voz..."}</span>
         </div>
@@ -9721,7 +10415,7 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
         <p className="text-sm font-extrabold text-gray-100">Editor de vídeo por pedido</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <label className="cursor-pointer rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Enviar vídeo (até 5 min)<input type="file" accept="video/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) carregarVideo(f, f.name); }} /></label>
-          <button onClick={gravarVideo} className={"rounded-xl px-4 py-2 text-sm font-bold " + (gravando ? "bg-red-400 text-black" : "border border-[#D4AF37]/50 text-[#D4AF37]")}>{gravando ? "● Gravando " + tempoGravacao + "s · parar" : "Gravar com a câmera"}</button>
+          <button onClick={gravarVideo} className={"rounded-xl px-4 py-2 text-sm font-bold " + (gravando ? "gravando-anel border" : "border border-[#D4AF37]/50 text-[#D4AF37]")}>{gravando ? "Gravando " + tempoGravacao + "s · toque para parar" : "Gravar com a câmera"}</button>
           {videoUrl && <button onClick={transcreverVideo} disabled={transcrevendo > 0} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{transcrevendo > 0 ? "Transcrevendo... " + transcrevendo + "%" : "Transcrever e legendar"}</button>}
         </div>
         {videoUrl && <div className="mt-3">
@@ -9798,7 +10492,7 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
             </div>))}</div>
         </div>}
       </div>
-      {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
+      {erro && <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm leading-6 text-amber-100"><b>Algo não saiu como esperado.</b> {erro}</div>}
     </section>
   );
 }
@@ -9907,6 +10601,7 @@ function ContaAnuncios({ perfil, email }) {
     } catch (e) { setMsg("Não foi possível falar com o servidor. Tente de novo."); }
   };
   const conectar = async () => {
+    setMsg("Preparando a conexão...");
     try {
       const tok = await tokenSessao();
       if (!tok) { setMsg("Entre com a sua conta da nuvem para conectar a conta de anúncios."); return; }
@@ -11975,6 +12670,8 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
   const [texto, setTexto] = useState("");
   const [busy, setBusy] = useState(false);
   const [anexo, setAnexo] = useState(null);
+  const [edicaoFoto, setEdicaoFoto] = useState(null);
+  const [arteInline, setArteInline] = useState("");
   const [fotoUrl, setFotoUrl] = useState("");
   const hoje = hojeISO();
   const sugestoes = sugestoesChat(d.perfil, d);
@@ -12031,8 +12728,12 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
   };
   const tratarAnexo = async (f) => {
     const info = classificarAnexo({ tipo: f.type, nome: f.name });
+    const aval = avaliarAnexoGrande(info.classe, f.size);
+    if (!aval.ok && aval.rota === "chat") { empurrar([{ id: "m" + Date.now(), de: "eu", texto: "📎 " + f.name, quando: new Date().toISOString(), cartao: null }]); responder(aval.mensagem); return; }
     setAnexo({ nome: f.name, classe: info.classe, ofertas: info.ofertas, file: f });
-    if (info.classe === "foto") { try { setFotoUrl(URL.createObjectURL(f)); } catch (e) {} }
+    setEdicaoFoto(null);
+    if (info.classe === "foto") { const fp = await prepararFotoParaEditor(f); if (fp) { guardarFotoPendente(fp); setFotoUrl(fp.dataUrl); } else { try { setFotoUrl(URL.createObjectURL(f)); } catch (e) {} } }
+    if (info.classe === "video") guardarVideoPendente({ file: f, nome: f.name });
     empurrar([{ id: "m" + Date.now(), de: "eu", texto: "📎 " + f.name, quando: new Date().toISOString(), cartao: null }]);
     responder("Recebi " + (info.classe === "foto" ? "a foto" : info.classe === "video" ? "o vídeo" : info.classe === "audio" ? "o áudio" : "o arquivo") + " \"" + f.name + "\". O que você quer que eu faça? Toque em uma opção abaixo ou escreva.");
   };
@@ -12042,7 +12743,8 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     setBusy(true);
     if (anexo.classe === "documento") {
       try {
-        const txt = await f.text();
+        const ehPdf = /pdf/i.test(String(f.type || "")) || /\.pdf$/i.test(f.name);
+        const txt = ehPdf ? await extrairTextoPdf(f) : await f.text();
         const limpo = txt.replace(/[^\x20-\x7EÀ-ÿ\n]/g, " ");
         if (limpo.replace(/\s/g, "").length > 200) {
           const r = resumoExtrativo(limpo, 3);
@@ -12052,10 +12754,23 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
         }
       } catch (e) {}
       setBusy(false);
-      responder("Esse arquivo não traz o texto legível aqui dentro (PDF fechado). Cole o texto na conversa que eu resumo e crio a partir dele na hora, ou use o Criador de Conteúdo para trabalhar com documentos.");
+      responder("Não achei texto legível neste arquivo: ele parece ser imagem escaneada ou protegido. Envie uma foto da página (botão Foto) que eu leio e resumo, ou cole o texto na conversa que eu trabalho a partir dele na hora.");
+      return;
+    }
+    if (anexo.classe === "video" && oferta !== "Transcrever e legendar") {
+      guardarVideoPendente({ file: f, nome: anexo.nome });
+      setBusy(false);
+      responder("Seu vídeo já está carregado no Estúdio: lá eu transcrevo, monto a legenda, sugiro os cortes de silêncio e exporto nos formatos certos. Toque no cartão para abrir com o vídeo pronto.", { tipo: "abrir", titulo: "Abrir o Estúdio com o vídeo", detalhe: "Legenda, cortes e exportação do seu vídeo.", tab: "conteudo", sec: "sec-estudio-voz" });
       return;
     }
     if (anexo.classe === "video" || anexo.classe === "audio") {
+      const avalT = avaliarAnexoGrande(anexo.classe, f.size);
+      if (!avalT.ok) {
+        guardarVideoPendente({ file: f, nome: anexo.nome });
+        setBusy(false);
+        responder(avalT.mensagem, { tipo: "abrir", titulo: "Abrir o Estúdio com o arquivo", detalhe: "Transcrição segmentada com legenda.", tab: "conteudo", sec: "sec-estudio-voz" });
+        return;
+      }
       try {
         const buf = await f.arrayBuffer();
         const bytes = new Uint8Array(buf);
@@ -12070,8 +12785,51 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       responder("Não consegui transcrever aqui agora (arquivo grande ou serviço ocupado). No Estúdio de Voz e Vídeo a transcrição roda com legenda sincronizada.", { tipo: "abrir", titulo: "Abrir o Estúdio de Voz e Vídeo", detalhe: "Transcrição com legenda e edição do vídeo.", tab: "conteudo", sec: "sec-estudio-voz" });
       return;
     }
+    if (anexo.classe === "foto") {
+      const fp = lerFotoPendente();
+      if (oferta === "Descrever e sugerir legenda") {
+        const v = vocabNicho(d.perfil);
+        setBusy(false);
+        responder("Legenda pronta para acompanhar a sua foto:\n\n" + v.servico + " com padrão de verdade, feito para " + v.cliente.toLowerCase() + ".\n\nChame no WhatsApp e peça o seu horário.\n\nQuer outra versão? Peça \"cria uma arte para divulgar\" que eu monto a arte com esta foto e a sua identidade.", { tipo: "abrir", titulo: "Criar arte com esta foto", detalhe: "Sua foto já está carregada no editor.", tab: "crescer", sec: "sec-editores-pro" });
+        return;
+      }
+      if (oferta === "Criar arte com esta foto") {
+        setBusy(false);
+        responder("Sua foto já está carregada no editor. Toque no cartão: lá, em Abrir o editor profissional, a arte nasce com a sua foto e a sua identidade. Se preferir, peça \"edita essa foto\" aqui que eu melhoro e mostro o antes e depois.", { tipo: "abrir", titulo: "Abrir o editor com a foto", detalhe: "Foto carregada, pronta para virar arte.", tab: "crescer", sec: "sec-editores-pro" });
+        return;
+      }
+      setEdicaoFoto({ estado: "trabalhando" });
+      const depois = fp ? await melhorarFotoAutomatico(fp.dataUrl) : "";
+      setBusy(false);
+      if (depois) {
+        setEdicaoFoto({ estado: "pronta", antes: fp.dataUrl, depois, nome: anexo.nome });
+        responder("Melhorei a luz, a cor e o contraste da sua foto. Confira o antes e depois aqui embaixo: use esta versão, abra no editor profissional para ir além, ou mande para a Sofia, do Design.");
+      } else {
+        setEdicaoFoto(null);
+        responder("Não consegui melhorar automaticamente aqui, mas a sua foto continua carregada. Abra o editor profissional com ela ou mande para a Sofia, do Design, que prepara a edição para a sua aprovação.", { tipo: "abrir", titulo: "Abrir o editor com a foto", detalhe: "Foto carregada, pronta para editar.", tab: "crescer", sec: "sec-editores-pro" });
+      }
+      return;
+    }
     setBusy(false);
-    responder("Boa. Vou abrir a ferramenta certa com a sua foto: lá eu melhoro, recorto e crio a arte com a sua identidade.", { tipo: "abrir", titulo: "Editar e criar arte", detalhe: "Editor profissional gratuito e criador de artes.", tab: "conteudo", sec: "sec-editores-pro" });
+    responder("Recebi o arquivo. Posso resumir, extrair os pontos principais ou criar conteúdo a partir dele: toque em uma opção acima ou escreva o que você quer.");
+  };
+  const usarFotoEditada = () => {
+    if (!edicaoFoto || !edicaoFoto.depois) return;
+    guardarFotoPendente({ dataUrl: edicaoFoto.depois, nome: edicaoFoto.nome });
+    setFotoUrl(edicaoFoto.depois);
+    try { const a = document.createElement("a"); a.href = edicaoFoto.depois; a.download = "foto-editada.jpg"; a.click(); } catch (e) {}
+    responder("Versão editada baixada e guardada como a sua foto atual. Quer que eu crie a arte com ela? Toque em Criar arte com esta foto ou peça \"cria uma arte\".");
+  };
+  const abrirEditorComFoto = () => {
+    const fp = lerFotoPendente();
+    const src = (edicaoFoto && edicaoFoto.depois) || (fp && fp.dataUrl) || "";
+    window.open(urlPhotopeaFront(src), "_blank", "noopener");
+    responder(src ? "Editor profissional aberto com a sua foto carregada. Edite e exporte no tamanho do destino: feed 1080x1350, story 1080x1920. A foto editada aqui continua guardada." : "Editor profissional aberto. Dentro dele, use Arquivo > Abrir para carregar a foto, ou anexe a foto aqui no chat que eu carrego para você.");
+  };
+  const mandarFotoParaSofia = () => {
+    const nome = (edicaoFoto && edicaoFoto.nome) || (anexo && anexo.nome) || "foto";
+    setD(x => { const ag = normAgentes(x.agentes); return { ...x, agentes: { ...ag, aprovacoes: [aprovacaoSofiaFoto(nome, hoje), ...ag.aprovacoes].slice(0, 80) } }; });
+    responder("Mandei para a Sofia, do Design. Ela prepara a edição com a sua identidade e o resultado aparece para a sua aprovação na Sala do time, com prévia exata.", { tipo: "abrir", titulo: "Abrir a Sala do time", detalhe: "Acompanhe e aprove a edição da Sofia.", tab: "agentes", sec: "sec-agentes" });
   };
   const enviar = async (textoForcado) => {
     const t = String(textoForcado !== undefined ? textoForcado : texto).trim();
@@ -12083,10 +12841,43 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     if (intencao === "pesquisar-conteudo") { await pesquisarConteudo(); return; }
     if (intencao === "time") { rodarTime(); return; }
     if (intencao === "link" && urlMatch) { await tratarLink(urlMatch[0]); return; }
-    if (intencao === "criar-foto") { responder("Vamos criar a arte. Abro o Criador de Fotos e Artes com o seu pedido na cabeça: lá o custo aparece declarado antes de gerar e a arte sai com a sua identidade.", { tipo: "abrir", titulo: "Abrir o Criador de Fotos e Artes", detalhe: "Arte com a sua identidade e custo declarado antes.", tab: "conteudo", sec: "sec-editores-pro" }); return; }
+    if (intencao === "criar-site") {
+      const rs = resumoSiteInline(d.perfil);
+      responder("Seu site nasce assim:\n\n" + rs.titulo + "\n" + rs.secoes.map((x, i) => (i + 1) + ". " + x).join("\n") + "\n\nNo Construtor de Site ele é montado com a sua marca, passa pelo portão anti-amador e você aprova o domínio com preço real antes de publicar.", { tipo: "abrir", titulo: "Abrir o Construtor de Site", detalhe: "Monte, aprove o domínio e publique.", tab: "crescer", sec: "sec-site" });
+      return;
+    }
+    if (intencao === "editar-foto") {
+      if (anexo && anexo.classe === "foto") { await executarOfertaAnexo("Editar e melhorar a foto"); return; }
+      responder("Para editar, anexe a foto aqui no chat (botão de clipe): eu melhoro na hora e mostro o antes e depois para você aprovar. Se preferir, abra o editor profissional e envie a foto lá.", { tipo: "abrir", titulo: "Abrir o editor de fotos", detalhe: "Envie a foto do aparelho e edite.", tab: "crescer", sec: "sec-editores-pro" });
+      return;
+    }
+    if (intencao === "criar-foto") {
+      setBusy(true);
+      const arte = await montarArteInline(t, d.perfil);
+      setBusy(false);
+      if (arte) {
+        setArteInline(arte);
+        guardarFotoPendente({ dataUrl: arte, nome: "arte-criada.jpg" });
+        responder("Montei a arte aqui na conversa, com a sua marca. Confira abaixo: baixe, abra no editor para refinar ou mande para a Sofia, do Design. Para arte gerada por IA com custo declarado, o Criador de Fotos e Artes fica no cartão.", { tipo: "abrir", titulo: "Abrir o Criador de Fotos e Artes", detalhe: "Geração com IA e custo declarado antes.", tab: "crescer", sec: "sec-editores-pro" });
+      } else {
+        responder("Vamos criar a arte no Criador de Fotos e Artes: lá o custo aparece declarado antes de gerar e a arte sai com a sua identidade.", { tipo: "abrir", titulo: "Abrir o Criador de Fotos e Artes", detalhe: "Arte com a sua identidade e custo declarado antes.", tab: "crescer", sec: "sec-editores-pro" });
+      }
+      return;
+    }
     if (intencao === "criar-ugc") { const g = gerarGanchosUGC(d); const fraseUGC = (g[0] && g[0].frase) || ""; responder("Vamos fazer o UGC: vídeo com cara de pessoa comum falando do seu produto. Já preparei a frase de abertura: “" + fraseUGC + "” (" + contarPalavrasUGC(fraseUGC) + " palavras, cerca de " + tempoFalaUGC(fraseUGC) + "s). No Construtor de UGC você escolhe quem aparece, confere o portão de autenticidade e o custo aparece declarado antes de gerar. Nada é publicado sem você assistir e aprovar.", { tipo: "abrir", titulo: "Abrir o Construtor de UGC", detalhe: "Persona do nicho, frase curta e portão de autenticidade.", tab: "conteudo", sec: "sec-ugc" }); return; }
-    if (intencao === "criar-video") { responder("Vamos criar o vídeo no Estúdio: roteiro, legenda e exportação nos formatos certos, com custo declarado antes de gerar.", { tipo: "abrir", titulo: "Abrir o Estúdio de Voz e Vídeo", detalhe: "Criação e edição de vídeo por comando.", tab: "conteudo", sec: "sec-estudio-voz" }); return; }
-    if (intencao === "integrar") { responder("Abro a Central de Integrações: lá você conecta em um toque, o sistema testa ao vivo e confirma falando. Nenhuma senha é pedida aqui dentro.", { tipo: "abrir", titulo: "Abrir Conexões", detalhe: "Conectar, testar e confirmar em um toque.", tab: "conexoes", sec: "sec-integracoes" }); return; }
+    if (intencao === "criar-video") {
+      const roteiro = roteiroVideoInline(t, d.perfil);
+      responder("Roteiro pronto aqui na conversa:\n\n" + roteiro.join("\n") + "\n\nGrave ou envie o vídeo no Estúdio: eu coloco legenda, corto silêncios e exporto nos formatos certos, com custo declarado antes de gerar.", { tipo: "abrir", titulo: "Abrir o Estúdio de Voz e Vídeo", detalhe: "Grave, legende e exporte o vídeo.", tab: "conteudo", sec: "sec-estudio-voz" });
+      return;
+    }
+    if (intencao === "integrar") {
+      setBusy(true);
+      const dg = await diagnosticoServidor().catch(() => ({}));
+      setBusy(false);
+      const linha = (nome, ok) => (ok ? "Ligado" : "A caminho") + ": " + nome;
+      responder("Estado das suas conexões agora:\n\n" + [linha("Google (perfil e avaliações)", dg.googleOAuth), linha("WhatsApp", dg.whatsapp), linha("Leads de anúncios Meta", dg.metaLeads), linha("Canva", dg.canva), linha("Voz premium", dg.vozIA)].join("\n") + "\n\nPara ligar qualquer um: toque no cartão, autorize na página oficial do provedor e o sistema testa ao vivo e confirma falando. Nenhuma senha é pedida aqui dentro.", { tipo: "abrir", titulo: "Abrir a Central de Integrações", detalhe: "Conectar, testar e confirmar em um toque.", tab: "conexoes", sec: "sec-integracoes" });
+      return;
+    }
     setBusy(true);
     const rota = rotearPedido(t, d);
     if (rota && rota.encaixa) {
@@ -12109,6 +12900,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
         <p className="text-sm font-extrabold text-[#D4AF37]">Conversa com o sistema</p>
         <span className="ml-auto flex items-center gap-2">
           <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), responderFalando: !falar } }))} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (falar ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{falar ? "🔊 Responde falando" : "🔇 Só texto"}</button>
+          <button onClick={() => irPara("guia")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Tour guiado</button>
           {chat.mensagens.length > 0 && <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), mensagens: [] } }))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Limpar</button>}
         </span>
       </div>
@@ -12129,7 +12921,35 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
         ))}
         {busy && <p className="text-xs text-gray-400">Trabalhando nisso...</p>}
       </div>
-      {fotoUrl && <img src={fotoUrl} alt="Foto anexada" className="mt-3 max-h-56 rounded-xl border border-[#27272a]" />}
+      {arteInline && (
+        <div className="mt-3 rounded-2xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+          <p className="text-xs font-extrabold text-[#D4AF37]">Arte montada para você</p>
+          <img src={arteInline} alt="Arte criada na conversa" className="mt-2 max-h-80 rounded-lg" />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={() => { try { const a = document.createElement("a"); a.href = arteInline; a.download = "arte-elite.jpg"; a.click(); } catch (e) {} }} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-extrabold text-black">Baixar a arte</button>
+            <button onClick={() => window.open(urlPhotopeaFront(arteInline), "_blank", "noopener")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Refinar no editor</button>
+            <button onClick={mandarFotoParaSofia} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">Mandar para a Sofia (Design)</button>
+            <button onClick={() => setArteInline("")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Fechar</button>
+          </div>
+        </div>
+      )}
+      {fotoUrl && !edicaoFoto && <img src={fotoUrl} alt="Foto anexada" className="mt-3 max-h-56 rounded-xl border border-[#27272a]" />}
+      {edicaoFoto && edicaoFoto.estado === "trabalhando" && <p className="mt-3 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3 text-xs font-bold text-[#D4AF37]"><span className="pulse2">Melhorando a sua foto...</span></p>}
+      {edicaoFoto && edicaoFoto.estado === "pronta" && (
+        <div className="mt-3 rounded-2xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+          <p className="text-xs font-extrabold text-[#D4AF37]">Antes e depois da sua foto</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <figure><img src={edicaoFoto.antes} alt="Foto antes da edição" className="max-h-56 w-full rounded-lg object-cover" /><figcaption className="mt-1 text-center text-[10px] text-gray-500">Antes</figcaption></figure>
+            <figure><img src={edicaoFoto.depois} alt="Foto depois da edição" className="max-h-56 w-full rounded-lg object-cover" /><figcaption className="mt-1 text-center text-[10px] text-[#D4AF37]">Depois</figcaption></figure>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={usarFotoEditada} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-extrabold text-black">Usar esta versão</button>
+            <button onClick={abrirEditorComFoto} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Abrir no editor profissional</button>
+            <button onClick={mandarFotoParaSofia} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">Mandar para a Sofia (Design)</button>
+            <button onClick={() => setEdicaoFoto(null)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Voltar</button>
+          </div>
+        </div>
+      )}
       {anexo && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {anexo.ofertas.map(o => <button key={o} onClick={() => executarOfertaAnexo(o)} disabled={busy} className="rounded-full border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{o}</button>)}
@@ -12139,10 +12959,10 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
         {sugestoes.map(s => <button key={s} onClick={() => enviar(s)} disabled={busy} className="rounded-full border border-[#27272a] px-3 py-1.5 text-xs text-gray-200 hover:border-[#D4AF37]/60 disabled:opacity-50">{s}</button>)}
       </div>
       <div className="mt-3 flex items-end gap-2">
-        <label className="cursor-pointer rounded-xl border border-[#27272a] px-3 py-2.5 text-sm font-bold text-gray-200" title="Anexar foto, vídeo ou arquivo">📎<input type="file" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
-        <label className="cursor-pointer rounded-xl border border-[#27272a] px-3 py-2.5 text-sm font-bold text-gray-200" title="Tirar foto com a câmera">📷<input type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
+        <label className="cursor-pointer rounded-xl border border-[#D4AF37]/50 px-3 py-2.5 text-xs font-extrabold text-[#D4AF37]" title="Anexar foto, vídeo ou arquivo">Anexar<input type="file" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
+        <label className="cursor-pointer rounded-xl border border-[#27272a] px-3 py-2.5 text-xs font-extrabold text-gray-200" title="Tirar foto com a câmera">Foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
         <textarea rows={2} className={field + " flex-1"} placeholder="Peça qualquer coisa: cria um post, roda o time, pesquisa o nicho..." value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }} aria-label="Mensagem para o sistema" />
-        <BotaoDitar onTexto={t => setTexto(p => (p ? p + " " : "") + t)} rotulo="Falar" />
+        <BotaoDitar onTexto={t => { setTexto(""); enviar(t); }} rotulo="Falar e enviar" />
         <button onClick={() => enviar()} disabled={busy || !texto.trim()} className="rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Enviar</button>
       </div>
     </section>
@@ -13127,56 +13947,104 @@ function RadarModelos({ perfil, d, setD, onUsarPauta, onUsarTexto }) {
 }
 
 function BotaoDitar({ onTexto, rotulo }) {
-  const [ouvindo, setOuvindo] = useState(false);
-  const [erro, setErro] = useState("");
-  const recRef = React.useRef(null);
-  const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
-  const temGravador = typeof navigator !== "undefined" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined";
-  if (!SR && !temGravador) return null;
-  const transcreverGravacao = async (blob) => {
-    try {
-      const tok = await tokenSessao();
-      if (!tok) { setErro("Entre com a sua conta da nuvem para transcrever. Você também pode digitar."); return; }
-      const buf = await blob.arrayBuffer();
-      let bin = ""; const bytes = new Uint8Array(buf);
-      for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-      const r = await fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "transcribe", audioBase64: btoa(bin), mime: blob.type || "audio/webm" }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setErro(await mensagemErroNuvem(r.status, j.error, "")); return; }
-      if (j.transcricao) onTexto(j.transcricao.trim());
-      else setErro("Não ouvi nada dessa vez. Tente de novo, falando perto do microfone.");
-    } catch (e) { setErro("Não foi possível transcrever agora. Você também pode digitar."); }
+  const [estado, setEstado] = useState("parado"); // parado | gravando | gravado | enviando | erro
+  const [segundos, setSegundos] = useState(0);
+  const [nivel, setNivel] = useState(0.4);
+  const [erroMic, setErroMic] = useState(null);
+  const [textoPronto, setTextoPronto] = useState("");
+  const [urlPreview, setUrlPreview] = useState("");
+  const capturaRef = React.useRef(null);
+  const blobRef = React.useRef(null);
+  const fmtTempo = (t) => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  const limpar = () => {
+    blobRef.current = null;
+    setTextoPronto("");
+    if (urlPreview) { try { URL.revokeObjectURL(urlPreview); } catch (e) {} setUrlPreview(""); }
   };
-  const ditar = () => {
-    setErro("");
-    if (ouvindo) { if (recRef.current) recRef.current.stop(); return; }
-    if (SR) {
-      try {
-        const rec = new SR();
-        rec.lang = "pt-BR"; rec.interimResults = false; rec.continuous = false;
-        rec.onresult = (ev) => { const t = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript; if (t) onTexto(String(t).trim()); };
-        rec.onerror = () => { setOuvindo(false); setErro("O microfone não respondeu. Confira a permissão do navegador ou digite o texto."); };
-        rec.onend = () => setOuvindo(false);
-        recRef.current = rec; setOuvindo(true); rec.start();
-        return;
-      } catch (e) {}
+  const comecar = () => {
+    desbloquearAudio();
+    setErroMic(null);
+    setSegundos(0);
+    limpar();
+    setEstado(proximoEstadoDitado("parado", "tocar"));
+    capturaRef.current = iniciarCapturaVoz({
+      onEstado: (e) => { if (e.gravando) setSegundos(e.segundos || 0); },
+      onNivel: (n) => setNivel(n),
+      onTexto: (t) => { setTextoPronto(t); setEstado(proximoEstadoDitado("gravando", "parar")); },
+      onAudio: (blob) => {
+        blobRef.current = blob;
+        try { setUrlPreview(URL.createObjectURL(blob)); } catch (e) {}
+        setEstado(proximoEstadoDitado("gravando", "parar"));
+      },
+      onErro: (m) => { if (m && m.titulo) { setEstado(proximoEstadoDitado("gravando", "erro")); setErroMic(m); } else setEstado("parado"); },
+    });
+  };
+  const parar = () => { if (capturaRef.current) capturaRef.current.parar(); };
+  const enviar = async () => {
+    if (textoPronto) {
+      const t = textoPronto;
+      limpar();
+      setEstado(proximoEstadoDitado("enviando", "sucesso"));
+      onTexto(t);
+      return;
     }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-      const mr = new MediaRecorder(stream);
-      const partes = [];
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
-      mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); setOuvindo(false); transcreverGravacao(new Blob(partes, { type: mr.mimeType || "audio/webm" })); };
-      recRef.current = mr; setOuvindo(true); mr.start();
-      setTimeout(() => { if (mr.state === "recording") mr.stop(); }, 60000);
-    }).catch(() => setErro("O microfone não foi liberado. Confira a permissão do navegador ou digite o texto."));
+    if (!blobRef.current) return;
+    setEstado(proximoEstadoDitado("gravado", "enviar"));
+    const r = await transcreverBlobAudio(blobRef.current);
+    if (r.ok && r.texto) {
+      limpar();
+      setEstado(proximoEstadoDitado("enviando", "sucesso"));
+      onTexto(r.texto);
+    } else {
+      setEstado(proximoEstadoDitado("enviando", "erro"));
+      setErroMic({ titulo: r.erro || "Não consegui transcrever agora.", passos: ["Toque em Enviar de novo: o áudio continua guardado aqui", "Se preferir, cancele e digite o texto no campo"], tentarDeNovo: true, reenviar: true });
+    }
   };
+  const cancelar = () => { limpar(); setErroMic(null); setEstado(proximoEstadoDitado(estado, "cancelar")); };
+  const tentarDeNovo = () => { if (erroMic && erroMic.reenviar && blobRef.current) { setErroMic(null); enviar(); } else comecar(); };
+  if (estado === "gravando") {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <span className="gravando-anel inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-bold">
+          <OndasGravacao nivel={nivel} /> Gravando... {fmtTempo(segundos)}
+        </span>
+        <button onClick={parar} aria-label="Parar a gravação para revisar" className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black">Parar</button>
+        <button onClick={() => { parar(); cancelar(); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button>
+      </span>
+    );
+  }
+  if (estado === "gravado") {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-2">
+        <span className="text-xs font-bold text-[#D4AF37]">Áudio pronto · {fmtTempo(segundos)}</span>
+        {textoPronto && <span className="w-full text-[11px] italic text-gray-300">"{textoPronto}"</span>}
+        {urlPreview && <button onClick={() => { const a = new Audio(urlPreview); a.play().catch(() => {}); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Ouvir</button>}
+        <button onClick={enviar} aria-label="Enviar o áudio" className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black">Enviar</button>
+        <button onClick={cancelar} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button>
+      </span>
+    );
+  }
+  if (estado === "enviando") {
+    return <span className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]"><span className="pulse2">Enviando e transcrevendo...</span></span>;
+  }
   return (
-    <span className="inline-flex flex-col gap-1">
-      <button onClick={ditar} aria-label="Ditar por voz" className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (ouvindo ? "border-red-500/60 text-red-300" : "border-[#D4AF37]/50 text-[#D4AF37]")}>{ouvindo ? "● Ouvindo... toque para parar" : "🎙 " + (rotulo || "Ditar")}</button>
-      {erro && <span className="text-[11px] font-semibold text-[#EAB308]">{erro}</span>}
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button onClick={comecar} aria-label="Ditar por voz" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-semibold text-gray-200 hover:border-[#D4AF37]">🎙 {rotulo || "Ditar"}</button>
+      {estado === "erro" && erroMic && (
+        <span className="block w-full rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200">
+          <b>{erroMic.titulo}</b>
+          {(erroMic.passos || []).map((p, i) => <span key={i} className="block mt-0.5">{i + 1}. {p}</span>)}
+          <span className="mt-1.5 flex flex-wrap gap-2">
+            {erroMic.tentarDeNovo && <button onClick={tentarDeNovo} className="rounded-lg bg-[#D4AF37] px-3 py-1 text-[11px] font-bold text-black">{erroMic.reenviar ? "Enviar de novo" : "Tentar de novo"}</button>}
+            <button onClick={cancelar} className="rounded-lg border border-[#27272a] px-3 py-1 text-[11px] font-bold text-gray-300">Cancelar</button>
+          </span>
+          <span className="block mt-1 text-gray-400">Prefere digitar? O campo de texto continua aqui do lado.</span>
+        </span>
+      )}
     </span>
   );
 }
+
 function BatalhaCriativos({ tipo, versoes, gosto, onEscolher }) {
   const [feedback, setFeedback] = useState({});
   const [vencedor, setVencedor] = useState(-1);
@@ -13326,7 +14194,7 @@ function CentralIntegracoes({ d, setD }) {
     const redirectUri = window.location.origin + window.location.pathname;
     const r = await chamarApiElite("/api/integracoes", { action: "iniciar", integracao: def.id, redirectUri });
     setOcupado("");
-    if (!r.ok) { setMsg(r.j.error || "Não foi possível iniciar agora."); return; }
+    if (!r.ok) { setMsg(r.status === 401 ? "Entre com a sua conta da nuvem para ligar esta integração: toque no selo da nuvem no topo da tela e entre com o seu e-mail. Depois volte aqui e toque em Ligar." : (r.j.error || "Não foi possível iniciar agora.")); return; }
     if (r.j.tipo === "oauth" && r.j.url) { aplicarLocal(def.id, "aguardando-autorizacao", "autorização aberta na página do provedor", false); window.open(r.j.url, "_blank", "noopener"); setMsg("Abri a página oficial do " + def.provedor + ": entre lá, autorize e volte. Sua senha nunca passa por aqui."); return; }
     if (r.j.tipo === "token-guiado") { aplicarLocal(def.id, "aguardando-autorizacao", "aguardando o token do painel", false); setMsg("Siga os passos do cartão: crie o token no painel do " + def.provedor + ", cole aqui e o sistema testa na hora."); return; }
     if (r.j.tipo === "central") {
@@ -13713,7 +14581,7 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Conta na nuvem", "Seus dados salvos e sincronizados entre aparelhos, separados por login.", !!dg.supabase)}
         {card("Registros automáticos na nuvem", "Reservas da página pública, avisos e métricas guardados no servidor, trabalhando mesmo com o sistema fechado.", !!dg.nuvemServidor)}
         {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir agentes</button>)}
-        {card("Voz com IA", "Ouça o resumo da manhã e os relatórios falados.", !!dg.voz)}
+        {(() => { let auto = null; try { auto = JSON.parse(localStorage.getItem("elite_autoteste_voz") || "null"); } catch (e) {} const cls = classificarAutotesteVoz(auto ? { premiumLigado: auto.estado === "premium" || auto.estado === "reserva", premiumOk: auto.estado === "premium", navegadorOk: auto.estado !== "sem-voz", sessao: auto.estado !== "aparelho-sem-sessao" } : null); return card("Voz do sistema neste aparelho", cls.rotulo + ". " + cls.detalhe, cls.estado === "premium" || cls.estado === "aparelho" || cls.estado === "reserva" || cls.estado === "aparelho-sem-sessao", <button onClick={async () => { desbloquearAudio(); await rodarAutotesteVoz(); falarUnificado("Teste de som do Elite 360. Se você está ouvindo, a voz está funcionando neste aparelho.", { diag: { voz: true }, preset: "natural" }); }} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Testar o som agora</button>); })()}
         {card("Estúdio de Voz e Vídeo", "Converse falando com o sistema, crie foto e vídeo pelo pedido e edite o seu vídeo com legenda automática, cortes e trilha gratuita.", !!dg.estudioVoz, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o Estúdio</button>)}
         {card("Construtor de UGC", "Vídeo com cara de pessoa comum falando do seu produto: persona do nicho, frase curta com evidência, portão de autenticidade e custo declarado antes de gerar.", !!dg.ugc, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o Construtor</button>)}
         {card("Voz premium com IA", "Seis estilos de voz naturais para o sistema falar, narrar e responder, com prévia de cada voz.", !!dg.vozIA, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Escolher a voz</button>)}
@@ -15765,7 +16633,7 @@ const govSet = async (email, senha) => { const u = lerUsers(); if (!u[email]) th
 const govOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && u.gov && (await hashSenha(senha, u.gov.salt)) === u.gov.hash); };
 const contaOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && (await hashSenha(senha, u.salt)) === u.hash); };
 
-const ABAS_GOV = [["leads", "CRM de Leads"], ["agenda", "Agenda"], ["motor", "Respostas"], ["pedir", "Peça ao sistema"], ["crescer", "Crescimento"], ["calc", "Caixa Perdido"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Pró-Labore"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"]];
+const ABAS_GOV = [["leads", "Leads"], ["agenda", "Agenda"], ["motor", "Resumo do dia"], ["pedir", "Pedidos"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Meu salário"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"]];
 const GOV_PADRAO = ["pf", "integ", "equipe", "conquistas"];
 const ABAS_KEY = (email) => "elite_gov_abas_" + email;
 const lerAbasBloq = (email) => { try { const a = JSON.parse(localStorage.getItem(ABAS_KEY(email)) || "null"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
@@ -16043,7 +16911,7 @@ function lerBackupTexto(txt) {
 async function chamarApiElite(caminho, corpo) {
   try {
     const tok = await tokenSessao();
-    if (!tok) return { ok: false, status: 401, j: { error: "Entre com a sua conta da nuvem para usar esta função." } };
+    if (!tok) return { ok: false, status: 401, j: { error: "Entre com a sua conta da nuvem para ligar esta função: toque no selo da nuvem no topo da tela e entre com o seu e-mail. Seus dados locais continuam aqui." } };
     const r = await fetch(caminho, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(corpo || {}) });
     const j = await r.json().catch(() => ({}));
     return { ok: r.ok, status: r.status, j };
@@ -17096,7 +17964,14 @@ function EditoresPro({ d, setD }) {
   const [formato, setFormato] = useState("9:16");
   const [comando, setComando] = useState("");
   const [msg, setMsg] = useState("");
+  const [erroEditor, setErroEditor] = useState(null);
+  const [ocupadoEditor, setOcupadoEditor] = useState("");
+  const [ultimaOp, setUltimaOp] = useState("");
   const [resultado, setResultado] = useState(null);
+  React.useEffect(() => {
+    const fp = lerFotoPendente();
+    if (fp && fp.dataUrl) { setImagemUrl(fp.dataUrl); setMsg("Sua foto do chat já está carregada aqui (" + (fp.nome || "foto") + "). Toque em Abrir o editor profissional para editar com ela, ou use Remover fundo e Recorte 4:5."); }
+  }, []);
   const [handoff, setHandoff] = useState(null);
   const [importado, setImportado] = useState({ duracaoSeg: "45", largura: "1080", altura: "1920", temLegenda: true });
   const [confImportado, setConfImportado] = useState(null);
@@ -17106,13 +17981,48 @@ function EditoresPro({ d, setD }) {
   })();
   const dur = Math.max(3, Number(duracao) || 60);
   const registrarJob = (tipo, acao, estado) => setD(x => ({ ...x, midiaPro: { ...normMidiaPro(x.midiaPro), jobs: [{ tipo, acao, estado, data: hojeISO() }, ...normMidiaPro(x.midiaPro).jobs].slice(0, 30) } }));
-  const abrirPhotopea = () => { window.open(urlPhotopeaFront(imagemUrl), "_blank", "noopener"); registrarJob("foto", "photopea", "preparado"); setMsg("Editor profissional gratuito aberto com a sua foto: o arquivo fica no seu aparelho até exportar. Exporte em 1080x1350 para o feed ou 1080x1920 para story e Reels."); };
+  const abrirPhotopea = () => {
+    const temFoto = !!String(imagemUrl || "").trim();
+    window.open(urlPhotopeaFront(imagemUrl), "_blank", "noopener");
+    registrarJob("foto", "photopea", "preparado");
+    setErroEditor(null);
+    setMsg(temFoto ? "Editor profissional gratuito aberto com a sua foto carregada: o arquivo fica no seu aparelho até exportar. Exporte em 1080x1350 para o feed ou 1080x1920 para story e Reels." : "Editor profissional gratuito aberto. Dentro dele, use Arquivo > Abrir para carregar a foto, ou volte e envie a foto aqui embaixo primeiro: aí o editor já abre com ela.");
+  };
+  const enviarFotoAparelho = async (f) => {
+    if (!f) return;
+    setOcupadoEditor("foto");
+    setErroEditor(null);
+    setMsg("Carregando a sua foto...");
+    const fp = await prepararFotoParaEditor(f);
+    setOcupadoEditor("");
+    if (fp) { setImagemUrl(fp.dataUrl); guardarFotoPendente(fp); setMsg("Foto carregada: " + fp.nome + ". Toque em Abrir o editor profissional para editar com ela, ou use Remover fundo e Recorte 4:5."); }
+    else { setMsg(""); setErroEditor(mensagemErroEditor("formato")); }
+  };
+  const mandarParaSofiaEditor = () => {
+    const fp = lerFotoPendente();
+    setD(x => { const ag = normAgentes(x.agentes); return { ...x, agentes: { ...ag, aprovacoes: [aprovacaoSofiaFoto((fp && fp.nome) || "foto do editor", hojeISO()), ...ag.aprovacoes].slice(0, 80) } }; });
+    setErroEditor(null);
+    setMsg("Mandei para a Sofia, do Design. A edição preparada aparece para a sua aprovação na Sala do time, com prévia exata.");
+  };
   const photoshopOp = async (op) => {
-    if (!/^https:\/\//.test(imagemUrl.trim())) { setMsg("Cole o endereço https da foto para a operação automática, ou abra o editor gratuito com a foto do aparelho."); return; }
-    const r = await chamarApiElite("/api/editores-pro", { action: "photoshop", op, imagemUrl: imagemUrl.trim() });
+    setUltimaOp(op);
+    setErroEditor(null);
+    const url = String(imagemUrl || "").trim();
+    if (!url) { setErroEditor(mensagemErroEditor("sem-foto")); return; }
+    if (url.startsWith("data:image/")) {
+      window.open(urlPhotopeaFront(url), "_blank", "noopener");
+      registrarJob("foto", op, "preparado");
+      setMsg(guiaOperacaoEditor(op));
+      return;
+    }
+    if (!/^https:\/\//.test(url)) { setErroEditor(mensagemErroEditor("formato")); return; }
+    setOcupadoEditor(op);
+    setMsg("Preparando a operação...");
+    const r = await chamarApiElite("/api/editores-pro", { action: "photoshop", op, imagemUrl: url });
+    setOcupadoEditor("");
     if (r.ok && r.j.caminho === "photoshop") { registrarJob("foto", op, "concluido"); setMsg("Operação concluída pelo serviço profissional."); }
-    else if (r.ok) { window.open(r.j.photopeaUrl, "_blank", "noopener"); registrarJob("foto", op, "preparado"); setMsg(r.j.aviso || "Editor gratuito aberto."); }
-    else setMsg(r.j.error || "Não foi possível agora.");
+    else if (r.ok) { window.open(r.j.photopeaUrl, "_blank", "noopener"); registrarJob("foto", op, "preparado"); setMsg(r.j.aviso || guiaOperacaoEditor(op)); }
+    else { setMsg(""); setErroEditor(mensagemErroEditor("servico")); }
   };
   const montarSpec = () => ({ templateId, formato, duracaoSeg: dur, cenas: trechos.length ? trechos.map(t => ({ inicio: t.inicio, fim: t.fim, texto: t.texto, legenda: t.texto })) : [{ inicio: 0, fim: dur, texto: (d.perfil || {}).empresa || "Sua empresa", legenda: "" }], marca: { empresa: (d.perfil || {}).empresa || "", corPrimaria: ((d.marca || {}).cores || [])[0] || "" }, efeitos: ["zoom-suave", "destaque-palavra", "musica-sob-voz"] });
   const validar = async () => {
@@ -17149,14 +18059,17 @@ function EditoresPro({ d, setD }) {
   };
   const conferir = () => { const c = conferirVideoImportadoFront({ duracaoSeg: Number(importado.duracaoSeg) || 0, largura: Number(importado.largura) || 0, altura: Number(importado.altura) || 0, temLegenda: importado.temLegenda }); setConfImportado(c); registrarJob("video", "importado", c.ok ? "concluido" : "erro"); };
   const ouvirComando = () => {
-    try {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { setMsg("O ditado por voz não está disponível neste navegador: escreva o comando."); return; }
-      const rec = new SR(); rec.lang = "pt-BR"; rec.interimResults = false;
-      rec.onresult = (e) => { const txt = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ""; setComando(txt); setMsg("Ouvi: \"" + txt + "\". Toque em Executar para aplicar."); };
-      rec.onerror = () => setMsg("Não consegui ouvir agora: escreva o comando.");
-      rec.start();
-    } catch (e) { setMsg("Não consegui ouvir agora: escreva o comando."); }
+    desbloquearAudio();
+    setMsg("Ouvindo... fale o comando e toque em Executar quando aparecer o texto.");
+    iniciarCapturaVoz({
+      onTexto: (t) => { setComando(t); setMsg("Ouvi: \"" + t + "\". Toque em Executar para aplicar."); },
+      onAudio: async (blob) => {
+        const r = await transcreverBlobAudio(blob);
+        if (r.ok && r.texto) { setComando(r.texto); setMsg("Ouvi: \"" + r.texto + "\". Toque em Executar para aplicar."); }
+        else setMsg((r.erro || "Não consegui transcrever agora.") + " Você também pode escrever o comando no campo.");
+      },
+      onErro: (m) => { if (m && m.titulo) setMsg(m.titulo + " " + (m.passos || []).join(" ")); },
+    });
   };
   const ouvirTexto = async () => {
     const texto = (trechos.map(t => t.texto).join(" ") || (d.perfil || {}).empresa || "Olá").slice(0, 600);
@@ -17168,11 +18081,25 @@ function EditoresPro({ d, setD }) {
       <p className="text-sm font-extrabold text-[#D4AF37]">Editores profissionais grátis + voz natural</p>
       <p className="mt-1 text-xs leading-5 text-zinc-300">Foto em padrão de estúdio no editor profissional gratuito (Photopea, no navegador, sem instalar nada) e vídeo editado automaticamente aqui dentro por comando de voz: silêncios fora, cortes automáticos, efeitos, legendas e música, com acabamento polido. Se preferir terminar no CapCut ou no Edits, o pacote sai pronto em um toque.</p>
       {msg ? <p className="mt-2 rounded-xl bg-[#D4AF37]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
+      {erroEditor && (
+        <div className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-5 text-amber-100">
+          <b>{erroEditor.titulo}</b>
+          {(erroEditor.passos || []).map((p, i) => <p key={i} className="mt-0.5">{i + 1}. {p}</p>)}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {erroEditor.opcoes.includes("tentar-de-novo") && ultimaOp && <button onClick={() => photoshopOp(ultimaOp)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Tentar de novo</button>}
+            {erroEditor.opcoes.includes("abrir-editor-com-foto") && <button onClick={abrirPhotopea} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o editor com a foto</button>}
+            {erroEditor.opcoes.includes("abrir-editor-vazio") && <button onClick={abrirPhotopea} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o editor vazio</button>}
+            {erroEditor.opcoes.includes("mandar-sofia") && <button onClick={mandarParaSofiaEditor} className="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-bold text-zinc-100">Mandar para a Sofia (Design)</button>}
+          </div>
+        </div>
+      )}
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
           <p className="text-xs font-extrabold text-white">Foto profissional (Photopea)</p>
           <p className="mt-1 text-[11px] leading-4 text-zinc-400">Cole o endereço da foto ou abra o editor e carregue do aparelho. O arquivo fica com você até exportar.</p>
-          <input value={imagemUrl} onChange={e => setImagemUrl(e.target.value)} placeholder="https://... (endereço da foto)" className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
+          <label className="mt-2 inline-block cursor-pointer rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">{ocupadoEditor === "foto" ? "Carregando..." : "Enviar foto do aparelho"}<input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; enviarFotoAparelho(f); e.target.value = ""; }} /></label>
+          {imagemUrl && imagemUrl.startsWith("data:image/") && <img src={imagemUrl} alt="Foto carregada para editar" className="mt-2 max-h-44 rounded-lg border border-white/10" />}
+          <input value={imagemUrl.startsWith("data:image/") ? "" : imagemUrl} onChange={e => setImagemUrl(e.target.value)} placeholder="ou cole o endereço https da foto" className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
           <div className="mt-2 flex flex-wrap gap-2">
             <button onClick={abrirPhotopea} className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">Abrir o editor profissional</button>
             <button onClick={() => photoshopOp("remover-fundo")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Remover fundo</button>
@@ -17464,12 +18391,21 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   };
   const irParaSec = (t, sec) => {
     irPara(t);
-    setTimeout(() => { const el = document.getElementById(sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 160);
+    if (!sec) return;
+    let tentativas = 0;
+    const esperar = () => {
+      const el = document.getElementById(sec);
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      tentativas++;
+      if (tentativas < 40) setTimeout(esperar, 50);
+    };
+    setTimeout(esperar, 30);
   };
   const [d, setD] = useState(() => lerDados(email));
   const nuvem = useNuvem(email, d, setD);
   useEventosWebhook(email, setD);
   const [nuvemOpen, setNuvemOpen] = useState(false);
+  const [maisAbas, setMaisAbas] = useState(false);
   const [reaut, setReaut] = useState(true);
   const [aviso, setAviso] = useState("");
   const [bk, setBk] = useState(false);
@@ -17565,6 +18501,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {nuvem.st.fase === "deslogado" && reaut && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
     {DIAG && nuvemOpen && <NuvemModal email={email} d={d} setD={setD} nuvem={nuvem} onClose={() => setNuvemOpen(false)} />}
     {tab === "hoje" && <>
+      <NumerosDoDia d={d} rec={rec} irPara={irPara} />
       <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
       <FilaAcaoDia d={d} rec={rec} irPara={irPara} />
@@ -18023,7 +18960,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-    const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Peça ao sistema", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Domínio e publicação do site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Central de Integrações", "conexoes", "sec-integracoes", null], ["Skills autoativas", "conexoes", "sec-skills", null], ["Editores profissionais grátis", "crescer", "sec-editores-pro", null], ["Voz natural", "crescer", "sec-editores-pro", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Estúdio de Voz e Vídeo com IA", "conteudo", "sec-estudio-voz", null], ["Construtor de UGC", "conteudo", "sec-ugc", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+    const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Pedidos ao time", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Domínio e publicação do site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Central de Integrações", "conexoes", "sec-integracoes", null], ["Skills autoativas", "conexoes", "sec-skills", null], ["Editores profissionais grátis", "crescer", "sec-editores-pro", null], ["Voz natural", "crescer", "sec-editores-pro", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Estúdio de Voz e Vídeo com IA", "conteudo", "sec-estudio-voz", null], ["Construtor de UGC", "conteudo", "sec-ugc", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Perdidos", "calc", null, null], ["Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Meu salário", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
 
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
@@ -18263,7 +19200,7 @@ function App({ email, onLogout }) {
         <Dados email={email} tab={tab} setTab={setTab} rec={rec} abasBloq={abasBloq} onGov={() => setGovOpen(true)} perfilOpen={perfilOpen} setPerfilOpen={setPerfilOpen} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail}
           tabs={(() => {
             const grupoAtual = grupoDaAba(tab);
-            const todas = { hoje: tb("hoje", "Conversa", I.cpu), motor: tb("motor", "Respostas", I.cpu), pedir: tb("pedir", "Peça ao sistema", I.cpu), crescer: tb("crescer", "Crescimento", I.trophy), calc: tb("calc", "Caixa Perdido", I.calc), leads: tb("leads", "CRM de Leads", I.users), agentes: tb("agentes", "Agentes", I.cpu), agenda: tb("agenda", "Agenda", I.cal), criativos: tb("criativos", "Criativos", I.bulb), notas: tb("notas", "Notas", I.note), pf: tb("pf", "Pró-Labore", I.wallet), conteudo: tb("conteudo", "Conteúdo", I.bulb), integ: tb("integ", "Integrações", I.zap), conexoes: tb("conexoes", "O que está ligado", I.zap), mercado: tb("mercado", "Mercado", I.eye), conquistas: tb("conquistas", "Conquistas", I.trophy), reputacao: tb("reputacao", "Reputação", I.starEl), equipe: tb("equipe", "Indicadores", I.teamEl), feedback: tb("feedback", "Sugestões", I.bulb), guia: tb("guia", "Guia & Tour", I.bulb) };
+            const todas = { hoje: tb("hoje", "Conversa", I.cpu), motor: tb("motor", "Resumo do dia", I.cpu), pedir: tb("pedir", "Pedidos", I.cpu), crescer: tb("crescer", "Crescimento", I.trophy), calc: tb("calc", "Perdidos", I.calc), leads: tb("leads", "Leads", I.users), agentes: tb("agentes", "Agentes", I.cpu), agenda: tb("agenda", "Agenda", I.cal), criativos: tb("criativos", "Criativos", I.bulb), notas: tb("notas", "Notas", I.note), pf: tb("pf", "Meu salário", I.wallet), conteudo: tb("conteudo", "Conteúdo", I.bulb), integ: tb("integ", "Integrações", I.zap), conexoes: tb("conexoes", "O que está ligado", I.zap), mercado: tb("mercado", "Mercado", I.eye), conquistas: tb("conquistas", "Conquistas", I.trophy), reputacao: tb("reputacao", "Reputação", I.starEl), equipe: tb("equipe", "Indicadores", I.teamEl), feedback: tb("feedback", "Sugestões", I.bulb), guia: tb("guia", "Guia & Tour", I.bulb) };
             const grupoDef = NAV_GRUPOS_FRONT.find(g => g.id === grupoAtual) || NAV_GRUPOS_FRONT[0];
             return (
               <div className="mb-6">
@@ -18273,8 +19210,9 @@ function App({ email, onLogout }) {
                   ))}
                 </nav>
                 <div className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-                  {grupoDef.abas.map(([k]) => todas[k])}
-                  {grupoAtual === "vendas" && <TabsAdapt tb={tb} />}
+                  {(maisAbas || grupoDef.abas.length <= 4 ? grupoDef.abas : grupoDef.abas.slice(0, 3)).map(([k]) => todas[k])}
+                  {grupoDef.abas.length > 4 && <button onClick={() => setMaisAbas(!maisAbas)} className="shrink-0 whitespace-nowrap rounded-full border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">{maisAbas ? "Menos" : "Mais áreas"}</button>}
+                  {grupoAtual === "vendas" && (maisAbas || grupoDef.abas.length <= 4) && <TabsAdapt tb={tb} />}
                 </div>
               </div>
             );
@@ -18286,6 +19224,9 @@ function App({ email, onLogout }) {
       </main>
       <footer className="border-t border-[#27272a] mt-8">
         <div className="max-w-6xl mx-auto px-4 py-10">
+          <details className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+            <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">Ajuda, suporte e ofertas da agência</summary>
+            <div className="mt-4">
           <div className="card-holo p-6 sm:p-8 text-center">
             <p className="relative text-base sm:text-lg font-semibold max-w-2xl mx-auto">Quer que a nossa equipe automatize 100% da sua captação de clientes e IA de atendimento?</p>
             <a href="https://diagnostico-elite.vercel.app" target="_blank" rel="noopener noreferrer" className="btn-principal relative mt-5 inline-flex items-center gap-2 rounded-xl px-6 py-4 text-sm sm:text-base hover:brightness-110">Fazer Autodiagnóstico Comercial Elite (Sem Reunião)<Icon d={I.ext} /></a>
@@ -18321,6 +19262,8 @@ function App({ email, onLogout }) {
             <EcoCard href={waElite(ASSESSORIA("anual"))} rotulo="Assessoria" titulo="Anual" />
           </div>
           <ContratarServicos />
+            </div>
+          </details>
           <p className="mt-8 pb-28 text-center text-xs text-gray-600">© Elite Estratégia · Engenheiro de Escala</p>
           <Ticker />
         </div>
