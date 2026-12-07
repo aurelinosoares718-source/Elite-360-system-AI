@@ -39,8 +39,15 @@ const deps = [
   extraiFuncao("aprovacaoSofiaFoto"),
   extraiFuncao("classificarAnexo"),
   extraiFuncao("urlPhotopeaFront"),
+  extraiFuncao("vocabNicho"),
+  extrai("const ROT = {", "const RotCtx"),
+  extraiFuncao("textoArteInline"),
+  extraiFuncao("roteiroVideoInline"),
+  extraiFuncao("resumoSiteInline"),
+  extraiFuncao("avaliarAnexoGrande"),
+  extraiFuncao("textoDeStreamsPdf"),
 ].join("\n");
-const fabrica = new Function(deps + "\nreturn { detectarNavegadorMic, orientacaoMicrofone, mensagemErroMicrofone, classificarFalhaDitado, escolherMimeAudio, escolherMimeVideo, estrategiaMicrofone, resolverFalaPremium, classificarAutotesteVoz, numerosDoDia, intencaoEditarFoto, intencaoChat, planoEdicaoFoto, mensagemErroEditor, guiaOperacaoEditor, dimensoesReduzidas, calcularRecorte, aprovacaoSofiaFoto, classificarAnexo, urlPhotopeaFront };");
+const fabrica = new Function(deps + "\nreturn { textoArteInline, roteiroVideoInline, resumoSiteInline, avaliarAnexoGrande, textoDeStreamsPdf, detectarNavegadorMic, orientacaoMicrofone, mensagemErroMicrofone, classificarFalhaDitado, escolherMimeAudio, escolherMimeVideo, estrategiaMicrofone, resolverFalaPremium, classificarAutotesteVoz, numerosDoDia, intencaoEditarFoto, intencaoChat, planoEdicaoFoto, mensagemErroEditor, guiaOperacaoEditor, dimensoesReduzidas, calcularRecorte, aprovacaoSofiaFoto, classificarAnexo, urlPhotopeaFront };");
 const F = fabrica();
 
 // ---- deteccao de navegador ----
@@ -187,6 +194,37 @@ ok(veSrc.includes('"ping"'), "servidor tem ping barato para o autoteste");
 const vzSrc = readFileSync(new URL("../lib/server/handlers/voz.ts", import.meta.url), "utf8");
 ok(vzSrc.includes("speakSemVoz"), "rota antiga: speak sem voz cai na escada premium");
 ok(!vzSrc.includes("a voz não respondeu agora: tente de novo em instantes"), "rota antiga não devolve mais erro seco sem reserva");
+
+
+// ---- QA jornada: regressao D1..D18 ----
+ok(html.includes("resolverFalaPremium") && !html.includes("if (r && r.audioBase64) {\n        const audio"), "D1: voz le r.j e desbloqueia no gesto");
+ok(!html.includes('tab: "conteudo", sec: "sec-editores-pro"') && html.includes('tab: "crescer", sec: "sec-editores-pro"'), "D2: editor abre na aba crescer, onde ele mora");
+ok(html.includes("Falar e enviar") && html.includes("enviar(t)"), "D3: Falar no chat envia direto");
+ok(html.indexOf("<NumerosDoDia") < html.indexOf("<ChatElite"), "D4: numeros no topo, acima da conversa");
+ok(html.includes("gravando-anel") && !html.includes("bg-red-400"), "D5: gravacao dourada, sem vermelho");
+eq(F.resolverFalaPremium({ ok: false, status: 401, j: {} }).aviso.includes("conta da nuvem"), true, "D6: sem sessao da nuvem, aviso acionavel e voz do aparelho");
+eq(F.classificarAutotesteVoz({ premiumOk: false, navegadorOk: true, sessao: false }).estado, "aparelho-sem-sessao", "D6: autoteste distingue login local");
+ok(F.textoArteInline("cria uma arte para divulgar limpeza de pele", { empresa: "Clínica Luz", nicho: "Estética" }).titulo.toLowerCase().includes("limpeza"), "D7: arte nasce inline na conversa");
+eq(F.roteiroVideoInline("cria um video de bastidor", { empresa: "X", nichoTipo: "saude" }).length, 4, "D7: roteiro de video inline com 4 cenas");
+ok(html.includes("Estado das suas conexões agora"), "D7: integrar mostra estado inline");
+ok(html.includes('"Pedidos"') && html.includes('"Perdidos"') && html.includes('"Meu salário"') && !html.includes("Caixa Perdido"), "D8: nomes de aba claros");
+ok(html.includes("Mais áreas"), "D8: abas extras atras de Mais");
+ok(html.includes("Tour guiado"), "D9: tour visivel na conversa, sem depender de perfil completo");
+eq(F.avaliarAnexoGrande("video", 10 * 1048576).rota, "estudio", "D10: video grande vai ao Estudio com limite declarado");
+eq(F.avaliarAnexoGrande("foto", 20 * 1048576).ok, false, "D10: foto acima de 12 MB barrada com limite");
+eq(F.avaliarAnexoGrande("audio", 1048576).ok, true, "D10: audio pequeno transcreve direto");
+eq(F.textoDeStreamsPdf(["BT (Ola mundo) Tj (segunda linha) Tj ET"]), "Ola mundo segunda linha", "D11: texto de PDF extraido dos streams");
+eq(F.textoDeStreamsPdf(["BT [(Par) 20 (te)] TJ ET"]), "Parte", "D11: TJ em pedacos junta o texto");
+ok(html.includes("extrairTextoPdf"), "D11: PDF passa pela extracao real");
+ok(n.cartoes.some(c => c.id === "aprovacoes" && c.tab === "agentes"), "D12: aprovacoes esperando no topo, tocavel");
+ok(html.includes("toque no selo da nuvem no topo da tela"), "D13: 401 vira instrucao unica acionavel");
+eq(F.intencaoChat("cria meu site"), "criar-site", "D14: 'cria meu site' tem intent proprio");
+ok(F.resumoSiteInline({ empresa: "Loja Bela", nichoTipo: "produto" }).secoes.length === 6, "D14: resumo do site inline com secoes");
+ok(html.includes(">Anexar<") && html.includes(">Foto<") && !html.includes("📎<input"), "D15: anexo sem emoji, rotulo em texto");
+ok(html.includes("Ajuda, suporte e ofertas da agência"), "D16: rodape comercial recolhido");
+ok(html.includes("Algo não saiu como esperado."), "D17: erro em caixa visivel, nao texto pequeno");
+ok(html.includes("tentativas < 40"), "D18: irParaSec espera o elemento em vez de timeout fixo");
+ok(html.includes("crm_dados_") && html.includes("elite_users_v1") && html.includes("elite_session_v1"), "dados: chaves historicas preservadas (aditivo apenas)");
 
 console.log("PR31: " + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);
