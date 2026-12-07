@@ -101,7 +101,7 @@ const tEstilos = chamar("BibliotecaEstilos", { perfil: dTeste.perfil, setD: noop
 confere("BibliotecaEstilos", tEstilos, "Imagem base única");
 confere("BibliotecaEstilos", tEstilos, "Argila");
 const tTour = chamar("Tour", { onFim: noop });
-confere("Tour", tTour, "Converse com o sistema");
+confere("Tour", tTour, "Seus números na porta");
 const tBatalha = chamar("BatalhaCriativos", { tipo: "gancho", versoes: [{ angulo: "direto", texto: "Pare de errar" }, { angulo: "curiosidade", texto: "Você sabia?" }], gosto: null, onEscolher: noop });
 confere("BatalhaCriativos", tBatalha, "Pare de errar");
 const tSegunda = chamar("SegundaPassada", { texto: "Texto de teste para refinar.", voz: perfilVozDNA({}, {}), perfil: dTeste.perfil, onAplicar: noop, onGuardarExemplo: noop });

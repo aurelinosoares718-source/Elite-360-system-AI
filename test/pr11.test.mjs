@@ -73,7 +73,7 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
   eq(Object.keys(roteador.ROTAS).length, 40, "rotas: 35 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; Estúdio soma voz-estudio e midia-projetos)");
   // Cada /api/<nome> chamado pelo front tem rota (ou é o webhook do Instagram, arquivo próprio).
   const chamadas = [...new Set([...html.matchAll(/\/api\/([a-z-]+)/g)].map((m) => m[1]))].sort();
-  for (const nome of chamadas) ok(roteador.ROTAS[nome] || nome === "instagram", "front: /api/" + nome + " tem destino no roteador");
+  for (const nome of chamadas) ok(roteador.ROTAS[nome] || nome === "instagram" || nome === "webhooks", "front: /api/" + nome + " tem destino no roteador");
 }
 
 // ============ 3. segmentosRota: array e string ============

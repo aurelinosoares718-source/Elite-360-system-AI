@@ -16,7 +16,7 @@ ok(/class LimiteErro extends React\.Component/.test(html) && /getDerivedStateFro
 ok(/<LimiteErro><RootApp \/><\/LimiteErro>/.test(html), "Root envolve o app no limite de erro");
 ok(html.includes("Algo travou nesta tela") && html.includes("Recarregar") && html.includes("Voltar para a entrada"), "tela de recuperacao em portugues com os dois caminhos");
 ok(/componentDidCatch[\s\S]{0,200}console\.error/.test(html), "limite registra o erro no console");
-ok(html.includes('content="2026.12.06.5100"') && html.includes('{ id: 50, v: "2026.12.06.3500"'), "versao 3600 com historico da 3500");
+ok(html.includes('content="2026.12.06.5200"') && html.includes('{ id: 50, v: "2026.12.06.3500"'), "versao 3600 com historico da 3500");
 
 // Render: cadastro fresco em cada nicho/tratamento abre a tela inicial.
 const i = html.indexOf('<script type="text/babel">');
