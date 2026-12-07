@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.2000">
+<meta name="app-version" content="2026.12.06.2300">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -4700,6 +4700,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 40, t: "Artes e vídeos com pedidos mais bem montados", x: "A geração de imagem e de vídeo ganhou direção de verdade: o pedido sai com composição, luz, espaço reservado para o título e as cores da sua marca, e o vídeo sai com direção de câmera, som ambiente e fala sincronizada. Antes de gerar, o custo estimado no provedor aparece na tela, para você decidir sabendo. Nada mudou nos seus dados, nos seus acessos ou nas suas vendas." },
   { id: 37, t: "Conexões conferidas uma a uma", x: "Fizemos uma conferência completa nas conexões do sistema: o que está ligado trabalha de verdade, e o que está em breve continua marcado como benefício, sem prometer o que ainda não entrega. A verificação dos canais de leads ficou mais firme e as respostas do sistema em caso de instabilidade ficaram claras, sem tela de erro. Nada mudou nos seus dados, nos seus acessos ou nas suas vendas." },
   { id: 36, t: "Avisos no celular, caixa de leads de todos os canais e agentes que leem seus dados", x: "O sistema agora avisa na tela do celular mesmo fechado: lead quente, lead novo, avaliação nova do Google, agendamento feito, rascunho do agente esperando aprovação e o resumo de hoje na hora que você escolher. Você permite uma vez, escolhe o que quer receber e o horário de silêncio, e pode ligar SMS para os avisos mais importantes, com teto mensal escolhido por você. Todos os canais caem numa caixa de leads só: anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento, cada um com origem, hora e próxima ação na linguagem do seu nicho, com um toque para virar lead no CRM. A escrita com IA ganhou fluxo ao vivo (o texto aparece enquanto escreve) e os agentes com IA leem os seus dados reais antes de responder, com o recibo do que leram, sempre como rascunho para aprovar. O app pode ser instalado na tela inicial. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 35, t: "O sistema agora fala a língua do seu nicho", x: "Tudo o que o sistema escreve passou a usar as palavras do seu mercado: quem é de imobiliária fala em visita e imóvel, quem é de clínica fala em avaliação e paciente, quem vende produto fala em pedido e entrega. Isso vale para o painel Hoje, as mensagens para leads, as respostas de avaliações, a página de agendamento, o site, a oferta, a prospecção e os textos gerados com IA. Troque o nicho nas configurações e a linguagem de todo o sistema muda junto." },
@@ -7555,7 +7556,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
       if (!tok) { setFalErro("Entre com a sua conta da nuvem para gerar a imagem."); setFalGerando(false); return; }
       const diag = await diagnosticoServidor();
       if (diag && diag.fal === false) { setFalErro("A arte por IA está a caminho: enquanto isso, a arte em canvas já entrega o post pronto para baixar."); setFalGerando(false); return; }
-      const r = await fetch("/api/fal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "generate", prompt: p, formato: formatoArte, nicho: perfil.nicho, empresa: perfil.empresa }) });
+      const r = await fetch("/api/fal", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "generate", prompt: p, formato: formatoArte, nicho: perfil.nicho, empresa: perfil.empresa, paleta: ((d.marca || {}).cores || []).join(", ") }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setFalErro(await mensagemErroNuvem(r.status, j.error, "")); setFalGerando(false); return; }
       setFalImagem(j.url || "");
@@ -7839,6 +7840,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={gerarImagemIA} disabled={falGerando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{falGerando ? "Gerando imagem..." : "Gerar imagem com IA"}</button>
+              <p className="text-[11px] text-gray-500">O pedido é montado com composição, luz e as cores da sua marca antes de gerar. Custo estimado no provedor: cerca de US$ 0,003 por imagem.</p>
               {falImagem && <button onClick={() => usarFotoFundo(falImagem)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Usar como fundo da arte</button>}
               {falImagem && <a href={falImagem} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Abrir imagem</a>}
             </div>
@@ -7859,6 +7861,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
             <div className="flex flex-wrap gap-2 items-end">
               <div><label className={lbl}>Duração</label><select className={field + " !w-auto"} value={videoDuracao} onChange={e => setVideoDuracao(e.target.value)}><option value="5">5 segundos</option><option value="10">10 segundos</option></select></div>
               <button onClick={gerarVideoAudio} disabled={videoGerando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{videoGerando ? "Gerando vídeo..." : "Gerar vídeo com áudio"}</button>
+              <p className="text-[11px] text-gray-500">O pedido sai com direção de câmera, som e fala sincronizada. Custo estimado no provedor: cerca de US$ 0,40 no vídeo de 5 segundos e US$ 0,80 no de 10.</p>
               {videoStatusUrl && <button onClick={verificarVideo} disabled={videoGerando} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">Verificar vídeo</button>}
               {videoUrl && <a href={videoUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Abrir vídeo</a>}
             </div>
