@@ -16,6 +16,7 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
   push: boolean; sms: boolean; metaLeads: boolean; evolution: boolean;
   googlePerformance: boolean; melhoria: boolean;
   dominios: boolean; compraDominio: boolean; publicacao: boolean;
+  vozIA: boolean; estudioVoz: boolean; midiaProjetos: boolean;
 } {
   return {
     supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
@@ -42,6 +43,9 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     dominios: true,
     compraDominio: !!(env.HOSTINGER_API_TOKEN || env.VERCEL_TOKEN),
     publicacao: !!env.VERCEL_TOKEN,
+    vozIA: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    estudioVoz: !!env.DEEPGRAM_API_KEY,
+    midiaProjetos: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
   };
 }
 
