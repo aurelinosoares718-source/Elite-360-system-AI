@@ -23,6 +23,8 @@ export interface AvisosPrefs { email: string; push: boolean; sms: boolean; tipos
 export interface SmsRegistro { email: string; mes: string; tipo: string; destino: string; texto: string; custoUSD: number; enviado: boolean; criadoEm?: string }
 export interface MetaPagina { pageId: string; owner: string; email: string; nome?: string | null; accessToken?: string | null; updated_at?: string }
 export interface GoogleLocal { email: string; accountId: string; locationId: string; titulo?: string | null; updated_at?: string }
+export interface GoogleMetricasMes { email: string; mes: string; origem: "api" | "manual"; metricas: Record<string, number>; palavras: { termo: string; buscas: number }[]; updated_at?: string }
+export interface AuditoriaMelhoria { email: string; data: string; verificou: string[]; achados: { id: string; titulo: string; impacto: number }[]; propostas: number; criadoEm?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -73,6 +75,10 @@ export interface Store {
   salvarGoogleLocal(g: GoogleLocal): Promise<void>;
   obterGoogleLocal(email: string): Promise<GoogleLocal | null>;
   listarGoogleLocais(): Promise<GoogleLocal[]>;
+  salvarGoogleMetricas(g: GoogleMetricasMes): Promise<void>;
+  listarGoogleMetricas(email: string): Promise<GoogleMetricasMes[]>;
+  registrarAuditoriaMelhoria(a: AuditoriaMelhoria): Promise<void>;
+  listarAuditoriasMelhoria(email: string): Promise<AuditoriaMelhoria[]>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -150,10 +156,14 @@ const supabaseStore: Store = {
   async salvarGoogleLocal(g) { await sb("elite_google_locais?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: g.email.toLowerCase(), account_id: g.accountId, location_id: g.locationId, titulo: g.titulo || null, updated_at: new Date().toISOString() }] }); },
   async obterGoogleLocal(email) { const r = await sb(`elite_google_locais?email=eq.${enc(email.toLowerCase())}&select=email,account_id,location_id,titulo,updated_at`); if (!r || !r[0]) return null; const x = r[0]; return { email: x.email, accountId: x.account_id, locationId: x.location_id, titulo: x.titulo, updated_at: x.updated_at }; },
   async listarGoogleLocais() { const r = await sb("elite_google_locais?select=email,account_id,location_id,titulo,updated_at&limit=500"); return (r || []).map((x: any) => ({ email: x.email, accountId: x.account_id, locationId: x.location_id, titulo: x.titulo, updated_at: x.updated_at })); },
+  async salvarGoogleMetricas(g) { await sb("elite_google_metricas?on_conflict=email,mes", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: g.email.toLowerCase(), mes: g.mes, origem: g.origem === "api" ? "api" : "manual", metricas: g.metricas || {}, palavras: g.palavras || [], updated_at: new Date().toISOString() }] }); },
+  async listarGoogleMetricas(email) { const r = await sb(`elite_google_metricas?email=eq.${enc(email.toLowerCase())}&order=mes.desc&limit=24&select=email,mes,origem,metricas,palavras,updated_at`); return (r || []).map((x: any) => ({ email: x.email, mes: x.mes, origem: x.origem === "api" ? "api" : "manual", metricas: x.metricas && typeof x.metricas === "object" ? x.metricas : {}, palavras: Array.isArray(x.palavras) ? x.palavras : [], updated_at: x.updated_at })); },
+  async registrarAuditoriaMelhoria(a) { await sb("elite_melhoria_auditorias", { method: "POST", prefer: "return=minimal", body: [{ email: a.email.toLowerCase(), data: a.data, verificou: a.verificou || [], achados: a.achados || [], propostas: Math.max(0, Math.floor(Number(a.propostas) || 0)) }] }); },
+  async listarAuditoriasMelhoria(email) { const r = await sb(`elite_melhoria_auditorias?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=24&select=email,data,verificou,achados,propostas,created_at`); return (r || []).map((x: any) => ({ email: x.email, data: x.data, verificou: Array.isArray(x.verificou) ? x.verificou : [], achados: Array.isArray(x.achados) ? x.achados : [], propostas: Number(x.propostas) || 0, criadoEm: x.created_at || "" })); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal> }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[] }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -208,6 +218,10 @@ const jsonStore: Store = {
   async salvarGoogleLocal(g) { const d = ler(); d.googleLocais = d.googleLocais || {}; d.googleLocais[g.email.toLowerCase()] = { ...g, email: g.email.toLowerCase(), updated_at: new Date().toISOString() }; gravar(d); },
   async obterGoogleLocal(email) { return (ler().googleLocais || {})[email.toLowerCase()] || null; },
   async listarGoogleLocais() { return Object.values(ler().googleLocais || {}); },
+  async salvarGoogleMetricas(g) { const d = ler(); const em = g.email.toLowerCase(); d.googleMetricas = (d.googleMetricas || []).filter((x) => !(x.email === em && x.mes === g.mes)); d.googleMetricas.push({ ...g, email: em, updated_at: new Date().toISOString() }); gravar(d); },
+  async listarGoogleMetricas(email) { return (ler().googleMetricas || []).filter((x) => x.email === email.toLowerCase()).sort((a, b) => String(b.mes).localeCompare(String(a.mes))).slice(0, 24); },
+  async registrarAuditoriaMelhoria(a) { const d = ler(); d.melhoriaAuditorias = d.melhoriaAuditorias || []; d.melhoriaAuditorias.unshift({ ...a, email: a.email.toLowerCase(), criadoEm: new Date().toISOString() }); d.melhoriaAuditorias = d.melhoriaAuditorias.slice(0, 200); gravar(d); },
+  async listarAuditoriasMelhoria(email) { return (ler().melhoriaAuditorias || []).filter((x) => x.email === email.toLowerCase()).slice(0, 24); },
 };
 
 export function getStore(): Store {

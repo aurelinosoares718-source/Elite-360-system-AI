@@ -214,9 +214,9 @@ const CIFRAO = "R" + "$";
   eq(saude.diagnosticoServidor({ DASHSCOPE_API_KEY: "sk-x" }).voz, true, "health: com DASHSCOPE_API_KEY, voz true");
   eq(saude.diagnosticoServidor({}).voz, false, "health: sem DASHSCOPE_API_KEY, voz false");
   const vazio = saude.diagnosticoServidor({});
-  eq(vazio, { supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false }, "health: sem nada configurado, tudo false (com voz)");
+  eq(vazio, { supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: false, melhoria: false }, "health: sem nada configurado, tudo false (com voz)");
   const cheio = saude.diagnosticoServidor({ SUPABASE_URL: "u", SUPABASE_ANON_KEY: "a", META_AD_LIBRARY_TOKEN: "m", YOUTUBE_API_KEY: "y", META_ADS_APP_ID: "i", META_ADS_APP_SECRET: "s", GOOGLE_OAUTH_CLIENT_ID: "g", GOOGLE_OAUTH_CLIENT_SECRET: "h", OPENAI_API_KEY: "o", GEMINI_API_KEY: "ge", ANTHROPIC_API_KEY: "an", RUNWAY_API_KEY: "rw", DEEPGRAM_API_KEY: "d", FAL_KEY: "f", UNSPLASH_ACCESS_KEY: "un", CANVA_CLIENT_ID: "c", CANVA_CLIENT_SECRET: "cs", DASHSCOPE_API_KEY: "sk" });
-  eq(cheio, { supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, gemini: true, claude: true, transcricao: true, fal: true, runway: true, stock: true, canva: true, voz: true, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false }, "health: com tudo configurado, tudo true (com voz)");
+  eq(cheio, { supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, gemini: true, claude: true, transcricao: true, fal: true, runway: true, stock: true, canva: true, voz: true, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: true, melhoria: true }, "health: com tudo configurado, tudo true (com voz)");
 }
 
 // ============ 6. Front: códigos de foto e tribunal guiado ============
@@ -249,7 +249,7 @@ const CIFRAO = "R" + "$";
 {
   ok(typeof roteador.ROTAS.voz === "function", "rotas: /api/voz existe no roteador");
   ok(typeof roteador.ROTAS.tribunal === "function", "rotas: /api/tribunal existe no roteador");
-  eq(Object.keys(roteador.ROTAS).length, 27, "rotas: 27 rotas de um só segmento (parte 4 soma push, leads, meta-leads e icone)");
+  eq(Object.keys(roteador.ROTAS).length, 29, "rotas: 29 rotas de um só segmento (PR 21 soma google-performance e melhoria)");
   const funcoes = (await import("node:fs")).readdirSync(path.join(raiz, "api")).filter((f) => f.endsWith(".ts"));
   eq(funcoes, ["[...rota].ts", "instagram.ts"], "funções: ainda só o roteador e o webhook do Instagram em api/");
 }
@@ -271,7 +271,7 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Vídeo com áudio") && html.includes("Sons e efeitos para vídeos"), "menu: vídeo e sons no menu");
   ok(html.includes("/api/voz") && html.includes("/api/tribunal"), "render: front chama /api/voz e /api/tribunal");
   ok(html.includes('"video"') && html.includes('"video-status"') && html.includes('"audio"'), "render: front usa as ações de vídeo e áudio");
-  ok(html.includes("2026.12.06.2000"), "render: versão 2026.12.06.2000");
+  ok(html.includes("2026.12.06.2100"), "render: versão 2026.12.06.2100");
   ok(html.includes("id: 30"), "render: Novidades id 30");
   ok(!html.includes("2026.12.05.0900"), "render: versão antiga não aparece mais");
   ok(html.includes("Voz clonada (id da voz, opcional)"), "render: campo da voz clonada");
