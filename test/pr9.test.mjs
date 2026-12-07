@@ -311,7 +311,7 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Gerado com IA") && html.includes("revise antes de usar"), "render: selo de gerado com IA (parte 3 nomeia o provedor)");
   ok(html.includes("Transcrição de reuniões"), "menu: Transcrição de reuniões no menu");
   ok(html.includes("/api/transcribe") && html.includes("/api/fal") && html.includes("/api/stock") && html.includes("/api/canva-oauth") && html.includes("/api/llm"), "render: front chama os 5 endpoints novos");
-  ok(html.includes("2026.12.06.2400"), "render: versão 2026.12.06.2400");
+  ok(html.includes("2026.12.06.2500"), "render: versão 2026.12.06.2500");
   ok(html.includes("id: 29"), "render: Novidades id 29");
   ok(html.includes("Agendamento de posts") && html.includes("E-mail do prospecto na Prospecção") && html.includes("Assinatura eletrônica do contrato") && html.includes("Edição de vídeo no computador"), "render: Em breve com os itens novos (só benefício, sem nome de fornecedor na tela)");
   ok(html.includes("Automações sem programação"), "render: automações lançadas (saíram do Em breve)");

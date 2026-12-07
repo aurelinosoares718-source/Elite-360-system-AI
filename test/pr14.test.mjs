@@ -425,7 +425,7 @@ const bloco = html.slice(inicio, fim);
 
 // ---------- versão, menu, novidades, rotas ----------
 {
-  ok(html.includes('content="2026.12.06.2400"'), "versão 2026.12.06.2400");
+  ok(html.includes('content="2026.12.06.2500"'), "versão 2026.12.06.2500");
   ok(!html.includes('content="2026.12.06.1000"'), "versão antiga fora");
   const novi = html.slice(html.indexOf("const NOVIDADES"), html.indexOf("const DICAS"));
   ok(/id:\s*31/.test(novi), "Novidades id 31");
@@ -446,7 +446,7 @@ const bloco = html.slice(inicio, fim);
   const router = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = router.slice(router.indexOf("export const ROTAS"), router.indexOf("};", router.indexOf("export const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
-  eq(rotas.length, 29, "roteador com 29 rotas (PR 24 soma google-performance e melhoria)");
+  eq(rotas.length, 32, "roteador com 32 rotas (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica)");
   ok(existsSync("lib/server/handlers/voz.ts"), "voz do PR 13 reaproveitada, sem endpoint novo");
 }
 

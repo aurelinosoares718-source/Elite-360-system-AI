@@ -93,7 +93,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 1. Roster e governança ----------
 {
-  eq(P.AGENTES.length, 16, "roster tem 16 agentes (operação, marketing, jurídico, operações, design e melhoria contínua)");
+  eq(P.AGENTES.length, 16, "roster tem 16 agentes (operação, marketing, jurídico, operações e design)");
   const ids = P.AGENTES.map(a => a.id);
   eq(new Set(ids).size, 16, "ids dos agentes únicos");
   for (const id of ["prospeccao", "respostas", "conteudo", "funil", "cobranca", "suporte", "seo-local", "social", "ads", "copy", "email", "captacao", "juridico", "operacoes", "design"]) ok(ids.includes(id), "agente presente: " + id);
@@ -199,7 +199,7 @@ const dadosRicos = () => P.normDados({
   const ap = r.aprovacoes.find(a => a.tipo === "acao");
   const d2 = P.aplicarAprovacao(d, ap);
   const lead = d2.leads.find(l => String(l.id) === String(ap.ref));
-  ok(lead && lead.proxAcao.length > 0 && lead.proxAcaoData === HOJE, "aprovar próxima ação grava ação e prazo no lead");
+  ok(lead && lead.proxAcao.length > 0 && lead.proxAcaoData === ap.prazo && ap.prazo !== "", "aprovar próxima ação grava ação e o prazo real da ação no lead (correção parte 4: antes gravava sempre hoje)");
 
   const rS = P.rodarAgente("suporte", d, HOJE, {});
   const apS = rS.aprovacoes.find(a => a.tipo === "avaliacao");
@@ -384,7 +384,7 @@ const dadosRicos = () => P.normDados({
 // ---------- 10. Regras absolutas e fiação na tela ----------
 {
   ok(!html.includes(proibida), "zero Viver de IA no arquivo");
-  ok(html.includes('content="2026.12.06.2400"'), "versão 2026.12.06.2400");
+  ok(html.includes('content="2026.12.06.2500"'), "versão 2026.12.06.2500");
   const iNov = html.indexOf("id: 32");
   ok(iNov > 0, "Novidades id 32 presente");
   const trechoNov = html.slice(iNov, html.indexOf("},", iNov));
