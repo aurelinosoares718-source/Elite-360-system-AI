@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4100">
+<meta name="app-version" content="2026.12.06.4200">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -5331,6 +5331,20 @@ function termoBuscaNicho(perfil) {
   if (t === "outros") return String((perfil || {}).nicho || "").trim();
   return TERMO_BUSCA_NICHO[t] || String((perfil || {}).nicho || "").trim();
 }
+// Termos de mercado em português, por subnicho: busca genérica
+// ("estética") devolve kpop e bebês no YouTube. O sinal do dia só
+// vale se falar do mercado do cliente.
+const TERMOS_MERCADO_SUBNICHO = { dentista: "implante dentário", harmonizacao: "harmonização facial", salao: "salão de beleza", academia: "academia treino", holistico: "terapia bem-estar", advocacia: "advocacia trabalhista", agencia: "tráfego pago marketing", consultoria: "consultoria negócios", restaurante: "restaurante delivery", pet: "pet shop banho tosa", escola: "curso de inglês", moveis: "móveis planejados", construcao: "construção reforma", ecommerce: "loja virtual vendas", automotiva: "estética automotiva" };
+const TERMOS_MERCADO_TIPO = { saude: "clínica de estética", imob: "imóveis alto padrão", info: "curso online", servicos: "consultoria empresarial", produto: "loja vendas" };
+function termosMercadoNicho(perfil) {
+  const pf = perfil || {};
+  try {
+    const v = vocabNicho(pf);
+    if (v && v.subnicho && TERMOS_MERCADO_SUBNICHO[v.subnicho]) return TERMOS_MERCADO_SUBNICHO[v.subnicho];
+  } catch (e) {}
+  const t = String(pf.nichoTipo || "").toLowerCase();
+  return TERMOS_MERCADO_TIPO[t] || String(pf.nicho || "").trim() || termoBuscaNicho(pf);
+}
 // Migração de chave local antiga (global, sem login) para a chave por login:
 // move o valor uma única vez e apaga a chave global, para outro login não ver.
 function migrarLS(chaveNova, chaveAntiga) {
@@ -7185,6 +7199,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 57, v: "2026.12.06.4200", t: "Cérebro estável: cadeia de modelos conferida e respostas completas", x: "Correções a partir da prova ao vivo. A cadeia de modelos do cérebro foi conferida modelo a modelo: só modelos vivos entram, cada um com o seu relógio próprio, e se um modelo falhar ou bater o limite do dia, o próximo responde na mesma hora, sem derrubar a conversa. O diagnóstico do servidor agora mostra o estado de cada modelo, então qualquer falha fica visível com precisão. Respostas que cortavam no meio da frase foram corrigidas: o sistema pede a continuação ao provedor e nunca entrega texto cortado. Pedir um resumo em uma frase agora entrega a frase com o conteúdo, em português, sem vazamento de instrução. E a leitura de mercado do dia busca vídeos pelos termos do seu subnicho em português (implante dentário, harmonização facial) e só aceita vídeo que fala do seu assunto: sinal fora do nicho não entra mais. Nada muda nos seus dados, acessos ou vendas." },
   { id: 56, v: "2026.12.06.4100", t: "Cérebro religado no provedor e respostas diretas", x: "Correção importante: o modelo de inteligência que o sistema chamava foi aposentado pelo provedor, e as respostas caíam para o modo guiado sem você perceber. Agora o cérebro chama os modelos atuais, com reservas automáticas se um modelo sair do ar, e o diagnóstico do servidor mostra o código de resposta do provedor para qualquer falha ficar visível na hora. As respostas guiadas também ficaram mais diretas: pedir um resumo em uma frase entrega a frase de verdade, sem rodeio; o chat usa os termos do seu contexto de marketing (posicionamento e prova) também no modo guiado; a arte do post não repete o tema do pedido; e a leitura de mercado do dia traz vídeos reais do seu nicho no YouTube Brasil, com views e fonte rotulada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 55, v: "2026.12.06.4000", t: "Contexto único de marketing, resposta ação primeiro e auditoria anti cara de IA", x: "Três reforços contra o genérico. Primeiro: o Contexto de marketing da sua conta, na tela inicial, guarda produto, público, posicionamento, oferta e prova num lugar só, e todo agente lê esse contexto antes de gerar qualquer coisa, para nada sair inventado nem com a cara de outro negócio. Segundo: as respostas do chat e dos agentes agora seguem o estilo ação primeiro: abrem pela ação ou pelo resultado, passos numerados, listas de no máximo 5 itens e um único próximo passo no fim, sem elogio de enchimento. Terceiro: a Auditoria anti cara de IA, em Conteúdo, lista o que entrega página automática (degradê genérico, emoji em tudo, espaçamento fora da grade, texto que serve para qualquer negócio), propõe a direção e corrige em etapas seguras; o construtor de sites usa a mesma auditoria no portão anti-amador. A prospecção também ficou mais direta e mais aberta: a busca automática procura no Brasil inteiro pelo termo, sem filtro de cidade (a cidade só é registrada quando aparece no próprio anúncio), e o critério de potencial passou a ser o fechamento: ticket alto, margem e caixa para investir em setup e recorrência. Os sinais de ticket e estrutura do próprio anúncio pesam mais que o rótulo do nicho, então nichos novos com potencial sobem na lista marcados como descoberta, enquanto produto barato, bijuteria e varejo sem margem e salão de baixo orçamento ficam fora do foco. Nada muda nos seus dados, acessos ou vendas." },
   { id: 54, v: "2026.12.06.3900", t: "Prospecção que caça quem tem potencial de compra", x: "A Prospecção Ativa e a Biblioteca de Anúncios ganharam a pontuação de potencial de compra. O sistema lê os sinais que importam: nicho de alto ticket (médicos, clínicas, harmonização e estética avançada em primeiro lugar), investimento contínuo em anúncio (cópias no ar e tempo de veiculação), estrutura de empresa com equipe, e a falha de funil que dá para corrigir (post turbinado sem página, clique direto no WhatsApp sem filtro). Quem soma esses sinais vem primeiro, com a nota e os motivos na tela; salão de baixo orçamento e quem não mostra sinal de orçamento ficam no fim, marcados como fora do foco. A mensagem de abordagem foi refeita no padrão consultivo: uma mensagem só, em parágrafos, reconhecendo o posicionamento e a trajetória da empresa com a evidência do anúncio, nomeando a falha exata do funil dela e sugerindo na medida da campanha (turbinado migra para campanhas profissionais; quem já roda estruturado recebe página, filtros e rastreamento). Nada continua sendo enviado sem a sua aprovação, e a pontuação funciona também na entrada manual, enquanto a busca ao vivo da Biblioteca termina de ligar. Nada muda nos seus dados, acessos ou vendas." },
@@ -8112,6 +8127,12 @@ function formatarAcaoPrimeiro(texto) {
     saida.push(l);
   }
   let corpo = saida.join("\n");
+  // Texto cortado no meio da frase nunca chega ao cliente: apara até
+  // a última frase completa antes de fechar com o próximo passo.
+  if (corpo && !/[.!?…]["'”’)]?\s*$/.test(corpo)) {
+    const mApara = corpo.match(/^[\s\S]*[.!?…]["'”’)]?(?=\s|$)/);
+    if (mApara && mApara[0].trim().length >= 20) corpo = mApara[0].trim();
+  }
   const passos = corpo.match(/Próximo passo:[^\n]*/g) || [];
   if (passos.length > 1) {
     const ultimo = passos[passos.length - 1];
@@ -8127,10 +8148,25 @@ function honrarFormatoPedido(texto, pedido) {
   let t = String(texto || "").trim();
   if (/em uma frase|numa frase|em 1 frase|uma unica frase|uma só frase|uma so frase/.test(p)) {
     const frases = (t.match(/[^.!?]+[.!?]+/g) || [t]).map(f => f.trim()).filter(Boolean);
-    const primeira = frases.find(f => !/^(entendi|claro|perfeito|certo|beleza|ok)[.!]?$/i.test(f)) || frases[0] || t;
+    const meta = /second sentence|one sentence|segunda frase|única frase|unica frase|em uma frase/i;
+    const primeira = frases.find(f => !/^(entendi|claro|perfeito|certo|beleza|ok)[.!]?$/i.test(f) && !meta.test(f)) || frases[0] || t;
     return primeira.endsWith(".") || primeira.endsWith("!") || primeira.endsWith("?") ? primeira : primeira + ".";
   }
   return t;
+}
+// Uma frase pedida precisa responder o CONTEÚDO: frase que fala do
+// formato ("No second sentence?"), em inglês ou sem tocar no assunto
+// é vazamento de instrução e nunca chega ao cliente.
+function fraseUnicaValida(texto, pedido) {
+  const t = String(texto || "").trim();
+  if (t.length < 40) return false;
+  if (/second sentence|one sentence|segunda frase|única frase|unica frase|em uma frase/i.test(t)) return false;
+  const frases = (t.match(/[^.!?]+[.!?]+/g) || []).filter(f => f.trim().length > 3);
+  if (frases.length !== 1) return false;
+  const topico = semAcento(pedido || "").replace(/resuma|resume|em uma frase|numa frase|por que|porque/g, " ").split(/[^a-z0-9]+/).filter(w => w.length >= 5);
+  if (!topico.length) return true;
+  const ts = semAcento(t);
+  return topico.some(w => ts.includes(w));
 }
 const REGRA_ACAO_PRIMEIRO = "Estilo de resposta ação primeiro: comece pela ação ou pelo resultado, sem elogio de enchimento. Passos numerados quando houver sequência. Listas de no máximo 5 itens. Termine com um único próximo passo, na forma Próximo passo: ação concreta. Nada de frase de encerramento vazia.";
 function sistemaCerebroChat(d, agenteId, pedido) {
@@ -8138,8 +8174,8 @@ function sistemaCerebroChat(d, agenteId, pedido) {
   const umaFrase = /em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(pedido || ""));
   return "Você é " + p.pessoa + ", " + p.cargo + " do time Elite 360 System AI, respondendo dentro do sistema de governança e vendas do cliente. Sua personalidade: " + p.personalidade + ". Seu fluxo: " + p.fluxo + ". Seu entregável: " + p.entregavel + "." +
     " Use os termos do posicionamento e da prova do contexto de marketing da conta quando eles existirem, sem trocar por sinônimo genérico." +
-    " Regras invioláveis: responda em português brasileiro, direto, humano e específico, usando SOMENTE os fatos do contexto da conta; nunca invente números, clientes, preços, prazos, garantias ou depoimentos; se o cliente relata um problema (queda, perda, dificuldade), reconheça o problema pelo nome e pelo tamanho antes de qualquer diagnóstico; perguntas conceituais (o que é, como funciona, por que) são respondidas direto, na hora, sem mandar para outra tela; toda resposta termina com UM próximo passo concreto que o cliente pode fazer agora; nada é enviado, publicado ou cobrado sem a aprovação dele; sem travessão; frases curtas; no máximo 180 palavras, salvo quando o pedido é criar um texto (post, legenda, roteiro), aí entregue o texto completo e pronto para revisar." +
-    (umaFrase ? " FORMATO PEDIDO: responda em UMA única frase completa, sem pergunta depois e sem segunda frase. O próximo passo, se couber, entra dentro dessa mesma frase." : " " + REGRA_ACAO_PRIMEIRO);
+    " Regras invioláveis: responda em português brasileiro, direto, humano e específico, usando SOMENTE os fatos do contexto da conta; nunca invente números, clientes, preços, prazos, garantias ou depoimentos; se o cliente relata um problema (queda, perda, dificuldade), reconheça o problema pelo nome e pelo tamanho antes de qualquer diagnóstico; se o problema é de receita ou vendas, entregue nesta ordem: diagnóstico em uma frase, o PRIMEIRO PASSO CONCRETO DE RECEITA para hoje (ação nomeada e executável, nunca só uma pergunta de permissão) e o próximo passo; perguntas conceituais (o que é, como funciona, por que) são respondidas direto, na hora, sem mandar para outra tela; toda resposta termina com UM próximo passo concreto que o cliente pode fazer agora; nada é enviado, publicado ou cobrado sem a aprovação dele; sem travessão; frases curtas; no máximo 180 palavras, salvo quando o pedido é criar um texto (post, legenda, roteiro), aí entregue o texto completo e pronto para revisar." +
+    (umaFrase ? " FORMATO PEDIDO: responda somente com a frase pedida, em português brasileiro, respondendo o conteúdo da pergunta. Nunca fale do formato, nunca escreva em inglês, nunca faça pergunta depois. O próximo passo, se couber, entra dentro dessa mesma frase." : " " + REGRA_ACAO_PRIMEIRO);
 }
 function ehPerguntaConceitual(texto) {
   const t = semAcento(texto);
@@ -8286,10 +8322,19 @@ async function responderComCerebro(texto, d, opcoes) {
   // Sem cache de conversa: repetir a pergunta gera resposta nova e
   // natural, como uma conversa de verdade.
   const fallback = o.fallback || respostaGuiadaInteligente(texto, dados, rota);
-  const r = await gerarTextoIA({ sistema, usuario, fallback, tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: o.maxTokens || 700, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
+  const r = await gerarTextoIA({ sistema, usuario, fallback, tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: o.maxTokens || 2200, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
   const umaFrase = /em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(texto || ""));
   if (r.origem === "ia" && r.texto && r.texto.trim()) {
     const honrado = honrarFormatoPedido(r.texto.trim(), texto);
+    if (umaFrase && !fraseUnicaValida(honrado, texto)) {
+      // Vazamento de formato: regenera uma vez pedindo o conteúdo.
+      const r2 = await gerarTextoIA({ sistema: sistema + " A versão anterior falhou no formato. Responda agora somente com a frase pedida, em português, respondendo o conteúdo da pergunta, sem falar do formato.", usuario, fallback: "", tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: 400, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
+      const honrado2 = r2.origem === "ia" && r2.texto ? honrarFormatoPedido(r2.texto.trim(), texto) : "";
+      if (honrado2 && fraseUnicaValida(honrado2, texto)) return { texto: honrado2, origem: "ia", custoUSD: (r.custoUSD || 0) + (r2.custoUSD || 0), agenteId };
+      // Formato pedido é lei: entrega a frase direta do conceito,
+      // sem aviso que quebraria a frase única.
+      return { texto: respostaDiretaUmaFrase(texto, dados), origem: "guiado", custoUSD: (r.custoUSD || 0) + (r2.custoUSD || 0), agenteId, motivo: "formato" };
+    }
     return { texto: umaFrase ? honrado : formatarAcaoPrimeiro(honrado), origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
   }
   const motivo = motivoHumanoIA(r.motivo);
@@ -10386,7 +10431,7 @@ async function coletarSinaisMercado(d, email) {
       }
     } catch (e) {}
     try {
-      const termos = termoBuscaNicho(perfil);
+      const termos = termosMercadoNicho(perfil);
       if (termos.length >= 3) {
         const r = await fetch("/api/outliers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "mercado", terms: termos, limit: 5 }) });
         const j = await r.json().catch(() => ({}));
@@ -20759,7 +20804,7 @@ function App({ email, onLogout, demo }) {
       {modalTopo === "novi" && (
         <Modal onClose={() => fecharNovi()}>
           <p className="text-sm font-bold text-[#D4AF37]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
-          <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · atualização mais recente nº {Math.max(...NOVIDADES.map(n => n.id))} · {NOVIDADES.length} registradas no histórico</p>
+          <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {Math.max(...NOVIDADES.map(n => n.id))} atualizações registradas · a mais recente é a nº {Math.max(...NOVIDADES.map(n => n.id))}</p>
           <div className="mt-3 grid gap-3">{(noviDestaque || NOVIDADES).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
           <div className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
             <div className="flex flex-wrap items-center gap-3">
@@ -20860,7 +20905,7 @@ function App({ email, onLogout, demo }) {
           <ContratarServicos />
             </div>
           </details>
-          <p className="mt-8 pb-28 text-center text-xs text-gray-600">© Elite Estratégia · Engenheiro de Escala</p>
+          <p className="mt-8 pb-28 text-center text-xs text-gray-600">© Elite Estratégia · Engenheiro de Escala · Elite 360 System AI · versão {APP_VERSAO}</p>
           <Ticker />
         </div>
       </footer>

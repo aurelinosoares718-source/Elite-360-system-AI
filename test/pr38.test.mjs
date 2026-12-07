@@ -17,15 +17,15 @@ function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if
 
 // ---------- Estatico ----------
 ok(!llm.includes('"gemini-2.0-flash"'), "modelo aposentado fora do padrao");
-ok(llm.includes("modelosGemini") && llm.includes('"gemini-2.5-flash"') && llm.includes('"gemini-3.5-flash"'), "cadeia de modelos vivos com reserva");
+ok(llm.includes("modelosGemini") && llm.includes('"gemini-2.5-flash"') && llm.includes('"gemini-2.5-flash-lite"'), "cadeia de modelos vivos com reserva");
 ok(llm.includes("thinkingBudget: 0"), "raciocinio interno desligado nos 2.5 (resposta curta nao volta vazia)");
-ok(llm.includes("rt.status === 400 || rt.status === 401 || rt.status === 404"), "reserva tenta o proximo modelo em 400/401/404");
+ok(llm.includes("registrarStatusModeloGemini"), "reserva tenta o proximo modelo e registra status por modelo");
 ok(health.includes("llmStatus"), "health mostra o status HTTP do provedor (sem segredo)");
 ok(html.includes("respostaDiretaUmaFrase") && html.includes('"triagem":'), "guiado responde direto a pergunta conceitual e de uma frase");
 ok(html.includes("frasesContextoMarketing") && html.includes("triagem antes do WhatsApp, para a sua equipe atender quem já chega com perfil"), "guiado reflete o contexto de marketing e atrai paciente");
 ok(!html.includes('"Post pronto para revisar" + (tema'), "arte e post sem eco do tema do pedido");
 ok(html.includes('action: "mercado"') && outliers.includes("regionCode=BR"), "mercado do dia com YouTube Brasil ao vivo");
-ok(html.includes('content="2026.12.06.4100"') && html.includes('{ id: 56, v: "2026.12.06.4100"'), "versao 4100 e novidade 56");
+ok(html.includes('{ id: 56, v: "2026.12.06.4100"'), "novidade 56 preservada no historico");
 ok(html.includes("Elite 360 System AI · versão {APP_VERSAO}"), "versao no rodape da pagina");
 
 // ---------- Comportamento: provedor simulado ----------
@@ -46,12 +46,12 @@ ok(urls[0].includes("gemini-2.5-flash:generateContent"), "endpoint generateConte
 urls = [];
 r = await mod.chamarLLM(env, { sistema: "Sistema de teste.", usuario: "Pergunta de teste?", tarefa: "conversa" }, async (url) => { urls.push(String(url)); return String(url).includes("gemini-2.5-flash-lite") ? resp(200, corpoOk) : resp(404, { error: { message: "model not found" } }); });
 ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-2.5-flash-lite", "404 no primario: reserva responde");
-ok(mod.ultimoMotivoLLM().status === 404 && mod.ultimoMotivoLLM().motivo === "gemini_pedido", "diagnostico guarda status 404");
+ok(mod.statusModelosGemini()["gemini-2.5-flash"].status === 404, "diagnostico guarda 404 por modelo sem envenenar o provedor");
 
-// 429 (cota) nao tenta a cadeia inteira: motivo de limite
+// 429 (cota) e por modelo: a cadeia tenta o proximo e so desiste no fim
 urls = [];
 r = await mod.chamarLLM(env, { sistema: "Sistema de teste.", usuario: "Pergunta de teste?", tarefa: "conversa" }, async (url) => { urls.push(String(url)); return resp(429, { error: { message: "quota" } }); });
-ok(!r.texto && r.motivo === "gemini_limite" && urls.length === 1, "429 vira motivo de limite sem queimar a cadeia");
+ok(!r.texto && r.motivo === "gemini_limite" && urls.length >= 2, "429 tenta o proximo modelo (cota e por modelo)");
 ok(mod.ultimoMotivoLLM().status === 429, "diagnostico guarda status 429");
 
 // corpo do 2.5 leva thinkingBudget 0; corpo do 3.x nao leva campo de raciocinio
