@@ -58,6 +58,7 @@ const deps = [
   extrai("const BLOCOS_CONTEXTO =", "function blocosContexto"),
   extraiFuncao("blocosContexto"),
   extrai("const normDados =", "const lerDados"),
+  extrai("// ===== PR 27: Estúdio de Voz e Vídeo com IA", "const NOVIDADES = ["),
 ].join("\n");
 const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
 const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normNegocio, EQUIPES_NICHO, PRESETS_SEQUENCIA, qualidadeTexto, somaDiasISO, slugEmpresa, PROVEDORES_IA_FRONT, nivelDaTarefa, estimarTokensTexto, fmtUSD, custoEstimadoFront, faixaCustoGeracao, estadoCotaIA, pontuarBatalhaModelos, rotaEvidencia, novaBatalha, ROTAS_PEDIDO, rotearPedido, recomendacoesConfiguracao, BLOCOS_SITE, escaparHTML, faqDoPerfil, especificacaoSite, gerarSiteHTML, auditoriaSEO, auditoriaBuscaIA, gerarLlmsTxt, auditoriaCRO, verificarAntiIA, analisarSiteLido, paginasLocais, aceitacaoSite, roteiroFlyoverSite, calculadoraPisoPreco, montarOferta, testeCompradorSimulado, calculadoraGovernancaFinanceira, checklistPsicologiaHonesta, planoPesquisa, avaliarFonte, grafoNegocio, resumoGrafo, auditoriaNegocioRanqueada, documentoDoSistema, planilhaDoSistema, PROVEDORES_VIDEO, fluxoVideoEstado, previzVideo, templateWrapped, templateFlyoverSite, templateQuadroBranco, templatePorDentro, templateRotaMapa, templateGraficoNumero, templateESe, templatePalitos, templatePassosOrbita, animacaoFotoProduto, dossieCanal, pesquisaNichoCanal, outliersRelativos, thumbnailLab, planoProducaoSemAparecer, fluxoLeadsPro, pontuarLeadPro, auditarAutomacoes, regrasDecisaoAds, presetTimeMarketing, aplicarPresetTimeMarketing, desfazerPresetTimeMarketing, extrairMarca, logoSVG, CONECTORES_CATALOGO, escadaPermissoes, alternarPermissao, catalogoFerramentas, EVENTOS_PONTE, pontePronta, resumoDisparoPonte, dominioValido, passosDominioProprio, ESTILOS_SITE, estiloSitePorId, temaDaMarca, cabecalhoTemaDocumento, propostaSlides, gerarPropostaHTML, specVideoEditavel, aplicarEdicaoSpec, promptDaSpec };");
@@ -337,7 +338,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 10. Regras absolutas ----------
 {
-  ok(html.includes('content="2026.12.06.3000"'), "versão 2026.12.06.3000");
+  ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
   ok(html.indexOf("id: 33") > 0 && html.indexOf("id: 33") < html.indexOf("id: 32"), "Novidades id 33 antes do 32");
   const nov33 = extrai("id: 33", "id: 32");
   ok(!nov33.includes(CIFRAO) && !nov33.includes(proibida), "Novidades 33 sem preço e sem a marca proibida");
@@ -347,7 +348,7 @@ const dadosRicos = () => P.normDados({
   const rota = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = rota.slice(rota.indexOf("const ROTAS"), rota.indexOf("};", rota.indexOf("const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
-  eq(rotas.length, 36, "rotas: 36 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; integrações soma integracoes, skills e editores-pro)");
+  eq(rotas.length, 38, "rotas: 38 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; integrações soma integracoes, skills e editores-pro; Estúdio soma voz-estudio e midia-projetos)");
   const emBreve = extrai("ITENS_EM_BREVE", "];");
   ok(!emBreve.includes("analista"), "Em breve sem o analista (virou Peça ao sistema)");
   ok(html.includes('tb("pedir"'), "aba Peça ao sistema no menu");
