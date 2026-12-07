@@ -53,6 +53,8 @@ const deps = [
   extraiFuncao("rascunhoRespostaLead"),
   extraiFuncao("rascunhoAvaliacao"),
   extraiFuncao("gerarOpcoesRespostaAvaliacao"),
+  extrai("const PADROES_GANCHO = [", "function notaGancho"),
+  extraiFuncao("notaGancho"),
   extraiFuncao("ganchosCopy"),
   extraiFuncao("numPos"),
   extraiFuncao("montarOferta"),
@@ -186,7 +188,7 @@ eq(P.nichoMotorDoPerfil(curso), "info", "motor: curso abre em infoprodutos");
 ok(P.NICHOS.imob && P.NICHOS.info, "motor: nichos imob e info existem");
 
 // --- superfícies ligadas no HTML ---
-ok(html.includes('content="2026.12.06.2300"'), "versão 2026.12.06.2300");
+ok(html.includes('content="2026.12.06.2400"'), "versão 2026.12.06.2400");
 ok(html.includes("{ id: 35,"), "novidade 35 registrada");
 ok(html.includes('"Confirmar " + v.agendamento'), "página pública confirma com a palavra do nicho");
 ok(html.includes("{pagina.empresa} · Agendamento online"), "página pública mantém a marca da empresa");
