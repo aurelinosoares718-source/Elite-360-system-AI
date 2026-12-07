@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4800">
+<meta name="app-version" content="2026.12.06.4900">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -7212,6 +7212,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 64, v: "2026.12.06.4900", t: "Legenda com uma chamada só, conferida no fim", x: "Correção a partir da reprova ao vivo. A chamada de agendamento repetida escapava quando a segunda vinha isolada depois de linha em branco (\"Agende sua avaliação hoje para conhecer o seu plano detalhado.\" e, no parágrafo seguinte, \"Agende sua avaliação.\"). Agora a legenda final montada é conferida inteira, atravessando parágrafos: fica só a primeira chamada de cada objeto (avaliação, visita, consulta, horário, WhatsApp) e a repetida sai, mesmo com o verbo no meio da frase. Se ainda assim sobrar chamada duplicada, a conferência de estrutura recusa o post e ele é refeito antes de chegar a você. Nada muda nos seus dados, acessos ou vendas." },
   { id: 63, v: "2026.12.06.4800", t: "Palavra inteira de verdade e legenda com uma chamada só", x: "Correções a partir da reprova ao vivo. A palavra \"agente\" não é mais partida em \"a gente\": o reparo de espaços agora conhece o vocabulário do sistema (agente, triagem, aprovação, avaliação, tomografia), nunca insere espaço dentro de palavra ao juntar os pedaços da resposta e, se um espaço indevido partir uma palavra, ela volta a ser inteira no contexto certo (\"o agente responsável\"), sem tocar em frase válida como \"a gente faz\". E a legenda do post ficou com uma chamada só: se a chamada de agendamento aparecer repetida (\"Agende sua avaliação hoje...\" e depois \"Agende sua avaliação.\"), fica só a primeira, completa. Nada muda nos seus dados, acessos ou vendas." },
   { id: 62, v: "2026.12.06.4700", t: "Segundo post também nasce com arte nova e legenda conferida no fim", x: "Correções a partir da reprova ao vivo. Pedir outro post com arte (\"cria outro post, agora sobre avaliação com tomografia, com arte\") agora é reconhecido como pedido de post com arte: a arte é gerada do texto do post atual, substitui a arte anterior na conversa e a resposta avisa que a arte foi montada. A arte nova nasce do zero, só com o título, o subtítulo e o rodapé do post atual: arte antiga guardada na sessão nunca entra como foto dentro da arte nova, nem com o título velho no topo. E a legenda passou a ser conferida no fim, já montada, frase a frase: ordem interna do modelo (\"explique etapa por etapa...\") é removida mesmo escondida no meio da legenda ou colada na frase anterior, sem tirar a chamada para o seu cliente agendar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 61, v: "2026.12.06.4600", t: "Acabamento do post: palavra inteira, arte do post atual e legenda limpa", x: "Correções a partir da reprova ao vivo. Palavra válida nunca mais é partida: \"valoriza\" não vira mais \"valor iza\"; o reparo de espaços só separa quando os dois lados são palavras conhecidas, e a continuação de uma resposta longa nunca inventa espaço dentro de palavra. A arte agora nasce sempre do post atual: a arte anterior não entra mais dentro da arte nova, e o título é medido também na altura, cabendo inteiro dentro da moldura mesmo com foto. Hashtag sai sempre em uma palavra só, sem espaço dentro. E a legenda ficou limpa de verdade: instrução interna do modelo nunca chega ao seu cliente, e os rótulos do post saem sempre limpos (GANCHO, LEGENDA, TEXTO DA ARTE). Nada muda nos seus dados, acessos ou vendas." },
@@ -8287,11 +8288,15 @@ function inicioCortado(texto) {
   if (/^[a-záéíóúâêôãõç]/.test(primeira) && primeira.length < 60 && !/^(eu|a|o|as|os|um|uma|para|com|se|no|na|em|de|do|da)\s/i.test(primeira)) return true;
   return false;
 }
-// Chamada duplicada na legenda (4800): a reprova mostrou duas
-// chamadas de agendamento na mesma legenda ("Agende sua avaliação
-// hoje..." e, isolada depois, "Agende sua avaliação."). A legenda
-// montada guarda só a primeira chamada de agendamento de cada
-// objeto (avaliação, visita, consulta); a repetida sai.
+// Chamada duplicada na legenda (4800, reforçada na 4900): a reprova
+// mostrou duas chamadas de agendamento na mesma legenda ("Agende
+// sua avaliação hoje..." e, isolada depois de linha em branco,
+// "Agende sua avaliação."). A conferência roda na legenda final
+// montada, depois de todas as junções, atravessando parágrafos e
+// linhas em branco: fica só a primeira chamada de cada objeto
+// (avaliação, visita, consulta, horário, WhatsApp); a repetida sai,
+// mesmo isolada no próprio parágrafo ou com o verbo no meio da
+// frase ("para garantir segurança total, agende sua avaliação").
 function objetoCTA(frase) {
   const fs = semAcento(frase);
   if (/avaliacao/.test(fs)) return "avaliacao";
@@ -8303,41 +8308,75 @@ function objetoCTA(frase) {
 }
 function ehFraseCTA(frase) {
   const fs = semAcento(frase).trim();
-  return /^(agende|chame|garanta|reserve|marque|fale|toque|clique|peca|envie|venha)\b/.test(fs) && /(agend|avaliacao|whatsapp|visita|consulta|horario)/.test(fs);
+  if (!fs) return false;
+  const temObjeto = /(avaliacao|visita|consulta|horario|whatsapp|agendamento)/.test(fs);
+  // Imperativo de agendar em qualquer ponto da frase é chamada.
+  if (/\bagende\b/.test(fs)) return true;
+  if (/\bagendar\b/.test(fs) && (temObjeto || /\bpara agendar\b/.test(fs))) return true;
+  if (/\bchame\b/.test(fs) && (temObjeto || /\bwhatsapp\b/.test(fs))) return true;
+  if (/\b(garanta|reserve|marque)\s+(sua|seu|a|o|uma|um)?\s*(avaliacao|visita|consulta|horario|vaga)\b/.test(fs)) return true;
+  if (/\bvenha\b/.test(fs) && /(conversar|conhecer|agendar|visitar)/.test(fs) && (temObjeto || /(conversar|conhecer)/.test(fs))) return true;
+  if (/\bfale\b/.test(fs) && /\bwhatsapp\b/.test(fs)) return true;
+  if (/\b(toque|clique)\b/.test(fs) && (temObjeto || /\bagendar\b/.test(fs))) return true;
+  if (/\b(envie|peca)\b/.test(fs) && (temObjeto || /\bwhatsapp\b/.test(fs))) return true;
+  return false;
+}
+// Blocos do post montado: gancho, legenda (com os parágrafos
+// seguintes), hashtags e texto da arte. A legenda final é lida
+// como um todo, sem depender de linha ou parágrafo.
+function blocosPost(texto) {
+  const blocos = [];
+  let atual = null;
+  const fechar = () => { if (atual) { blocos.push(atual); atual = null; } };
+  for (const linhaBruta of String(texto || "").split("\n")) {
+    const l = linhaBruta.trim();
+    if (!l) { fechar(); continue; }
+    if (/^GANCHO\s*:/i.test(l)) { fechar(); blocos.push({ tipo: "gancho", texto: l }); continue; }
+    if (/^TEXTO DA ARTE\s*:/i.test(l)) { fechar(); blocos.push({ tipo: "textoArte", texto: l }); continue; }
+    if (/^#[a-z0-9_]/i.test(l)) { fechar(); blocos.push({ tipo: "hashtags", texto: l }); continue; }
+    const mLeg = l.match(/^LEGENDA\s*:\s*(.*)$/i);
+    if (mLeg) { fechar(); atual = { tipo: "legenda", linhas: mLeg[1].trim() ? [mLeg[1].trim()] : [] }; continue; }
+    if (!atual) atual = { tipo: "paragrafo", linhas: [] };
+    atual.linhas.push(l);
+  }
+  fechar();
+  return blocos;
+}
+function frasesDoBloco(bloco) {
+  return dividirFrasesInstrucao((bloco.linhas || []).join(" "));
+}
+function frasesDaLegenda(texto) {
+  const frases = [];
+  for (const b of blocosPost(texto)) {
+    if (b.tipo !== "legenda" && b.tipo !== "paragrafo") continue;
+    frases.push(...frasesDoBloco(b));
+  }
+  return frases;
 }
 function deduplicarCTA(texto) {
   const vistos = new Set();
-  return String(texto || "").split("\n").map(linha => {
-    const l = linha.trim();
-    if (!l || l.startsWith("#")) return linha;
-    const mRot = l.match(/^(GANCHO|LEGENDA|TEXTO DA ARTE)\s*:\s*(.*)$/i);
-    const rotulo = mRot ? mRot[1].toUpperCase() : "";
-    if (rotulo === "GANCHO" || rotulo === "TEXTO DA ARTE") return linha;
-    const corpo = mRot ? mRot[2] : l;
-    const frases = dividirFrasesInstrucao(corpo);
-    const limpas = frases.filter(f => {
+  const saida = [];
+  for (const b of blocosPost(texto)) {
+    if (b.tipo !== "legenda" && b.tipo !== "paragrafo") { saida.push(b.texto); continue; }
+    const limpas = frasesDoBloco(b).filter(f => {
       if (!ehFraseCTA(f)) return true;
       const chave = objetoCTA(f);
       if (vistos.has(chave)) return false;
       vistos.add(chave);
       return true;
     });
-    if (!limpas.length) return mRot ? rotulo + ":" : "";
-    return (mRot ? rotulo + ": " : "") + limpas.join(" ");
-  }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (b.tipo === "legenda") saida.push("LEGENDA:" + (limpas.length ? " " + limpas.join(" ") : ""));
+    else if (limpas.length) saida.push(limpas.join(" "));
+  }
+  return saida.join("\n\n").trim();
 }
 function temCTADuplicada(texto) {
   const vistos = new Set();
-  for (const linha of String(texto || "").split("\n")) {
-    const l = linha.trim();
-    if (!l || l.startsWith("#") || /^(GANCHO|TEXTO DA ARTE)\s*:/i.test(l)) continue;
-    const corpo = l.replace(/^LEGENDA\s*:\s*/i, "");
-    for (const f of dividirFrasesInstrucao(corpo)) {
-      if (!ehFraseCTA(f)) continue;
-      const chave = objetoCTA(f);
-      if (vistos.has(chave)) return true;
-      vistos.add(chave);
-    }
+  for (const f of frasesDaLegenda(texto)) {
+    if (!ehFraseCTA(f)) continue;
+    const chave = objetoCTA(f);
+    if (vistos.has(chave)) return true;
+    vistos.add(chave);
   }
   return false;
 }
@@ -8347,6 +8386,8 @@ function validarEstruturaPost(texto) {
   const primeira = t.split("\n").map(l => l.trim()).find(Boolean) || "";
   if (!/GANCHO:/i.test(t) && primeira.length < 12) faltam.push("gancho");
   if (!/agendar|agende|chame no whatsapp/i.test(semAcento(t))) faltam.push("chamada para agendar");
+  // Guarda final (4900): legenda com duas ou mais chamadas do
+  // mesmo objeto não passa e cai no caminho de regeneração.
   if (temCTADuplicada(t)) faltam.push("chamada duplicada");
   if (!/(^|\n)\s*#[a-z0-9_]/i.test(t)) faltam.push("hashtags");
   if (hashtagsComEspaco(t)) faltam.push("hashtags com espaco");
@@ -8627,9 +8668,11 @@ function garantirEstruturaPost(texto, pedido, d) {
   // junções, a instrução vazada sai frase a frase e a estrutura é
   // reconferida por quem chama (validarEstruturaPost).
   if (typeof removerInstrucoesVazadas === "function") t = removerInstrucoesVazadas(t);
-  // Chamada de agendamento repetida sai (4800): fica só a primeira.
-  if (typeof deduplicarCTA === "function") t = deduplicarCTA(t);
   if (!/TEXTO DA ARTE:/i.test(t)) t += "\n\nTEXTO DA ARTE: " + arteDoPacote(pk);
+  // Chamada de agendamento repetida sai por último (4900), na
+  // legenda final já montada: fica só a primeira de cada objeto,
+  // mesmo com a repetida isolada depois de linha em branco.
+  if (typeof deduplicarCTA === "function") t = deduplicarCTA(t);
   return t;
 }
 function respostaDiretaUmaFrase(texto, d) {
@@ -8714,11 +8757,11 @@ async function responderComCerebro(texto, d, opcoes) {
       // guiado completo.
       // Filtro de instrução vazada na legenda final montada (4700),
       // depois de todas as junções, e só então a validação.
-      const postLimpo = removerInstrucoesVazadas(garantirEstruturaPost(honrado, texto, dados));
+      const postLimpo = deduplicarCTA(removerInstrucoesVazadas(garantirEstruturaPost(honrado, texto, dados)));
       const val = validarEstruturaPost(postLimpo);
       if (val.ok) return { texto: postLimpo, origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
       const rPost = await gerarTextoIA({ sistema: sistema + " A versão anterior do post falhou na estrutura (" + val.faltam.join(", ") + "). Entregue o post completo e limpo, em português, começando pelo gancho, com legenda, chamada para agendar, hashtags do nicho e a linha TEXTO DA ARTE. Nada de texto em inglês, nada de referência interna, nada cortado no meio da frase.", usuario, fallback: "", tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: 1600, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
-      const post2 = rPost.origem === "ia" && rPost.texto ? garantirEstruturaPost(removerInstrucoesVazadas(limparTextoProvedor(rPost.texto.trim())), texto, dados) : "";
+      const post2 = rPost.origem === "ia" && rPost.texto ? deduplicarCTA(garantirEstruturaPost(removerInstrucoesVazadas(limparTextoProvedor(rPost.texto.trim())), texto, dados)) : "";
       if (post2 && validarEstruturaPost(post2).ok) return { texto: post2, origem: "ia", custoUSD: (r.custoUSD || 0) + (rPost.custoUSD || 0), agenteId };
       return { texto: garantirEstruturaPost(postGuiadoEspecifico(texto, dados), texto, dados), origem: "guiado", avisoGuiado: "Post guiado completo, pronto para revisar", custoUSD: (r.custoUSD || 0) + (rPost.custoUSD || 0), agenteId, motivo: "estrutura_post" };
     }
