@@ -171,7 +171,7 @@ export default async function handler(req: Req, res: Res) {
         body: JSON.stringify(v.corpo),
       });
       const j1: any = await r1.json().catch(() => ({}));
-      if (!r1.ok) return res.status(400).json({ error: (j1?.detail || j1?.error) || "o fal.ai recusou a geração do vídeo — confira a chave e o saldo" });
+      if (!r1.ok) return res.status(400).json({ error: (j1?.detail || j1?.error) || "o gerador de vídeo não respondeu agora: tente de novo em instantes." });
       const statusUrl = extrairStatusUrlFal(j1);
       if (!statusUrl) return res.status(400).json({ error: "o fal.ai não devolveu o vídeo" });
       const r2 = await esperarVideoFal(statusUrl, r0.chave, LIMITE_ESPERA_VIDEO_MS);
@@ -191,7 +191,7 @@ export default async function handler(req: Req, res: Res) {
       body: JSON.stringify({ prompt: montarPromptArte(prompt, nicho, empresa), image_size: tamanhoImagemFal(formato), num_inference_steps: 4, enable_safety_checker: true }),
     });
     const j1: any = await r1.json().catch(() => ({}));
-    if (!r1.ok) return res.status(400).json({ error: (j1?.detail || j1?.error) || "o fal.ai recusou a geração — confira a chave e o saldo" });
+    if (!r1.ok) return res.status(400).json({ error: (j1?.detail || j1?.error) || "o gerador de imagem não respondeu agora: tente de novo em instantes." });
     const responseUrl = String(j1.response_url || "");
     if (!responseUrl) return res.status(400).json({ error: "o fal.ai não devolveu a imagem" });
     const url = await esperarImagemFal(responseUrl, r0.chave);

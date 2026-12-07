@@ -524,3 +524,9 @@ avaliações do Google" dentro do sistema faz a checagem manual (polling):
   Aplicativo da Meta `META_ADS_APP_ID` / `META_ADS_APP_SECRET` (grátis).
 - `api/meta-ads-tokens.sql` — tabela `elite_meta_ads_tokens` (token de acesso
   de longa duração por login + conta de anúncios). Rodar uma vez no Supabase.
+- `lib/server/handlers/pesquisa.ts` — leitura de site e de fontes com
+  trava de endereços internos, e consulta pública de empresa por CNPJ e
+  de endereço por CEP (BrasilAPI, dado público, sem chave): devolve
+  nome, cidade, atividade e situação com a fonte e a data da consulta.
+- `lib/server/handlers/health.ts` — diagnóstico só com booleans do que
+  está configurado no servidor (inclui `whatsapp`: WA_API_URL/WA_API_KEY).

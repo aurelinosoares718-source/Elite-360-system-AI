@@ -66,7 +66,7 @@ export default async function handler(req: Req, res: Res) {
       + "&publishedAfter=" + encodeURIComponent(data30)
       + "&regionCode=US&relevanceLanguage=en&q=" + encodeURIComponent(terms));
     const j1: any = await r1.json().catch(() => ({}));
-    if (!r1.ok) return res.status(400).json({ error: (j1.error && j1.error.message) || "o YouTube recusou a busca — confira a chave e a cota diária" });
+    if (!r1.ok) return res.status(400).json({ error: (j1.error && j1.error.message) || "o YouTube não respondeu à busca agora: tente de novo em instantes." });
     const itens = (j1.items || []).filter((v: any) => v?.id?.videoId);
     if (!itens.length) return res.status(200).json({ ok: true, total: 0, videos: [] });
     const ids = itens.map((v: any) => v.id.videoId).join(",");

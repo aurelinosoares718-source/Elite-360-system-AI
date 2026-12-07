@@ -60,7 +60,7 @@ export default async function handler(req: Req, res: Res) {
       });
       const j: any = await r.json().catch(() => ({}));
       if (!r.ok) return res.status(400).json({ error: (j.error_description || j.error) || "o Google recusou o código de autorização" });
-      if (!j.refresh_token) return res.status(400).json({ error: "o Google não devolveu um token de renovação — isso acontece quando a conta já tinha autorizado antes. Revogue o acesso do sistema em Conta Google, Segurança, Acesso de terceiros, e conecte de novo." });
+      if (!j.refresh_token) return res.status(400).json({ error: "a conexão com o Google precisa ser refeita: toque em Conectar Google e autorize de novo." });
       await store.salvarGoogleToken({ email: u.email, refresh_token: String(j.refresh_token), escopos: String(j.scope || ESCOPOS) });
       return res.status(200).json({ ok: true, email: u.email });
     }

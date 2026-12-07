@@ -54,7 +54,7 @@ export default async function handler(req: Req, res: Res) {
       const url = "https://mybusiness.googleapis.com/v4/accounts/" + encodeURIComponent(accountId) + "/locations/" + encodeURIComponent(locationId) + "/reviews?pageSize=50&orderBy=updateTime%20desc";
       const r = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       const j: any = await r.json().catch(() => ({}));
-      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google recusou a leitura, confira a conexão e a aprovação da API" });
+      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google não respondeu à leitura agora: tente de novo em instantes." });
       const avaliacoes = (j.reviews || []).map(norm);
       return res.status(200).json({ ok: true, media: j.averageRating || null, total: j.totalReviewCount || avaliacoes.length, avaliacoes });
     }
@@ -70,7 +70,7 @@ export default async function handler(req: Req, res: Res) {
       const url = "https://mybusiness.googleapis.com/v4/accounts/" + encodeURIComponent(accountId) + "/locations/" + encodeURIComponent(locationId) + "/reviews/" + encodeURIComponent(reviewId) + "/reply";
       const r = await fetch(url, { method: "PUT", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ comment: texto }) });
       const j: any = await r.json().catch(() => ({}));
-      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google recusou a resposta, confira a conexão e a aprovação da API" });
+      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google não respondeu agora: tente de novo em instantes." });
       return res.status(200).json({ ok: true });
     }
     if (action === "discover") {
@@ -102,7 +102,7 @@ export default async function handler(req: Req, res: Res) {
       const url = "https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId);
       const r = await fetch(url, { headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "rating,userRatingCount,reviews" } });
       const j: any = await r.json().catch(() => ({}));
-      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google recusou a leitura, confira a chave e o ID do local" });
+      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google não respondeu à leitura agora: tente de novo em instantes." });
       const avaliacoes = (j.reviews || []).slice(0, 5).map((a: any) => ({
         id: a.name || "",
         nome: (a.authorAttribution && a.authorAttribution.displayName) || "",

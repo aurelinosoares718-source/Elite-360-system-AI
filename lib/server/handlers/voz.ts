@@ -102,7 +102,7 @@ export default async function handler(req: Req, res: Res) {
       body: JSON.stringify(montarCorpoVoz(texto, vozEfetiva)),
     });
     const j: any = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(400).json({ error: (j?.message || j?.code) || "o Model Studio recusou a narração — confira a chave e o texto" });
+    if (!r.ok) return res.status(400).json({ error: (j?.message || j?.code) || "a narração não respondeu agora: tente de novo em instantes." });
     const a = extrairAudioVoz(j);
     if (!a.url) return res.status(400).json({ error: "o Model Studio não devolveu o áudio" });
     return res.status(200).json({ ok: true, audioUrl: a.url, voz: vozEfetiva, modelo: "Qwen3-TTS (Model Studio)", expiraEm: a.expiraEm, aviso: "O link do áudio vale por 24 horas: baixe o áudio se for usar depois." });
