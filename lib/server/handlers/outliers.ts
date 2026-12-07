@@ -52,6 +52,29 @@ export default async function handler(req: Req, res: Res) {
     const u = await usuarioDaSessao(req);
     if (!u) return res.status(401).json({ error: "sessão inválida" });
     const action = String(req.body?.action || "");
+    if (action === "mercado") {
+      // Leitura de mercado do dia: vídeos recentes do nicho no Brasil,
+      // ordenados por views, com a fonte rotulada no sistema.
+      const termosMercado = String(req.body?.terms || "").trim();
+      const limiteMercado = Math.max(1, Math.min(10, parseInt(req.body?.limit, 10) || 5));
+      if (termosMercado.length < 2) return res.status(400).json({ error: "informe o assunto para buscar" });
+      const rChave = resolverChaveYouTube(process.env.YOUTUBE_API_KEY);
+      if (!rChave.chave) return res.status(400).json({ error: "a busca de vídeos está a caminho" });
+      const data30m = new Date(Date.now() - 30 * 86400000).toISOString();
+      const r1m = await fetch(YT_SEARCH + "?key=" + encodeURIComponent(rChave.chave)
+        + "&part=snippet&type=video&order=viewCount&maxResults=" + limiteMercado
+        + "&publishedAfter=" + encodeURIComponent(data30m)
+        + "&regionCode=BR&relevanceLanguage=pt&q=" + encodeURIComponent(termosMercado));
+      const j1m: any = await r1m.json().catch(() => ({}));
+      if (!r1m.ok) return res.status(400).json({ error: "o YouTube não respondeu à busca agora: tente de novo em instantes." });
+      const itensM = (j1m.items || []).filter((v: any) => v?.id?.videoId);
+      if (!itensM.length) return res.status(200).json({ ok: true, total: 0, videos: [] });
+      const idsM = itensM.map((v: any) => v.id.videoId).join(",");
+      const r2m = await fetch(YT_VIDEOS + "?key=" + encodeURIComponent(rChave.chave) + "&part=snippet,statistics&id=" + encodeURIComponent(idsM));
+      const j2m: any = await r2m.json().catch(() => ({}));
+      const videosM = (j2m.items || []).filter((v: any) => v?.id).map((v: any) => normalizarVideoOutliers(v, 1)).sort((a: any, b: any) => b.views - a.views);
+      return res.status(200).json({ ok: true, total: videosM.length, videos: videosM });
+    }
     if (action !== "search") return res.status(400).json({ error: "ação inválida" });
     const terms = String(req.body?.terms || "").trim();
     const limit = Math.max(1, Math.min(10, parseInt(req.body?.limit, 10) || 10));

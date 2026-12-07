@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4000">
+<meta name="app-version" content="2026.12.06.4100">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -7185,6 +7185,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 56, v: "2026.12.06.4100", t: "Cérebro religado no provedor e respostas diretas", x: "Correção importante: o modelo de inteligência que o sistema chamava foi aposentado pelo provedor, e as respostas caíam para o modo guiado sem você perceber. Agora o cérebro chama os modelos atuais, com reservas automáticas se um modelo sair do ar, e o diagnóstico do servidor mostra o código de resposta do provedor para qualquer falha ficar visível na hora. As respostas guiadas também ficaram mais diretas: pedir um resumo em uma frase entrega a frase de verdade, sem rodeio; o chat usa os termos do seu contexto de marketing (posicionamento e prova) também no modo guiado; a arte do post não repete o tema do pedido; e a leitura de mercado do dia traz vídeos reais do seu nicho no YouTube Brasil, com views e fonte rotulada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 55, v: "2026.12.06.4000", t: "Contexto único de marketing, resposta ação primeiro e auditoria anti cara de IA", x: "Três reforços contra o genérico. Primeiro: o Contexto de marketing da sua conta, na tela inicial, guarda produto, público, posicionamento, oferta e prova num lugar só, e todo agente lê esse contexto antes de gerar qualquer coisa, para nada sair inventado nem com a cara de outro negócio. Segundo: as respostas do chat e dos agentes agora seguem o estilo ação primeiro: abrem pela ação ou pelo resultado, passos numerados, listas de no máximo 5 itens e um único próximo passo no fim, sem elogio de enchimento. Terceiro: a Auditoria anti cara de IA, em Conteúdo, lista o que entrega página automática (degradê genérico, emoji em tudo, espaçamento fora da grade, texto que serve para qualquer negócio), propõe a direção e corrige em etapas seguras; o construtor de sites usa a mesma auditoria no portão anti-amador. A prospecção também ficou mais direta e mais aberta: a busca automática procura no Brasil inteiro pelo termo, sem filtro de cidade (a cidade só é registrada quando aparece no próprio anúncio), e o critério de potencial passou a ser o fechamento: ticket alto, margem e caixa para investir em setup e recorrência. Os sinais de ticket e estrutura do próprio anúncio pesam mais que o rótulo do nicho, então nichos novos com potencial sobem na lista marcados como descoberta, enquanto produto barato, bijuteria e varejo sem margem e salão de baixo orçamento ficam fora do foco. Nada muda nos seus dados, acessos ou vendas." },
   { id: 54, v: "2026.12.06.3900", t: "Prospecção que caça quem tem potencial de compra", x: "A Prospecção Ativa e a Biblioteca de Anúncios ganharam a pontuação de potencial de compra. O sistema lê os sinais que importam: nicho de alto ticket (médicos, clínicas, harmonização e estética avançada em primeiro lugar), investimento contínuo em anúncio (cópias no ar e tempo de veiculação), estrutura de empresa com equipe, e a falha de funil que dá para corrigir (post turbinado sem página, clique direto no WhatsApp sem filtro). Quem soma esses sinais vem primeiro, com a nota e os motivos na tela; salão de baixo orçamento e quem não mostra sinal de orçamento ficam no fim, marcados como fora do foco. A mensagem de abordagem foi refeita no padrão consultivo: uma mensagem só, em parágrafos, reconhecendo o posicionamento e a trajetória da empresa com a evidência do anúncio, nomeando a falha exata do funil dela e sugerindo na medida da campanha (turbinado migra para campanhas profissionais; quem já roda estruturado recebe página, filtros e rastreamento). Nada continua sendo enviado sem a sua aprovação, e a pontuação funciona também na entrada manual, enquanto a busca ao vivo da Biblioteca termina de ligar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 53, v: "2026.12.06.3800", t: "Voz que fala limpo, biblioteca de prompts UGC e funil de palavra-chave", x: "Correção da voz: algumas vozes do aparelho soletravam acentos e símbolos. Agora a fala passa por um saneador que só deixa passar palavra falável, a marca é falada como Elite trezentos e sessenta System ei ai, sem acento solto, e símbolos, emojis e marcações de texto nunca chegam à voz. O texto que você lê na tela não muda. O Construtor de UGC ganhou a Biblioteca de prompts do seu nicho: prompts estruturados em blocos (produto, público, cena, falas, legendas de gancho e CTA) montados com as dores e objeções do seu mercado, com um toque para preencher o construtor. Cada vídeo agora nasce com o plano de legendas de gancho com tempos (dor, fala, prova e chamada) para a edição, guardado no recibo do projeto. E chegou o Funil de palavra-chave nos comentários: você define a palavra e o material, o sistema prepara a resposta pública e a mensagem com o material para a sua aprovação e registra a pessoa na caixa de leads. Nada é enviado sem você aprovar. Nada muda nos seus dados, acessos ou vendas." },
@@ -8125,8 +8126,8 @@ function honrarFormatoPedido(texto, pedido) {
   const p = semAcento(pedido);
   let t = String(texto || "").trim();
   if (/em uma frase|numa frase|em 1 frase|uma unica frase|uma só frase|uma so frase/.test(p)) {
-    const frases = t.match(/[^.!?]+[.!?]+/g) || [t];
-    const primeira = frases.map(f => f.trim()).filter(Boolean)[0] || t;
+    const frases = (t.match(/[^.!?]+[.!?]+/g) || [t]).map(f => f.trim()).filter(Boolean);
+    const primeira = frases.find(f => !/^(entendi|claro|perfeito|certo|beleza|ok)[.!]?$/i.test(f)) || frases[0] || t;
     return primeira.endsWith(".") || primeira.endsWith("!") || primeira.endsWith("?") ? primeira : primeira + ".";
   }
   return t;
@@ -8136,12 +8137,13 @@ function sistemaCerebroChat(d, agenteId, pedido) {
   const p = personaDoAgente(agenteId || "diretor");
   const umaFrase = /em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(pedido || ""));
   return "Você é " + p.pessoa + ", " + p.cargo + " do time Elite 360 System AI, respondendo dentro do sistema de governança e vendas do cliente. Sua personalidade: " + p.personalidade + ". Seu fluxo: " + p.fluxo + ". Seu entregável: " + p.entregavel + "." +
+    " Use os termos do posicionamento e da prova do contexto de marketing da conta quando eles existirem, sem trocar por sinônimo genérico." +
     " Regras invioláveis: responda em português brasileiro, direto, humano e específico, usando SOMENTE os fatos do contexto da conta; nunca invente números, clientes, preços, prazos, garantias ou depoimentos; se o cliente relata um problema (queda, perda, dificuldade), reconheça o problema pelo nome e pelo tamanho antes de qualquer diagnóstico; perguntas conceituais (o que é, como funciona, por que) são respondidas direto, na hora, sem mandar para outra tela; toda resposta termina com UM próximo passo concreto que o cliente pode fazer agora; nada é enviado, publicado ou cobrado sem a aprovação dele; sem travessão; frases curtas; no máximo 180 palavras, salvo quando o pedido é criar um texto (post, legenda, roteiro), aí entregue o texto completo e pronto para revisar." +
     (umaFrase ? " FORMATO PEDIDO: responda em UMA única frase completa, sem pergunta depois e sem segunda frase. O próximo passo, se couber, entra dentro dessa mesma frase." : " " + REGRA_ACAO_PRIMEIRO);
 }
 function ehPerguntaConceitual(texto) {
   const t = semAcento(texto);
-  return /^(o que e|o que significa|explica|explique|me explica|como funciona|por que|porque|qual a diferenca|o que quer dizer|define|definicao)/.test(t) || /\bo que e\b|\bcomo funciona\b|\bme explica\b/.test(t);
+  return /^(o que e|o que significa|explica|explique|me explica|como funciona|por que|porque|qual a diferenca|o que quer dizer|define|definicao|resuma|resume|resumindo)/.test(t) || /\bo que e\b|\bcomo funciona\b|\bme explica\b|\bpor que\b|\bresuma\b|\bresume\b/.test(t);
 }
 function detectarQuedaReceita(texto) {
   const t = semAcento(texto);
@@ -8165,6 +8167,13 @@ const CONCEITOS_GOVERNANCA = {
   "copy": "Copy é o texto que vende: gancho que prende, dor nomeada, solução clara e chamada única. Copy boa não promete o que a entrega não prova.",
   "lead": "Lead é a pessoa que demonstrou interesse e deixou um contato. Lead sem próxima ação com prazo vira contato esquecido.",
   "conversao": "Conversão é a virada de uma etapa para a próxima: curioso vira lead, lead vira cliente. Medir a conversão mostra onde o funil está vazando.",
+  "triagem": "Triagem antes do WhatsApp aumenta o agendamento porque só chega à conversa quem já mostrou perfil e intenção: sua equipe atende menos curiosos, responde mais rápido quem pode fechar e nenhum contato quente fica esperando atrás de quem só queria preço.",
+  "qualificacao": "Qualificação é o filtro curto antes do contato: duas ou três perguntas que separam quem tem perfil, urgência e condição de decidir de quem só está pesquisando, para o atendimento gastar energia onde há chance real de fechamento.",
+  "agendamento": "Agendamento é o compromisso com dia e hora marcados. Ele acontece quando o interessado já foi qualificado, entendeu o próximo passo e recebeu confirmação e lembrete: sem isso, o interesse esfria e vira falta.",
+  "gancho": "Gancho é a primeira frase ou os primeiros segundos do conteúdo: ele nomeia a dor ou o desejo do cliente ideal de forma tão específica que a pessoa certa para de rolar a tela e continua assistindo.",
+  "criativo": "Criativo é a peça do anúncio: imagem ou vídeo mais o texto que acompanha. É ele que decide se o público certo para, entende a oferta e clica; campanha boa com criativo fraco não converte.",
+  "remarketing": "Remarketing é anunciar de novo para quem já demonstrou interesse: visitou a página, assistiu ao vídeo ou conversou e não fechou. É o público mais barato de converter, porque já conhece você.",
+  "pagina de conversao": "Página de conversão é a página feita para uma única ação: apresentar a oferta, responder às objeções e levar ao próximo passo com um filtro curto antes do contato, em vez de jogar todo mundo direto no WhatsApp.",
 };
 function explicarConceito(texto, d) {
   const t = semAcento(texto);
@@ -8194,13 +8203,15 @@ function postGuiadoEspecifico(texto, d) {
   const gancho = ehImplante
     ? "Dentadura soltando na hora de comer? O implante devolve a mordida firme, sem medo de sorrir."
     : "Você não precisa conviver com " + dor + ".";
+  const frasesCtxPost = frasesContextoMarketing(d);
+  const provaCtx = frasesCtxPost.length ? " Aqui, o cuidado é " + frasesCtxPost.join(", ") + ": cada etapa é explicada antes de você decidir." : "";
   const corpo = ehImplante
-    ? "Muita gente adia o implante por medo da cirurgia ou por achar que o valor é inalcançável. Na avaliação, a gente examina, explica cada etapa com calma e mostra a condição real, sem surpresa. Voltar a mastigar e sorrir sem constrangimento começa com um passo simples."
+    ? "Muita gente adia o implante por medo da cirurgia ou por achar que o valor é inalcançável. Na avaliação, a gente examina, explica cada etapa com calma e mostra a condição real, sem surpresa." + provaCtx + " Voltar a mastigar e sorrir sem constrangimento começa com um passo simples."
     : "Para " + ideal + ", o caminho é " + angulo + ". " + (objecao ? "Se a dúvida é " + objecao.obj + ", aqui a gente resolve assim: " + objecao.resposta + ". " : "") + "Cada etapa é explicada antes de você decidir, sem pressão e sem promessa vazia.";
   const cta = "Chame no WhatsApp para " + v.agendar + ".";
   const hashtags = (v.hashtags || []).join(" ");
   const arte = ehImplante ? "Volte a sorrir sem medo" : arteDoPacote(pk);
-  return "Post pronto para revisar" + (tema ? " (" + tema + ")" : "") + ":\n\nGANCHO: " + gancho + "\n\nLEGENDA:\n" + corpo + "\n\n" + cta + "\n\n" + hashtags + "\n\nTEXTO DA ARTE: " + arte;
+  return "Post pronto para revisar:\n\nGANCHO: " + gancho + "\n\nLEGENDA:\n" + corpo + "\n\n" + cta + "\n\n" + hashtags + "\n\nTEXTO DA ARTE: " + arte;
 }
 function arteDoPacote(pk) {
   const mapa = { dentista: "Volte a sorrir sem medo", restaurante: "O prato de hoje te espera", imob: "Sua visita, sem perder tempo", harmonizacao: "Naturalidade com critério", salao: "Seu novo visual começa aqui", academia: "Constância vence intensidade", pet: "Cuidado sem estresse", advocacia: "Seus direitos, sem juridiquês", escola: "Destrave sua conversação", moveis: "Seu ambiente, na medida certa", construcao: "Obra com cronograma claro", automotiva: "Seu carro como novo", agencia: "Funil antes do impulso", consultoria: "Diagnóstico antes da decisão", ecommerce: "Escolha certa, sem arrependimento", holistico: "Equilíbrio na sua rotina" };
@@ -8212,6 +8223,24 @@ function textoArteDoPost(post) {
   const g = String(post || "").match(/GANCHO:\s*(.+)/i);
   if (g && g[1].trim()) return g[1].trim().replace(/\s+/g, " ").slice(0, 60);
   return "";
+}
+function respostaDiretaUmaFrase(texto, d) {
+  const dados = d || {};
+  const exp = explicarConceito(texto, dados);
+  if (exp) return honrarFormatoPedido(exp, "em uma frase");
+  const pk = pacoteComandoNicho(dados.perfil || {});
+  const v = vocabNicho(dados.perfil || {});
+  const t = semAcento(texto);
+  const m = t.match(/por que\s+(.{4,80})/);
+  const assunto = m ? m[1].replace(/[?.!]+$/, "").trim() : "";
+  if (assunto) return ("Isso acontece porque, no seu mercado de " + pk.lugar + ", " + assunto + " depende de " + ((pk.angulos && pk.angulos[0]) || "um próximo passo claro") + ": quem chega com " + ((pk.dores && pk.dores[0]) || "uma dúvida") + " decide quando encontra critério, prova e um caminho simples para " + v.agendar + ".");
+  return ("No seu mercado de " + pk.lugar + ", o que mais destrava resultado é " + ((pk.angulos && pk.angulos[0]) || "um próximo passo claro") + ": nomear a dor de quem procura, mostrar critério e prova e conduzir para " + v.agendar + " sem enrolação.");
+}
+function frasesContextoMarketing(d) {
+  const c = contextoMarketingConta(d || {});
+  const frases = [];
+  [c.posicionamento, c.prova, c.oferta, c.produto].forEach(x => { String(x || "").split(/[,;·]/).forEach(parte => { const f = parte.trim(); if (f.length >= 12) frases.push(f); }); });
+  return [...new Set(frases)].slice(0, 4);
 }
 function respostaGuiadaInteligente(texto, d, rota) {
   const dados = d || {}, n = numerosContaIA(dados), v = vocabNicho(dados.perfil || {});
@@ -8225,9 +8254,11 @@ function respostaGuiadaInteligente(texto, d, rota) {
     passos.push((passos.length + 1) + ". Confira o funil: todo lead aberto precisa de próxima ação com prazo. Sem isso, a queda se repete no mês que vem.");
     return "Uma queda" + (queda > 0 ? " de " + queda + "%" : "") + " no faturamento quase nunca é falta de gente: é vazamento no caminho entre o interesse e o fechamento. Nos seus números de agora: R$ " + n.receitaMes + " no mês em " + n.vendasMes + " venda(s), " + n.leadsMes + " lead(s) no mês e " + n.leadsParados + " parado(s).\n\nO que fazer primeiro, nesta ordem:\n" + passos.join("\n") + "\n\nQuer que eu rode a varredura do time agora? Ela prepara as retomadas e respostas para você só aprovar.";
   }
+  if (/em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(texto))) return respostaDiretaUmaFrase(texto, dados);
   if (ehPerguntaConceitual(texto)) {
     const exp = explicarConceito(texto, dados);
     if (exp) return exp + "\n\nQuer que eu aplique isso ao seu negócio com os seus números? É só dizer \"aplica no meu negócio\".";
+    return respostaDiretaUmaFrase(texto, dados) + "\n\nQuer que eu aplique isso ao seu negócio com os seus números? É só dizer \"aplica no meu negócio\".";
   }
   if (/\bpost\b|legenda|conteudo para|texto para o instagram/.test(semAcento(texto))) return postGuiadoEspecifico(texto, dados);
   const recs = recomendacoesConfiguracao(dados);
@@ -8237,7 +8268,11 @@ function respostaGuiadaInteligente(texto, d, rota) {
   const anguloMercado = sinais.length
     ? "No mercado de hoje (" + sinais[0].fonte + "): " + sinais[0].texto + " O ângulo para aproveitar é " + ((pk.angulos && pk.angulos[0]) || "o próximo passo claro") + "."
     : "Sem fonte de mercado ao vivo hoje, trabalho com os seus números e com o ângulo do seu nicho: " + ((pk.angulos && pk.angulos[0]) || "o próximo passo claro") + ", falando de " + ((pk.dores && pk.dores[0]) || "resolver sem enrolação") + ".";
-  return "Entendi. Olhando os seus números agora (R$ " + n.receitaMes + " no mês, " + n.leadsMes + " lead(s) no mês, " + n.avaliacoesSemResposta + " avaliação(ões) sem resposta), o passo que mais destrava é: " + (rec ? rec.titulo.toLowerCase() + " (" + rec.motivo + ")" : "rodar a varredura do time para preparar as retomadas e respostas") + ".\n\n" + anguloMercado + "\n\nQuer que eu execute isso com o time agora e deixe tudo pronto para a sua aprovação?";
+  const frasesCtx = frasesContextoMarketing(dados);
+  const atracao = frasesCtx.length
+    ? "Com o seu posicionamento (" + frasesCtx.join(", ") + "), o passo que mais destrava agora é atrair " + v.cliente.toLowerCase() + " com esse critério na frente: conteúdo que nomeia a dor, mostra a prova e conduz para " + v.agendar + " com triagem antes do WhatsApp, para a sua equipe atender quem já chega com perfil."
+    : "o passo que mais destrava é: " + (rec ? rec.titulo.toLowerCase() + " (" + rec.motivo + ")" : "rodar a varredura do time para preparar as retomadas e respostas") + ".";
+  return "Olhando os seus números agora (R$ " + n.receitaMes + " no mês, " + n.leadsMes + " lead(s) no mês, " + n.avaliacoesSemResposta + " avaliação(ões) sem resposta), " + atracao + "\n\n" + anguloMercado + "\n\nQuer que eu execute isso com o time agora e deixe tudo pronto para a sua aprovação?";
 }
 async function responderComCerebro(texto, d, opcoes) {
   const o = opcoes || {};
@@ -10351,12 +10386,12 @@ async function coletarSinaisMercado(d, email) {
       }
     } catch (e) {}
     try {
-      const termos = String(perfil.nicho || "").trim();
+      const termos = termoBuscaNicho(perfil);
       if (termos.length >= 3) {
-        const r = await fetch("/api/outliers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", terms: termos, limit: 5 }) });
+        const r = await fetch("/api/outliers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "mercado", terms: termos, limit: 5 }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && Array.isArray(j.videos) && j.videos.length) {
-          ordenarOutliers(j.videos, 3).forEach(v => sinais.push({ fonte: "Vídeos que viralizaram (busca ao vivo)", texto: "\"" + String(v.titulo || v.title || "").slice(0, 90) + "\"" + (v.canal ? " (" + v.canal + ")" : "") }));
+          j.videos.slice(0, 3).forEach(v => sinais.push({ fonte: "YouTube Brasil (busca ao vivo)", texto: "\"" + String(v.titulo || v.title || "").slice(0, 90) + "\"" + (v.canal ? " (" + v.canal + ")" : "") + (v.views ? ", " + Number(v.views).toLocaleString("pt-BR") + " views nos últimos 30 dias" : "") }));
         }
       }
     } catch (e) {}
@@ -10639,7 +10674,7 @@ function textoArteInline(pedido, perfil, postTexto) {
   const doPost = textoArteDoPost(postTexto || "");
   const pk = pacoteComandoNicho({ ...pf, nicho: String(pf.nicho || "") + " " + String(pedido || "") });
   const titulo = doPost || arteDoPacote(pk);
-  return { titulo: titulo.slice(0, 60), subtitulo: (pf.empresa || "Sua empresa") + " · " + (pf.nicho || "atendimento com padrão"), rodape: pf.empresa || "Sua empresa" };
+  return { titulo: titulo.slice(0, 60), subtitulo: (pf.empresa || "Sua empresa"), rodape: pf.empresa || "Sua empresa" };
 }
 function roteiroVideoInline(pedido, perfil) {
   const pf = perfil || {};
@@ -20724,7 +20759,7 @@ function App({ email, onLogout, demo }) {
       {modalTopo === "novi" && (
         <Modal onClose={() => fecharNovi()}>
           <p className="text-sm font-bold text-[#D4AF37]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
-          <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {NOVIDADES.length} atualizações registradas · novidade mais recente nº {Math.max(...NOVIDADES.map(n => n.id))}</p>
+          <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · atualização mais recente nº {Math.max(...NOVIDADES.map(n => n.id))} · {NOVIDADES.length} registradas no histórico</p>
           <div className="mt-3 grid gap-3">{(noviDestaque || NOVIDADES).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
           <div className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
             <div className="flex flex-wrap items-center gap-3">
@@ -20794,6 +20829,7 @@ function App({ email, onLogout, demo }) {
           <RodapeTitulo t="Ajuda e comunidade" d="Suporte, bônus de acesso e conteúdo para tirar o máximo do painel." />
           <div className="grid gap-3 sm:grid-cols-2">
             <EcoCard href={"https://wa.me/5519998936621?text=" + encodeURIComponent("Olá, tudo bem? Comprei a ferramenta, a IA da Elite Estratégia, e gostaria de suporte.")} rotulo="Operações Elite" titulo="💬 Falar com Especialista de Suporte" />
+          <p className="mt-6 text-center text-[11px] text-gray-500">Elite 360 System AI · versão {APP_VERSAO}</p>
           <a href="https://chat.whatsapp.com/CATFVjam3NrH0cRmGMpOzT" target="_blank" rel="noopener noreferrer" className="btn-rodape card-holo block p-5 text-center">
             <div className="relative text-base sm:text-lg font-extrabold text-[#EAB308]">🎁 BÔNUS: Acessar Grupo de Encontros Semanais & Networking</div>
             <div className="relative mt-1 text-xs text-gray-300">Benefício incluso na sua compra, sem nenhuma cobrança extra.</div>

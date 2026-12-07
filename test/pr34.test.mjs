@@ -51,9 +51,9 @@ ok(tts.includes("registrarLimiteVozPremium") && tts.includes("vozPremiumEmLimite
 ok(html.includes("Pausar a voz") && html.includes("Continuar a voz"), "tour com pausar e continuar");
 ok(html.includes("checadoLocal") && html.includes("Verificado ✓"), "mesa de checagem confirma de verdade");
 ok(handlerAdLibrary.includes('"permissao"') && html.includes("Busca ao vivo ligando"), "Biblioteca: permissao ligando nao vira zero resultados");
-ok(html.includes('content="2026.12.06.4000"') && html.includes('{ id: 55, v: "2026.12.06.4000"') && html.includes('{ id: 52, v: "2026.12.06.3700"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.06.4100"') && html.includes('{ id: 55, v: "2026.12.06.4000"') && html.includes('{ id: 52, v: "2026.12.06.3700"'), "versao 3900 e novidade 54");
 ok(html.includes("Core de IA Ativo · v{APP_VERSAO"), "rodape mostra a versao real");
-ok(html.includes("atualizações registradas"), "Novidades mostra versao e total consistentes");
+ok(html.includes("registradas no histórico"), "Novidades mostra versao e total consistentes");
 ok(!html.includes("Chame no WhatsApp e \" + v.agendar"), "gramatica do CTA corrigida (para, nao e)");
 
 // ---------- Comportamento: funcoes puras do servidor ----------
