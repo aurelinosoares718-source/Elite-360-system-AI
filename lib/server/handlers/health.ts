@@ -12,7 +12,7 @@ import { cors, type Req, type Res } from "../http";
 /** Pura, testável: só booleans a partir das variáveis de ambiente. */
 export function diagnosticoServidor(env: Record<string, string | undefined>): {
   supabase: boolean; metaToken: boolean; youtube: boolean; metaAds: boolean; googleOAuth: boolean;
-  llm: boolean; transcricao: boolean; fal: boolean; stock: boolean; canva: boolean; voz: boolean;
+  llm: boolean; gemini: boolean; claude: boolean; transcricao: boolean; fal: boolean; runway: boolean; stock: boolean; canva: boolean; voz: boolean;
 } {
   return {
     supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
@@ -20,9 +20,12 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     youtube: !!env.YOUTUBE_API_KEY,
     metaAds: !!(env.META_ADS_APP_ID && env.META_ADS_APP_SECRET),
     googleOAuth: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
-    llm: !!env.OPENAI_API_KEY,
+    llm: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY),
+    gemini: !!env.GEMINI_API_KEY,
+    claude: !!env.ANTHROPIC_API_KEY,
     transcricao: !!env.DEEPGRAM_API_KEY,
     fal: !!env.FAL_KEY,
+    runway: !!env.RUNWAY_API_KEY,
     stock: !!(env.UNSPLASH_ACCESS_KEY || env.PIXABAY_API_KEY),
     canva: !!(env.CANVA_CLIENT_ID && env.CANVA_CLIENT_SECRET),
     voz: !!env.DASHSCOPE_API_KEY,

@@ -45,6 +45,9 @@ import caktoHandler from "../lib/server/handlers/cakto-webhook";
 import whatsappHandler from "../lib/server/handlers/whatsapp";
 import whatsappPainelHandler from "../lib/server/handlers/whatsapp-painel";
 import agendamentoHandler from "../lib/server/handlers/agendamento";
+import videoHandler from "../lib/server/handlers/video";
+import pesquisaHandler from "../lib/server/handlers/pesquisa";
+import ponteHandler from "../lib/server/handlers/ponte-automacao";
 
 export const config = { api: { bodyParser: false } };
 
@@ -72,6 +75,9 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   notify: notifyHandler,
   "cakto-webhook": caktoHandler,
   agendamento: agendamentoHandler,
+  video: videoHandler,
+  pesquisa: pesquisaHandler,
+  "ponte-automacao": ponteHandler,
 };
 
 /** Segmentos do caminho depois de /api/ (o parâmetro catch-all "rota"). Puro, testável. */
