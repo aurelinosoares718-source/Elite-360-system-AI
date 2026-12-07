@@ -313,7 +313,7 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Roteiro por nicho"), "ui: roteiro por nicho presente");
   ok(html.includes("Modelo · revise antes de usar"), "ui: oferta modelada marcada como modelo");
   ok(html.includes("Edite a mensagem antes de copiar"), "ui: mensagem editável antes de enviar");
-  ok(html.includes("2026.12.06.3200"), "ui: versão 2026.12.06.3200");
+  ok(html.includes("2026.12.06.3400"), "ui: versão 2026.12.06.3400");
   ok(html.includes("{ id: 27,"), "ui: Novidades id 27 presente");
   ok(!html.includes("Viver de IA"), "ui: zero Viver de IA");
 }

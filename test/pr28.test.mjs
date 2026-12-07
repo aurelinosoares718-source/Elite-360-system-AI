@@ -7,7 +7,7 @@ function ok(cond, nome) { if (cond) { passou++; } else { falhou++; console.log("
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-ok(html.includes('content="2026.12.06.3200"'), "versão 2026.12.06.3200");
+ok(html.includes('content="2026.12.06.3400"'), "versão 2026.12.06.3400");
 ok(html.includes("{ id: 44,"), "novidade 44 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 44,"), html.indexOf("{ id: 43,"))), "novidade 44 sem preço");
 ok(html.includes('id="sec-estudio-voz"'), "seção do Estúdio existe");

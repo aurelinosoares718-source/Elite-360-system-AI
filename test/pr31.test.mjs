@@ -1,0 +1,192 @@
+// PR 31: microfone que funciona, voz que nunca fica muda, foto que chega
+// ao editor, numeros na porta e auditoria dos fluxos principais.
+import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+let pass = 0, fail = 0;
+function ok(cond, nome) { if (cond) { pass++; console.log("  ok  " + nome); } else { fail++; console.log("FALHOU  " + nome); } }
+function eq(a, b, nome) { ok(a === b, nome + " (" + JSON.stringify(a) + " === " + JSON.stringify(b) + ")"); }
+function extraiFuncao(nome) {
+  const i = html.indexOf("function " + nome + "(");
+  if (i < 0) throw new Error("função não encontrada: " + nome);
+  let prof = 0, j = i;
+  for (; j < html.length; j++) { if (html[j] === "{") prof++; else if (html[j] === "}") { prof--; if (prof === 0) { j++; break; } } }
+  return html.slice(i, j);
+}
+function extrai(inicio, fim) { const a = html.indexOf(inicio); const b = html.indexOf(fim, a); if (a < 0 || b < 0) throw new Error("extrai falhou: " + inicio); return html.slice(a, b); }
+
+const deps = [
+  extrai("const hojeISO =", "const fmtData"),
+  extraiFuncao("semAcento"),
+  extraiFuncao("detectarNavegadorMic"),
+  extraiFuncao("orientacaoMicrofone"),
+  extraiFuncao("mensagemErroMicrofone"),
+  extraiFuncao("classificarFalhaDitado"),
+  extraiFuncao("escolherMimeAudio"),
+  extraiFuncao("escolherMimeVideo"),
+  extraiFuncao("estrategiaMicrofone"),
+  extraiFuncao("resolverFalaPremium"),
+  extraiFuncao("classificarAutotesteVoz"),
+  extraiFuncao("numerosDoDia"),
+  extraiFuncao("intencaoEditarFoto"),
+  extraiFuncao("intencaoChat"),
+  extraiFuncao("planoEdicaoFoto"),
+  extraiFuncao("mensagemErroEditor"),
+  extraiFuncao("guiaOperacaoEditor"),
+  extraiFuncao("dimensoesReduzidas"),
+  extraiFuncao("calcularRecorte"),
+  extraiFuncao("aprovacaoSofiaFoto"),
+  extraiFuncao("classificarAnexo"),
+  extraiFuncao("urlPhotopeaFront"),
+].join("\n");
+const fabrica = new Function(deps + "\nreturn { detectarNavegadorMic, orientacaoMicrofone, mensagemErroMicrofone, classificarFalhaDitado, escolherMimeAudio, escolherMimeVideo, estrategiaMicrofone, resolverFalaPremium, classificarAutotesteVoz, numerosDoDia, intencaoEditarFoto, intencaoChat, planoEdicaoFoto, mensagemErroEditor, guiaOperacaoEditor, dimensoesReduzidas, calcularRecorte, aprovacaoSofiaFoto, classificarAnexo, urlPhotopeaFront };");
+const F = fabrica();
+
+// ---- deteccao de navegador ----
+eq(F.detectarNavegadorMic("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"), "safari-ios", "iPhone Safari detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120.0 Mobile/15E148 Safari/604.1"), "chrome-ios", "Chrome no iPhone detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"), "chrome", "Chrome desktop detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Instagram 300.0.0.0"), "inapp", "navegador do Instagram detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 SamsungBrowser/23.0"), "android", "Android detectado");
+ok(F.orientacaoMicrofone("safari-ios").join(" ").includes("Ajustes do iPhone"), "orientação iOS manda para Ajustes > Safari > Microfone");
+ok(F.orientacaoMicrofone("chrome").join(" ").includes("cadeado"), "orientação Chrome manda para o cadeado");
+ok(F.orientacaoMicrofone("inapp").join(" ").includes("Abrir no Safari"), "orientação in-app manda abrir no Safari/Chrome");
+
+// ---- taxonomia de erros do microfone ----
+for (const [cod, trecho] of [["NotAllowedError", "bloqueado"], ["NotFoundError", "Não encontrei"], ["NotReadableError", "ocupado"], ["SecurityError", "endereço"], ["sem-suporte", "não grava"], ["sem-audio", "Não ouvi"]]) {
+  const m = F.mensagemErroMicrofone(cod, "safari-ios");
+  ok(m.titulo.includes(trecho) && m.passos.length >= 2 && m.tentarDeNovo, "erro " + cod + " tem título, passos e tentar de novo");
+}
+ok(F.mensagemErroMicrofone("NotAllowedError", "safari-ios").passos.join(" ").includes("Microfone e escolha Permitir"), "negado no iPhone explica o caminho exato");
+eq(F.mensagemErroMicrofone("aborted", "chrome").tentarDeNovo, false, "abortado não vira erro na tela");
+
+// ---- ditado: falha cai para o gravador ----
+eq(F.classificarFalhaDitado("not-allowed").cairParaGravador, true, "ditado sem permissão cai para o gravador");
+eq(F.classificarFalhaDitado("network").cairParaGravador, true, "ditado sem rede cai para o gravador");
+eq(F.classificarFalhaDitado("audio-capture").cairParaGravador, true, "ditado sem captura cai para o gravador");
+eq(F.classificarFalhaDitado("no-speech").codigoMic, "sem-audio", "silêncio vira mensagem de não ouvi");
+
+// ---- mime por plataforma ----
+const suportaTudo = () => true;
+eq(F.escolherMimeAudio(suportaTudo, "safari-ios"), "audio/mp4", "iPhone grava em audio/mp4 (o que a transcrição aceita)");
+eq(F.escolherMimeAudio(suportaTudo, "chrome"), "audio/webm;codecs=opus", "Chrome grava em webm/opus");
+eq(F.escolherMimeAudio((m) => m === "audio/webm", "safari-ios"), "audio/webm", "sem mp4, usa o suportado");
+eq(F.escolherMimeVideo(suportaTudo, "safari-ios"), "video/mp4", "vídeo no iPhone em mp4");
+
+// ---- estrategia ----
+eq(F.estrategiaMicrofone({ navegador: "safari-ios", temSR: true, temGravador: true, seguro: true }).caminho, "gravador", "iPhone usa gravador (ditado falha após a permissão)");
+eq(F.estrategiaMicrofone({ navegador: "chrome", temSR: true, temGravador: true, seguro: true }).caminho, "ditado", "Chrome usa ditado com reserva");
+eq(F.estrategiaMicrofone({ navegador: "chrome", temSR: true, temGravador: true, seguro: true }).reserva, true, "ditado no Chrome tem reserva de gravador");
+eq(F.estrategiaMicrofone({ navegador: "inapp", temSR: false, temGravador: false, seguro: true }).caminho, "nenhum", "in-app sem gravador orienta abrir no navegador");
+eq(F.estrategiaMicrofone({ navegador: "chrome", temSR: true, temGravador: true, seguro: false }).codigo, "inseguro", "contexto inseguro é diagnosticado");
+
+// ---- voz: resolucao da resposta premium (a causa do silencio) ----
+const rOk = F.resolverFalaPremium({ ok: true, j: { audioBase64: "QUJD", mime: "audio/mpeg" } });
+ok(rOk.tocar && rOk.src.startsWith("data:audio/mpeg;base64,QUJD"), "resposta premium vira áudio tocável");
+eq(F.resolverFalaPremium({ ok: true, j: { navegador: true, aviso: "x" } }).via, "navegador", "servidor pedindo navegador cai para a voz do aparelho");
+eq(F.resolverFalaPremium({ ok: false, j: { error: "sessão inválida" } }).via, "navegador", "erro do servidor nunca silencia: voz do aparelho");
+eq(F.resolverFalaPremium(null).via, "navegador", "timeout do premium cai para a voz do aparelho");
+eq(F.resolverFalaPremium({ ok: true, j: { audioUrl: "https://x/a.mp3" } }).tocar, true, "audioUrl também toca");
+
+// ---- autoteste de voz ----
+eq(F.classificarAutotesteVoz({ premiumLigado: true, premiumOk: true, navegadorOk: true, vozesPt: 3 }).estado, "premium", "autoteste: premium falando");
+eq(F.classificarAutotesteVoz({ premiumLigado: true, premiumOk: false, navegadorOk: true, vozesPt: 3 }).estado, "reserva", "autoteste: premium falhou, aparelho fala");
+eq(F.classificarAutotesteVoz({ premiumLigado: false, premiumOk: false, navegadorOk: false, vozesPt: 0 }).estado, "sem-voz", "autoteste: sem voz orienta o toque");
+eq(F.classificarAutotesteVoz(null).estado, "pendente", "autoteste pendente antes do primeiro Ouvir");
+
+// ---- numeros do dia ----
+const hoje = "2026-12-07";
+const dNum = {
+  leads: [
+    { id: "1", data: hoje, status: "Novo" },
+    { id: "2", data: hoje, status: "Em Follow-up", proxAcaoData: hoje },
+    { id: "3", data: "2026-12-01", status: "Fechado", proxAcaoData: hoje },
+  ],
+  vendas: [{ data: "2026-12-03", valor: 500 }, { data: "2026-12-05", valor: 300 }, { data: "2026-11-20", valor: 900 }],
+  reputacao: [{ respondida: false }, { respondida: true }, { respondida: false }],
+  agenda: [{ data: hoje, status: "Agendado" }, { data: hoje, status: "Cancelado" }],
+  agentes: { aprovacoes: [{ estado: "pendente" }, { estado: "pendente" }, { estado: "aprovada" }] },
+};
+const n = F.numerosDoDia(dNum, hoje);
+eq(n.leadsNovosHoje, 2, "números: leads novos de hoje");
+eq(n.vendasMes, 2, "números: vendas do mês");
+eq(n.receitaMes, 800, "números: receita do mês");
+eq(n.avaliacoesSemResposta, 2, "números: avaliações sem resposta");
+eq(n.tarefasHoje, 2, "números: tarefas de hoje (agenda + retorno)");
+eq(n.aprovacoes, 2, "números: aprovações esperando");
+ok(n.cartoes.length === 5 && n.cartoes.every(c => c.tab), "cinco cartões tocáveis com destino");
+eq(F.numerosDoDia({}, hoje).cartoes.length, 5, "sem dados, cartões zerados (sem quebrar)");
+
+// ---- foto: intencao e roteamento (a causa da mensagem estranha) ----
+eq(F.intencaoChat("edita essa foto pra mim"), "editar-foto", "'edita essa foto' é intenção de editar");
+eq(F.intencaoChat("melhora essa arte"), "editar-foto", "'melhora essa arte' é intenção de editar");
+eq(F.intencaoChat("tira o fundo dessa imagem"), "editar-foto", "'tira o fundo' é intenção de editar");
+eq(F.intencaoChat("cria uma arte para divulgar"), "criar-foto", "criar continua criar");
+eq(F.intencaoChat("roda a varredura do time"), "time", "varredura continua time");
+eq(F.planoEdicaoFoto({ temFoto: false }).caminho, "pedir-foto", "sem foto, pede o anexo");
+eq(F.planoEdicaoFoto({ temFoto: true }).caminho, "automatico", "com foto, melhoria automática primeiro");
+eq(F.planoEdicaoFoto({ temFoto: true, pedido: "fundo" }).caminho, "editor", "fundo vai para o editor com a foto");
+ok(F.mensagemErroEditor("sem-foto").opcoes.includes("mandar-sofia"), "erro do editor oferece a Sofia");
+ok(F.mensagemErroEditor("servico").opcoes.includes("tentar-de-novo"), "erro do editor oferece tentar de novo");
+ok(F.guiaOperacaoEditor("remover-fundo").includes("Remover fundo"), "guia de remover fundo é concreta");
+eq(F.dimensoesReduzidas(4000, 3000, 2048).largura, 2048, "foto grande reduz para o editor");
+eq(F.dimensoesReduzidas(800, 600, 2048).reduziu, false, "foto pequena não reduz");
+const rec = F.calcularRecorte(1000, 1000, 0.8);
+eq(rec.largura, 800, "recorte 4:5 centralizado");
+const apSofia = F.aprovacaoSofiaFoto("arte.png", hoje);
+ok(apSofia.agente === "design" && apSofia.estado === "pendente" && apSofia.titulo.includes("arte.png"), "aprovação da Sofia nasce pendente para o Design");
+ok(F.urlPhotopeaFront("data:image/png;base64,QUJD").includes("photopea.com#"), "editor abre com a foto enviada (data URI)");
+eq(F.classificarAnexo({ tipo: "image/png", nome: "arte.png" }).ofertas[0], "Editar e melhorar a foto", "anexo de foto oferece editar primeiro");
+
+// ---- fonte: caminhos silenciosos fechados ----
+const falar = extraiFuncao("falarUnificado");
+ok(falar.includes("/api/voz-estudio") && falar.includes("resolverFalaPremium"), "falarUnificado usa a rota premium certa e lê r.j");
+ok(!falar.includes('"/api/voz"'), "falarUnificado não chama mais a rota antiga sem voz");
+ok(falar.includes("desbloquearAudio()"), "falarUnificado desbloqueia o áudio no toque");
+ok(falar.includes("onErro"), "falarUnificado nunca termina em silêncio: avisa o erro");
+ok(html.includes("gravando-anel") && html.includes("Gravando... toque para enviar"), "gravação dourada com instrução clara");
+ok(!html.includes("bg-red-400"), "nenhum botão de gravação vermelho");
+ok(html.includes("OndasGravacao"), "ondas de gravação presentes");
+ok(html.includes("guardarFotoPendente") && html.includes("lerFotoPendente"), "foto anexada é entregue ao editor");
+ok(html.includes("Enviar foto do aparelho"), "editor aceita foto do aparelho (não só endereço)");
+ok(html.includes("lerVideoPendente"), "vídeo anexado é entregue ao Estúdio");
+ok(html.includes("Antes e depois da sua foto"), "antes e depois para aprovar na conversa");
+const iNum = html.indexOf("<NumerosDoDia");
+const iChat = html.indexOf("<ChatElite");
+ok(iNum > 0 && iChat > iNum, "números acima da conversa na tela inicial");
+ok(html.includes("Testar o som agora") && html.includes("elite_autoteste_voz"), "autoteste de som em O que está ligado");
+ok(html.includes("rodarAutotesteVoz"), "autoteste roda no primeiro Ouvir");
+ok(!html.includes('await audio.play().catch(() => {})'), "play da voz não engole erro em silêncio");
+
+// ---- servidor: escada de voz e classificação ----
+execSync("npx esbuild lib/server/tts.ts lib/server/handlers/voz-estudio.ts lib/server/handlers/voz.ts --bundle --platform=node --format=esm --outdir=test/_tmp_pr31", { stdio: "pipe" });
+const tts = await import("./_tmp_pr31/tts.js");
+const vozEstudio = await import("./_tmp_pr31/handlers/voz-estudio.js");
+eq(tts.classificarErroProvedorVoz(429, "quota exceeded").classe, "limite", "servidor: limite do provedor classificado");
+eq(tts.classificarErroProvedorVoz(401, "").classe, "acesso", "servidor: acesso negado classificado");
+eq(tts.classificarErroProvedorVoz(400, "").classe, "pedido", "servidor: pedido recusado classificado");
+eq(tts.classificarErroProvedorVoz(503, "").classe, "temporario", "servidor: instabilidade classificada");
+ok(!/chave|token|saldo/i.test(tts.classificarErroProvedorVoz(429, "quota").aviso), "aviso de limite sem linguagem de bastidor");
+eq(tts.ordemProvedoresVoz({ ELEVENLABS_API_KEY: "x", OPENAI_API_KEY: "y" }).map(p => p.id).join(","), "elevenlabs,openai", "escada tenta ElevenLabs e depois OpenAI");
+eq(tts.ordemProvedoresVoz({}).length, 0, "sem provedor premium, escada vazia (voz do aparelho)");
+function reqRes(corpo) {
+  const res = { statusCode: 0, corpo: null, status(c) { this.statusCode = c; return this; }, json(j) { this.corpo = j; return this; }, setHeader() {} };
+  return [{ method: "POST", headers: {}, body: corpo }, res];
+}
+let [req1, res1] = reqRes({ action: "ping" });
+await vozEstudio.default(req1, res1);
+eq(res1.statusCode, 401, "ping sem sessão: 401 (fail-closed)");
+let [req2, res2] = reqRes({ action: "falar", texto: "Olá", estilo: "natural" });
+await vozEstudio.default(req2, res2);
+eq(res2.statusCode, 401, "falar sem sessão: 401 (fail-closed)");
+const veSrc = readFileSync(new URL("../lib/server/handlers/voz-estudio.ts", import.meta.url), "utf8");
+ok(veSrc.includes("ordemProvedoresVoz") && veSrc.includes("classificarErroProvedorVoz"), "servidor tenta a escada inteira antes da reserva");
+ok(veSrc.includes("permitido = true"), "medição de uso degradada nunca silencia a voz");
+ok(veSrc.includes('"ping"'), "servidor tem ping barato para o autoteste");
+const vzSrc = readFileSync(new URL("../lib/server/handlers/voz.ts", import.meta.url), "utf8");
+ok(vzSrc.includes("speakSemVoz"), "rota antiga: speak sem voz cai na escada premium");
+ok(!vzSrc.includes("a voz não respondeu agora: tente de novo em instantes"), "rota antiga não devolve mais erro seco sem reserva");
+
+console.log("PR31: " + pass + " passaram, " + fail + " falharam");
+process.exit(fail ? 1 : 0);

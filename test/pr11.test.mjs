@@ -165,7 +165,7 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
   const readme = readFileSync(path.join(raiz, "api", "README.md"), "utf8");
   ok(readme.includes("[...rota].ts") && readme.includes("lib/server/handlers"), "regras: README documenta o roteador e os handlers");
   ok(readme.includes("12 funções") || readme.includes("12 fun"), "regras: README explica o limite do plano Hobby");
-  ok(html.includes("2026.12.06.3200"), "render: versão 2026.12.06.3200");
+  ok(html.includes("2026.12.06.3400"), "render: versão 2026.12.06.3400");
 }
 
 console.log("\nPR 11: " + passou + " passaram, " + falhou + " falharam.");

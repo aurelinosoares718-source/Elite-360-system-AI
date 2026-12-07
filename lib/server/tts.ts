@@ -122,6 +122,30 @@ export function extrairAudioGemini(j: any): { audioBase64: string; mime: string 
   };
 }
 
+/** Puro, testável: provedores premium ligados, na ordem da escada. */
+export function ordemProvedoresVoz(env: Record<string, string | undefined>): ProvedorVoz[] {
+  return escadaVoz(env).filter((p) => p.ligado && p.id !== "navegador");
+}
+
+export type ClasseErroVoz = "limite" | "acesso" | "pedido" | "temporario";
+
+/** Puro, testável: classifica a falha do provedor premium para decidir a
+ * reserva. Nenhuma classe silencia a fala: todas caem para o próximo
+ * provedor ou para a voz do aparelho. */
+export function classificarErroProvedorVoz(status: number, corpo: unknown): { classe: ClasseErroVoz; aviso: string } {
+  const texto = JSON.stringify(corpo || "").toLowerCase();
+  if (status === 429 || texto.includes("quota") || texto.includes("insufficient") || texto.includes("credit")) {
+    return { classe: "limite", aviso: "A voz premium atingiu o limite deste período: quem fala agora é a voz mais natural do seu aparelho, sem silêncio." };
+  }
+  if (status === 401 || status === 403) {
+    return { classe: "acesso", aviso: "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho." };
+  }
+  if (status === 400 || status === 404 || status === 422) {
+    return { classe: "pedido", aviso: "A voz premium não conseguiu falar este texto: quem fala é a voz mais natural do seu aparelho." };
+  }
+  return { classe: "temporario", aviso: "A voz premium não respondeu agora: quem fala é a voz mais natural do seu aparelho." };
+}
+
 /** Puro, testável: frase de prévia de cada estilo (curta, custo mínimo). */
 export function frasePreviaVoz(estilo: EstiloVoz, empresa: string): string {
   const nome = String(empresa || "").trim();

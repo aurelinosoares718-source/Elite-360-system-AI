@@ -271,7 +271,7 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Vídeo com áudio") && html.includes("Sons e efeitos para vídeos"), "menu: vídeo e sons no menu");
   ok(html.includes("/api/voz") && html.includes("/api/tribunal"), "render: front chama /api/voz e /api/tribunal");
   ok(html.includes('"video"') && html.includes('"video-status"') && html.includes('"audio"'), "render: front usa as ações de vídeo e áudio");
-  ok(html.includes("2026.12.06.3200"), "render: versão 2026.12.06.3200");
+  ok(html.includes("2026.12.06.3400"), "render: versão 2026.12.06.3400");
   ok(html.includes("id: 30"), "render: Novidades id 30");
   ok(!html.includes("2026.12.05.0900"), "render: versão antiga não aparece mais");
   ok(html.includes("Voz clonada (id da voz, opcional)"), "render: campo da voz clonada");
