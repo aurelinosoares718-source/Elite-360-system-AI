@@ -959,7 +959,7 @@ function dadosDemo(hoje) {
       { id: "demo-v2", cliente: "Carlos (exemplo)", servico: "Limpeza de pele", valor: 220, data: somaDiasISO(h, -3) },
     ],
     agenda: [{ id: "demo-a1", cliente: "Mariana (exemplo)", servico: "Avaliação facial", data: h, hora: "14:00", status: "Agendado" }],
-    avaliacoes: [{ id: "demo-av1", autor: "Cliente (exemplo)", nota: 5, texto: "Atendimento excelente do começo ao fim.", data: h, resposta: "" }],
+    reputacao: [{ id: "demo-av1", autor: "Cliente (exemplo)", nota: 5, texto: "Atendimento excelente do começo ao fim.", data: h, respondida: false }],
   };
 }
 function PerguntaCampos({ sel, setSel, custom, setCustom, resp, setResp }) {
@@ -6619,7 +6619,7 @@ function intencaoChat(texto) {
   if (/cria(r)? (uma )?(foto|arte|imagem)|faz(er)? (uma )?(arte|foto|imagem)/.test(t)) return "criar-foto";
   if (/\bugc\b|video caseiro|video de cliente|depoimento em video|video de depoimento/.test(t)) return "criar-ugc";
   if (/cria(r)? (um )?video|faz(er)? (um )?video/.test(t)) return "criar-video";
-  if (/integrar|conectar|ligar meu|vincular/.test(t)) return "integrar";
+  if (/integrar|conecta|conectar|ligar meu|liga meu|vincular/.test(t)) return "integrar";
   if (/rodar|varredura|audita|otimiz|time|agentes/.test(t)) return "time";
   if (/https?:\/\//.test(String(texto || ""))) return "link";
   return "geral";

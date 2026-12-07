@@ -272,6 +272,8 @@ ok(html.includes("Força da senha:") && html.includes("termos.html") && html.inc
 ok(L.ehDemo("demo@elite360.demo") && !L.ehDemo("neto@empresa.com"), "L10 conta demo identificada");
 const dd = L.dadosDemo("2026-12-07");
 ok(dd.perfil.empresa && dd.leads.length === 3 && dd.vendas.length === 2 && dd.agenda.length === 1, "L10 dados de exemplo completos");
+ok(Array.isArray(dd.reputacao) && dd.reputacao[0].respondida === false, "L10 avaliação de exemplo entra na reputação (número real na porta)");
+ok(F.intencaoChat("conecta meu Instagram") === "integrar" && F.intencaoChat("liga meu WhatsApp") === "integrar", "prova: pedido de conexão em linguagem comum cai em integrar");
 ok(html.includes("Explorar sem conta") && html.includes("Modo de demonstração") && html.includes("__eliteDemo"), "L10 explorar sem conta com faixa de demonstração e bloqueio externo");
 
 // ===== Cérebro com reserva (Gemini entra sem deixar a escrita muda) =====
