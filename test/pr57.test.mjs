@@ -22,7 +22,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5100"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao 5100 e novidade 66");
+ok(html.includes('content="2026.12.06.5200"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao 5100 e novidade 66");
 ok(html.includes("const [atualizandoUI, setAtualizandoUI] = useState(false)"), "estado visual de atualizacao existe");
 const iAplicar = html.indexOf("const aplicarAtualizacao");
 const trechoAplicar = html.slice(iAplicar, iAplicar + 900);
@@ -33,7 +33,7 @@ ok(html.includes("b.textContent = \"Verificando...\""), "verificar atualizacao n
 ok(html.includes("--ouro:#C5AD72") && html.includes("button:active:not(:disabled){transform:scale(.97)"), "camada premium: dourado da marca e toque visivel em todo botao");
 ok(html.includes(".estado-vazio") && html.includes("Sua caixa está em dia") && html.includes("espera-brilho"), "estado vazio elegante e espera com brilho na caixa");
 ok(!html.includes('border-[#39FF14]/40 bg-[#39FF14]/5 px-4 py-2 text-xs text-gray-200'), "faixa de atualizacao sem verde neon");
-ok(html.includes("function LeadsExternosCard()") && html.includes("Leads do CRM no Elite 360") && html.includes("Leads do Instagram, duas vias"), "cartoes de integracao de leads na Central");
+ok(html.includes("function LeadsExternosCard({ d })") && html.includes("Leads do CRM no Elite 360") && html.includes("Leads do Instagram, duas vias"), "cartoes de integracao de leads na Central");
 ok(html.includes("Ligado, aguardando o primeiro lead") && html.includes("Via 2, direta da Meta"), "estados honestos nas integracoes");
 ok(html.includes('bolten: "CRM (WhatsApp)"'), "origem do CRM rotulada na tela");
 ok(rota.includes('"leads-externo": leadsExternoHandler') && rota.includes('seg[1] === "bolten"') && rota.includes('seg[1] === "instagram-automacao"'), "rotas de webhook ligadas");

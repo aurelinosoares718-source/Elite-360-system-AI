@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.5100">
+<meta name="app-version" content="2026.12.06.5200">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -532,7 +532,7 @@ function Viabilidade() {
 
 const STORE = "elite_crm_vendas_v1";
 const hojeISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-const fmtData = (s) => s.split("-").reverse().join("/");
+const fmtData = (s) => { const t = String(s || ""); return /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10).split("-").reverse().join("/") : t; };
 const nomeMes = (ym) => { const [y, m] = ym.split("-"); const n = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"]; return n[+m - 1] + " de " + y; };
 const parseValor = (v) => { const n = parseFloat(String(v).replace(/[^0-9,.-]/g, "").replace(/\./g, "").replace(",", ".")); return isNaN(n) ? 0 : n; };
 const STATUS = ["Fechada", "Perdida", "Em Follow-up"];
@@ -5824,14 +5824,17 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
   );
 }
 
-function Notas({ notas, setNotas }) {
+function Notas({ notas: notasBrutas, setNotas }) {
+  // Notas legadas podem vir sem criado/editado ou sem texto: a tela
+  // normaliza antes de desenhar (correção 5200).
+  const notas = (Array.isArray(notasBrutas) ? notasBrutas : []).filter(n => n && typeof n === "object").map(n => ({ ...n, titulo: String(n.titulo || ""), texto: String(n.texto || ""), criado: String(n.criado || ""), editado: String(n.editado || "") }));
   const [titulo, setTitulo] = useState("");
   const [texto, setTexto] = useState("");
   const [edit, setEdit] = useState(null);
   const [conf, setConf] = useState(null);
   const add = () => { if (!texto.trim() && !titulo.trim()) return; setNotas([...notas, { id: Date.now(), titulo: titulo.trim(), texto: texto.trim(), criado: new Date().toISOString(), editado: "" }]); setTitulo(""); setTexto(""); };
-  const salvar = () => { if (!edit.texto.trim() && !edit.titulo.trim()) return; setNotas(notas.map(n => n.id === edit.id ? { ...n, titulo: edit.titulo.trim(), texto: edit.texto.trim(), editado: new Date().toISOString() } : n)); setEdit(null); };
-  const lista = [...notas].sort((a, b) => (b.editado || b.criado).localeCompare(a.editado || a.criado));
+  const salvar = () => { if (!edit || (!String(edit.texto || "").trim() && !String(edit.titulo || "").trim())) return; setNotas(notas.map(n => n.id === edit.id ? { ...n, titulo: String(edit.titulo || "").trim(), texto: String(edit.texto || "").trim(), editado: new Date().toISOString() } : n)); setEdit(null); };
+  const lista = [...notas].sort((a, b) => String(b.editado || b.criado || "").localeCompare(String(a.editado || a.criado || "")));
   const fm = (iso) => { const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
   return (
     <section>
@@ -5855,7 +5858,7 @@ function Notas({ notas, setNotas }) {
             ) : (<>
               {n.titulo && <p className="font-semibold text-gray-100">{n.titulo}</p>}
               {n.texto && <p className="mt-1 whitespace-pre-line text-sm text-gray-300">{n.texto}</p>}
-              <p className="mt-2 text-[11px] text-gray-600">{n.editado ? "Editada em " + fm(n.editado) : "Criada em " + fm(n.criado)}</p>
+              <p className="mt-2 text-[11px] text-gray-600">{n.editado ? "Editada em " + fm(n.editado) : n.criado ? "Criada em " + fm(n.criado) : "Nota guardada"}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button onClick={() => { setEdit({ id: n.id, titulo: n.titulo, texto: n.texto }); setConf(null); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Editar</button>
                 {conf === n.id
@@ -7233,6 +7236,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 67, v: "2026.12.06.5200", t: "Integrações com endereço sempre visível e área de Clientes que abre sem travar", x: "Correções a partir da reprova ao vivo. Os cartões de leads do CRM e do Instagram em Integrações agora mostram o endereço do webhook da sua conta e o botão de copiar desde o primeiro instante, com o estado já resolvido: Ligado, aguardando o primeiro lead, ou Recebendo quando o primeiro lead já caiu na sua caixa. Se a confirmação do token falhar, o endereço continua visível e o cartão oferece tentar de novo, sem ficar preso em carregando. E a área de Clientes não trava mais ao abrir: compromissos, notas e avaliações antigos, mesmo incompletos, são organizados antes de desenhar a tela, então Agenda, Notas e Reputação abrem direto, sem o aviso de tela travada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 66, v: "2026.12.06.5100", t: "Atualização que responde na hora, visual de alto padrão e leads do CRM e do Instagram na sua caixa", x: "Três melhorias a partir do uso real. Primeiro: o botão de atualizar agora responde no toque, mostra Atualizando na hora e trava o toque duplo, sem aquela espera em silêncio; a atualização entra em seguida, sem você ficar apertando. Segundo: o sistema inteiro ganhou acabamento de alto padrão em preto e dourado: todo botão reage ao toque, campos acendem em dourado ao focar, telas vazias ficaram elegantes e as esperas mostram brilho de carregamento em vez de parecerem travadas. Terceiro: seus leads chegam sozinhos. Com o mesmo e-mail no Elite 360 System CRM e aqui, quem chama no WhatsApp do CRM cai direto na sua caixa de leads. E o Instagram ganhou duas vias: a automação de Direct que você já usa empurra o lead para a caixa pelo endereço seguro mostrado em Integrações, e os leads da Meta caem na mesma caixa quando a permissão estiver liberada. Cada lead chega com a origem marcada e a próxima ação pronta. Nada muda nos seus dados, acessos ou vendas." },
   { id: 65, v: "2026.12.06.5000", t: "Legenda com palavra inteira e hashtags do seu nicho", x: "Correções a partir da reprova ao vivo. A legenda não parte mais verbo comum: \"Muita gente adia o tratamento\" sai inteiro, nunca \"a dia\"; verbos como adia, agenda, agende e garante são protegidos e a legenda final montada passa pela conferência de palavras inteiras antes de chegar a você, sem tocar em frase válida como \"dia a dia\" ou \"a gente faz\". E hashtag agora é do seu nicho: post de implante não sai mais com hashtag genérica de estética; pelo menos duas hashtags precisam carregar o vocabulário do seu mercado (implante, saúde bucal, odontologia). Se vier genérico, o post é refeito e, persistindo, as hashtags do seu pacote de nicho entram no lugar. As hashtags também ficam sempre na legenda, antes do texto da arte. Nada muda nos seus dados, acessos ou vendas." },
   { id: 64, v: "2026.12.06.4900", t: "Legenda com uma chamada só, conferida no fim", x: "Correção a partir da reprova ao vivo. A chamada de agendamento repetida escapava quando a segunda vinha isolada depois de linha em branco (\"Agende sua avaliação hoje para conhecer o seu plano detalhado.\" e, no parágrafo seguinte, \"Agende sua avaliação.\"). Agora a legenda final montada é conferida inteira, atravessando parágrafos: fica só a primeira chamada de cada objeto (avaliação, visita, consulta, horário, WhatsApp) e a repetida sai, mesmo com o verbo no meio da frase. Se ainda assim sobrar chamada duplicada, a conferência de estrutura recusa o post e ele é refeito antes de chegar a você. Nada muda nos seus dados, acessos ou vendas." },
@@ -16405,15 +16409,33 @@ function NotasReuniao({ d, setD }) {
 function falarConfirmacao(texto, presetId) {
   falarUnificado(texto, { diag: { voz: true }, preset: presetId || "natural" });
 }
-function LeadsExternosCard() {
+function LeadsExternosCard({ d }) {
   const [cfg, setCfg] = useState(null);
+  const [erroCfg, setErroCfg] = useState(false);
+  const [buscando, setBuscando] = useState(true);
+  const [tentativa, setTentativa] = useState(0);
   const [msg, setMsg] = useState("");
   const [copiado, setCopiado] = useState("");
+  // O endereço do webhook nasce aqui, com o e-mail da conta: ele não
+  // depende da resposta do servidor, então o cartão nunca fica preso
+  // em "carregando" sem mostrar o que copiar (correção 5200). O
+  // servidor só confirma o token e quantos leads já chegaram.
+  const emailConta = String((d && d.perfil && d.perfil.email) || emailSessaoLocal() || "").trim().toLowerCase();
+  const origem = (typeof window !== "undefined" && window.location && window.location.origin) ? window.location.origin : "";
+  const urlLocal = (id) => origem + "/api/webhooks/" + id + "?email=" + encodeURIComponent(emailConta);
+  const recebidosLocais = (canalCaixa) => (d && Array.isArray(d.inbox) ? d.inbox.filter(i => i && i.canal === canalCaixa && !i.demo).length : 0);
   React.useEffect(() => {
     let vivo = true;
-    chamarApiElite("/api/leads-externo", { action: "config" }).then(r => { if (vivo && r.ok) setCfg(r.j); });
+    setBuscando(true);
+    const limite = new Promise(res => setTimeout(() => res({ ok: false, status: 0, j: {} }), 8000));
+    Promise.race([chamarApiElite("/api/leads-externo", { action: "config" }), limite]).then(r => {
+      if (!vivo) return;
+      setBuscando(false);
+      if (r && r.ok && r.j && Array.isArray(r.j.canais)) { setCfg(r.j); setErroCfg(false); }
+      else setErroCfg(true);
+    }).catch(() => { if (vivo) { setBuscando(false); setErroCfg(true); } });
     return () => { vivo = false; };
-  }, []);
+  }, [tentativa]);
   const copiar = async (texto, rotulo) => {
     try { await navigator.clipboard.writeText(texto); setCopiado(rotulo); setMsg(rotulo + " copiado. Cole no painel da ferramenta e pronto."); }
     catch (e) { setMsg("Não consegui copiar sozinho: toque e segure no texto para copiar."); }
@@ -16421,43 +16443,56 @@ function LeadsExternosCard() {
   const canal = (id) => (cfg && Array.isArray(cfg.canais) ? cfg.canais.find(c => c.canal === id) : null);
   const bolten = canal("bolten");
   const insta = canal("instagram-automacao");
-  const selo = (c) => !c ? <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase text-zinc-300">Carregando</span>
-    : c.estado === "recebendo" ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300">Recebendo</span>
-    : c.estado === "aguardando" ? <span className="rounded-full bg-[#C5AD72]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#E2C97A]">Ligado, aguardando o primeiro lead</span>
-    : <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-extrabold uppercase text-zinc-300">Em breve</span>;
-  const blocoWebhook = (c, rotulo) => c && c.aberta ? (
+  const estadoDe = (c, canalCaixa) => {
+    if (c && c.estado === "recebendo") return "recebendo";
+    if (c && c.estado === "aguardando") return "aguardando";
+    return recebidosLocais(canalCaixa) > 0 ? "recebendo" : "aguardando";
+  };
+  const selo = (c, canalCaixa) => estadoDe(c, canalCaixa) === "recebendo"
+    ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300">Recebendo</span>
+    : <span className="rounded-full bg-[#C5AD72]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#E2C97A]">Ligado, aguardando o primeiro lead</span>;
+  const blocoWebhook = (c, id, canalCaixa) => {
+    const url = (c && c.url) || urlLocal(id);
+    const recebidos = c && typeof c.recebidos === "number" ? c.recebidos : recebidosLocais(canalCaixa);
+    return (
     <div className="mt-2 space-y-2">
       <div>
         <p className="text-[11px] font-bold text-zinc-400">Endereço do webhook</p>
-        <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{c.url}</p>
-        <button onClick={() => copiar(c.url, "Endereço do webhook")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Endereço do webhook" ? "Copiado" : "Copiar endereço"}</button>
+        <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{url}</p>
+        <button onClick={() => copiar(url, "Endereço do webhook")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Endereço do webhook" ? "Copiado" : "Copiar endereço"}</button>
       </div>
       <div>
         <p className="text-[11px] font-bold text-zinc-400">Token da sua conta (cabeçalho x-elite-token)</p>
-        <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{c.token}</p>
-        <button onClick={() => copiar(c.token, "Token")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Token" ? "Copiado" : "Copiar token"}</button>
+        {c && c.token ? (<>
+          <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{c.token}</p>
+          <button onClick={() => copiar(c.token, "Token")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Token" ? "Copiado" : "Copiar token"}</button>
+        </>) : erroCfg ? (<>
+          <p className="mt-1 text-[11px] leading-4 text-zinc-400">O token não veio agora (a confirmação do servidor falhou). O endereço acima já é o seu: toque em tentar de novo para trazer o token.</p>
+          <button onClick={() => setTentativa(x => x + 1)} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">Tentar de novo</button>
+        </>) : <p className="mt-1 text-[11px] leading-4 text-zinc-400">{buscando ? "Buscando o token da sua conta..." : "Token a caminho: toque em tentar de novo se ele não aparecer."}</p>}
       </div>
-      <p className="text-[11px] leading-4 text-zinc-400">{c.recebidos > 0 ? c.recebidos + " lead(s) já chegaram por aqui" + (c.ultimoEm ? ", o último em " + new Date(c.ultimoEm).toLocaleString("pt-BR") : "") + "." : "Nenhum lead chegou ainda por esta via: assim que o primeiro cair, ele aparece na sua caixa de leads."}</p>
+      <p className="text-[11px] leading-4 text-zinc-400">{recebidos > 0 ? recebidos + " lead(s) já chegaram por aqui" + (c && c.ultimoEm ? ", o último em " + new Date(c.ultimoEm).toLocaleString("pt-BR") : "") + "." : "Nenhum lead chegou ainda por esta via: assim que o primeiro cair, ele aparece na sua caixa de leads."}</p>
     </div>
-  ) : <p className="mt-2 text-[11px] leading-4 text-zinc-400">Esta entrada liga sozinha assim que o servidor estiver pronto. Nada para você fazer aqui.</p>;
+    );
+  };
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       <div className="cartao-premium rounded-2xl border border-[#C5AD72]/30 bg-black/30 p-3">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-extrabold text-white">Leads do CRM no Elite 360</p>
-          {selo(bolten)}
+          {selo(bolten, "bolten")}
         </div>
         <p className="mt-1 text-xs leading-5 text-zinc-300">Use o <b>mesmo e-mail</b> no Elite 360 System CRM e aqui. Quem chama no WhatsApp do CRM cai direto na sua caixa de leads, com a origem marcada e a próxima ação pronta.</p>
         <p className="mt-1 text-[11px] leading-4 text-zinc-400">Para ligar: no painel do CRM, cole o endereço abaixo no webhook de novo lead e o token no cabeçalho. Sem o mesmo e-mail nos dois, o lead não encontra a sua caixa.</p>
-        {blocoWebhook(bolten, "CRM")}
+        {blocoWebhook(bolten, "bolten", "bolten")}
       </div>
       <div className="cartao-premium rounded-2xl border border-[#C5AD72]/30 bg-black/30 p-3">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-extrabold text-white">Leads do Instagram, duas vias</p>
-          {selo(insta)}
+          {selo(insta, "instagram")}
         </div>
         <p className="mt-1 text-xs leading-5 text-zinc-300"><b>Via 1, automação de Direct:</b> a ferramenta que responde seus comentários e directs empurra o lead para cá pelo webhook abaixo. Funciona hoje, sem depender de permissão externa.</p>
-        {blocoWebhook(insta, "Instagram")}
+        {blocoWebhook(insta, "instagram-automacao", "instagram")}
         <p className="mt-2 text-xs leading-5 text-zinc-300"><b>Via 2, direta da Meta:</b> os leads dos seus anúncios e formulários caem na mesma caixa quando a permissão da Meta estiver liberada para a sua conta. Enquanto ela não libera, a via 1 já mantém ninguém sem resposta, e a caixa mostra a origem de cada lead.</p>
       </div>
       {msg ? <p className="rounded-xl bg-[#C5AD72]/10 p-3 text-xs leading-5 text-zinc-100 sm:col-span-2">{msg}</p> : null}
@@ -16528,7 +16563,7 @@ function CentralIntegracoes({ d, setD }) {
     <div id="sec-integracoes" className="rounded-2xl border border-[#D4AF37]/30 bg-white/[0.03] p-4">
       <p className="text-sm font-extrabold text-[#D4AF37]">Central de Integrações</p>
       <p className="mt-1 text-xs leading-5 text-zinc-300">Peça por voz ou toque em Ligar: o sistema abre a página oficial do provedor, você autoriza lá, e ele configura, testa ao vivo e confirma falando. Sua senha nunca é pedida aqui.</p>
-      <LeadsExternosCard />
+      <LeadsExternosCard d={d} />
       {msg ? <p className="mt-2 rounded-xl bg-[#D4AF37]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {itens.map(({ def, estado, wd, centralPendente }) => {
@@ -16969,7 +17004,7 @@ function HubAgendas({ d, setD }) {
   const [ics, setIcs] = useState("");
   const [msg, setMsg] = useState("");
   const [statusHub, setStatusHub] = useState(null);
-  useEffect(() => { (async () => { try { const tok = await tokenSessao(); if (!tok) return; const r = await fetch("/api/agenda-hub?action=status", { headers: { Authorization: "Bearer " + tok } }); if (r.ok) setStatusHub(await r.json()); } catch (e) {} })(); }, []);
+  React.useEffect(() => { (async () => { try { const tok = await tokenSessao(); if (!tok) return; const r = await fetch("/api/agenda-hub?action=status", { headers: { Authorization: "Bearer " + tok } }); if (r.ok) setStatusHub(await r.json()); } catch (e) {} })(); }, []);
   const importar = () => {
     const eventos = importarICS(ics);
     if (!eventos.length) { setMsg("Nenhum evento reconhecido: cole o conteúdo do arquivo .ics exportado da sua agenda."); return; }
@@ -17817,11 +17852,14 @@ function AvisoEscopo({ hoje, externo, tA = "Funciona hoje, neste painel", tB = "
     </div>
   );
 }
-function Reputacao({ itens, integ, setD }) {
+function Reputacao({ itens: itensBrutos, integ, setD }) {
+  // Avaliações legadas podem vir sem nota, sem data ou em outro
+  // formato: a tela normaliza antes de desenhar (correção 5200).
+  const itens = (Array.isArray(itensBrutos) ? itensBrutos : []).filter(r => r && typeof r === "object").map(r => ({ ...r, autor: String(r.autor || ""), canal: String(r.canal || "Google"), nota: Math.min(5, Math.max(0, Math.round(Number(r.nota) || 0))), texto: String(r.texto || ""), data: /^\d{4}-\d{2}-\d{2}/.test(String(r.data || "")) ? String(r.data).slice(0, 10) : "", respondida: !!r.respondida }));
   const [f, setF] = useState({ canal: "Google", autor: "", nota: "5", texto: "", data: hojeISO() });
   const [ver, setVer] = useState(null);
   const [filtro, setFiltro] = useState("todas");
-  const upd = (fn) => setD(x => ({ ...x, reputacao: fn(x.reputacao) }));
+  const upd = (fn) => setD(x => ({ ...x, reputacao: fn(Array.isArray(x.reputacao) ? x.reputacao : []) }));
   const add = () => { if (!f.autor.trim() && !f.texto.trim()) return; upd(a => [{ id: Date.now(), canal: f.canal, autor: f.autor.trim().slice(0, 80), nota: Number(f.nota), texto: f.texto.trim().slice(0, 1000), data: f.data || hojeISO(), respondida: false }, ...a].slice(0, 500)); setF({ ...f, autor: "", texto: "" }); };
   const total = itens.length, media = total ? itens.reduce((x, r) => x + r.nota, 0) / total : 0;
   const resp = itens.filter(r => r.respondida).length, negSem = itens.filter(r => r.nota <= 2 && !r.respondida).length;
@@ -18408,10 +18446,16 @@ const STATUS_AG = ["Agendado", "Concluído", "Cancelado", "Faltou"];
 const stAg = { "Agendado": "bg-[#D4AF37]/15 text-[#EAB308] border-[#D4AF37]/50", "Concluído": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", "Cancelado": "bg-[#27272a] text-gray-400 border-[#27272a]", "Faltou": "bg-red-500/10 text-red-300 border-red-500/30" };
 const isoDe = (dt) => dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
 const semanaDe = () => { const h = new Date(); const dow = (h.getDay() + 6) % 7; const ini = new Date(h.getFullYear(), h.getMonth(), h.getDate() - dow); const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 6); return [isoDe(ini), isoDe(fim)]; };
-const diaSemDe = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
+const diaSemDe = (iso) => { const t = String(iso || ""); if (!/^\d{4}-\d{2}-\d{2}/.test(t)) return -1; const [y, m, d] = t.slice(0, 10).split("-").map(Number); const dia = new Date(y, m - 1, d).getDay(); return Number.isNaN(dia) ? -1 : dia; };
 const agoraStr = () => { const n = new Date(); return isoDe(n) + " " + String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); };
 
-function Agenda({ agenda, setAgenda, perfil, email }) {
+function Agenda({ agenda: agendaBruta, setAgenda, perfil, email }) {
+  // Dados legados podem vir sem data, sem hora ou com campos em
+  // outro formato: a tela normaliza antes de desenhar para nunca
+  // cair no limite de erro (correção 5200).
+  const agenda = (Array.isArray(agendaBruta) ? agendaBruta : [])
+    .filter(a => a && typeof a === "object")
+    .map(a => ({ ...a, nome: String(a.nome || a.cliente || ""), servico: String(a.servico || ""), data: /^\d{4}-\d{2}-\d{2}/.test(String(a.data || "")) ? String(a.data).slice(0, 10) : "", hora: /^\d{2}:\d{2}/.test(String(a.hora || "")) ? String(a.hora).slice(0, 5) : "", status: String(a.status || "Agendado"), obs: String(a.obs || "") }));
   const rot = useRot();
   const [, setT] = useState(0);
   React.useEffect(() => { const f = () => setT(x => x + 1); const t = setInterval(f, 60000); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, []);
@@ -18473,7 +18517,7 @@ function Agenda({ agenda, setAgenda, perfil, email }) {
     .filter(a => per === "todos" || (per === "hoje" ? a.data === hoje : a.data >= ini && a.data <= fimS))
     .filter(a => fst === "todos" || a.status === fst)
     .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
-  const foraExp = (data, hora) => { const ex = perfil.expediente; if (!ex) return false; if (!ex.dias.includes(diaSemDe(data))) return true; return hora < ex.ini || hora >= ex.fim; };
+  const foraExp = (data, hora) => { const ex = perfil && perfil.expediente; if (!ex || !Array.isArray(ex.dias) || !ex.dias.length) return false; if (!ex.dias.includes(diaSemDe(data))) return true; return hora < (ex.ini || "00:00") || hora >= (ex.fim || "23:59"); };
   const limpa = () => { setF({ nome: "", serv: "", data: "", hora: "09:00", status: "Agendado", obs: "" }); setEditId(null); setErr(""); };
   const salvar = () => {
     if (!f.nome.trim()) { setErr("Informe o nome do cliente."); return; }
@@ -18511,7 +18555,7 @@ function Agenda({ agenda, setAgenda, perfil, email }) {
         <p className={lbl}>{editId ? "Editar " + rot.sessao.toLowerCase() : rot.novo}</p>
         <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="min-w-0"><label className={lbl}>{rot.cliente}</label><input className={field} placeholder={"Nome do " + rot.cliente.toLowerCase()} value={f.nome} onChange={up("nome")} /></div>
-          <div className="min-w-0"><label className={lbl}>{rot.servico}</label><input className={field} list="lista-serv-ag" placeholder={rot.servico + " / " + rot.sessao} value={f.serv} onChange={up("serv")} /><datalist id="lista-serv-ag">{perfil.servicos.map(x => <option key={x.id} value={x.nome} />)}</datalist></div>
+          <div className="min-w-0"><label className={lbl}>{rot.servico}</label><input className={field} list="lista-serv-ag" placeholder={rot.servico + " / " + rot.sessao} value={f.serv} onChange={up("serv")} /><datalist id="lista-serv-ag">{(perfil && Array.isArray(perfil.servicos) ? perfil.servicos : []).map((x, i) => <option key={(x && x.id) || i} value={typeof x === "string" ? x : String((x && x.nome) || "")} />)}</datalist></div>
           <div className="grid min-w-0 grid-cols-2 gap-3 sm:col-span-2">
             <div className="min-w-0"><label className={lbl}>Data</label><input type="date" className={field + " text-center"} value={dataEf} onChange={up("data")} /></div>
             <div className="min-w-0"><label className={lbl}>Horário</label><input type="time" className={field + " text-center"} value={f.hora} onChange={up("hora")} /></div>
@@ -18541,11 +18585,11 @@ function Agenda({ agenda, setAgenda, perfil, email }) {
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {lista.length === 0 && <p className="text-sm text-gray-500">Nenhum compromisso neste filtro.</p>}
-        {lista.map(a => { const atras = a.status === "Agendado" && (a.data + " " + a.hora) < agora; const _m = a.data === hoje && a.status === "Agendado" ? (parseInt(a.hora.slice(0, 2), 10) * 60 + parseInt(a.hora.slice(3), 10)) - (new Date().getHours() * 60 + new Date().getMinutes()) : -1; return (
+        {lista.map(a => { const atras = a.status === "Agendado" && a.data && (a.data + " " + a.hora) < agora; const _m = a.data === hoje && a.status === "Agendado" && /^\d{2}:\d{2}$/.test(a.hora) ? (parseInt(a.hora.slice(0, 2), 10) * 60 + parseInt(a.hora.slice(3), 10)) - (new Date().getHours() * 60 + new Date().getMinutes()) : -1; return (
           <div key={a.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="font-semibold text-gray-100 break-words">{a.nome}</p><p className="text-xs text-gray-500 break-words">{a.servico || "Serviço não informado"}</p></div>
-              <div className="shrink-0 text-right"><p className="text-base font-extrabold" style={{ color: NEON }}>{a.hora}</p><p className="text-[11px] text-gray-500">{DIAS[diaSemDe(a.data)]} {fmtData(a.data).slice(0, 5)}</p></div>
+              <div className="shrink-0 text-right"><p className="text-base font-extrabold" style={{ color: NEON }}>{a.hora}</p><p className="text-[11px] text-gray-500">{DIAS[diaSemDe(a.data)] || ""} {a.data ? fmtData(a.data).slice(0, 5) : "sem data"}</p></div>
             </div>
             <div className="mt-2 flex flex-wrap gap-2"><span className={"rounded-full border px-2.5 py-0.5 text-[11px] " + stAg[a.status]}>{a.status}</span>{atras && <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 text-[11px] text-red-300">Atrasado</span>}{_m >= 0 && _m <= 15 && <span className="rounded-full border border-[#39FF14]/60 px-2.5 py-0.5 text-[11px] text-[#39FF14] animate-pulse">{_m === 0 ? "Começa agora" : "Começa em " + _m + " min"}</span>}</div>
             {a.obs && <p className="mt-2 text-sm text-gray-300 break-words">{a.obs}</p>}
