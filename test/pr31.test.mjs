@@ -244,5 +244,35 @@ ok(html.includes("Áudio pronto") && html.includes('aria-label="Enviar o áudio"
 ok(html.includes("Enviar de novo: o áudio continua guardado"), "audio: reenvio nao perde a gravacao");
 ok(html.includes("enviarAudioEstudio"), "audio: Estudio tambem tem Enviar/Cancelar");
 
+// ===== Entrada L1-L10 (QA clique sem conta, 2026-12-07) =====
+const depsL = [
+  extrai("const normResp =", "function PerguntaCampos"),
+  extrai("const perguntaFinal =", "let SENHA_TMP"),
+  extrai("const somaDiasISO =", "function perfilNegocioCompleto"),
+].join("\n");
+const L = new Function(depsL + "\nreturn { PERGUNTAS, MSG_CONTA_GENERICA, limparPin, forcaSenha, errosCadastro, modalPrioritario, EMAIL_DEMO, ehDemo, dadosDemo };")();
+ok(L.MSG_CONTA_GENERICA.startsWith("Se este e-mail já tiver conta"), "L1 mensagem genérica não confirma existência");
+ok(!html.includes("Conta identificada") && !html.includes("disabled={k === \"criar\""), "L1 sem cartão de conta identificada e sem travar Criar Conta");
+ok(!html.includes("Não encontramos uma conta com este e-mail"), "L1 login não revela conta inexistente");
+ok(html.includes("elite_cadastro_rascunho") && html.includes("sessionStorage.setItem(CHAVE_RASCUNHO"), "L2 rascunho de cadastro preservado entre recargas");
+ok(html.includes('localStorage.removeItem("elite_email_lembrado"); sessionStorage.removeItem(CHAVE_RASCUNHO)'), "L2 sair limpa e-mail lembrado e rascunho");
+ok(L.modalPrioritario({ novi: true, reaut: true }) === "reaut" && L.modalPrioritario({ novi: true, notif: true }) === "novi" && L.modalPrioritario({}) === "", "L3 um modal por vez, fila por prioridade");
+ok(html.includes('modalTopo === "novi"') && html.includes('modalTopo === "reaut"') && html.includes('modalTopo === "seg"'), "L3 renders de modal passam pela fila");
+ok(L.limparPin("12a3b45") === "1234" && L.limparPin("") === "", "L4 PIN só números, máximo 4");
+ok(html.includes('type={pin ? "password" : "text"}') && html.includes("de 4 digitados"), "L4 PIN mascarado com dica imediata");
+ok(/const troca = \(m\) => \{[^}]*\}/.test(html) && !/const troca = \(m\) => \{[^}]*setResp/.test(html), "L5 trocar de aba não apaga o PIN/resposta");
+const ems = L.errosCadastro({ email: "x", senha: "123", nomeU: "", tipoU: "", nichoU: "", sel: L.PERGUNTAS[0], custom: "", resp: "12", modo: "criar" });
+ok(ems.email && ems.senha && ems.nome && ems.nicho && ems.pergunta, "L6 todos os erros de uma vez, por campo");
+ok(Object.keys(L.errosCadastro({ email: "a@b.com", senha: "Senha1!", nomeU: "Ana", tipoU: "estetica", nichoU: "estética", sel: L.PERGUNTAS[0], custom: "", resp: "1234", modo: "criar" })).length === 0, "L6 cadastro válido sem erros");
+ok(html.includes("{!rec && <div className=\"grid gap-2 text-sm text-gray-300\">"), "L7 recuperação sem checkboxes de sessão");
+ok(html.includes("Se este e-mail tiver conta neste aparelho, a pergunta secreta aparece aqui") && !html.includes("entre e cadastre uma em Segurança"), "L7 recuperação honesta, sem instrução circular");
+ok(html.includes('onChange={e => { setSel(e.target.value); setResp(""); }}'), "L8 trocar a pergunta limpa a resposta");
+ok(L.forcaSenha("abc").nivel === 0 && L.forcaSenha("SenhaForte1!").nivel === 4 && L.forcaSenha("senha123").nivel >= 1, "L9 medidor de força da senha");
+ok(html.includes("Força da senha:") && html.includes("termos.html") && html.includes("privacidade.html"), "L9 medidor visível e links de Termos e Privacidade");
+ok(L.ehDemo("demo@elite360.demo") && !L.ehDemo("neto@empresa.com"), "L10 conta demo identificada");
+const dd = L.dadosDemo("2026-12-07");
+ok(dd.perfil.empresa && dd.leads.length === 3 && dd.vendas.length === 2 && dd.agenda.length === 1, "L10 dados de exemplo completos");
+ok(html.includes("Explorar sem conta") && html.includes("Modo de demonstração") && html.includes("__eliteDemo"), "L10 explorar sem conta com faixa de demonstração e bloqueio externo");
+
 console.log("PR31: " + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);

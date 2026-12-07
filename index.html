@@ -909,18 +909,72 @@ const normDados = (d) => {
 };
 const lerDados = (email) => { try { const d = JSON.parse(localStorage.getItem(chaveDados(email)) || "null"); return normDados(d); } catch (e) { try { localStorage.setItem(chaveDados(email) + "_corrompido", localStorage.getItem(chaveDados(email)) || ""); } catch (_) {} return normDados(null); } };
 
+// ===== Entrada (login/cadastro): privacidade, validação e demonstração =====
+// Nada na tela revela se um e-mail tem conta: mensagens genéricas sempre.
+const MSG_CONTA_GENERICA = "Se este e-mail já tiver conta, você não precisa criar outra: entre com a sua senha ou use Esqueci minha senha.";
+const limparPin = (v) => String(v || "").replace(/\D/g, "").slice(0, 4);
+function forcaSenha(senha) {
+  const s = String(senha || "");
+  let pts = 0;
+  if (s.length >= 6) pts++;
+  if (s.length >= 10) pts++;
+  if (/[a-z]/.test(s) && /[A-Z]/.test(s)) pts++;
+  if (/\d/.test(s)) pts++;
+  if (/[^A-Za-z0-9]/.test(s)) pts++;
+  const nivel = s.length < 6 ? 0 : pts <= 2 ? 1 : pts === 3 ? 2 : pts === 4 ? 3 : 4;
+  return { nivel, pct: [8, 30, 55, 80, 100][nivel], rotulo: ["Muito curta (mínimo 6 caracteres)", "Fraca", "Regular", "Boa", "Forte"][nivel] };
+}
+function errosCadastro(f) {
+  const e = {};
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(f.email || "").trim())) e.email = "Informe um e-mail válido.";
+  if (String(f.senha || "").length < 6) e.senha = "A senha deve ter pelo menos 6 caracteres.";
+  if (f.modo === "criar") {
+    if (String(f.nomeU || "").trim().length < 2) e.nome = "Informe seu nome.";
+    if (!f.tipoU || String(f.nichoU || "").trim().length < 3) e.nicho = "Escolha ou digite seu nicho.";
+    const ve = validaPergunta(f.sel, f.custom, f.resp);
+    if (ve) e.pergunta = ve;
+  }
+  return e;
+}
+// Um modal por vez: o próximo da fila só aparece quando o atual fecha.
+function modalPrioritario(estados) {
+  const ordem = ["reaut", "novi", "notif", "seg", "func", "inst"];
+  for (const k of ordem) if (estados && estados[k]) return k;
+  return "";
+}
+// Demonstração sem conta: dados de exemplo, nada sai do aparelho.
+const EMAIL_DEMO = "demo@elite360.demo";
+const ehDemo = (email) => String(email || "").toLowerCase() === EMAIL_DEMO;
+function dadosDemo(hoje) {
+  const h = hoje || new Date().toISOString().slice(0, 10);
+  return {
+    perfil: { empresa: "Clínica Exemplo", nome: "Visitante", nicho: "estética", nichoTipo: "estetica", cliente: "Mulheres de 30 a 50 anos que buscam procedimentos faciais premium" },
+    leads: [
+      { id: "demo-l1", nome: "Mariana (exemplo)", tel: "", servico: "Avaliação facial", data: h, origem: "Demonstração" },
+      { id: "demo-l2", nome: "Carlos (exemplo)", tel: "", servico: "Limpeza de pele", data: somaDiasISO(h, -1), origem: "Demonstração" },
+      { id: "demo-l3", nome: "Fernanda (exemplo)", tel: "", servico: "Botox", data: somaDiasISO(h, -2), origem: "Demonstração" },
+    ],
+    vendas: [
+      { id: "demo-v1", cliente: "Mariana (exemplo)", servico: "Avaliação facial", valor: 350, data: h },
+      { id: "demo-v2", cliente: "Carlos (exemplo)", servico: "Limpeza de pele", valor: 220, data: somaDiasISO(h, -3) },
+    ],
+    agenda: [{ id: "demo-a1", cliente: "Mariana (exemplo)", servico: "Avaliação facial", data: h, hora: "14:00", status: "Agendado" }],
+    avaliacoes: [{ id: "demo-av1", autor: "Cliente (exemplo)", nota: 5, texto: "Atendimento excelente do começo ao fim.", data: h, resposta: "" }],
+  };
+}
 function PerguntaCampos({ sel, setSel, custom, setCustom, resp, setResp }) {
   const pin = sel === PERGUNTAS[0];
   return (<>
     <div><label className={lbl}>Pergunta secreta</label>
-      <select className={field} value={sel} onChange={e => setSel(e.target.value)}>
+      <select className={field} value={sel} onChange={e => { setSel(e.target.value); setResp(""); }}>
         {PERGUNTAS.map(q => <option key={q} value={q}>{q}</option>)}
         <option value="__custom">Escrever minha própria pergunta</option>
       </select>
     </div>
     {sel === "__custom" && <input className={field} placeholder="Digite sua pergunta" value={custom} onChange={e => setCustom(e.target.value)} />}
     <div><label className={lbl}>{pin ? "Seu PIN (4 números)" : "Sua resposta"}</label>
-      <input className={field} inputMode={pin ? "numeric" : "text"} maxLength={pin ? 4 : 60} placeholder={pin ? "Ex: 1234" : "Resposta fácil de lembrar"} value={resp} onChange={e => setResp(e.target.value)} />
+      <input className={field} type={pin ? "password" : "text"} autoComplete="off" inputMode={pin ? "numeric" : "text"} maxLength={pin ? 4 : 60} placeholder={pin ? "4 números" : "Resposta fácil de lembrar"} value={resp} onChange={e => setResp(pin ? limparPin(e.target.value) : e.target.value)} />
+      {pin && <p className="mt-1 text-xs text-gray-500">Use só números: {resp.length} de 4 digitados. Ele fica escondido na tela.</p>}
     </div>
   </>);
 }
@@ -933,48 +987,47 @@ const validaPergunta = (sel, custom, resp) => {
 };
 
 let SENHA_TMP = "";
-function Auth({ onLogin }) {
+const CHAVE_RASCUNHO = "elite_cadastro_rascunho";
+const lerRascunho = () => { try { return JSON.parse(sessionStorage.getItem(CHAVE_RASCUNHO) || "{}"); } catch (e) { return {}; } };
+function Auth({ onLogin, onDemo }) {
   const [modo, setModo] = useState("login");
-  const [email, setEmail] = useState(() => { try { return localStorage.getItem("elite_email_lembrado") || ""; } catch (e) { return ""; } });
+  const rasc = lerRascunho();
+  const [email, setEmail] = useState(() => { try { return rasc.email || localStorage.getItem("elite_email_lembrado") || ""; } catch (e) { return ""; } });
   const [lembrarEmail, setLembrarEmail] = useState(() => { try { return !!localStorage.getItem("elite_email_lembrado"); } catch (e) { return false; } });
   const [senha, setSenha] = useState("");
   const [ver, setVer] = useState(false);
   const [lembrar, setLembrar] = useState(true);
-  const fim = (em) => { try { if (lembrarEmail) localStorage.setItem("elite_email_lembrado", em); else localStorage.removeItem("elite_email_lembrado"); } catch (e) {} try { if (nuvemCfg() && SENHA_TMP) nuvemEntrar(em, SENHA_TMP).catch(() => {}); } catch (e) {} SENHA_TMP = ""; onLogin(em, lembrar); };
+  const fim = (em) => { try { sessionStorage.removeItem(CHAVE_RASCUNHO); } catch (e) {} try { if (lembrarEmail) localStorage.setItem("elite_email_lembrado", em); else localStorage.removeItem("elite_email_lembrado"); } catch (e) {} try { if (nuvemCfg() && SENHA_TMP) nuvemEntrar(em, SENHA_TMP).catch(() => {}); } catch (e) {} SENHA_TMP = ""; onLogin(em, lembrar); };
   const [err, setErr] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sel, setSel] = useState(PERGUNTAS[0]);
-  const [custom, setCustom] = useState("");
+  const [sel, setSel] = useState(rasc.sel || PERGUNTAS[0]);
+  const [custom, setCustom] = useState(rasc.custom || "");
   const [resp, setResp] = useState("");
   const [perg, setPerg] = useState("");
-  const [nomeU, setNomeU] = useState("");
-  const [tratU, setTratU] = useState("");
-  const [nichoU, setNichoU] = useState("");
-  const [tipoU, setTipoU] = useState("");
-  const [clienteU, setClienteU] = useState("");
-  const [trialQ, setTrialQ] = useState(true);
+  const [nomeU, setNomeU] = useState(rasc.nomeU || "");
+  const [tratU, setTratU] = useState(rasc.tratU || "");
+  const [nichoU, setNichoU] = useState(rasc.nichoU || "");
+  const [tipoU, setTipoU] = useState(rasc.tipoU || "");
+  const [clienteU, setClienteU] = useState(rasc.clienteU || "");
+  const [trialQ, setTrialQ] = useState(rasc.trialQ !== false);
+  const [erros, setErros] = useState({});
+  const limpaErro = (k) => setErros(e => (e[k] ? { ...e, [k]: "" } : e));
+  React.useEffect(() => { try { sessionStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ email, nomeU, tratU, nichoU, tipoU, clienteU, sel, custom, trialQ })); } catch (e) {} }, [email, nomeU, tratU, nichoU, tipoU, clienteU, sel, custom, trialQ]);
   const [falhas, setFalhas] = useState({ n: 0, ate: 0 });
   const [recLocal, setRecLocal] = useState(false);
-  const [exNuv, setExNuv] = useState(false);
   const recNuvem = modo === "recuperar" && !!nuvemCfg() && !recLocal;
-  React.useEffect(() => {
-    const em = email.trim().toLowerCase(); setExNuv(false);
-    if (modo === "recuperar" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return;
-    let vivo = true;
-    const t = setTimeout(async () => { const ex = await nuvemExiste(em); if (!vivo || ex !== true) return; setExNuv(true); if (modo === "criar") { setModo("login"); setErr(""); setInfo(DUP_MSG); } }, 600);
-    return () => { vivo = false; clearTimeout(t); };
-  }, [email, modo]);
-  React.useEffect(() => {
-    if (modo !== "criar") return;
-    const em = email.trim().toLowerCase();
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) && acharConta(lerUsers(), em)) { setModo("login"); setErr(""); setInfo(DUP_MSG); }
-  }, [email, modo]);
-  const troca = (m) => { setModo(m); setErr(""); setInfo(""); setPerg(""); setResp(""); };
+  // Trocar de aba não apaga o que a pessoa já digitou (inclusive o PIN).
+  const troca = (m) => { setModo(m); setErr(""); setInfo(""); setPerg(""); setErros({}); };
   const enviar = async () => {
     const em = acharConta(lerUsers(), email) || email.trim().toLowerCase();
     SENHA_TMP = senha;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setErr("Informe um e-mail válido."); return; }
+    if (!recNuvem && modo !== "recuperar") {
+      const ems = errosCadastro({ email, senha, nomeU, tipoU, nichoU, sel, custom, resp, modo });
+      if (Object.keys(ems).length) { setErros(ems); setErr("Confira os campos destacados."); return; }
+      setErros({});
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setErros({ email: "Informe um e-mail válido." }); setErr("Confira os campos destacados."); return; }
     if (Date.now() < falhas.ate) { setErr("Muitas tentativas. Aguarde alguns segundos."); return; }
     setBusy(true); setErr(""); setInfo("");
     try {
@@ -994,14 +1047,14 @@ function Auth({ onLogin }) {
         if (r.estado === "inexistente") {
           const u0 = users[em];
           if (u0 && (await hashSenha(senha, u0.salt)) === u0.hash) { try { await nuvemEntrar(em, senha); } catch (e) {} SENHA_TMP = ""; fim(em); setBusy(false); return; }
-          setErr("Não encontramos uma conta com este e-mail. Toque em Criar Conta para se cadastrar."); setBusy(false); return;
+          setErr("E-mail ou senha incorretos. Confira os dados ou crie a sua conta."); setBusy(false); return;
         }
         if (r.estado === "senha") { const n = falhas.n + 1; setFalhas({ n: n >= 5 ? 0 : n, ate: n >= 5 ? Date.now() + 30000 : 0 }); setErr(n >= 5 ? "Muitas tentativas. Aguarde 30 segundos." : "E-mail ou senha incorretos."); setBusy(false); return; }
         if (r.estado === "erro") { setErr(r.msg); setBusy(false); return; }
       }
       if (modo === "recuperar" && !perg) {
         const u = users[em];
-        if (!u || !u.sq) setErr("Não encontramos uma pergunta secreta para este e-mail. Se você tem conta, entre e cadastre uma em Segurança.");
+        if (!u || !u.sq) setErr("Se este e-mail tiver conta neste aparelho, a pergunta secreta aparece aqui. Se não aparecer, peça o link por e-mail no botão abaixo ou fale com o suporte da agência.");
         else setPerg(u.sq.q);
         setBusy(false); return;
       }
@@ -1026,7 +1079,7 @@ function Auth({ onLogin }) {
       if (modo === "criar" && users[em]) {
         const u0 = users[em];
         if (senha && (await hashSenha(senha, u0.salt)) === u0.hash) { setFalhas({ n: 0, ate: 0 }); fim(em); setBusy(false); return; }
-        setModo("login"); setSenha(""); setErr(""); setInfo(DUP_MSG); setBusy(false); return;
+        setSenha(""); setErr(""); setInfo(DUP_MSG); setBusy(false); return;
       }
       if (senha.length < 6) { setErr("A senha deve ter pelo menos 6 caracteres."); setBusy(false); return; }
       if (modo === "criar") {
@@ -1036,20 +1089,20 @@ function Auth({ onLogin }) {
         if (ve) { setErr(ve); setBusy(false); return; }
         if (cloud) {
           const ex = await nuvemExiste(em);
-          if (ex === true) { setModo("login"); setSenha(""); setInfo(DUP_MSG); setBusy(false); return; }
+          if (ex === true) { setSenha(""); setInfo(DUP_MSG); setBusy(false); return; }
           try {
             const c = await (await nuvemClient()).auth.signUp({ email: em, password: senha });
             if (c.error) {
-              if (/already|registered/i.test(c.error.message || "")) { setModo("login"); setSenha(""); setInfo(DUP_MSG); setBusy(false); return; }
+              if (/already|registered/i.test(c.error.message || "")) { setSenha(""); setInfo(DUP_MSG); setBusy(false); return; }
               if (!/fetch|network|failed/i.test(c.error.message || "")) { setErr("Não foi possível criar a conta agora. Tente novamente."); setBusy(false); return; }
-            } else if (c.data && c.data.user && Array.isArray(c.data.user.identities) && c.data.user.identities.length === 0) { setModo("login"); setSenha(""); setInfo(DUP_MSG); setBusy(false); return; }
+            } else if (c.data && c.data.user && Array.isArray(c.data.user.identities) && c.data.user.identities.length === 0) { setSenha(""); setInfo(DUP_MSG); setBusy(false); return; }
           } catch (e) {}
         }
         const primeira = Object.keys(users).length === 0;
         const salt = novoSalt(), salt2 = novoSalt();
         const novoUser = { salt, hash: await hashSenha(senha, salt), sq: { q: perguntaFinal(sel, custom), salt: salt2, hash: await hashSenha(normResp(resp), salt2) } };
         const fresh = lerUsers();
-        if (fresh[em]) { setModo("login"); setSenha(""); setErr(""); setInfo(DUP_MSG); setBusy(false); return; }
+        if (fresh[em]) { setSenha(""); setErr(""); setInfo(DUP_MSG); setBusy(false); return; }
         fresh[em] = novoUser;
         localStorage.setItem(USERS, JSON.stringify(fresh));
         if (primeira) {
@@ -1087,7 +1140,6 @@ function Auth({ onLogin }) {
     setBusy(false);
   };
   const rec = modo === "recuperar";
-  const existe = (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && !!acharConta(lerUsers(), email)) || exNuv;
   const rotulo = busy ? "Aguarde..." : recNuvem ? "Enviar e-mail de redefinição" : rec ? (perg ? "Redefinir Senha" : "Continuar") : modo === "login" ? "Entrar" : "Criar Conta";
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-10">
@@ -1099,39 +1151,44 @@ function Auth({ onLogin }) {
         </div>
         {!rec && <div className="grid grid-cols-2 gap-2 mb-5">
           {[["login", "Entrar"], ["criar", "Criar Conta"]].map(([k, t]) => (
-            <button key={k} disabled={k === "criar" && existe} onClick={() => troca(k)} className={"rounded-xl border py-2.5 text-sm font-semibold transition " + (k === "criar" && existe ? "opacity-40 cursor-not-allowed " : "") + (modo === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}</button>
+            <button key={k} onClick={() => troca(k)} className={"rounded-xl border py-2.5 text-sm font-semibold transition " + (modo === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}</button>
           ))}
         </div>}
         {rec && <p className="mb-4 text-sm text-gray-300">{recNuvem ? "Informe o seu e-mail e enviaremos um link para você criar uma nova senha. Seus registros são mantidos." : "Informe seu e-mail, responda à sua pergunta secreta e crie uma nova senha. Seus registros são mantidos."}</p>}
         <div className="grid gap-4">
-          <div><label className={lbl}>E-mail</label><input type="email" autoComplete="email" className={field} placeholder="voce@empresa.com" value={email} onChange={e => { setEmail(e.target.value); if (rec) setPerg(""); }} /></div>
-          {existe && !rec && <div className="rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 p-3"><p className="text-sm font-semibold text-[#EAB308]">✔ Conta identificada</p><p className="mt-1 text-xs text-gray-300">Este e-mail já está cadastrado. Digite sua senha para entrar e carregar todos os seus dados salvos. Não é possível criar uma nova conta com ele.</p></div>}
+          <div><label className={lbl}>E-mail</label><input type="email" autoComplete="email" className={field + (erros.email ? " border-red-500" : "")} placeholder="voce@empresa.com" value={email} onChange={e => { setEmail(e.target.value); limpaErro("email"); if (rec) setPerg(""); }} />{erros.email && <p className="mt-1 text-xs text-red-400">{erros.email}</p>}</div>
           {rec && perg && <div className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-3"><p className="text-xs text-gray-400">Sua pergunta</p><p className="text-sm font-semibold text-[#EAB308]">{perg}</p></div>}
-          {rec && perg && <div><label className={lbl}>Sua resposta</label><input className={field} value={resp} onChange={e => setResp(e.target.value)} /></div>}
+          {rec && perg && <div><label className={lbl}>Sua resposta</label><input className={field} type={perg === PERGUNTAS[0] ? "password" : "text"} autoComplete="off" inputMode={perg === PERGUNTAS[0] ? "numeric" : "text"} value={resp} onChange={e => setResp(perg === PERGUNTAS[0] ? limparPin(e.target.value) : e.target.value)} /></div>}
           {(!rec || perg) && <div>
             <label className={lbl}>{rec ? "Nova senha" : "Senha"}</label>
             <div className="relative">
-              <input type={ver ? "text" : "password"} autoComplete={modo === "login" ? "current-password" : "new-password"} className={field + " pr-12"} placeholder="Mínimo 6 caracteres" value={senha} onChange={e => setSenha(e.target.value)} onKeyDown={e => { if (e.key === "Enter") enviar(); }} />
+              <input type={ver ? "text" : "password"} autoComplete={modo === "login" ? "current-password" : "new-password"} className={field + " pr-12" + (erros.senha ? " border-red-500" : "")} placeholder="Mínimo 6 caracteres" value={senha} onChange={e => { setSenha(e.target.value); limpaErro("senha"); }} onKeyDown={e => { if (e.key === "Enter") enviar(); }} />
               <button type="button" aria-label={ver ? "Ocultar senha" : "Mostrar senha"} onClick={() => setVer(!ver)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#D4AF37]"><Icon d={ver ? I.eyeoff : I.eye} /></button>
             </div>
+            {erros.senha && <p className="mt-1 text-xs text-red-400">{erros.senha}</p>}
+            {modo !== "login" && senha && (() => { const f = forcaSenha(senha); return <div className="mt-2"><div className="h-1.5 rounded-full bg-[#27272a]"><div className="h-1.5 rounded-full bg-[#D4AF37]" style={{ width: f.pct + "%" }} /></div><p className="mt-1 text-xs text-gray-400">Força da senha: {f.rotulo}. Misture letras maiúsculas, números e um símbolo para ficar forte.</p></div>; })()}
           </div>}
           {modo === "criar" && <>
-            <div><label className={lbl}>Seu nome</label><input className={field} placeholder="Ex: Carlos Silva" value={nomeU} onChange={e => setNomeU(e.target.value)} /></div>
+            <div><label className={lbl}>Seu nome</label><input className={field + (erros.nome ? " border-red-500" : "")} placeholder="Ex: Carlos Silva" value={nomeU} onChange={e => { setNomeU(e.target.value); limpaErro("nome"); }} />{erros.nome && <p className="mt-1 text-xs text-red-400">{erros.nome}</p>}</div>
             <div><label className={lbl}>Tratamento</label><select className={field} value={tratU} onChange={e => setTratU(e.target.value)}><option value="">Nenhum (apenas o nome)</option><option value="Dr.">Dr.</option><option value="Dra.">Dra.</option></select></div>
-            <div><label className={lbl}>Nicho</label><NichoSelect tipo={tipoU} texto={nichoU} onChange={(t, x) => { setTipoU(t); setNichoU(x); }} /></div>
+            <div><label className={lbl}>Nicho</label><NichoSelect tipo={tipoU} texto={nichoU} onChange={(t, x) => { setTipoU(t); setNichoU(x); limpaErro("nicho"); }} />{erros.nicho && <p className="mt-1 text-xs text-red-400">{erros.nicho}</p>}</div>
             <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><textarea rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={clienteU} onChange={e => setClienteU(e.target.value)} /></div>
           </>}
-          {modo === "criar" && <PerguntaCampos sel={sel} setSel={setSel} custom={custom} setCustom={setCustom} resp={resp} setResp={setResp} />}
+          {modo === "criar" && <PerguntaCampos sel={sel} setSel={setSel} custom={custom} setCustom={setCustom} resp={resp} setResp={(v) => { setResp(v); limpaErro("pergunta"); }} />}
+          {erros.pergunta && <p className="text-xs text-red-400">{erros.pergunta}</p>}
           {modo === "criar" && <p className="text-xs text-gray-500">Se você esquecer a senha, é só responder essa pergunta para criar outra, sem perder seus dados.</p>}
           {modo === "criar" && <label className="flex items-start gap-2 cursor-pointer text-sm text-gray-200"><input type="checkbox" checked={trialQ} onChange={e => setTrialQ(e.target.checked)} className="accent-[#D4AF37] w-4 h-4 mt-0.5" /><span><b>Quero testar 30 dias grátis</b><br /><span className="text-xs text-gray-500">Acesso completo por 30 dias. Quando vencer, o sistema trava e mostra como renovar. Sem cartão, sem cobrança automática.</span></span></label>}
-          <div className="grid gap-2 text-sm text-gray-300">
+          {!rec && <div className="grid gap-2 text-sm text-gray-300">
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrarEmail} onChange={e => setLembrarEmail(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Lembrar e-mail</label>
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrar} onChange={e => setLembrar(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Manter sessão 100% conectada neste aparelho</label>
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={!lembrar} onChange={e => setLembrar(!e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Deslogar ao fechar o app</label>
-          </div>
+          </div>}
           {info && <p className="text-xs text-[#EAB308]">{info}</p>}
           {err && <p className="text-xs text-red-400">{err}</p>}
           <button onClick={enviar} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black hover:brightness-110 disabled:opacity-60">{rotulo}</button>
+          {modo === "criar" && <p className="text-center text-xs text-gray-500">Ao criar a conta, você concorda com os <a className="text-[#D4AF37] underline" href="https://elite-ai-vendas.vercel.app/termos.html" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a className="text-[#D4AF37] underline" href="https://elite-ai-vendas.vercel.app/privacidade.html" target="_blank" rel="noreferrer">Política de Privacidade</a>.</p>}
+          {onDemo && <button onClick={onDemo} className="rounded-xl border border-[#D4AF37]/60 py-3 text-sm font-bold text-[#D4AF37]">Explorar sem conta</button>}
+          {onDemo && <p className="-mt-2 text-center text-xs text-gray-500">Veja o sistema por dentro com dados de exemplo. Nada sai do seu aparelho.</p>}
           {modo === "login" && <button onClick={() => troca("recuperar")} className="text-xs text-gray-400 hover:text-[#D4AF37]">Esqueci minha senha</button>}
           {rec && <button onClick={() => troca("login")} className="text-xs text-gray-400 hover:text-[#D4AF37]">Voltar para Entrar</button>}
           {rec && <button onClick={() => { setRecLocal(!recLocal); setPerg(""); setErr(""); setInfo(""); }} className="text-xs text-gray-500 hover:text-[#D4AF37]">{recLocal ? "Receber link por e-mail" : "Usar pergunta secreta (somente neste aparelho)"}</button>}
@@ -6778,7 +6835,7 @@ const rotaFalaUGCFront = (dg) => {
 };
 
 const NOVIDADES = [
-  { id: 49, v: "2026.12.06.3400", t: "Microfone que funciona, voz que nunca fica muda e foto que chega ao editor", x: "Correções profundas a partir do uso real. O microfone agora funciona no iPhone: o sistema confere a permissão antes, grava no formato certo para transcrever e, se algo bloquear, explica o caminho exato no seu navegador (Ajustes do iPhone, cadeado do Chrome) com botão de tentar de novo e o campo de texto sempre à mão. Gravando virou dourado, com ondas e cronômetro: vermelho só para erro de verdade. A voz nunca fica muda: o Ouvir tenta a voz premium, cai para a voz mais natural do aparelho se ela não responder e avisa na tela quando isso acontece; em O que está ligado, o cartão da voz mostra o teste de som deste aparelho com botão para testar agora. A foto anexada no chat agora chega ao editor: peça \"edita essa foto\" que o sistema melhora luz, cor e contraste e mostra o antes e depois para você aprovar, abrir no editor profissional com a foto carregada ou mandar para a Sofia, do Design. O editor também aceita foto enviada do aparelho, e o vídeo anexado abre carregado no Estúdio. E a tela inicial ganhou Seu dia em números no topo: leads novos, vendas do mês, avaliações, tarefas e aprovações dos seus registros, tocáveis, com a conversa logo abaixo. A conversa agora entrega resultado na hora: arte montada, roteiro de vídeo, estado das conexões e o esqueleto do seu site aparecem na conversa, e falar no chat já envia a mensagem. Navegação com nomes claros e áreas extras atrás de Mais, anexos com limite declarado, PDF lido de verdade e rodapé comercial recolhido. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 49, v: "2026.12.06.3400", t: "Microfone que funciona, voz que nunca fica muda e foto que chega ao editor", x: "Correções profundas a partir do uso real. O microfone agora funciona no iPhone: o sistema confere a permissão antes, grava no formato certo para transcrever e, se algo bloquear, explica o caminho exato no seu navegador (Ajustes do iPhone, cadeado do Chrome) com botão de tentar de novo e o campo de texto sempre à mão. Gravando virou dourado, com ondas e cronômetro: vermelho só para erro de verdade. A voz nunca fica muda: o Ouvir tenta a voz premium, cai para a voz mais natural do aparelho se ela não responder e avisa na tela quando isso acontece; em O que está ligado, o cartão da voz mostra o teste de som deste aparelho com botão para testar agora. A foto anexada no chat agora chega ao editor: peça \"edita essa foto\" que o sistema melhora luz, cor e contraste e mostra o antes e depois para você aprovar, abrir no editor profissional com a foto carregada ou mandar para a Sofia, do Design. O editor também aceita foto enviada do aparelho, e o vídeo anexado abre carregado no Estúdio. E a tela inicial ganhou Seu dia em números no topo: leads novos, vendas do mês, avaliações, tarefas e aprovações dos seus registros, tocáveis, com a conversa logo abaixo. A conversa agora entrega resultado na hora: arte montada, roteiro de vídeo, estado das conexões e o esqueleto do seu site aparecem na conversa, e falar no chat já envia a mensagem. Navegação com nomes claros e áreas extras atrás de Mais, anexos com limite declarado, PDF lido de verdade e rodapé comercial recolhido. A entrada ficou mais simples e segura, com medidor de força da senha e o botão Explorar sem conta para conhecer o sistema com dados de exemplo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 48, v: "2026.12.06.3300", t: "Construtor de UGC: vídeo com cara de pessoa comum", x: "Novo Construtor de UGC em Conteúdo (ou peça na conversa: “faz um UGC do meu produto”). Você escolhe quem aparece entre personas do seu nicho, o estilo da fala (indicação de amiga, reação ou mostrando o produto) e onde vai publicar. A frase que a pessoa fala nasce curta, com até 18 palavras, na língua do seu nicho e com a evidência do radar quando ela existe; a sua oferta entra só como contexto e a fala só afirma o que a oferta prova. O portão de autenticidade confere o vídeo antes de gerar (selfie na mão, luz natural, sem legenda, sem logo, sem filtro, sem linguagem de anúncio) e barra o que parecer propaganda, dizendo o ajuste em palavras simples. O custo aparece declarado antes de gerar e nada é publicado sem você assistir e aprovar: cada vídeo fica guardado com o recibo do prompt, da persona e da evidência que geraram ele." },
   { id: 47, v: "2026.12.06.3200", t: "Conversa primeiro, time com nome e conteúdo com evidência", x: "A porta de entrada agora é uma conversa: escreva ou fale, anexe foto, vídeo, arquivo ou link, e o sistema pesquisa, cria e mostra o resultado na conversa, respondendo com voz natural. A navegação virou 6 áreas claras (Hoje, Conteúdo, Vendas, Clientes, Time e Conexões) e cada tela mostra só o que pertence a ela. Cada agente tem nome e cargo (Lia, Caio, Marina, Rafael e o time todo), com prova de trabalho na Sala do time e varredura automática ao abrir. Aprovação só aparece quando algo sai do sistema, com o que vai acontecer, a prévia exata e os botões Fazer e Ajustar. O conteúdo nasce de pesquisa do nicho: cada pauta cita a evidência (vídeo que provou ou anúncio no ar há dias) e pauta genérica sem evidência não passa no portão." },
   { id: 46, t: "Avisos automáticos com agendador e conexões mais claras", x: "Os avisos de atraso de atendimento, o resumo da manhã e a conferência de avaliações novas ganharam agendador próprio: o sistema verifica sozinho, em intervalos curtos, mesmo com a tela fechada, sempre dentro das suas regras de aprovação, sem enviar nada por conta própria. A tela O que está ligado ficou mais precisa: o cartão Conta na nuvem mostra o seu login e a sincronização dos seus dados entre aparelhos, e o novo cartão Registros automáticos na nuvem mostra quando reservas, avisos e métricas estão guardados no servidor trabalhando por você. A caixa de leads também ganhou leitura fiel dos canais: captura manual, importação e página de agendamento já caem nela com próxima ação pronta, e o selo acompanha os canais automáticos ligados na sua conta. Os textos do sistema passaram ainda por uma revisão de linguagem: tudo descrito pelo benefício, direto ao ponto, sem conversa de bastidor." },
@@ -12017,7 +12074,7 @@ const nuvemCfg = () => ({ url: SUPA_URL, key: SUPA_KEY });
 // Diagnóstico oculto, só para o administrador: abra o app com ?diag=1 (e ?diag=0 para desligar). O cliente final nunca vê status de nuvem.
 const DIAG = (() => { try { if (/[?&]diag=1/.test(location.search)) localStorage.setItem("elite_diag", "1"); if (/[?&]diag=0/.test(location.search)) localStorage.removeItem("elite_diag"); return localStorage.getItem("elite_diag") === "1"; } catch (e) { return false; } })();
 const RECUPERACAO = (() => { try { return /type=recovery/.test(location.hash) || /type=recovery/.test(location.search); } catch (e) { return false; } })();
-const DUP_MSG = "Este e-mail já possui cadastro. Faça login ou recupere sua senha.";
+const DUP_MSG = MSG_CONTA_GENERICA;
 let SB = null, SBP = null;
 const SUPA_SRC = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"];
 const nuvemClient = () => {
@@ -16909,6 +16966,7 @@ function lerBackupTexto(txt) {
 
 // ===== PR 14 parte 3: componentes (Peça ao sistema, cérebro, site, oferta, pesquisa, vídeo, canal, leads pro, marca) =====
 async function chamarApiElite(caminho, corpo) {
+  if (typeof window !== "undefined" && window.__eliteDemo) return { ok: false, status: 0, j: { erro: "demo", msg: "Modo de demonstração: crie a sua conta para usar isto de verdade." } };
   try {
     const tok = await tokenSessao();
     if (!tok) return { ok: false, status: 401, j: { error: "Entre com a sua conta da nuvem para ligar esta função: toque no selo da nuvem no topo da tela e entre com o seu e-mail. Seus dados locais continuam aqui." } };
@@ -18498,7 +18556,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   return (<RotCtx.Provider value={rot}><IcpCtx.Provider value={d.perfil.cliente || ""}><PerfilCtx.Provider value={d.perfil}>
     <AlertaResgate leads={d.leads} perfil={d.perfil} setLeads={setLeads} />
     {DIAG && <NuvemChip st={nuvem.st} onClick={() => setNuvemOpen(true)} />}
-    {nuvem.st.fase === "deslogado" && reaut && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
+    {modalTopo === "reaut" && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
     {DIAG && nuvemOpen && <NuvemModal email={email} d={d} setD={setD} nuvem={nuvem} onClose={() => setNuvemOpen(false)} />}
     {tab === "hoje" && <>
       <NumerosDoDia d={d} rec={rec} irPara={irPara} />
@@ -18910,16 +18968,18 @@ function RootApp() {
       document.head.appendChild(l);
     } catch (e) {}
   }, []);
-  const logout = async () => { try { if (window.__eliteFlush) await Promise.race([window.__eliteFlush(), new Promise(r => setTimeout(r, 3500))]); } catch (e) {} try { if (SB) await SB.auth.signOut(); } catch (e) {} try { localStorage.removeItem(SESS); sessionStorage.removeItem(SESS); } catch (e) {} setEmail(""); };
+  const [demo, setDemo] = useState(false);
+  const logout = async () => { try { if (window.__eliteFlush) await Promise.race([window.__eliteFlush(), new Promise(r => setTimeout(r, 3500))]); } catch (e) {} try { if (SB) await SB.auth.signOut(); } catch (e) {} try { localStorage.removeItem(SESS); sessionStorage.removeItem(SESS); localStorage.removeItem("elite_email_lembrado"); sessionStorage.removeItem(CHAVE_RASCUNHO); } catch (e) {} setDemo(false); try { window.__eliteDemo = false; } catch (e) {} setEmail(""); };
+  const entrarDemo = () => { try { const atual = lerDados(EMAIL_DEMO); if (!atual.perfil || !atual.perfil.empresa) { const dd = dadosDemo(new Date().toISOString().slice(0, 10)); localStorage.setItem(chaveDados(EMAIL_DEMO), JSON.stringify({ ...atual, ...dd, perfil: { ...(atual.perfil || {}), ...dd.perfil } })); } } catch (e) {} try { window.__eliteDemo = true; } catch (e) {} setDemo(true); setEmail(EMAIL_DEMO); };
   const login = (em, lembrar) => { try { (lembrar ? localStorage : sessionStorage).setItem(SESS, em); } catch (e) {} setEmail(em); };
   const [recup, setRecup] = useState(RECUPERACAO);
   if (recup) return <RedefinirSenha onFim={() => setRecup(false)} />;
-  return email ? <App key={email} email={email} onLogout={logout} /> : <Auth onLogin={login} />;
+  return email ? <App key={email} email={email} onLogout={logout} demo={demo} /> : <Auth onLogin={login} onDemo={entrarDemo} />;
 }
 
 // Link de renovação da assinatura (checkout da assinatura mensal).
 const LINK_RENOVACAO = "https://pay.cakto.com.br/33wmmrr_1417136";
-function App({ email, onLogout }) {
+function App({ email, onLogout, demo }) {
   const [tab, setTab] = useState("hoje");
   const [dp, setDp] = useState(null);
   const [dica, setDica] = useState(false);
@@ -19113,6 +19173,7 @@ function App({ email, onLogout }) {
   }, []);
   const instalar = () => setInstOpen(true);
   const instalarNativo = async () => { if (dp) { dp.prompt(); try { await dp.userChoice; } catch (e) {} setDp(null); setInstOpen(false); } };
+  const modalTopo = modalPrioritario({ reaut: !demo && nuvem.st.fase === "deslogado" && reaut, novi: noviOpen, notif: notifOpen, seg: segOpen, func: funcOpen, inst: instOpen });
   const tb = (k, t, ic) => (
     <button data-tab={k} onClick={() => setTab(k)} className={"shrink-0 whitespace-nowrap sm:flex-none flex items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold border transition " + (tab === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300 hover:border-[#D4AF37]/60")}><Icon d={ic} />{t}</button>
   );
@@ -19132,6 +19193,7 @@ function App({ email, onLogout }) {
   }
   return (
     <div className="min-h-screen">
+      {demo && <div className="border-b border-[#D4AF37]/50 bg-[#D4AF37]/10 px-4 py-2.5"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><p className="text-xs font-bold text-[#EAB308]">Modo de demonstração</p><p className="text-xs text-gray-300">Dados de exemplo para você conhecer o sistema. Nada sai do seu aparelho e nenhuma ação externa é executada.</p><button onClick={onLogout} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Criar minha conta</button></div></div>}
       <header className="border-b border-[#27272a] bg-[#09090b]/90 sticky top-0 z-10 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
@@ -19160,9 +19222,9 @@ function App({ email, onLogout }) {
           : <><span>Nova versão do Elite 360 System AI disponível.</span><button onClick={novaVersao ? aplicarAtualizacao : () => window.location.reload()} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: NEON }}>Atualizar agora</button></>}
       </div>}
       {govOpen && <GovModal email={email} temGov={temGov} gerente={gerente} abas={abasBloq} onAbas={setAbasBloq} onClose={() => setGovOpen(false)} onUnlock={() => { setGerente(true); setGovOpen(false); }} onLock={() => { setGerente(false); setGovOpen(false); }} onDefined={() => { setTemGov(true); setGerente(true); setGovOpen(false); }} />}
-      {instOpen && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
-      {segOpen && <SegModal email={email} onClose={() => setSegOpen(false)} />}
-      {noviOpen && (
+      {modalTopo === "inst" && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
+      {modalTopo === "seg" && <SegModal email={email} onClose={() => setSegOpen(false)} />}
+      {modalTopo === "novi" && (
         <Modal onClose={() => fecharNovi()}>
           <p className="text-sm font-bold text-[#D4AF37]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
           <div className="mt-3 grid gap-3">{(noviDestaque || NOVIDADES).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
@@ -19180,7 +19242,7 @@ function App({ email, onLogout }) {
           {noviDestaque ? <div className="mt-4 flex gap-2"><button onClick={() => setNoviDestaque(null)} className="flex-1 rounded-xl px-3 py-2 text-sm font-bold text-black" style={{ background: NEON }}>Ver todas as novidades</button><button onClick={() => fecharNovi()} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Entendi</button></div> : <button onClick={() => fecharNovi()} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>}
         </Modal>
       )}
-      {notifOpen && (
+      {modalTopo === "notif" && (
         <Modal onClose={() => setNotifOpen(false)}>
           <p className="text-sm font-bold text-[#D4AF37]">Avisos</p>
           <p className="mt-1 text-xs text-gray-500">Vendas registradas, lembretes e alertas do painel, guardados na sua conta. Abrir esta lista marca tudo como lido.</p>
@@ -19188,7 +19250,7 @@ function App({ email, onLogout }) {
           <div className="mt-4 flex gap-2"><button onClick={lerTodasNotif} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Marcar todas como lidas</button><button onClick={() => setNotifOpen(false)} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button></div>
         </Modal>
       )}
-      {funcOpen && (
+      {modalTopo === "func" && (
         <Modal onClose={() => setFuncOpen(false)}>
           <p className="text-sm font-bold text-[#D4AF37]">Funcionalidades</p>
           <p className="mt-1 text-xs text-gray-500">Tudo que o sistema faz, com atalho direto para cada parte. Toque para ir.</p>
