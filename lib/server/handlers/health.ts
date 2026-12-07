@@ -11,14 +11,21 @@ import { cors, type Req, type Res } from "../http";
 
 /** Pura, testável: só booleans a partir das variáveis de ambiente. */
 export function diagnosticoServidor(env: Record<string, string | undefined>): {
-  supabase: boolean; metaToken: boolean; youtube: boolean; metaAds: boolean; googleOAuth: boolean;
+  supabase: boolean; nuvemServidor: boolean; metaToken: boolean; youtube: boolean; metaAds: boolean; googleOAuth: boolean;
   llm: boolean; gemini: boolean; claude: boolean; transcricao: boolean; fal: boolean; runway: boolean; stock: boolean; canva: boolean; voz: boolean; whatsapp: boolean;
   push: boolean; sms: boolean; metaLeads: boolean; evolution: boolean;
-  googlePerformance: boolean; melhoria: boolean;
+  googlePerformance: boolean; melhoria: boolean; melhoriaNuvem: boolean; avisosAutomaticos: boolean;
   dominios: boolean; compraDominio: boolean; publicacao: boolean;
 } {
+  // Duas camadas de nuvem, separadas de propósito:
+  // - supabase: login e sincronização dos dados do próprio usuário (chave pública).
+  // - nuvemServidor: persistência do servidor (tokens, push, leads, métricas,
+  //   reservas), que exige a chave de serviço. Sem ela, essas rotas respondem
+  //   de forma honesta e nada é gravado no servidor.
+  const nuvemServidor = !!(env.SUPABASE_URL && env.SUPABASE_KEY);
   return {
     supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    nuvemServidor,
     metaToken: !!env.META_AD_LIBRARY_TOKEN,
     youtube: !!env.YOUTUBE_API_KEY,
     metaAds: !!(env.META_ADS_APP_ID && env.META_ADS_APP_SECRET),
@@ -38,7 +45,13 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     metaLeads: !!env.META_APP_SECRET,
     evolution: !!((env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY) || (env.WA_API_URL && env.WA_API_KEY)),
     googlePerformance: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
+    // melhoria: o agente roda na conta do usuário (local-first) com a nuvem do
+    // login pronta; melhoriaNuvem: as auditorias também persistem no servidor.
     melhoria: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    melhoriaNuvem: nuvemServidor,
+    // Avisos automáticos: o agendador (cron) só dispara com o segredo presente;
+    // sem ele a rota de varredura responde 401 e nada é enviado.
+    avisosAutomaticos: !!env.CRON_SECRET,
     dominios: true,
     compraDominio: !!(env.HOSTINGER_API_TOKEN || env.VERCEL_TOKEN),
     publicacao: !!env.VERCEL_TOKEN,
