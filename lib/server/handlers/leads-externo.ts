@@ -7,8 +7,9 @@
  *   primeiro lead" ou "recebendo" (com a data do último).
  * - POST público (webhook) com token válido → grava o lead na caixa
  *   da conta do e-mail informado, origem identificada. O e-mail da
- *   conta vem no corpo ("email") ou na URL (?email=). Token no
- *   cabeçalho "x-elite-token" ou no corpo ("token").
+ *   conta vem no corpo ("email") ou na URL (?email=). O mesmo token
+ *   da conta é aceito em "x-elite-token", "x-api-key",
+ *   "Authorization: Bearer <token>" ou no corpo ("token") (5600).
  * - { action: "testar" } (sessão) → confere se a entrada está aberta
  *   para a conta (segredo do servidor presente) sem criar lead.
  *
@@ -18,7 +19,7 @@
 import { usuarioDaSessao, usuarioDaSessaoLocal } from "../auth";
 import { cors, type Req, type Res } from "../http";
 import { getStore } from "../store";
-import { canalDaCaixa, parsearLeadExterno, segredoServidor, temperaturaLeadExterno, tokenConfere, tokenConta } from "../leads-externos";
+import { canalDaCaixa, parsearLeadExterno, segredoServidor, temperaturaLeadExterno, tokenConta, tokenPedidoConfere } from "../leads-externos";
 
 const CANAIS = ["bolten", "instagram-automacao"];
 
@@ -70,8 +71,10 @@ export default async function handler(req: Req, res: Res) {
     if (!caixa) return res.status(400).json({ error: "canal desconhecido" });
     const email = String(req.body?.email || (req.query as any)?.email || "").trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: "e-mail da conta ausente" });
-    const token = String((req.headers as any)?.["x-elite-token"] || req.body?.token || (req.query as any)?.token || "");
-    if (!tokenConfere(email, canal, token, segredo)) return res.status(401).json({ error: "token inválido" });
+    // 5600: o mesmo token vale em x-elite-token, x-api-key ou
+    // Authorization: Bearer (formatos que as ferramentas oferecem).
+    // Token errado ou ausente: 401 e nada é gravado, como antes.
+    if (!tokenPedidoConfere(email, canal, req.headers, req.body, req.query, segredo)) return res.status(401).json({ error: "token inválido" });
     const lead = parsearLeadExterno(req.body);
     const st = getStore();
     await st.salvarEvento({

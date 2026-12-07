@@ -7,7 +7,7 @@ const auth = readFileSync("lib/server/auth.ts", "utf8");
 const rota = readFileSync("api/[...rota].ts", "utf8");
 let n = 0, falhas = 0;
 const ok = (c, m) => { n++; if (!c) { falhas++; console.log("FALHA:", m); } };
-ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5600"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 37,"), "Novidades id 37");
 const getIdx = metaLeads.indexOf('hub.mode');
 const storeIdx = metaLeads.indexOf("const st = getStore();");
