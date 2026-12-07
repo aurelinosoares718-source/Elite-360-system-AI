@@ -162,7 +162,7 @@ export default async function handler(req: Req, res: Res) {
         body: JSON.stringify(m.corpo),
       });
       const j1: any = await r1.json().catch(() => ({}));
-      if (!r1.ok) return res.status(400).json({ error: String(j1?.error || "").slice(0, 200) || "o Runway recusou a geração agora: confira a chave e o saldo" });
+      if (!r1.ok) return res.status(400).json({ error: String(j1?.error || "").slice(0, 200) || "o gerador de vídeo não respondeu agora: tente de novo em instantes." });
       const tarefa = extrairTarefaRunway(j1);
       if (!tarefa) return res.status(400).json({ error: "o Runway não devolveu a tarefa do vídeo" });
       const r2 = await esperarRunway(tarefa, chave, LIMITE_ESPERA_MS);
@@ -180,7 +180,7 @@ export default async function handler(req: Req, res: Res) {
       body: JSON.stringify(v.corpo),
     });
     const j1: any = await r1.json().catch(() => ({}));
-    if (!r1.ok) return res.status(400).json({ error: String(j1?.detail || j1?.error || "").slice(0, 200) || "o fal.ai recusou a geração do vídeo: confira a chave e o saldo" });
+    if (!r1.ok) return res.status(400).json({ error: String(j1?.detail || j1?.error || "").slice(0, 200) || "o gerador de vídeo não respondeu agora: tente de novo em instantes." });
     const statusUrl = extrairStatusUrlFal(j1);
     if (!statusUrl) return res.status(400).json({ error: "o fal.ai não devolveu o vídeo" });
     const r2 = await esperarFal(statusUrl, r0.chave, LIMITE_ESPERA_MS);

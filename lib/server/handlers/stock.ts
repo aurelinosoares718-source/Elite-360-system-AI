@@ -168,7 +168,7 @@ export default async function handler(req: Req, res: Res) {
       return res.status(400).json({ error: "nenhuma foto encontrada agora. Verifique a busca ou tente de novo em instantes." });
     }
     const aviso = (!chaves.unsplash && !chaves.pixabay)
-      ? "Busca pela Openverse (sem chave). Configure as chaves gratuitas do Unsplash e do Pixabay no servidor para mais resultados."
+      ? "Fotos e sons gratuitos para o seu conteúdo, direto da Openverse."
       : "";
     return res.status(200).json({ ok: true, total: fotos.slice(0, POR_PAGINA).length, fotos: fotos.slice(0, POR_PAGINA), fontes: fontesUsadas, aviso });
   } catch {

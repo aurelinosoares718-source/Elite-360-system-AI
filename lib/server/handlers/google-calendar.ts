@@ -27,7 +27,7 @@ export default async function handler(req: Req, res: Res) {
       const url = "https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calendarId) + "/events?singleEvents=true&orderBy=startTime&maxResults=50&timeMin=" + encodeURIComponent(new Date().toISOString());
       const r = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       const j: any = await r.json().catch(() => ({}));
-      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google recusou a leitura, confira a conexão" });
+      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google não respondeu à leitura agora: tente de novo em instantes." });
       return res.status(200).json({ ok: true, eventos: (j.items || []).map((e: any) => ({ id: e.id, summary: e.summary || "", description: e.description || "", start: e.start || {}, end: e.end || {} })) });
     }
     if (action === "create") {
@@ -36,7 +36,7 @@ export default async function handler(req: Req, res: Res) {
       const url = "https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calendarId) + "/events";
       const r = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ summary: ev.summary, description: ev.description || "", start: { dateTime: ev.start.dateTime }, end: ev.end || { dateTime: ev.start.dateTime } }) });
       const j: any = await r.json().catch(() => ({}));
-      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google recusou a criação, confira a conexão" });
+      if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "o Google não respondeu agora: tente de novo em instantes." });
       return res.status(200).json({ ok: true, id: j.id || null });
     }
     return res.status(400).json({ error: "ação inválida" });

@@ -261,7 +261,7 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
     base.ms = Date.now() - inicio;
     if (!r.ok) {
       const detalhe = String(j?.error?.message || j?.error || "").slice(0, 200);
-      return { ...base, erro: detalhe || "o provedor de IA recusou a escrita agora: confira a chave e o saldo" };
+      return { ...base, erro: detalhe || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     }
     const texto = info.id === "gemini" ? extrairTextoGemini(j) : info.id === "claude" ? extrairTextoClaude(j) : extrairTextoLLM(j);
     const uso = extrairUsoIA(info.id, j);

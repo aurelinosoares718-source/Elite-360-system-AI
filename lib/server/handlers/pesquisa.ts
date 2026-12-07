@@ -6,6 +6,10 @@
  *   imagens), para a auditoria de site e de texto apontar problemas.
  * - "fontes": { urls } lê até 3 páginas e devolve trechos com a fonte
  *   citada (endereço e data da leitura), para a pesquisa verificável.
+ * - "cnpj": { cnpj } consulta o cadastro público da empresa na BrasilAPI
+ *   (dado público da Receita Federal, sem chave) e devolve nome, cidade,
+ *   atividade e situação, com a fonte e a data da consulta.
+ * - "cep": { cep } consulta o endereço público do CEP na BrasilAPI.
  * Só endereços públicos http/https: endereços internos, locais e de
  * metadados são recusados, cada redirecionamento é conferido de novo e
  * a leitura tem teto de tamanho e de tempo. Nada é raspado de buscador:
@@ -171,6 +175,51 @@ async function lerPagina(url: string): Promise<{ ok: boolean; erro: string; urlF
   return { ok: false, erro: "o site redirecionou vezes demais", urlFinal: atual, html: "" };
 }
 
+/** Pura, testável: só os dígitos do CNPJ informado. */
+export function normalizarCNPJ(v: unknown): string {
+  return String(v || "").replace(/\D/g, "");
+}
+
+/** Pura, testável: confere os dois dígitos verificadores do CNPJ. */
+export function cnpjValido(v: unknown): boolean {
+  const c = normalizarCNPJ(v);
+  if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false;
+  const digito = (base: string, pesos: number[]): number => {
+    const soma = base.split("").reduce((acc, ch, i) => acc + Number(ch) * pesos[i], 0);
+    const resto = soma % 11;
+    return resto < 2 ? 0 : 11 - resto;
+  };
+  const d1 = digito(c.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  if (d1 !== Number(c[12])) return false;
+  const d2 = digito(c.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  return d2 === Number(c[13]);
+}
+
+/** Pura, testável: só os dígitos do CEP informado. */
+export function normalizarCEP(v: unknown): string {
+  return String(v || "").replace(/\D/g, "");
+}
+
+/** Pura, testável: o CEP tem 8 dígitos e não é uma sequência repetida. */
+export function cepValido(v: unknown): boolean {
+  const c = normalizarCEP(v);
+  return c.length === 8 && !/^(\d)\1+$/.test(c);
+}
+
+async function consultarBrasilAPI(caminho: string): Promise<{ ok: boolean; dados: any }> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TEMPO_LIMITE_MS);
+  try {
+    const r = await fetch("https://brasilapi.com.br/api/" + caminho, { signal: ctrl.signal, headers: { "User-Agent": "Elite360SystemAI/1.0 (consulta solicitada pelo dono da conta)", Accept: "application/json" } });
+    if (!r.ok) return { ok: false, dados: null };
+    return { ok: true, dados: await r.json().catch(() => null) };
+  } catch {
+    return { ok: false, dados: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
@@ -201,6 +250,51 @@ export default async function handler(req: Req, res: Res) {
         fontes.push({ url: lida.urlFinal, titulo: e.titulo, trecho: (e.descricao || e.paragrafos[0] || "").slice(0, 500), lidoEm: hoje, erro: "" });
       }
       return res.status(200).json({ ok: true, fontes });
+    }
+
+    if (action === "cnpj") {
+      const cnpj = normalizarCNPJ(req.body?.cnpj);
+      if (!cnpjValido(cnpj)) return res.status(400).json({ error: "CNPJ inválido: confira os números e tente de novo." });
+      const consulta = await consultarBrasilAPI("cnpj/v1/" + cnpj);
+      if (!consulta.ok || !consulta.dados) return res.status(400).json({ error: "a consulta pública não respondeu agora: tente de novo em instantes." });
+      const j = consulta.dados;
+      return res.status(200).json({
+        ok: true,
+        fonte: "BrasilAPI (cadastro público da Receita Federal)",
+        consultadoEm: hoje,
+        empresa: {
+          cnpj,
+          razaoSocial: String(j.razao_social || ""),
+          nomeFantasia: String(j.nome_fantasia || ""),
+          situacao: String(j.descricao_situacao_cadastral || ""),
+          atividade: String(j.cnae_fiscal_descricao || ""),
+          cidade: String(j.municipio || ""),
+          uf: String(j.uf || ""),
+          bairro: String(j.bairro || ""),
+          cep: String(j.cep || ""),
+          abertura: String(j.data_inicio_atividade || ""),
+        },
+      });
+    }
+
+    if (action === "cep") {
+      const cep = normalizarCEP(req.body?.cep);
+      if (!cepValido(cep)) return res.status(400).json({ error: "CEP inválido: confira os números e tente de novo." });
+      const consulta = await consultarBrasilAPI("cep/v2/" + cep);
+      if (!consulta.ok || !consulta.dados) return res.status(400).json({ error: "a consulta pública não respondeu agora: tente de novo em instantes." });
+      const j = consulta.dados;
+      return res.status(200).json({
+        ok: true,
+        fonte: "BrasilAPI (base pública de CEPs)",
+        consultadoEm: hoje,
+        endereco: {
+          cep,
+          logradouro: String(j.street || ""),
+          bairro: String(j.neighborhood || ""),
+          cidade: String(j.city || ""),
+          uf: String(j.state || ""),
+        },
+      });
     }
 
     return res.status(400).json({ error: "ação inválida" });

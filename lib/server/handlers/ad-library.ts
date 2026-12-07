@@ -42,7 +42,7 @@ export default async function handler(req: Req, res: Res) {
       + "&ad_type=ALL&ad_active_status=ACTIVE&limit=50&fields=" + encodeURIComponent(CAMPOS);
     const r = await fetch(url);
     const j: any = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "a Meta recusou a busca — confira o token e a permissão ads_read" });
+    if (!r.ok) return res.status(400).json({ error: (j.error && j.error.message) || "a Meta não respondeu à busca agora: tente de novo em instantes." });
     const ads = (j.data || []).map((a: any) => ({
       id: a.id, pagina: a.page_name || "", pagina_id: a.page_id || "",
       texto: ((a.ad_creative_bodies || [])[0]) || "",

@@ -60,7 +60,7 @@ export default async function handler(req: Req, res: Res) {
       body: Buffer.from(audioBase64, "base64"),
     });
     const j: any = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(400).json({ error: (j?.err_msg || j?.error) || "o Deepgram recusou a transcrição — confira a chave e o áudio" });
+    if (!r.ok) return res.status(400).json({ error: (j?.err_msg || j?.error) || "a transcrição não respondeu agora: confira o áudio e tente de novo." });
     const t = extrairTranscricaoDeepgram(j);
     if (!t.transcricao) return res.status(200).json({ ok: true, transcricao: "", paragrafos: [], palavras: [] });
     return res.status(200).json({ ok: true, transcricao: t.transcricao, paragrafos: t.paragrafos, palavras: t.palavras });
