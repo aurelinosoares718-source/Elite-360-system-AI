@@ -40,7 +40,7 @@ const corpoOk = { candidates: [{ content: { parts: [{ text: "Resposta viva do pr
 let urls = [];
 let r = await mod.chamarLLM(env, { sistema: "Sistema de teste.", usuario: "Pergunta de teste?", tarefa: "conversa" }, async (url) => { urls.push(String(url)); return resp(200, corpoOk); });
 ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-2.5-flash", "sucesso no modelo primario 2.5");
-ok(urls[0].includes("gemini-2.5-flash:generateContent"), "endpoint generateContent do modelo vivo");
+ok(urls.some((u) => u.includes("gemini-2.5-flash:generateContent")), "endpoint generateContent do modelo vivo");
 
 // 404 no primario (modelo aposentado) cai para a reserva e responde
 urls = [];

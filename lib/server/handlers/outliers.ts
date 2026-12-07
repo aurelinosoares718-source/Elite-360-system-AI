@@ -58,11 +58,77 @@ export function palavrasDoNicho(termos: string): string[] {
  * devolve kpop e bebês: sem essa conferência, sinal real vira ruído.
  */
 export function videoDoNicho(titulo: string, descricao: string, termos: string): boolean {
-  const palavras = palavrasDoNicho(termos);
-  if (!palavras.length) return false;
+  return avaliarVideoMercado(titulo, descricao, termos).ok;
+}
+
+/**
+ * Termos de notícia negativa e escândalo: vídeo de crime, denúncia ou
+ * polêmica pode citar o nicho na descrição e mesmo assim não é sinal
+ * de mercado para o cliente. Fora da leitura, sempre.
+ */
+export const TERMOS_NEGATIVOS_MERCADO = ["blackface", "racismo", "escandalo", "crime", "policia", "preso", "prisao", "cadeia", "roubo", "assalto", "violencia", "abuso", "vitima", "suspeito", "flagrante", "golpe", "fraude", "estelionato", "falsos cirurgioes", "falso cirurgiao", "cirurgiao falso", "falsos dentistas", "falso dentista", "dentista falso", "morte", "morreu", "morto", "tragedia", "acidente", "investigacao", "denuncia", "operacao policial", "ministerio publico", "processo criminal", "condenado", "indiciado"];
+
+/** Pura, testável: o vídeo é notícia negativa ou escândalo? */
+export function sinalNegativoMercado(titulo: string, descricao: string): boolean {
   const norm = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const texto = norm(titulo) + " " + norm(descricao);
-  return palavras.some((w) => texto.includes(w));
+  return TERMOS_NEGATIVOS_MERCADO.some((t) => texto.includes(t));
+}
+
+/** Vocabulário forte por subnicho: o sinal precisa falar a língua dele. */
+export const VOCAB_SUBNICHO_MERCADO: Record<string, string[]> = {
+  dentista: ["implante", "dentario", "odontologia", "dentista", "protese", "sorriso", "mastigacao", "enxerto", "cirurgia oral"],
+  harmonizacao: ["harmonizacao", "botox", "preenchimento", "facial", "naturalidade", "toxina"],
+  salao: ["cabelo", "salao", "mechas", "coloracao", "escova"],
+  academia: ["treino", "academia", "musculacao", "hipertrofia"],
+  holistico: ["terapia", "bem-estar", "equilibrio", "massagem"],
+  advocacia: ["advocacia", "advogado", "direito", "trabalhista"],
+  agencia: ["trafego pago", "marketing", "anuncios", "funil"],
+  consultoria: ["consultoria", "negocios", "gestao", "diagnostico"],
+  restaurante: ["restaurante", "delivery", "cardapio", "prato"],
+  pet: ["pet shop", "banho e tosa", "veterinario", "pet"],
+  escola: ["curso de ingles", "aula", "ingles", "conversacao"],
+  moveis: ["moveis planejados", "marcenaria", "armario", "cozinha planejada"],
+  construcao: ["construcao", "reforma", "obra", "arquitetura"],
+  ecommerce: ["loja virtual", "ecommerce", "vendas online", "marketplace"],
+  automotiva: ["estetica automotiva", "polimento", "carro", "vitrificacao"],
+};
+
+/** Pura, testável: vocabulário aceito para o sinal (termos + subnicho + extras). */
+export function vocabularioMercado(termos: string, vocabExtra?: unknown, subnicho?: unknown): string[] {
+  const norm = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const saida = new Set<string>(palavrasDoNicho(termos));
+  const extra = Array.isArray(vocabExtra) ? vocabExtra : typeof vocabExtra === "string" ? vocabExtra.split(/[,;]/) : [];
+  for (const item of extra) {
+    const frase = norm(String(item || "")).trim();
+    if (frase.length >= 4) saida.add(frase);
+    frase.split(/[^a-z0-9]+/).filter((w) => w.length >= 4).forEach((w) => saida.add(w));
+  }
+  const sub = VOCAB_SUBNICHO_MERCADO[String(subnicho || "").toLowerCase().trim()] || [];
+  sub.forEach((w) => saida.add(norm(w)));
+  return [...saida];
+}
+
+/**
+ * Pura, testável: avalia um vídeo como sinal de mercado. Notícia
+ * negativa nunca entra. Relevância exige vocabulário do subnicho no
+ * título, ou dois acertos distintos entre título e descrição: um
+ * acerto solto na descrição de vídeo alheio não é sinal. A nota
+ * ordena por relevância antes de views.
+ */
+export function avaliarVideoMercado(titulo: string, descricao: string, termos: string, vocabExtra?: unknown, subnicho?: unknown): { ok: boolean; score: number; motivo: string } {
+  if (sinalNegativoMercado(titulo, descricao)) return { ok: false, score: 0, motivo: "negativo" };
+  const vocab = vocabularioMercado(termos, vocabExtra, subnicho);
+  if (!vocab.length) return { ok: false, score: 0, motivo: "sem_vocabulario" };
+  const norm = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const tit = norm(titulo);
+  const desc = norm(descricao);
+  const hitsTitulo = vocab.filter((w) => tit.includes(w));
+  const hitsDesc = vocab.filter((w) => desc.includes(w));
+  const distintos = new Set([...hitsTitulo, ...hitsDesc]).size;
+  const ok = hitsTitulo.length >= 1 || distintos >= 2;
+  const score = hitsTitulo.length * 3 + hitsDesc.length + distintos;
+  return { ok, score, motivo: ok ? "" : "fora_do_nicho" };
 }
 
 export default async function handler(req: Req, res: Res) {
@@ -82,7 +148,7 @@ export default async function handler(req: Req, res: Res) {
       if (!rChave.chave) return res.status(400).json({ error: "a busca de vídeos está a caminho" });
       const data30m = new Date(Date.now() - 30 * 86400000).toISOString();
       const r1m = await fetch(YT_SEARCH + "?key=" + encodeURIComponent(rChave.chave)
-        + "&part=snippet&type=video&order=viewCount&maxResults=10"
+        + "&part=snippet&type=video&order=viewCount&maxResults=25"
         + "&publishedAfter=" + encodeURIComponent(data30m)
         + "&regionCode=BR&relevanceLanguage=pt&q=" + encodeURIComponent(termosMercado));
       const j1m: any = await r1m.json().catch(() => ({}));
@@ -92,10 +158,18 @@ export default async function handler(req: Req, res: Res) {
       const idsM = itensM.map((v: any) => v.id.videoId).join(",");
       const r2m = await fetch(YT_VIDEOS + "?key=" + encodeURIComponent(rChave.chave) + "&part=snippet,statistics&id=" + encodeURIComponent(idsM));
       const j2m: any = await r2m.json().catch(() => ({}));
-      // Só sinal do nicho: vídeo fora do assunto não entra na leitura.
-      // Se nenhum passar, total 0 e o sistema mostra o fallback honesto.
-      const videosM = (j2m.items || []).filter((v: any) => v?.id && videoDoNicho(String(v.snippet?.title || ""), String(v.snippet?.description || ""), termosMercado)).map((v: any) => normalizarVideoOutliers(v, 1)).sort((a: any, b: any) => b.views - a.views).slice(0, limiteMercado);
-      return res.status(200).json({ ok: true, total: videosM.length, videos: videosM });
+      // Só sinal do subnicho: notícia negativa nunca entra, o vídeo
+      // precisa falar a língua do subnicho e a ordem é relevância
+      // antes de views. Se nenhum passar, total 0 e o sistema mostra
+      // o fallback honesto em vez de encher a leitura com ruído.
+      const brutosM = (j2m.items || []).filter((v: any) => v?.id);
+      const videosM = brutosM
+        .map((v: any) => ({ v, aval: avaliarVideoMercado(String(v.snippet?.title || ""), String(v.snippet?.description || ""), termosMercado, req.body?.vocab, req.body?.subnicho) }))
+        .filter((x: any) => x.aval.ok)
+        .map((x: any) => ({ ...normalizarVideoOutliers(x.v, 1), relevancia: x.aval.score }))
+        .sort((a: any, b: any) => b.relevancia - a.relevancia || b.views - a.views)
+        .slice(0, limiteMercado);
+      return res.status(200).json({ ok: true, total: videosM.length, filtrados: brutosM.length - videosM.length, videos: videosM });
     }
     if (action !== "search") return res.status(400).json({ error: "ação inválida" });
     const terms = String(req.body?.terms || "").trim();

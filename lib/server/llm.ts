@@ -216,6 +216,268 @@ export function statusModelosGemini(): Record<string, { status: number; motivo: 
   try { return (globalThis as any).__eliteGeminiPorModelo || {}; } catch { return {}; }
 }
 
+/**
+ * Diagnóstico do Gemini (4300): a prova ao vivo mostrou 404 nos dois
+ * modelos 2.5 sem revelar o corpo do erro. Agora o erro fica saneado e
+ * visível (status, código e mensagem truncada, nunca material de
+ * chave), a lista de modelos da própria chave decide quais modelos
+ * existem para ela, e a combinação versão+modelo que responde 200
+ * fica guardada por alguns minutos. 404 novo invalida a combinação e
+ * a verificação recomeça na mesma chamada.
+ */
+export interface ErroGeminiSanitizado { modelo: string; versao: string; status: number; codigo: string; mensagem: string; quando: string }
+
+/** Pura, testável: mensagem de erro sem nenhum material de chave. */
+export function sanitizarMensagemErroGemini(bruta: unknown): string {
+  return String(bruta || "")
+    .replace(/AIza[0-9A-Za-z_-]+/g, "[chave]")
+    .replace(/AQ\.[0-9A-Za-z_-]+/g, "[chave]")
+    .replace(/key=[^&\s"']+/gi, "key=[chave]")
+    .replace(/x-goog-api-key[^,\s"']*/gi, "x-goog-api-key [chave]")
+    .replace(/\s+/g, " ").trim().slice(0, 220);
+}
+
+/** Pura, testável: erro do provedor em campos seguros para diagnóstico. */
+export function sanitizarErroGemini(status: number, j: any, modelo: string, versao: string): ErroGeminiSanitizado {
+  const codigoBruto = String(j?.error?.status || "").toUpperCase();
+  const codigo = /^[A-Z_ ]{1,40}$/.test(codigoBruto) ? codigoBruto.trim() : "";
+  return { modelo: String(modelo || "").slice(0, 60), versao: String(versao || "").slice(0, 10), status: Math.max(0, Number(status) || 0), codigo, mensagem: sanitizarMensagemErroGemini(j?.error?.message || j?.error || ""), quando: new Date().toISOString() };
+}
+
+export function registrarErroGemini(erro: ErroGeminiSanitizado): void {
+  try { (globalThis as any).__eliteGeminiUltimoErro = erro; } catch {}
+}
+export function ultimoErroGemini(): ErroGeminiSanitizado {
+  try { const e = (globalThis as any).__eliteGeminiUltimoErro; if (e) return e; } catch {}
+  return { modelo: "", versao: "", status: 0, codigo: "", mensagem: "", quando: "" };
+}
+
+/** Pura, testável: URL do Gemini aceitando o nome com ou sem o prefixo models/. */
+export function urlGemini(versao: string, nomeModelo: string, acao: string): string {
+  const v = versao === "v1" ? "v1" : "v1beta";
+  const nome = String(nomeModelo || "").trim();
+  const caminho = nome.startsWith("models/") ? nome : "models/" + nome;
+  const seguro = caminho.split("/").map((s) => encodeURIComponent(s)).join("/");
+  return "https://generativelanguage.googleapis.com/" + v + "/" + seguro + ":" + acao;
+}
+
+export interface ModeloGeminiInfo { nome: string; id: string; metodos: string[] }
+
+/** Pura, testável: lê a lista de modelos que a chave enxerga. */
+export function interpretarListaModelosGemini(j: any): ModeloGeminiInfo[] {
+  const lista = Array.isArray(j?.models) ? j.models : [];
+  return lista.map((m: any) => {
+    const nome = String(m?.name || "").trim();
+    const id = nome.replace(/^models\//, "");
+    const metodos = Array.isArray(m?.supportedGenerationMethods) ? m.supportedGenerationMethods.map((x: any) => String(x || "")) : [];
+    return { nome, id, metodos };
+  }).filter((m: ModeloGeminiInfo) => !!m.id);
+}
+
+/** Pura, testável: preferência entre modelos que a lista confirma. */
+export function pontuarModeloGemini(id: string): number {
+  const m = String(id || "").toLowerCase();
+  if (/embedding|imagen|veo|tts|audio|live|aqa|image/.test(m)) return 999;
+  if (m === "gemini-2.5-flash") return 10;
+  if (m === "gemini-2.5-flash-lite") return 20;
+  if (/^gemini-2\.5-flash/.test(m) && !/preview|exp/.test(m)) return 30;
+  if (/^gemini-2\.5-flash/.test(m)) return 40;
+  if (/^gemini-2\.0-flash/.test(m) && !/preview|exp/.test(m)) return 50;
+  if (/flash/.test(m) && !/preview|exp/.test(m)) return 60;
+  if (/flash/.test(m)) return 70;
+  if (/^gemini-2\.5-pro/.test(m)) return 80;
+  if (/^gemini/.test(m)) return 90;
+  if (/^gemma/.test(m)) return 95;
+  return 99;
+}
+
+/**
+ * Pura, testável: ordem de tentativa a partir da lista da chave.
+ * Só entra modelo que a lista confirma com generateContent (lista sem
+ * métodos entra por último). Sem lista utilizável, vale a cadeia fixa.
+ */
+export function ordenarModelosGeminiVerificados(modelos: ModeloGeminiInfo[], env: Record<string, string | undefined>, nivel: NivelIA): string[] {
+  const candidatos = (modelos || []).filter((m) => pontuarModeloGemini(m.id) < 999 && (m.metodos.length === 0 || m.metodos.includes("generateContent")));
+  if (!candidatos.length) return modelosGemini(env, nivel);
+  const primario = modelosGemini(env, nivel)[0] || "";
+  return candidatos
+    .map((m) => ({ id: m.id, nota: pontuarModeloGemini(m.id) + (m.metodos.length === 0 ? 5 : 0) - (m.id === primario ? 100 : 0) }))
+    .sort((a, b) => a.nota - b.nota || a.id.localeCompare(b.id))
+    .map((x) => x.id)
+    .filter((v, i, a) => a.indexOf(v) === i)
+    .slice(0, 6);
+}
+
+export interface ComboGeminiVerificado { modelo: string; versao: string; quando: string }
+
+export function registrarComboGeminiVerificado(modelo: string, versao: string): void {
+  try { (globalThis as any).__eliteGeminiCombo = { modelo: String(modelo || "").slice(0, 60), versao: versao === "v1" ? "v1" : "v1beta", quando: new Date().toISOString() }; } catch {}
+}
+export function comboGeminiVerificado(): ComboGeminiVerificado | null {
+  try { const c = (globalThis as any).__eliteGeminiCombo; if (c && c.modelo) return c; } catch {}
+  return null;
+}
+export function invalidarComboGemini(): void {
+  try { (globalThis as any).__eliteGeminiCombo = null; } catch {}
+}
+function comboGeminiValido(): ComboGeminiVerificado | null {
+  const c = comboGeminiVerificado();
+  if (!c) return null;
+  const idade = Date.now() - Date.parse(c.quando || "");
+  return idade >= 0 && idade < 10 * 60000 ? c : null;
+}
+
+/** Impressão curta da chave para separar caches, sem guardar a chave. */
+function impressaoChaveGemini(chave: string): string {
+  let h = 5381;
+  const s = String(chave || "");
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return "k" + h;
+}
+
+/**
+ * Lista os modelos que a chave instalada enxerga (v1beta, depois v1),
+ * com cache curto. É a fonte da verdade sobre quais modelos existem
+ * para esta chave: modelo fora da lista não entra na frente da fila.
+ */
+export async function listarModelosGemini(chave: string, fetchImpl?: FetchImplIA): Promise<{ versao: string; modelos: ModeloGeminiInfo[]; erro: ErroGeminiSanitizado | null }> {
+  const f = fetchImpl || fetch;
+  const imp = impressaoChaveGemini(chave);
+  try {
+    const cache = (globalThis as any).__eliteGeminiLista;
+    if (cache && cache.imp === imp && Date.now() - cache.quandoMs < 10 * 60000) return { versao: cache.versao, modelos: cache.modelos, erro: null };
+  } catch {}
+  let ultimoErro: ErroGeminiSanitizado | null = null;
+  for (const versao of ["v1beta", "v1"]) {
+    try {
+      const r = await f("https://generativelanguage.googleapis.com/" + versao + "/models?pageSize=100", { method: "GET", headers: { "x-goog-api-key": chave } });
+      const j: any = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const modelos = interpretarListaModelosGemini(j);
+        try { (globalThis as any).__eliteGeminiLista = { imp, versao, modelos, quandoMs: Date.now() }; } catch {}
+        return { versao, modelos, erro: null };
+      }
+      ultimoErro = sanitizarErroGemini(r.status, j, "", versao);
+      registrarErroGemini(ultimoErro);
+      if (r.status === 401 || r.status === 403) break;
+    } catch {
+      ultimoErro = sanitizarErroGemini(0, {}, "", versao);
+    }
+  }
+  return { versao: "", modelos: [], erro: ultimoErro };
+}
+
+/** Pura, testável: campo do pedido que o erro do provedor rejeitou. */
+export function campoRejeitadoGemini(erro: ErroGeminiSanitizado): "raciocinio" | "sistema" | "" {
+  const m = String(erro?.mensagem || "");
+  if (/thinking/i.test(m)) return "raciocinio";
+  if (/systemInstruction|system instruction/i.test(m)) return "sistema";
+  return "";
+}
+
+export interface TentativaGemini { modelo: string; versao: string; status: number; codigo: string; mensagem: string }
+interface ResultadoTentativaGemini { ok: boolean; status: number; j: any; resposta: any; modelo: string; versao: string; erro: ErroGeminiSanitizado | null; tentativas: TentativaGemini[] }
+
+/**
+ * Chamada ao Gemini com verificação: tenta a combinação guardada,
+ * depois os modelos que a lista da chave confirma, nas duas versões
+ * da API, e guarda a primeira que responde 200. Erro 400 que nomeia
+ * um campo (thinkingConfig, systemInstruction) repete sem o campo.
+ * 429 pula para o próximo modelo (cota é por modelo); 401/403 para
+ * na hora, porque nenhuma combinação resolve chave recusada.
+ */
+async function tentarGemini(chave: string, pedido: { nivel: NivelIA; stream?: boolean; montarCorpo: (modelo: string, ajustes: { semRaciocinio?: boolean; semInstrucaoSistema?: boolean }) => any; preferir?: { modelo: string; versao: string } | null }, fetchImpl?: FetchImplIA, comTempoFn?: (url: string, init: any, ms?: number) => Promise<any>): Promise<ResultadoTentativaGemini> {
+  const f = fetchImpl || fetch;
+  const chamar = comTempoFn || (async (url: string, init: any) => f(url, init));
+  const tentativas: TentativaGemini[] = [];
+  const combos: { modelo: string; versao: string }[] = [];
+  const add = (modelo: string, versao: string) => { if (modelo && !combos.some((c) => c.modelo === modelo && c.versao === versao)) combos.push({ modelo, versao }); };
+  if (pedido.preferir) add(pedido.preferir.modelo, pedido.preferir.versao);
+  const valido = comboGeminiValido();
+  if (valido) add(valido.modelo, valido.versao);
+  let modelosOrdenados = modelosGemini(process.env, pedido.nivel);
+  // A lista da chave (cache de 10 minutos) sempre ordena as reservas:
+  // se a combinação guardada cair com 404, a próxima tentativa já é
+  // um modelo que a lista confirma, sem esperar a chamada seguinte.
+  const lista = await listarModelosGemini(chave, fetchImpl).catch(() => ({ versao: "", modelos: [] as ModeloGeminiInfo[], erro: null }));
+  if (lista.modelos.length) modelosOrdenados = ordenarModelosGeminiVerificados(lista.modelos, process.env, pedido.nivel);
+  for (const modelo of modelosOrdenados.slice(0, 4)) { add(modelo, "v1beta"); add(modelo, "v1"); }
+  let ultimo: ResultadoTentativaGemini = { ok: false, status: 0, j: {}, resposta: null, modelo: "", versao: "", erro: null, tentativas };
+  const modelosSemCota = new Set<string>();
+  let feitas = 0;
+  for (const combo of combos) {
+    if (feitas >= 8) break;
+    if (modelosSemCota.has(combo.modelo)) continue;
+    const ajustes: { semRaciocinio?: boolean; semInstrucaoSistema?: boolean } = {};
+    for (let rodada = 0; rodada < 3; rodada++) {
+      feitas++;
+      const url = urlGemini(combo.versao, combo.modelo, pedido.stream ? "streamGenerateContent" : "generateContent") + (pedido.stream ? "?alt=sse" : "");
+      let r: any;
+      try {
+        r = await chamar(url, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify(pedido.montarCorpo(combo.modelo, ajustes)) });
+      } catch {
+        const erro = sanitizarErroGemini(0, {}, combo.modelo, combo.versao);
+        registrarErroGemini(erro);
+        registrarStatusModeloGemini(combo.modelo, 0, "gemini_rede");
+        tentativas.push({ modelo: combo.modelo, versao: combo.versao, status: 0, codigo: "", mensagem: "" });
+        ultimo = { ok: false, status: 0, j: {}, resposta: null, modelo: combo.modelo, versao: combo.versao, erro, tentativas };
+        break;
+      }
+      const status = Number(r.status) || 0;
+      if (r.ok && (!pedido.stream || r.body)) {
+        registrarComboGeminiVerificado(combo.modelo, combo.versao);
+        registrarStatusModeloGemini(combo.modelo, 200, "");
+        registrarMotivoLLM("", 200);
+        const j = pedido.stream ? {} : await r.json().catch(() => ({}));
+        return { ok: true, status, j, resposta: r, modelo: combo.modelo, versao: combo.versao, erro: null, tentativas };
+      }
+      const j: any = r.json ? await r.json().catch(() => ({})) : {};
+      const erro = sanitizarErroGemini(status, j, combo.modelo, combo.versao);
+      registrarErroGemini(erro);
+      registrarStatusModeloGemini(combo.modelo, status, classificarMotivoErroLLM(status, "gemini"));
+      tentativas.push({ modelo: combo.modelo, versao: combo.versao, status, codigo: erro.codigo, mensagem: erro.mensagem });
+      ultimo = { ok: false, status, j, resposta: r, modelo: combo.modelo, versao: combo.versao, erro, tentativas };
+      const campo = status === 400 ? campoRejeitadoGemini(erro) : "";
+      if (campo === "raciocinio" && !ajustes.semRaciocinio) { ajustes.semRaciocinio = true; continue; }
+      if (campo === "sistema" && !ajustes.semInstrucaoSistema) { ajustes.semInstrucaoSistema = true; continue; }
+      if (status === 404 && valido && valido.modelo === combo.modelo) invalidarComboGemini();
+      if (status === 429) modelosSemCota.add(combo.modelo);
+      break;
+    }
+    if (ultimo.status === 401 || ultimo.status === 403) break;
+  }
+  if (ultimo.status) registrarMotivoLLM(classificarMotivoErroLLM(ultimo.status, "gemini"), ultimo.status);
+  return ultimo;
+}
+
+export interface DiagnosticoGemini { ligado: boolean; quando: string; versaoLista: string; modelosDisponiveis: string[]; tentativas: TentativaGemini[]; verificado: { modelo: string; versao: string } | null; erroLista: ErroGeminiSanitizado | null }
+
+export function diagnosticoGeminiCache(): DiagnosticoGemini | null {
+  try { return (globalThis as any).__eliteGeminiDiagnostico || null; } catch { return null; }
+}
+
+/**
+ * Autodiagnóstico do cérebro: lista os modelos da chave e prova uma
+ * geração mínima na combinação que funciona. Resultado em cache de
+ * 60 segundos para o health nunca virar torneira de pedidos. Só
+ * nomes de modelo e erros saneados saem daqui, nunca a chave.
+ */
+export async function autodiagnosticoGemini(env: Record<string, string | undefined>, fetchImpl?: FetchImplIA, opcoes?: { forcar?: boolean; chave?: string }): Promise<DiagnosticoGemini> {
+  const chave = String(opcoes?.chave || chaveCentralizada(env, "gemini") || "").trim();
+  const vazio: DiagnosticoGemini = { ligado: !!chave, quando: new Date().toISOString(), versaoLista: "", modelosDisponiveis: [], tentativas: [], verificado: null, erroLista: null };
+  if (!chave) return vazio;
+  const cache = diagnosticoGeminiCache();
+  if (cache && !opcoes?.forcar && Date.now() - Date.parse(cache.quando || "") < 60000) return cache;
+  const lista = await listarModelosGemini(chave, fetchImpl);
+  const modelosDisponiveis = lista.modelos.filter((m) => m.metodos.length === 0 || m.metodos.includes("generateContent")).map((m) => m.id).slice(0, 40);
+  const r = await tentarGemini(chave, { nivel: "barata", montarCorpo: (modelo, ajustes) => montarCorpoGemini("", "Responda apenas: ok", 100, modelo, ajustes) }, fetchImpl);
+  const textoProva = r.ok ? extrairTextoGemini(r.j) : "";
+  if (r.ok && !textoProva) invalidarComboGemini();
+  const diag: DiagnosticoGemini = { ligado: true, quando: new Date().toISOString(), versaoLista: lista.versao, modelosDisponiveis, tentativas: r.tentativas, verificado: r.ok && textoProva ? { modelo: r.modelo, versao: r.versao } : null, erroLista: lista.erro };
+  try { (globalThis as any).__eliteGeminiDiagnostico = diag; } catch {}
+  return diag;
+}
+
 /** Pura, testável: motivo de parada que a resposta do provedor declarou. */
 export function motivoParadaIA(provedor: ProvedorIA, j: any): string {
   if (provedor === "gemini") return String(j?.candidates?.[0]?.finishReason || "").toUpperCase();
@@ -243,8 +505,13 @@ export function apararFraseCompleta(texto: string): string {
   return t;
 }
 
-/** Pura, testável: monta o corpo da chamada ao Gemini (generateContent). */
-export function montarCorpoGemini(sistema: string, usuario: string, maxTokens: number, modelo?: string): {
+/**
+ * Pura, testável: monta o corpo da chamada ao Gemini (generateContent).
+ * Ajustes nascem do erro do provedor: campo rejeitado sai do pedido
+ * (semRaciocinio tira o thinkingConfig; semInstrucaoSistema funde a
+ * instrução no texto do usuário, para versões que não a aceitam).
+ */
+export function montarCorpoGemini(sistema: string, usuario: string, maxTokens: number, modelo?: string, opcoes?: { semRaciocinio?: boolean; semInstrucaoSistema?: boolean }): {
   systemInstruction?: { parts: { text: string }[] };
   contents: { role: string; parts: { text: string }[] }[];
   generationConfig: { maxOutputTokens: number; temperature: number; thinkingConfig?: { thinkingBudget: number } };
@@ -253,11 +520,17 @@ export function montarCorpoGemini(sistema: string, usuario: string, maxTokens: n
   // Modelos 2.5 gastam o teto de saída com raciocínio interno: sem
   // desligar, respostas curtas voltam vazias. Modelos 3.x usam outro
   // campo, então neles nenhum campo de raciocínio é enviado.
-  const raciocinio = /^gemini-2\.5/.test(m) ? { thinkingConfig: { thinkingBudget: 0 } } : {};
+  const raciocinio = !opcoes?.semRaciocinio && /^gemini-2\.5/.test(m) ? { thinkingConfig: { thinkingBudget: 0 } } : {};
+  const sis = String(sistema || "").trim();
+  const usr = String(usuario).trim();
+  const config = { maxOutputTokens: Math.max(100, Math.min(4096, maxTokens | 0 || 800)), temperature: 0.7, ...raciocinio };
+  if (opcoes?.semInstrucaoSistema && sis) {
+    return { contents: [{ role: "user", parts: [{ text: sis + "\n\n" + usr }] }], generationConfig: config };
+  }
   return {
-    ...(String(sistema || "").trim() ? { systemInstruction: { parts: [{ text: String(sistema).trim() }] } } : {}),
-    contents: [{ role: "user", parts: [{ text: String(usuario).trim() }] }],
-    generationConfig: { maxOutputTokens: Math.max(100, Math.min(4096, maxTokens | 0 || 800)), temperature: 0.7, ...raciocinio },
+    ...(sis ? { systemInstruction: { parts: [{ text: sis }] } } : {}),
+    contents: [{ role: "user", parts: [{ text: usr }] }],
+    generationConfig: config,
   };
 }
 
@@ -374,58 +647,46 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
   try {
     let r: Response;
     if (info.id === "gemini") {
-      // Modelo aposentado ou inexistente responde 404; cota do dia é
-      // por modelo (429 num modelo não significa 429 no outro). A
-      // cadeia tenta o próximo modelo vivo em qualquer falha, e o
-      // diagnóstico registra o status por modelo: uma reserva que
-      // falha não envenena o provedor quando outra responde.
-      let ultimoErro: ResultadoIA | null = null;
-      for (const modeloTentativa of modelosGemini(process.env, pedido.nivel)) {
-        const rt = await comTempo(GEMINI_URL + encodeURIComponent(modeloTentativa) + ":generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-          body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloTentativa)),
-        });
-        const jt: any = await rt.json().catch(() => ({}));
-        if (rt.ok) {
-          let textoT = extrairTextoGemini(jt);
-          const usoT = extrairUsoIA("gemini", jt);
-          if (textoT && parouPorTetoSaida("gemini", jt)) {
-            // Cortou no teto de saída: continua de onde parou, uma vez.
-            try {
-              const corpoCont = montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloTentativa);
-              corpoCont.contents = [
-                { role: "user", parts: [{ text: pedido.usuario }] },
-                { role: "model", parts: [{ text: textoT }] },
-                { role: "user", parts: [{ text: "Continue exatamente de onde o texto parou, sem repetir nada do que já foi escrito e sem comentar a continuação." }] },
-              ];
-              const rc = await comTempo(GEMINI_URL + encodeURIComponent(modeloTentativa) + ":generateContent", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-                body: JSON.stringify(corpoCont),
-              });
-              const jc: any = await rc.json().catch(() => ({}));
-              const cont = rc.ok ? extrairTextoGemini(jc) : "";
-              if (cont) { textoT = (textoT + " " + cont).trim(); const usoC = extrairUsoIA("gemini", jc); usoT.tokensEntrada += usoC.tokensEntrada; usoT.tokensSaida += usoC.tokensSaida; }
-            } catch {}
-            textoT = apararFraseCompleta(textoT);
-          }
-          if (textoT) {
-            registrarStatusModeloGemini(modeloTentativa, 200, "");
-            registrarMotivoLLM("", 200);
-            return { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, texto: textoT, tokensEntrada: usoT.tokensEntrada, tokensSaida: usoT.tokensSaida, custoUSD: estimarCustoIA(modeloTentativa, usoT.tokensEntrada, usoT.tokensSaida) };
-          }
-          registrarStatusModeloGemini(modeloTentativa, rt.status, "gemini_vazio");
-          ultimoErro = { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
-          continue;
+      // A tentativa verificada decide versão e modelo a partir da
+      // lista da própria chave, guarda a combinação que responde
+      // 200 e registra o erro saneado de cada falha: um 404 nunca
+      // mais fica sem causa visível no diagnóstico.
+      const rt = await tentarGemini(chave, { nivel: pedido.nivel, montarCorpo: (modeloTentativa, ajustes) => montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloTentativa, ajustes) }, fetchImpl, comTempo);
+      if (rt.ok) {
+        let textoT = extrairTextoGemini(rt.j);
+        const usoT = extrairUsoIA("gemini", rt.j);
+        if (textoT && parouPorTetoSaida("gemini", rt.j)) {
+          // Cortou no teto de saída: continua de onde parou, uma vez,
+          // na mesma combinação verificada.
+          try {
+            const textoParcial = textoT;
+            const rc = await tentarGemini(chave, {
+              nivel: pedido.nivel,
+              preferir: { modelo: rt.modelo, versao: rt.versao },
+              montarCorpo: (modeloCont, ajustes) => {
+                const corpoCont = montarCorpoGemini(pedido.sistema, pedido.usuario, pedido.maxTokens, modeloCont, ajustes);
+                corpoCont.contents = [
+                  { role: "user", parts: [{ text: pedido.usuario }] },
+                  { role: "model", parts: [{ text: textoParcial }] },
+                  { role: "user", parts: [{ text: "Continue exatamente de onde o texto parou, sem repetir nada do que já foi escrito e sem comentar a continuação." }] },
+                ];
+                return corpoCont;
+              },
+            }, fetchImpl, comTempo);
+            const cont = rc.ok ? extrairTextoGemini(rc.j) : "";
+            if (cont) { textoT = (textoT + " " + cont).trim(); const usoC = extrairUsoIA("gemini", rc.j); usoT.tokensEntrada += usoC.tokensEntrada; usoT.tokensSaida += usoC.tokensSaida; }
+          } catch {}
+          textoT = apararFraseCompleta(textoT);
         }
-        const motivoT = classificarMotivoErroLLM(rt.status, info.id);
-        registrarStatusModeloGemini(modeloTentativa, rt.status, motivoT);
-        ultimoErro = { ...base, modelo: modeloTentativa, ms: Date.now() - inicio, motivo: motivoT, erro: String(jt?.error?.message || jt?.error || "").slice(0, 200) || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
-        continue;
+        if (textoT) {
+          return { ...base, modelo: rt.modelo, ms: Date.now() - inicio, texto: textoT, tokensEntrada: usoT.tokensEntrada, tokensSaida: usoT.tokensSaida, custoUSD: estimarCustoIA(rt.modelo, usoT.tokensEntrada, usoT.tokensSaida) };
+        }
+        registrarStatusModeloGemini(rt.modelo, rt.status, "gemini_vazio");
+        return { ...base, modelo: rt.modelo, ms: Date.now() - inicio, erro: "o provedor de IA devolveu uma resposta vazia" };
       }
-      if (ultimoErro && ultimoErro.motivo) registrarMotivoLLM(ultimoErro.motivo, Number((statusModelosGemini()[ultimoErro.modelo] || {}).status) || 0);
-      return ultimoErro || { ...base, ms: Date.now() - inicio, erro: "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
+      const motivoT = classificarMotivoErroLLM(rt.status, info.id);
+      registrarMotivoLLM(motivoT, rt.status);
+      return { ...base, modelo: rt.modelo || modelo, ms: Date.now() - inicio, motivo: motivoT, erro: (rt.erro && rt.erro.mensagem) || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
     } else if (info.id === "claude") {
       r = await comTempo(CLAUDE_URL, {
         method: "POST",
@@ -537,21 +798,31 @@ async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: {
     for (let rodada = 0; rodada < 3; rodada++) {
       base.rodadas = rodada + 1;
       let r: any;
+      let j: any = null;
       if (info.id === "gemini") {
-        let ultimoStatus = 0;
-        for (const mt of modelosGemini(process.env, pedido.nivel)) {
-          r = await f(GEMINI_URL + encodeURIComponent(mt) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: conteudosGemini, tools: ferramentasGemini(), generationConfig: { maxOutputTokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), temperature: 0.7, ...(/^gemini-2\.5/.test(mt) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
-          ultimoStatus = Number(r.status) || 0;
-          if (r.ok) { modeloGeminiAtivo = mt; base.modelo = mt; registrarStatusModeloGemini(mt, 200, ""); break; }
-          registrarStatusModeloGemini(mt, ultimoStatus, classificarMotivoErroLLM(ultimoStatus, "gemini"));
-        }
-        if (!r || !r.ok) return { ...base, ms: Date.now() - inicio, motivo: classificarMotivoErroLLM(ultimoStatus, "gemini"), erro: "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
+        // O agente usa a mesma tentativa verificada do caminho
+        // simples: lista da chave, duas versões da API e erro
+        // saneado, para um 404 nunca derrubar o agente sem causa.
+        const rt = await tentarGemini(chave, {
+          nivel: pedido.nivel,
+          montarCorpo: (mt, ajustes) => ({
+            ...(ajustes.semInstrucaoSistema ? {} : { systemInstruction: { parts: [{ text: sistema }] } }),
+            contents: ajustes.semInstrucaoSistema ? [{ role: "user", parts: [{ text: sistema }] }, ...conteudosGemini] : conteudosGemini,
+            tools: ferramentasGemini(),
+            generationConfig: { maxOutputTokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), temperature: 0.7, ...(!ajustes.semRaciocinio && /^gemini-2\.5/.test(mt) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+          }),
+        }, fetchImpl);
+        if (!rt.ok) return { ...base, ms: Date.now() - inicio, motivo: classificarMotivoErroLLM(rt.status, "gemini"), erro: (rt.erro && rt.erro.mensagem) || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar." };
+        modeloGeminiAtivo = rt.modelo;
+        base.modelo = rt.modelo;
+        r = rt.resposta;
+        j = rt.j;
       } else if (info.id === "claude") {
         r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model: modelo, max_tokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), system: sistema, messages: mensagensClaude, tools: ferramentasClaude() }) });
       } else {
         r = await f(OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ model: modelo, messages: mensagensOpenAI, tools: ferramentasOpenAI(), max_tokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), temperature: 0.7 }) });
       }
-      const j: any = await r.json().catch(() => ({}));
+      if (j === null) j = await r.json().catch(() => ({}));
       if (!r.ok) return { ...base, ms: Date.now() - inicio, erro: String(j?.error?.message || j?.error || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar.").slice(0, 200) };
       const uso = extrairUsoIA(info.id, j);
       base.tokensEntrada += uso.tokensEntrada;
@@ -665,13 +936,12 @@ export async function chamarLLMStream(env: Record<string, string | undefined>, p
     let r: any;
     let modeloStream = modelo;
     if (info.id === "gemini") {
-      // Fluxo também caminha a cadeia de modelos vivos: 404 ou 429 num
-      // modelo tenta o próximo antes de qualquer reserva guiada.
-      for (const mt of modelosGemini(process.env, nivel)) {
-        r = await f(GEMINI_URL + encodeURIComponent(mt) + ":streamGenerateContent?alt=sse", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": chave }, body: JSON.stringify(montarCorpoGemini(pedido.sistema, pedido.usuario, maxTokens, mt)) });
-        if (r.ok && r.body) { modeloStream = mt; registrarStatusModeloGemini(mt, 200, ""); break; }
-        registrarStatusModeloGemini(mt, Number(r.status) || 0, classificarMotivoErroLLM(Number(r.status) || 0, "gemini"));
-      }
+      // Fluxo usa a mesma tentativa verificada: combinação guardada,
+      // modelos da lista da chave e as duas versões da API antes de
+      // qualquer reserva guiada.
+      const rt = await tentarGemini(chave, { nivel, stream: true, montarCorpo: (mt, ajustes) => montarCorpoGemini(pedido.sistema, pedido.usuario, maxTokens, mt, ajustes) }, fetchImpl);
+      modeloStream = rt.modelo || modelo;
+      r = rt.resposta || { ok: false, status: rt.status || 0, body: null, json: async () => ({}) };
     } else if (info.id === "claude") {
       r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true }) });
     } else {

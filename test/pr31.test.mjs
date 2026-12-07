@@ -45,6 +45,7 @@ const deps = [
   extrai("const PACOTES_COMANDO_TIPO = {", "function sinaisMercadoDaConta"),
   extraiFuncao("pacoteComandoNicho"),
   extraiFuncao("arteDoPacote"),
+  extraiFuncao("apararPalavras"),
   extraiFuncao("textoArteDoPost"),
   extraiFuncao("textoArteInline"),
   extraiFuncao("roteiroVideoInline"),

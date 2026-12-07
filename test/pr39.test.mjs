@@ -31,7 +31,7 @@ ok(html.includes("fraseUnicaValida") && html.includes("PRIMEIRO PASSO CONCRETO D
 ok(html.includes("maxTokens: o.maxTokens || 2200"), "chat com teto de saida maior");
 ok(html.includes("termosMercadoNicho") && html.includes('"implante dentário"') && html.includes('"harmonização facial"'), "mercado busca por subnicho em pt-BR");
 ok(outliers.includes("videoDoNicho") && outliers.includes("palavrasDoNicho"), "servidor filtra video fora do nicho");
-ok(html.includes('content="2026.12.06.4200"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4200 e novidade 57");
+ok(html.includes('content="2026.12.06.4300"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4300 com historico da 4200");
 ok(html.includes("atualizações registradas · a mais recente é a nº"), "contagem de novidades da mesma fonte do numero mais recente");
 ok(html.includes("© Elite Estratégia · Engenheiro de Escala · Elite 360 System AI · versão {APP_VERSAO}"), "versao no rodape visivel");
 
@@ -59,7 +59,8 @@ ok(r.texto === "Resposta viva do provedor.", "429 no primario: proximo modelo re
 
 // MAX_TOKENS: continua de onde parou e fecha a frase
 let chamadas = 0;
-r = await mod.chamarLLM(env, { sistema: "Sistema.", usuario: "Pergunta?", tarefa: "conversa" }, async () => {
+r = await mod.chamarLLM(env, { sistema: "Sistema.", usuario: "Pergunta?", tarefa: "conversa" }, async (url) => {
+  if (String(url).includes("/models?")) return resp(200, { models: [{ name: "models/gemini-2.5-flash", supportedGenerationMethods: ["generateContent"] }, { name: "models/gemini-2.5-flash-lite", supportedGenerationMethods: ["generateContent"] }] });
   chamadas++;
   if (chamadas === 1) return resp(200, { candidates: [{ content: { parts: [{ text: "Vamos agir para reverter esse cenario" }] }, finishReason: "MAX_TOKENS" }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 50 } });
   return resp(200, { candidates: [{ content: { parts: [{ text: "chamando os clientes antigos hoje." }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 20, candidatesTokenCount: 8 } });
