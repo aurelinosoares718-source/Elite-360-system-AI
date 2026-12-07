@@ -16,14 +16,17 @@ não mudam: o front continua chamando `/api/health`, `/api/llm` etc.
   primeiro segmento do caminho para o handler (`health`, `llm`,
   `transcribe`, `fal`, `voz`, `tribunal`, `stock`, `canva-oauth`, `outliers`, `ad-library`,
   `google-oauth`, `google-reviews`, `google-calendar`, `ads-account`,
-  `finder`, `subscription`, `trial`, `notify`, `cakto-webhook`), o webhook
+  `finder`, `subscription`, `trial`, `notify`, `cakto-webhook`,
+  `agendamento`, `video`, `pesquisa`, `ponte-automacao`), o webhook
   do WhatsApp (`/api/whatsapp` e `/api/webhooks/whatsapp`) e o painel do
   WhatsApp (`/api/whatsapp/status|connect|disconnect|events`). Lê o corpo
   JSON à mão (bodyParser desativado, limite 6 MB) e NÃO lê o corpo na rota
   do webhook do Instagram, para não quebrar a validação da assinatura.
 - `api/instagram.ts` — webhook do Instagram (Meta): verificação + directs e comentários.
 - `lib/server/handlers/` — um módulo por endpoint: `health.ts` (diagnóstico
-  do servidor, só booleans), `llm.ts` (escrita com IA), `transcribe.ts`
+  do servidor, só booleans), `llm.ts` (escrita com IA multi-provedor, cota,
+  custo e batalha de modelos), `video.ts` (provedores de vídeo: fal.ai e
+  Runway), `pesquisa.ts` (leitura de site e de fontes citadas), `transcribe.ts`
   (transcrição Deepgram), `fal.ts` (arte por IA e vídeo com áudio),
   `voz.ts` (narração com IA), `tribunal.ts` (Tribunal de IAs),
   `stock.ts` (fotos gratuitas e sons), `canva-oauth.ts` (Canva por OAuth + criar design),
@@ -41,6 +44,8 @@ não mudam: o front continua chamando `/api/health`, `/api/llm` etc.
 - `api/elite_webhooks.sql` — tabelas do Supabase usadas pela API.
 - `api/subscriptions.sql` — tabela `elite_subscriptions` (assinaturas) e a
   migração única comentada (quem já tem conta fica vitalício).
+- `api/uso-ia.sql` — tabela `elite_uso_ia` (medição de IA por cliente: cota e custo).
+- `api/chaves-ia.sql` — tabela `elite_chaves_ia` (chave própria de IA do cliente, só no servidor).
 - `lib/server/` — módulos compartilhados (`http`, `auth`, `store`, `wa`,
   `notify`, `google` — token OAuth do Google por login).
 - `lib/governance-engine.ts` — motor de governança de leads (regras locais;
@@ -77,8 +82,19 @@ de `../../governance-engine`. A pasta `lib/` fica na raiz do repositório.
 | `PIXABAY_API_KEY` | Chave centralizada do Pixabay (fotos e vídeos gratuitos no gerador de arte) |
 | `CANVA_CLIENT_ID` | ID do aplicativo do Canva (conexão por usuário, design editável) |
 | `CANVA_CLIENT_SECRET` | Segredo do aplicativo do Canva (só no servidor, nunca no front) |
-| `OPENAI_API_KEY` | Opcional: o cérebro do sistema — refina a classificação de leads e executa os módulos de modelo guiado (brief, proposta, coach, legendas); sem ela, valem os modelos guiados |
-| `OPENAI_MODEL` | Opcional: modelo da OpenAI |
+| `OPENAI_API_KEY` | O cérebro do sistema (provedor OpenAI): escrita com IA dos módulos e dos agentes; sem nenhuma chave de IA, valem os modelos guiados |
+| `OPENAI_MODEL` | Opcional: modelo padrão da OpenAI (padrão `gpt-4o-mini`) |
+| `OPENAI_MODEL_BARATO` | Opcional: modelo econômico da OpenAI para classificação, triagem e etiquetas |
+| `OPENAI_MODEL_FORTE` | Opcional: modelo forte da OpenAI para estratégia, roteiros longos e auditorias (padrão `gpt-4o`) |
+| `GEMINI_API_KEY` | Chave centralizada do Gemini (segundo provedor do cérebro; contexto longo e leitura de material grande) |
+| `GEMINI_MODEL` | Opcional: modelo padrão do Gemini (padrão `gemini-2.0-flash`) |
+| `GEMINI_MODEL_BARATO` | Opcional: modelo econômico do Gemini |
+| `GEMINI_MODEL_FORTE` | Opcional: modelo forte do Gemini (padrão `gemini-2.5-pro`) |
+| `ANTHROPIC_API_KEY` | Chave centralizada do Claude (terceiro provedor do cérebro; estratégia e roteiros longos) |
+| `ANTHROPIC_MODEL` | Opcional: modelo padrão do Claude (padrão `claude-3-5-haiku-latest`) |
+| `ANTHROPIC_MODEL_BARATO` | Opcional: modelo econômico do Claude |
+| `ANTHROPIC_MODEL_FORTE` | Opcional: modelo forte do Claude (padrão `claude-sonnet-4-5`) |
+| `RUNWAY_API_KEY` | Chave centralizada do Runway Dev (provedor secundário de vídeo; o principal continua o fal.ai) |
 | `CRON_SECRET` | Segredo do agendador (`scan_all`) |
 | `NOTIFY_API_URL` | URL de envio de texto ao gestor (aceita o marcador `{instance}`) |
 | `NOTIFY_API_KEY` | Chave do endpoint de notificação |
@@ -107,6 +123,70 @@ Execute também `api/canva-tokens.sql` para criar a tabela
 `elite_canva_tokens` (token de acesso e de renovação do Canva por login,
 usado pela conexão do Canva no gerador de arte). Sem ela, a conexão do
 Canva não grava: o botão "Conectar Canva" falha ao salvar e o sistema avisa.
+
+Execute também `api/uso-ia.sql` para criar a tabela `elite_uso_ia`
+(medição de IA por cliente: cada geração grava provedor, modelo, tarefa,
+tokens e o custo realizado; é dela que saem a cota do mês e o painel de
+custo). Sem ela, a geração continua funcionando e o painel mostra só o
+espelho local do aparelho.
+
+Execute também `api/chaves-ia.sql` para criar a tabela `elite_chaves_ia`
+(chave própria de IA do cliente, guardada só no servidor e nunca
+devolvida ao navegador). Sem ela, o salvamento da chave própria falha e
+o sistema avisa; as gerações seguem pela cota do plano.
+
+## Cérebro de IA com vários provedores, cota e custo (parte 3)
+
+O endpoint `/api/llm` trabalha com três provedores (OpenAI, Gemini e
+Claude), todos com chaves centralizadas do servidor: o cliente nunca
+cola chave para usar o sistema. Cada tarefa escolhe o nível do modelo:
+classificação, triagem e etiquetas usam o modelo econômico; estratégia,
+roteiros longos, site, oferta, auditoria e pesquisa usam o modelo
+forte; o resto usa o padrão. Antes de gerar, a ação `estimar` declara o
+custo estimado; depois de gerar, a resposta traz o custo realizado e a
+geração é gravada em `elite_uso_ia`.
+
+A cota conta ações de IA no mês por plano (vitalício, mensal, trial),
+só pelo nome do plano: nenhum preço aparece dentro do sistema. A ação
+`batalha` roda a mesma tarefa em todos os provedores ligados e devolve
+resultado, tempo e custo de cada um (cada provedor que responde conta
+uma ação); o cliente escolhe o vencedor e ele vira a rota daquela
+tarefa nas próximas gerações. Quem prefere pode guardar a própria
+chave (ações `chave-salvar`, `chave-status`, `chave-remover`): com a
+chave própria, as gerações não consomem a cota centralizada. A chave
+fica só no servidor; a tela recebe apenas "configurada: sim ou não" e o
+nome do provedor. Sem nenhuma chave centralizada, o endpoint responde
+com a mensagem honesta e o front usa o modelo guiado.
+
+## Vídeo com provedores e pesquisa com fontes (parte 3)
+
+O endpoint `/api/video` é a camada de provedores de vídeo: o fal.ai
+(MiniMax H3) é o principal e o Runway Dev é o secundário
+(`RUNWAY_API_KEY`), atrás da mesma interface (`gerar` e `status`, com
+espera curta e consulta posterior sem gerar de novo). O Higgsfield
+entra só no modo guiado no front (prompt pronto e passos), porque não
+há caminho de chave no servidor confirmado para ele. O front impõe os
+portões antes da geração final: roteiro aprovado, fatos conferidos,
+prévia aprovada, imagem de partida aprovada e cena a cena.
+
+O endpoint `/api/pesquisa` lê páginas públicas informadas pelo usuário
+(`ler-site` devolve a estrutura para a auditoria; `fontes` lê até 3
+páginas e devolve trecho, endereço e data da leitura para a pesquisa
+citada). Só endereços públicos http/https são aceitos: endereços
+internos, locais e de metadados são recusados, cada redirecionamento é
+conferido de novo e a leitura tem teto de tamanho e de tempo. Nada é
+raspado de buscador: só a página que o usuário informou.
+
+O endpoint `/api/ponte-automacao` é a ponte para os fluxos externos do
+próprio cliente (n8n, Make, Zapier): `testar` dispara um evento de
+teste para o endereço https declarado e `disparar` envia um evento
+declarado (lead novo, venda fechada) com os dados do evento. O front só
+dispara com a ponte ligada e o evento declarado pelo cliente, e cada
+disparo fica no histórico visível do painel. A mesma trava de endereços
+públicos da leitura de sites vale aqui, e a resposta devolve só o
+status HTTP do destino. A configuração da ponte (endereço, eventos,
+histórico) vive nos dados da conta, isolada por login; nenhum SQL novo
+é necessário.
 
 ## Conexão do Google por OAuth (avaliações + agenda)
 

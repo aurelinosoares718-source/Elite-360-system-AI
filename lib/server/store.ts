@@ -16,6 +16,8 @@ export interface MetaAdsToken { email: string; access_token: string; ad_account_
 export interface CanvaToken { email: string; access_token: string; refresh_token: string; expires_at?: string | null; updated_at?: string }
 export interface PaginaAgendamento { slug: string; email: string; vitrine: Record<string, unknown>; publicado: boolean; updated_at?: string }
 export interface ReservaPublica { id?: number; slug: string; nome: string; tel?: string | null; servico?: string | null; data: string; hora: string; processada?: boolean; created_at?: string }
+export interface UsoIA { email: string; mes: string; provedor: string; modelo: string; tarefa: string; tokensEntrada: number; tokensSaida: number; custoUSD: number; chavePropria: boolean; criadoEm?: string }
+export interface ChaveIA { email: string; provedor: string; chave: string; updated_at?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -46,6 +48,11 @@ export interface Store {
   criarReservaPublica(r: ReservaPublica): Promise<void>;
   listarReservasPublicas(email: string): Promise<ReservaPublica[]>;
   marcarReservaProcessada(id: number): Promise<void>;
+  registrarUsoIA(u: UsoIA): Promise<void>;
+  listarUsoIA(email: string, mes: string): Promise<UsoIA[]>;
+  obterChaveIA(email: string): Promise<ChaveIA | null>;
+  salvarChaveIA(c: ChaveIA): Promise<void>;
+  removerChaveIA(email: string): Promise<void>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -100,10 +107,18 @@ const supabaseStore: Store = {
     return sb(`elite_reservas_publicas?slug=in.(${slugs.map(enc).join(",")})&processada=eq.false&order=created_at.asc&limit=50&select=id,slug,nome,tel,servico,data,hora,processada,created_at`);
   },
   async marcarReservaProcessada(id) { await sb(`elite_reservas_publicas?id=eq.${Number(id) || 0}`, { method: "PATCH", prefer: "return=minimal", body: { processada: true } }); },
+  async registrarUsoIA(u) { await sb("elite_uso_ia", { method: "POST", prefer: "return=minimal", body: [{ email: u.email.toLowerCase(), mes: u.mes, provedor: u.provedor, modelo: u.modelo, tarefa: u.tarefa, tokens_entrada: Math.max(0, Math.floor(u.tokensEntrada) || 0), tokens_saida: Math.max(0, Math.floor(u.tokensSaida) || 0), custo_usd: Number(u.custoUSD) || 0, chave_propria: u.chavePropria === true }] }); },
+  async listarUsoIA(email, mes) {
+    const r = await sb(`elite_uso_ia?email=eq.${enc(email.toLowerCase())}&mes=eq.${enc(mes)}&order=created_at.desc&limit=1000&select=email,mes,provedor,modelo,tarefa,tokens_entrada,tokens_saida,custo_usd,chave_propria,created_at`);
+    return (r || []).map((x: any) => ({ email: x.email, mes: x.mes, provedor: x.provedor, modelo: x.modelo, tarefa: x.tarefa, tokensEntrada: Number(x.tokens_entrada) || 0, tokensSaida: Number(x.tokens_saida) || 0, custoUSD: Number(x.custo_usd) || 0, chavePropria: x.chave_propria === true, criadoEm: x.created_at || "" }));
+  },
+  async obterChaveIA(email) { const r = await sb(`elite_chaves_ia?email=eq.${enc(email.toLowerCase())}&select=email,provedor,chave,updated_at`); return r && r[0] ? r[0] : null; },
+  async salvarChaveIA(c) { await sb("elite_chaves_ia?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: c.email.toLowerCase(), provedor: c.provedor, chave: c.chave, updated_at: new Date().toISOString() }] }); },
+  async removerChaveIA(email) { await sb(`elite_chaves_ia?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[] }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA> }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -138,6 +153,11 @@ const jsonStore: Store = {
   async criarReservaPublica(r) { const d = ler(); d.reservas = d.reservas || []; d.reservas.push({ ...r, id: d.reservas.length + 1, processada: false, created_at: new Date().toISOString() }); gravar(d); },
   async listarReservasPublicas(email) { const d = ler(); const slugs = Object.values(d.paginas || {}).filter((p) => p.email === email.toLowerCase()).map((p) => p.slug); return (d.reservas || []).filter((r) => slugs.includes(r.slug) && !r.processada).slice(0, 50); },
   async marcarReservaProcessada(id) { const d = ler(); (d.reservas || []).forEach((r) => { if (r.id === id) r.processada = true; }); gravar(d); },
+  async registrarUsoIA(u) { const d = ler(); d.usoIA = d.usoIA || []; d.usoIA.unshift({ ...u, email: u.email.toLowerCase(), criadoEm: new Date().toISOString() }); d.usoIA = d.usoIA.slice(0, 5000); gravar(d); },
+  async listarUsoIA(email, mes) { return (ler().usoIA || []).filter((u) => u.email === email.toLowerCase() && u.mes === mes).slice(0, 1000); },
+  async obterChaveIA(email) { return (ler().chavesIA || {})[email.toLowerCase()] || null; },
+  async salvarChaveIA(c) { const d = ler(); d.chavesIA = d.chavesIA || {}; d.chavesIA[c.email.toLowerCase()] = { ...c, email: c.email.toLowerCase(), updated_at: new Date().toISOString() }; gravar(d); },
+  async removerChaveIA(email) { const d = ler(); if (d.chavesIA) delete d.chavesIA[email.toLowerCase()]; gravar(d); },
 };
 
 export function getStore(): Store {

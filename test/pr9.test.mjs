@@ -241,7 +241,7 @@ const CIFRAO = "R" + "$";
   };
   const F1 = await import(tmpFront + "?c=1");
   const r1 = await F1.gerarTextoIA({ sistema: "s", usuario: "u", fallback: "modelo guiado" });
-  eq(r1, { texto: "texto gerado pelo cérebro", origem: "ia", aviso: "" }, "gerarTextoIA: com chave, usa o LLM");
+  eq(r1, { texto: "texto gerado pelo cérebro", origem: "ia", aviso: "", provedor: "", modelo: "", nivel: "", custoUSD: 0, tokensEntrada: 0, tokensSaida: 0, cota: null }, "gerarTextoIA: com chave, usa o LLM (parte 3 devolve provedor, custo e cota junto)");
   // Sem a chave: o modelo guiado vale, com aviso.
   globalThis.fetch = async (url) => {
     if (String(url).includes("/api/health")) return { ok: true, json: async () => ({ llm: false }) };
@@ -266,9 +266,9 @@ const CIFRAO = "R" + "$";
 // ============ 10. Health: só booleans, sem valores ============
 {
   const vazio = saude.diagnosticoServidor({});
-  eq(vazio, { supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, transcricao: false, fal: false, stock: false, canva: false, voz: false }, "health: sem nada configurado, tudo false");
-  const cheio = saude.diagnosticoServidor({ SUPABASE_URL: "u", SUPABASE_ANON_KEY: "a", META_AD_LIBRARY_TOKEN: "m", YOUTUBE_API_KEY: "y", META_ADS_APP_ID: "i", META_ADS_APP_SECRET: "s", GOOGLE_OAUTH_CLIENT_ID: "g", GOOGLE_OAUTH_CLIENT_SECRET: "h", OPENAI_API_KEY: "o", DEEPGRAM_API_KEY: "d", FAL_KEY: "f", UNSPLASH_ACCESS_KEY: "un", CANVA_CLIENT_ID: "c", CANVA_CLIENT_SECRET: "cs", DASHSCOPE_API_KEY: "sk" });
-  eq(cheio, { supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, transcricao: true, fal: true, stock: true, canva: true, voz: true }, "health: com tudo configurado, tudo true");
+  eq(vazio, { supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false }, "health: sem nada configurado, tudo false");
+  const cheio = saude.diagnosticoServidor({ SUPABASE_URL: "u", SUPABASE_ANON_KEY: "a", META_AD_LIBRARY_TOKEN: "m", YOUTUBE_API_KEY: "y", META_ADS_APP_ID: "i", META_ADS_APP_SECRET: "s", GOOGLE_OAUTH_CLIENT_ID: "g", GOOGLE_OAUTH_CLIENT_SECRET: "h", OPENAI_API_KEY: "o", GEMINI_API_KEY: "ge", ANTHROPIC_API_KEY: "an", RUNWAY_API_KEY: "rw", DEEPGRAM_API_KEY: "d", FAL_KEY: "f", UNSPLASH_ACCESS_KEY: "un", CANVA_CLIENT_ID: "c", CANVA_CLIENT_SECRET: "cs", DASHSCOPE_API_KEY: "sk" });
+  eq(cheio, { supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: true, gemini: true, claude: true, transcricao: true, fal: true, runway: true, stock: true, canva: true, voz: true }, "health: com tudo configurado, tudo true");
   eq(saude.diagnosticoServidor({ PIXABAY_API_KEY: "p" }).stock, true, "health: só Pixabay já liga o stock");
   eq(saude.diagnosticoServidor({ SUPABASE_URL: "u" }).supabase, false, "health: Supabase precisa da URL e da chave anônima");
   eq(saude.diagnosticoServidor({ CANVA_CLIENT_ID: "c" }).canva, false, "health: Canva precisa do id e do segredo");
@@ -308,10 +308,10 @@ const CIFRAO = "R" + "$";
   ok(html.includes("Reescrever com IA"), "render: botão de reescrever a resposta com IA");
   ok(html.includes("Gerar com IA"), "render: botão de gerar legendas com IA");
   ok(html.includes("Modelo guiado · revise antes de usar"), "render: selo de modelo guiado");
-  ok(html.includes("Gerado com IA · revise antes de usar"), "render: selo de gerado com IA");
+  ok(html.includes("Gerado com IA") && html.includes("revise antes de usar"), "render: selo de gerado com IA (parte 3 nomeia o provedor)");
   ok(html.includes("Transcrição de reuniões"), "menu: Transcrição de reuniões no menu");
   ok(html.includes("/api/transcribe") && html.includes("/api/fal") && html.includes("/api/stock") && html.includes("/api/canva-oauth") && html.includes("/api/llm"), "render: front chama os 5 endpoints novos");
-  ok(html.includes("2026.12.06.1500"), "render: versão 2026.12.06.1500");
+  ok(html.includes("2026.12.06.1600"), "render: versão 2026.12.06.1600");
   ok(html.includes("id: 29"), "render: Novidades id 29");
   ok(html.includes("Agendamento de posts") && html.includes("E-mail do prospecto na Prospecção") && html.includes("Assinatura eletrônica do contrato") && html.includes("Edição de vídeo no computador"), "render: Em breve com os itens novos (só benefício, sem nome de fornecedor na tela)");
   ok(html.includes("Automações sem programação"), "render: automações lançadas (saíram do Em breve)");
