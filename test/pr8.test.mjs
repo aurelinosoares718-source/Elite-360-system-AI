@@ -347,14 +347,14 @@ const CIFRAO = "R" + "$";
   const res1 = mockRes();
   await saude.default(mockReq(), res1);
   eq(res1.statusCode, 200, "health: GET responde 200");
-  eq(res1.body, { ok: true, supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: true, melhoria: true }, "health: com tudo configurado, todos os booleans verdadeiros");
+  eq(res1.body, { ok: true, supabase: true, metaToken: true, youtube: true, metaAds: true, googleOAuth: true, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: true, melhoria: true, dominios: true, compraDominio: false, publicacao: false }, "health: com tudo configurado, todos os booleans verdadeiros");
   ok(Object.values(res1.body).every(v => typeof v === "boolean"), "health: a resposta só tem booleans");
   const txt1 = JSON.stringify(res1.body);
   ok(!txt1.includes("secreto") && !txt1.includes("token-secreto") && !txt1.includes("yt-secreto") && !txt1.includes("segredo") && !txt1.includes("supabase.co") && !txt1.includes("app-123"), "health: nenhum valor de chave aparece na resposta");
   for (const k of chaves) delete process.env[k];
   const res2 = mockRes();
   await saude.default(mockReq(), res2);
-  eq(res2.body, { ok: true, supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: false, melhoria: false }, "health: sem nada configurado, todos os booleans falsos");
+  eq(res2.body, { ok: true, supabase: false, metaToken: false, youtube: false, metaAds: false, googleOAuth: false, llm: false, gemini: false, claude: false, transcricao: false, fal: false, runway: false, stock: false, canva: false, voz: false, whatsapp: false, push: false, sms: false, metaLeads: false, evolution: false, googlePerformance: false, melhoria: false, dominios: true, compraDominio: false, publicacao: false }, "health: sem nada configurado, todos os booleans falsos menos a busca de domínios");
   const res3 = mockRes();
   await saude.default({ method: "POST", headers: {}, query: {} }, res3);
   eq(res3.statusCode, 405, "health: só aceita GET");
@@ -401,7 +401,7 @@ const CIFRAO = "R" + "$";
   for (const nome of ["Briefing pré-reunião", "Proposta comercial", "Contrato de prestação de serviço", "Retomar negociação", "Coach de objeção", "Conta de anúncios · leitura e verba", "Vídeos que viralizaram", "Busca por dor"]) {
     ok(html.includes(nome), "menu: " + nome + " no menu");
   }
-  ok(html.includes("2026.12.06.2500"), "render: versão 2026.12.06.2500");
+  ok(html.includes("2026.12.06.2600"), "render: versão 2026.12.06.2600");
   ok(html.includes("id: 28"), "render: Novidades id 28");
   // PR 9: "Imagem pronta do anúncio" saiu do Em breve (a geração de imagem virou real com o fal.ai); entrou a voz com IA.
   // PR 13: a voz com IA saiu do Em breve (virou função de verdade) e segue como seção real.

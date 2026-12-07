@@ -57,6 +57,7 @@ import iconeHandler from "../lib/server/handlers/icone";
 import agendaHubHandler from "../lib/server/handlers/agenda-hub";
 import leadsMetaHandler from "../lib/server/handlers/leads-meta";
 import analyticsSiteHandler from "../lib/server/handlers/analytics-site";
+import siteproHandler from "../lib/server/handlers/sitepro";
 
 export const config = { api: { bodyParser: false } };
 
@@ -98,6 +99,7 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   "agenda-hub": agendaHubHandler,
   "leads-meta": leadsMetaHandler,
   "analytics-site": analyticsSiteHandler,
+  sitepro: siteproHandler,
 };
 
 /** Segmentos do caminho depois de /api/ (o parâmetro catch-all "rota"). Puro, testável. */
