@@ -18,6 +18,9 @@ export interface PaginaAgendamento { slug: string; email: string; vitrine: Recor
 export interface ReservaPublica { id?: number; slug: string; nome: string; tel?: string | null; servico?: string | null; data: string; hora: string; processada?: boolean; created_at?: string }
 export interface UsoIA { email: string; mes: string; provedor: string; modelo: string; tarefa: string; tokensEntrada: number; tokensSaida: number; custoUSD: number; chavePropria: boolean; criadoEm?: string }
 export interface ChaveIA { email: string; provedor: string; chave: string; updated_at?: string }
+export interface EventoAgendaHub { id?: number; email: string; titulo: string; data: string; hora?: string | null; origem: string; ext_id?: string | null; created_at?: string }
+export interface LeadMeta { id?: number; email: string; nome: string; tel?: string | null; contato_email?: string | null; origem: string; leadgen_id?: string | null; created_at?: string }
+export interface EventoAnalytics { id?: number; email: string; tipo: string; pagina: string; botao?: string | null; etapa?: string | null; data: string; created_at?: string }
 
 export interface Store {
   salvarEvento(e: EventoIn): Promise<void>;
@@ -53,6 +56,12 @@ export interface Store {
   obterChaveIA(email: string): Promise<ChaveIA | null>;
   salvarChaveIA(c: ChaveIA): Promise<void>;
   removerChaveIA(email: string): Promise<void>;
+  salvarEventosAgendaHub(email: string, eventos: EventoAgendaHub[]): Promise<number>;
+  listarEventosAgendaHub(email: string): Promise<EventoAgendaHub[]>;
+  salvarLeadMeta(l: LeadMeta): Promise<void>;
+  listarLeadsMeta(email: string): Promise<LeadMeta[]>;
+  salvarEventosAnalytics(email: string, eventos: EventoAnalytics[]): Promise<number>;
+  listarEventosAnalytics(email: string, limite: number): Promise<EventoAnalytics[]>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -115,10 +124,28 @@ const supabaseStore: Store = {
   async obterChaveIA(email) { const r = await sb(`elite_chaves_ia?email=eq.${enc(email.toLowerCase())}&select=email,provedor,chave,updated_at`); return r && r[0] ? r[0] : null; },
   async salvarChaveIA(c) { await sb("elite_chaves_ia?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: c.email.toLowerCase(), provedor: c.provedor, chave: c.chave, updated_at: new Date().toISOString() }] }); },
   async removerChaveIA(email) { await sb(`elite_chaves_ia?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
+  async salvarEventosAgendaHub(email, eventos) {
+    const linhas = eventos.slice(0, 200).map((e) => ({ email: email.toLowerCase(), titulo: String(e.titulo || "").slice(0, 160), data: String(e.data || "").slice(0, 10), hora: e.hora ? String(e.hora).slice(0, 5) : null, origem: String(e.origem || "importado").slice(0, 40), ext_id: e.ext_id ? String(e.ext_id).slice(0, 120) : null }));
+    if (!linhas.length) return 0;
+    await sb("elite_agenda_hub?on_conflict=email,ext_id", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: linhas });
+    return linhas.length;
+  },
+  listarEventosAgendaHub: (email) => sb(`elite_agenda_hub?email=eq.${enc(email.toLowerCase())}&order=data.asc&limit=400&select=id,email,titulo,data,hora,origem,ext_id,created_at`),
+  async salvarLeadMeta(l) {
+    await sb("elite_leads_meta?on_conflict=email,leadgen_id", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ email: l.email.toLowerCase(), nome: String(l.nome || "").slice(0, 120), tel: l.tel ? String(l.tel).slice(0, 30) : null, contato_email: l.contato_email ? String(l.contato_email).slice(0, 160) : null, origem: String(l.origem || "Formulário Meta").slice(0, 60), leadgen_id: l.leadgen_id ? String(l.leadgen_id).slice(0, 80) : null }] });
+  },
+  listarLeadsMeta: (email) => sb(`elite_leads_meta?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=200&select=id,email,nome,tel,contato_email,origem,leadgen_id,created_at`),
+  async salvarEventosAnalytics(email, eventos) {
+    const linhas = eventos.slice(0, 500).map((e) => ({ email: email.toLowerCase(), tipo: String(e.tipo || "visita").slice(0, 30), pagina: String(e.pagina || "/").slice(0, 200), botao: e.botao ? String(e.botao).slice(0, 80) : null, etapa: e.etapa ? String(e.etapa).slice(0, 60) : null, data: String(e.data || "").slice(0, 10) }));
+    if (!linhas.length) return 0;
+    await sb("elite_analytics_site", { method: "POST", prefer: "return=minimal", body: linhas });
+    return linhas.length;
+  },
+  listarEventosAnalytics: (email, limite) => sb(`elite_analytics_site?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=${Math.min(3000, Math.max(1, limite | 0))}&select=id,email,tipo,pagina,botao,etapa,data,created_at`),
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA> }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[] }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -158,6 +185,12 @@ const jsonStore: Store = {
   async obterChaveIA(email) { return (ler().chavesIA || {})[email.toLowerCase()] || null; },
   async salvarChaveIA(c) { const d = ler(); d.chavesIA = d.chavesIA || {}; d.chavesIA[c.email.toLowerCase()] = { ...c, email: c.email.toLowerCase(), updated_at: new Date().toISOString() }; gravar(d); },
   async removerChaveIA(email) { const d = ler(); if (d.chavesIA) delete d.chavesIA[email.toLowerCase()]; gravar(d); },
+  async salvarEventosAgendaHub(email, eventos) { const d = ler(); d.agendaHub = d.agendaHub || []; let n = 0; eventos.slice(0, 200).forEach((e) => { const ext = e.ext_id || ""; if (ext && d.agendaHub!.some((x) => x.email === email.toLowerCase() && x.ext_id === ext)) return; d.agendaHub!.push({ ...e, email: email.toLowerCase(), id: d.agendaHub!.length + 1, created_at: new Date().toISOString() }); n++; }); gravar(d); return n; },
+  async listarEventosAgendaHub(email) { return (ler().agendaHub || []).filter((x) => x.email === email.toLowerCase()).slice(0, 400); },
+  async salvarLeadMeta(l) { const d = ler(); d.leadsMeta = d.leadsMeta || []; if (l.leadgen_id && d.leadsMeta.some((x) => x.email === l.email.toLowerCase() && x.leadgen_id === l.leadgen_id)) return; d.leadsMeta.unshift({ ...l, email: l.email.toLowerCase(), id: d.leadsMeta.length + 1, created_at: new Date().toISOString() }); d.leadsMeta = d.leadsMeta.slice(0, 500); gravar(d); },
+  async listarLeadsMeta(email) { return (ler().leadsMeta || []).filter((x) => x.email === email.toLowerCase()).slice(0, 200); },
+  async salvarEventosAnalytics(email, eventos) { const d = ler(); d.analytics = d.analytics || []; const novos = eventos.slice(0, 500).map((e) => ({ ...e, email: email.toLowerCase(), created_at: new Date().toISOString() })); d.analytics = [...novos, ...d.analytics].slice(0, 10000); gravar(d); return novos.length; },
+  async listarEventosAnalytics(email, limite) { return (ler().analytics || []).filter((x) => x.email === email.toLowerCase()).slice(0, Math.min(3000, Math.max(1, limite | 0))); },
 };
 
 export function getStore(): Store {
