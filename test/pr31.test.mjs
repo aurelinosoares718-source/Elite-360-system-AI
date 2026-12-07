@@ -46,8 +46,9 @@ const deps = [
   extraiFuncao("resumoSiteInline"),
   extraiFuncao("avaliarAnexoGrande"),
   extraiFuncao("textoDeStreamsPdf"),
+  extraiFuncao("proximoEstadoDitado"),
 ].join("\n");
-const fabrica = new Function(deps + "\nreturn { textoArteInline, roteiroVideoInline, resumoSiteInline, avaliarAnexoGrande, textoDeStreamsPdf, detectarNavegadorMic, orientacaoMicrofone, mensagemErroMicrofone, classificarFalhaDitado, escolherMimeAudio, escolherMimeVideo, estrategiaMicrofone, resolverFalaPremium, classificarAutotesteVoz, numerosDoDia, intencaoEditarFoto, intencaoChat, planoEdicaoFoto, mensagemErroEditor, guiaOperacaoEditor, dimensoesReduzidas, calcularRecorte, aprovacaoSofiaFoto, classificarAnexo, urlPhotopeaFront };");
+const fabrica = new Function(deps + "\nreturn { proximoEstadoDitado, textoArteInline, roteiroVideoInline, resumoSiteInline, avaliarAnexoGrande, textoDeStreamsPdf, detectarNavegadorMic, orientacaoMicrofone, mensagemErroMicrofone, classificarFalhaDitado, escolherMimeAudio, escolherMimeVideo, estrategiaMicrofone, resolverFalaPremium, classificarAutotesteVoz, numerosDoDia, intencaoEditarFoto, intencaoChat, planoEdicaoFoto, mensagemErroEditor, guiaOperacaoEditor, dimensoesReduzidas, calcularRecorte, aprovacaoSofiaFoto, classificarAnexo, urlPhotopeaFront };");
 const F = fabrica();
 
 // ---- deteccao de navegador ----
@@ -152,7 +153,7 @@ ok(falar.includes("/api/voz-estudio") && falar.includes("resolverFalaPremium"), 
 ok(!falar.includes('"/api/voz"'), "falarUnificado não chama mais a rota antiga sem voz");
 ok(falar.includes("desbloquearAudio()"), "falarUnificado desbloqueia o áudio no toque");
 ok(falar.includes("onErro"), "falarUnificado nunca termina em silêncio: avisa o erro");
-ok(html.includes("gravando-anel") && html.includes("Gravando... toque para enviar"), "gravação dourada com instrução clara");
+ok(html.includes("gravando-anel") && html.includes("Parar a gravação para revisar"), "gravação dourada com Parar explícito");
 ok(!html.includes("bg-red-400"), "nenhum botão de gravação vermelho");
 ok(html.includes("OndasGravacao"), "ondas de gravação presentes");
 ok(html.includes("guardarFotoPendente") && html.includes("lerFotoPendente"), "foto anexada é entregue ao editor");
@@ -225,6 +226,23 @@ ok(html.includes("Ajuda, suporte e ofertas da agência"), "D16: rodape comercial
 ok(html.includes("Algo não saiu como esperado."), "D17: erro em caixa visivel, nao texto pequeno");
 ok(html.includes("tentativas < 40"), "D18: irParaSec espera o elemento em vez de timeout fixo");
 ok(html.includes("crm_dados_") && html.includes("elite_users_v1") && html.includes("elite_session_v1"), "dados: chaves historicas preservadas (aditivo apenas)");
+
+
+// ---- fluxo de audio: gravar -> revisar -> enviar/cancelar ----
+eq(F.proximoEstadoDitado("parado", "tocar"), "gravando", "audio: toque no microfone grava");
+eq(F.proximoEstadoDitado("gravando", "parar"), "gravado", "audio: parar mostra o audio pronto");
+eq(F.proximoEstadoDitado("gravado", "enviar"), "enviando", "audio: Enviar transcreve e manda");
+eq(F.proximoEstadoDitado("gravado", "cancelar"), "parado", "audio: Cancelar descarta");
+eq(F.proximoEstadoDitado("enviando", "sucesso"), "parado", "audio: sucesso volta ao inicio");
+eq(F.proximoEstadoDitado("enviando", "erro"), "erro", "audio: falha de envio vira erro guiado");
+eq(F.proximoEstadoDitado("erro", "reenviar"), "enviando", "audio: erro reenvia o audio guardado");
+eq(F.proximoEstadoDitado("gravando", "erro"), "erro", "audio: falha de gravacao vira erro guiado");
+let fluxo = "parado";
+fluxo = F.proximoEstadoDitado(fluxo, "tocar"); fluxo = F.proximoEstadoDitado(fluxo, "parar"); fluxo = F.proximoEstadoDitado(fluxo, "enviar"); fluxo = F.proximoEstadoDitado(fluxo, "sucesso");
+eq(fluxo, "parado", "audio: jornada completa termina limpa");
+ok(html.includes("Áudio pronto") && html.includes('aria-label="Enviar o áudio"'), "audio: botao Enviar aparece com o audio pronto");
+ok(html.includes("Enviar de novo: o áudio continua guardado"), "audio: reenvio nao perde a gravacao");
+ok(html.includes("enviarAudioEstudio"), "audio: Estudio tambem tem Enviar/Cancelar");
 
 console.log("PR31: " + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);

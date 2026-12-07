@@ -348,14 +348,14 @@ const dadosRicos = () => P.normDados({
   const rota = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = rota.slice(rota.indexOf("const ROTAS"), rota.indexOf("};", rota.indexOf("const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
-  eq(rotas.length, 38, "roteador com 38 rotas");
-  eq(rotas.length, 38, "rotas: 38 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; integrações soma integracoes, skills e editores-pro)");
+  eq(rotas.length, 39, "roteador com 39 rotas");
+  eq(rotas.length, 39, "rotas: 39 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; integrações soma integracoes, skills e editores-pro)");
   const emBreve = extrai("ITENS_EM_BREVE", "];");
   ok(!emBreve.includes("analista"), "Em breve sem o analista (virou Peça ao sistema)");
   ok(html.includes('tb("pedir"'), "aba Peça ao sistema no menu");
   ok(html.includes('tb("crescer"'), "aba Crescimento no menu");
   ok(html.includes('"sec-site"'), "ITENS_FUNC conhece o construtor de site");
-  ok(html.includes('["pedir", "Peça ao sistema"]'), "governança conhece a aba Peça ao sistema");
+  ok(html.includes('["pedir", "Pedidos"]'), "governança conhece a aba Pedidos (nome claro da antiga Peça ao sistema)");
   ok(html.includes("pedir: { apelido:"), "guia conhece Peça ao sistema");
   for (const fn of ["PecaAoSistema", "PainelIA", "ConstrutorSite", "OfertaFinancas", "PesquisaBI", "EstudioCanal", "LeadsPro", "AuditorAutomacoes", "RegrasAds", "PresetTimeMarketing", "MarcaKit", "VideoEstudio"]) {
     ok(html.includes("function " + fn + "("), "componente presente: " + fn);

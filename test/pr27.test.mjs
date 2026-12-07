@@ -256,7 +256,7 @@ ok(diag.photopea === true && diag.editoresPro === true, "health: editores gráti
 ok(diag.photoshop === false && diag.vozNatural === false, "health fail-closed sem chaves");
 const diag2 = S.diagnosticoServidor({ ADOBE_CLIENT_ID: "a", ADOBE_CLIENT_SECRET: "b", ADOBE_ORG_ID: "c", ELEVENLABS_API_KEY: "e", SUPABASE_URL: "u", SUPABASE_ANON_KEY: "k" });
 ok(diag2.photoshop && diag2.vozNatural && diag2.integracoes && diag2.skills, "health liga com as chaves");
-eq(Object.keys(S.ROTAS).length, 38, "38 rotas");
+eq(Object.keys(S.ROTAS).length, 39, "39 rotas");
 ["integracoes", "skills", "editores-pro"].forEach(r => ok(typeof S.ROTAS[r] === "function", "rota " + r));
 
 // Store isolado

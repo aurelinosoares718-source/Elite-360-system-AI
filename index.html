@@ -869,6 +869,16 @@ const normChatElite = (v) => {
     mensagens: (Array.isArray(o.mensagens) ? o.mensagens : []).filter(m => m && typeof m === "object").slice(-60).map(m => ({ id: String(m.id || "").slice(0, 40), de: m.de === "eu" ? "eu" : "sistema", texto: String(m.texto || "").slice(0, 4000), quando: String(m.quando || "").slice(0, 24), cartao: m.cartao && typeof m.cartao === "object" ? { tipo: String(m.cartao.tipo || "").slice(0, 30), titulo: String(m.cartao.titulo || "").slice(0, 160), detalhe: String(m.cartao.detalhe || "").slice(0, 600), tab: String(m.cartao.tab || "").slice(0, 30), sec: String(m.cartao.sec || "").slice(0, 40) } : null })),
   };
 };
+const normUGC = (v) => {
+  const o = v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const t = (x, n) => String(x || "").slice(0, n);
+  return {
+    personaId: t(o.personaId, 40), estilo: ["indicacao", "reacao", "mostrando"].includes(o.estilo) ? o.estilo : "indicacao",
+    canal: ["reels-organico", "anuncio", "tiktok", "shorts"].includes(o.canal) ? o.canal : "reels-organico",
+    frase: t(o.frase, 300), acao: t(o.acao, 200),
+    projetos: (Array.isArray(o.projetos) ? o.projetos : []).filter(p => p && typeof p === "object").slice(0, 30).map(p => ({ id: t(p.id, 60), titulo: t(p.titulo, 160), personaId: t(p.personaId, 40), estilo: t(p.estilo, 20), canal: t(p.canal, 20), frase: t(p.frase, 300), prompt: t(p.prompt, 4000), roteiro: t(p.roteiro, 2000), evidencia: t(p.evidencia, 300), notaPortao: Math.min(100, Math.max(0, Number(p.notaPortao) || 0)), rota: t(p.rota, 30), estado: t(p.estado, 20), videoUrl: /^https:\/\//.test(String(p.videoUrl || "")) ? t(p.videoUrl, 600) : "", consulta: t(p.consulta, 300), provedor: t(p.provedor, 20), atualizadoEm: t(p.atualizadoEm, 30) })),
+  };
+};
 const normConteudoEvidencias = (v) => (Array.isArray(v) ? v : []).filter(x => x && typeof x === "object").slice(0, 12).map(x => ({ fonte: String(x.fonte || "youtube").slice(0, 20), titulo: String(x.titulo || "").slice(0, 160), url: String(x.url || "").slice(0, 300), canal: String(x.canal || "").slice(0, 80), views: Number(x.views) || 0, nota: Number(x.nota) || 0, dias: Number(x.dias) || 0, copias: Number(x.copias) || 0, prova: String(x.prova || "").slice(0, 200) }));
 
 const normDados = (d) => {
@@ -887,7 +897,7 @@ const normDados = (d) => {
     canal: normCanal(o.canal), leadsPro: normLeadsPro(o.leadsPro), marca: normMarca(o.marca), videoProjetos: normVideoProjetos(o.videoProjetos),
     presetTime: normPresetTime(o.presetTime), pesquisas: normPesquisas(o.pesquisas),
     googleMetricas: normGoogleMetricas(o.googleMetricas), melhoria: normMelhoria(o.melhoria), comandos: normComandos(o.comandos), vozEstudio: normVozEstudio(o.vozEstudio),
-    integracoesConta: normIntegracoesConta(o.integracoesConta), skillsAtivas: normSkillsAtivas(o.skillsAtivas), midiaPro: normMidiaPro(o.midiaPro), chatElite: normChatElite(o.chatElite), conteudoEvidencias: normConteudoEvidencias(o.conteudoEvidencias), timeAuto: o.timeAuto && typeof o.timeAuto === "object" && !Array.isArray(o.timeAuto) ? { ultima: String(o.timeAuto.ultima || "").slice(0, 10) } : { ultima: "" },
+    integracoesConta: normIntegracoesConta(o.integracoesConta), skillsAtivas: normSkillsAtivas(o.skillsAtivas), midiaPro: normMidiaPro(o.midiaPro), chatElite: normChatElite(o.chatElite), ugc: normUGC(o.ugc), conteudoEvidencias: normConteudoEvidencias(o.conteudoEvidencias), timeAuto: o.timeAuto && typeof o.timeAuto === "object" && !Array.isArray(o.timeAuto) ? { ultima: String(o.timeAuto.ultima || "").slice(0, 10) } : { ultima: "" },
     permissoesConectores: normPermissoesConectores(o.permissoesConectores), ponteAutomacao: normPonteAutomacao(o.ponteAutomacao),
     radarUsadas: (Array.isArray(o.radarUsadas) ? o.radarUsadas : []).map(x => String(x || "").slice(0, 60)).filter(Boolean).slice(0, 90),
     adsEntrevista: (() => { const e = o.adsEntrevista && typeof o.adsEntrevista === "object" && !Array.isArray(o.adsEntrevista) ? o.adsEntrevista : {}; const t = (v) => String(v || "").slice(0, 200); return { objetivo: t(e.objetivo), publico: t(e.publico), oferta: t(e.oferta), prova: t(e.prova), prazoReal: t(e.prazoReal) }; })(),
@@ -1132,7 +1142,7 @@ function Auth({ onLogin }) {
   );
 }
 
-const diasDesde = (iso) => { const [y, m, d] = iso.split("-").map(Number); const a = new Date(y, m - 1, d); const h = new Date(); return Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - a) / 86400000); };
+const diasDesde = (iso, ref) => { const [y, m, d] = String(iso || "").split("-").map(Number); const a = new Date(y, m - 1, d); const r = ref ? String(ref).split("-").map(Number) : null; const h = r ? new Date(r[0], r[1] - 1, r[2]) : new Date(); return Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - a) / 86400000); };
 function statusLead(l) {
   if (l.convertido) return { txt: "✅ Convertido", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", ord: 3 };
   const d = diasDesde(l.data);
@@ -1291,8 +1301,8 @@ function proximaAcaoLead(l, hoje) {
   const h = hoje || hojeISO();
   if (!l || l.convertido) return null;
   if (l.proxAcao && String(l.proxAcao).trim()) return { acao: String(l.proxAcao).trim(), data: l.proxAcaoData || h, manual: true, vencida: (l.proxAcaoData || h) < h };
-  const dias = diasDesde(l.data || h), int = intencaoLead(l);
-  if (l.pensarEm && diasDesde(l.pensarEm) >= 3) return { acao: "Fazer o follow-up: perguntar se ficou alguma dúvida", data: h, manual: false, vencida: true };
+  const dias = diasDesde(l.data || h, h), int = intencaoLead(l);
+  if (l.pensarEm && diasDesde(l.pensarEm, h) >= 3) return { acao: "Fazer o follow-up: perguntar se ficou alguma dúvida", data: h, manual: false, vencida: true };
   if (int === "nao") return { acao: "Encerrar com educação e registrar o motivo", data: h, manual: false, vencida: false };
   if (int === "preco") return { acao: "Enviar a proposta com o valor e combinar um prazo para decidir", data: h, manual: false, vencida: dias >= 1 };
   if (int === "depois") return { acao: "Retomar na data combinada com uma pergunta simples", data: somaDiasISO(h, 3), manual: false, vencida: false };
@@ -1303,10 +1313,10 @@ function proximaAcaoLead(l, hoje) {
 function alertasLeads(leads, hoje) {
   const h = hoje || hojeISO();
   const abertos = (Array.isArray(leads) ? leads : []).filter(l => l && !l.convertido);
-  const semRespostaHoje = (l) => !l.ultimaInteracao || diasDesde(String(l.ultimaInteracao).slice(0, 10)) >= 1;
-  const quentesSemResposta = abertos.filter(l => { const dd = diasDesde(l.data || h); return dd >= 1 && dd <= 3 && semRespostaHoje(l); });
+  const semRespostaHoje = (l) => !l.ultimaInteracao || diasDesde(String(l.ultimaInteracao).slice(0, 10), h) >= 1;
+  const quentesSemResposta = abertos.filter(l => { const dd = diasDesde(l.data || h, h); return dd >= 1 && dd <= 3 && semRespostaHoje(l); });
   const vencidas = abertos.filter(l => { const pa = proximaAcaoLead(l, h); return pa && pa.vencida; });
-  const parados = abertos.filter(l => diasDesde(l.data || h) >= 4 && semRespostaHoje(l));
+  const parados = abertos.filter(l => diasDesde(l.data || h, h) >= 4 && semRespostaHoje(l));
   const semAcaoManual = abertos.filter(l => !l.proxAcao);
   return { quentesSemResposta, vencidas, parados, semAcaoManual, abertos: abertos.length };
 }
@@ -3780,6 +3790,7 @@ const ROTAS_PEDIDO = [
   { id: "estudio-voz", departamento: "Marketing", skill: "Estúdio de Voz e Vídeo", agente: "conteudo", tab: "conteudo", sec: "sec-estudio-voz", palavras: ["editar o video", "editar video", "legenda no video", "conversar por voz", "falar com o sistema", "estudio de voz", "narrar o video", "corta o silencio", "trilha do video", "musica de fundo"], descricao: "conversa por voz com o sistema, cria foto e vídeo pelo pedido e edita o seu vídeo com legenda, cortes e trilha gratuita" },
   { id: "integrar", departamento: "Operação", skill: "Central de Integrações", agente: "operacoes", tab: "conexoes", sec: "sec-integracoes", palavras: ["integrar meu", "integrar o", "integrar a", "conectar meu", "conectar o", "conectar a", "ligar meu", "vincular", "integrar google", "integrar instagram", "integrar whatsapp", "conectar google", "conectar instagram"], descricao: "conecta Google, Instagram, WhatsApp e o resto pela página oficial do provedor, configura, testa ao vivo e confirma falando" },
   { id: "editores-pro", departamento: "Design", skill: "Editores profissionais grátis", agente: "design", tab: "crescer", sec: "sec-editores-pro", palavras: ["editar foto", "editor de foto", "photopea", "photoshop", "editar video", "editor de video", "capcut", "edits", "tirar silencio", "cortes automaticos", "video profissional"], descricao: "foto em padrão de estúdio no editor profissional gratuito e vídeo editado automaticamente por comando de voz, com pacote pronto para CapCut e Edits" },
+  { id: "ugc", departamento: "Marketing", skill: "Construtor de UGC", agente: "conteudo", tab: "conteudo", sec: "sec-ugc", palavras: ["ugc", "video caseiro", "video de cliente", "depoimento em video", "video de depoimento", "video com cara de cliente"], descricao: "monta o vídeo com cara de pessoa comum falando do seu produto: persona do nicho, frase curta com evidência, portão de autenticidade e custo declarado antes de gerar" },
   { id: "skills", departamento: "Governança", skill: "Skills autoativas", agente: "melhoria", tab: "conexoes", sec: "sec-skills", palavras: ["ativar skill", "ativar pacote", "skills", "plugins", "habilidades do time", "ligar habilidade"], descricao: "pacotes de habilidade que ligam na hora nos agentes, com recibo e sugestão pelo seu nicho" },
   { id: "estudio-voz", departamento: "Marketing", skill: "Estúdio de Voz e Vídeo", agente: "conteudo", tab: "conteudo", sec: "sec-estudio-voz", palavras: ["editar o video", "editar video", "legenda no video", "conversar por voz", "falar com o sistema", "estudio de voz", "narrar o video", "corta o silencio", "trilha do video", "musica de fundo"], descricao: "conversa por voz com o sistema, cria foto e vídeo pelo pedido e edita o seu vídeo com legenda, cortes e trilha gratuita" },
 ];
@@ -6549,6 +6560,7 @@ function intencaoChat(texto) {
   if (/cria(r)? (meu |o meu |um )?site|faz(er)? (meu |o meu |um )?site|quero um site|site para (minha|a minha) empresa/.test(t)) return "criar-site";
   if (intencaoEditarFoto(texto)) return "editar-foto";
   if (/cria(r)? (uma )?(foto|arte|imagem)|faz(er)? (uma )?(arte|foto|imagem)/.test(t)) return "criar-foto";
+  if (/\bugc\b|video caseiro|video de cliente|depoimento em video|video de depoimento/.test(t)) return "criar-ugc";
   if (/cria(r)? (um )?video|faz(er)? (um )?video/.test(t)) return "criar-video";
   if (/integrar|conectar|ligar meu|vincular/.test(t)) return "integrar";
   if (/rodar|varredura|audita|otimiz|time|agentes/.test(t)) return "time";
@@ -6558,14 +6570,216 @@ function intencaoChat(texto) {
 function sugestoesChat(perfil, d) {
   const pf = perfil || {};
   const v = vocabNicho(pf);
-  const sug = ["O que está bombando no meu nicho?", "Cria uma arte para divulgar " + v.servico.toLowerCase(), "Roda a varredura do time agora", "Integrar meu Google"];
+  const sug = ["O que está bombando no meu nicho?", "Cria uma arte para divulgar " + v.servico.toLowerCase(), "Faz um UGC do meu produto", "Roda a varredura do time agora"];
   const pend = normAgentes(d && d.agentes).aprovacoes.filter(p => p.estado === "pendente").length;
   if (pend) sug.unshift("Mostra o que precisa da minha decisão (" + pend + ")");
   return sug.slice(0, 4);
 }
 
+// ===== PR 31: Construtor de UGC (vídeo com cara de pessoa comum) =====
+// UGC = pessoa comum gravando no celular: vertical 9:16, selfie do peito
+// para cima, leve tremor, sem cortes, luz natural, fala curta em português
+// (até 18 palavras) e nenhuma marca de anúncio. A oferta entra só como
+// contexto; a fala só afirma o que a oferta prova. A geração usa as rotas
+// de vídeo do sistema e o vídeo volta para conferência antes de publicar.
+const ESTILOS_UGC = [
+  { id: "indicacao", rotulo: "Indicação de amiga", direcao: "tom de quem indica para uma amiga, conversa leve e direta" },
+  { id: "reacao", rotulo: "Reação", direcao: "reação espontânea ao ver ou usar, surpresa contida e natural" },
+  { id: "mostrando", rotulo: "Mostrando o produto", direcao: "mostra o produto ou o serviço em uso, sem virar apresentação de venda" },
+];
+const PERSONAS_UGC = {
+  saude: [
+    { id: "saude-1", rotulo: "Cliente no espelho de casa", pessoa: "mulher brasileira, 34 anos, roupa de casa simples, cabelo preso, sem maquiagem pesada", cenario: "banheiro de apartamento com luz natural da janela, objetos do dia a dia na pia", acao: "fala olhando para a câmera enquanto arruma o cabelo" },
+    { id: "saude-2", rotulo: "Cliente no carro depois da sessão", pessoa: "mulher brasileira, 41 anos, blusa simples, óculos de grau", cenario: "banco do motorista com o carro parado, luz do dia entrando pela janela", acao: "fala para a câmera com o cinto ainda posto, tom de quem acabou de sair" },
+    { id: "saude-3", rotulo: "Cliente na cozinha de manhã", pessoa: "homem brasileiro, 38 anos, camiseta lisa, barba por fazer", cenario: "cozinha de casa pela manhã, xícara na mão, luz natural", acao: "fala entre um gole e outro, olhando para a câmera" },
+  ],
+  imob: [
+    { id: "imob-1", rotulo: "Compradora visitando o imóvel", pessoa: "mulher brasileira, 36 anos, roupa casual de fim de semana", cenario: "sala vazia de apartamento em visita, luz natural das janelas grandes", acao: "anda devagar pela sala falando para a câmera" },
+    { id: "imob-2", rotulo: "Comprador na porta do prédio", pessoa: "homem brasileiro, 44 anos, camisa social sem gravata", cenario: "calçada em frente ao prédio, fim de tarde, rua movimentada ao fundo", acao: "fala para a câmera apontando o prédio com a cabeça" },
+    { id: "imob-3", rotulo: "Compradora decidindo em casa", pessoa: "mulher brasileira, 32 anos, roupa de casa, cabelo solto", cenario: "mesa da cozinha com papéis e uma planta, luz natural", acao: "fala para a câmera como quem conta a novidade para a família" },
+  ],
+  info: [
+    { id: "info-1", rotulo: "Aluna estudando no quarto", pessoa: "mulher brasileira, 27 anos, moletom simples, fone no pescoço", cenario: "quarto com escrivaninha, caderno aberto e luminária acesa", acao: "fala para a câmera pausando a anotação" },
+    { id: "info-2", rotulo: "Aluno no intervalo do trabalho", pessoa: "homem brasileiro, 31 anos, camisa polo, crachá no bolso", cenario: "área externa do trabalho, luz do dia, movimento ao fundo", acao: "fala rápido para a câmera no intervalo" },
+    { id: "info-3", rotulo: "Aluna no sofá à noite", pessoa: "mulher brasileira, 39 anos, roupa confortável de casa", cenario: "sofá da sala à noite, notebook fechado ao lado, luz quente da sala", acao: "fala para a câmera em tom de conversa" },
+  ],
+  servicos: [
+    { id: "serv-1", rotulo: "Cliente no escritório", pessoa: "homem brasileiro, 45 anos, camisa social, ambiente de trabalho real", cenario: "mesa de escritório com computador e papéis, luz natural da janela", acao: "fala para a câmera entre uma tarefa e outra" },
+    { id: "serv-2", rotulo: "Cliente na loja dela", pessoa: "mulher brasileira, 38 anos, uniforme simples do próprio negócio", cenario: "balcão da própria loja, prateleiras ao fundo, luz do dia", acao: "fala para a câmera apoiada no balcão" },
+    { id: "serv-3", rotulo: "Cliente no carro entre compromissos", pessoa: "mulher brasileira, 42 anos, blazer leve, maquiagem leve", cenario: "banco do motorista com o carro parado, luz do dia", acao: "fala para a câmera antes de sair para o próximo compromisso" },
+  ],
+  produto: [
+    { id: "prod-1", rotulo: "Cliente em casa com o produto", pessoa: "mulher brasileira, 30 anos, roupa de casa, cabelo preso", cenario: "cozinha de apartamento, bancada com objetos do dia a dia, luz natural", acao: "segura o produto e fala para a câmera" },
+    { id: "prod-2", rotulo: "Cliente abrindo a encomenda", pessoa: "homem brasileiro, 29 anos, camiseta estampada simples", cenario: "mesa da sala com a caixa recém-aberta, luz natural", acao: "mostra o produto para a câmera enquanto fala" },
+    { id: "prod-3", rotulo: "Cliente na rua depois da compra", pessoa: "mulher brasileira, 47 anos, roupa casual, sacola na mão", cenario: "calçada movimentada em frente à loja, luz do dia", acao: "fala para a câmera andando devagar" },
+  ],
+  outros: [
+    { id: "out-1", rotulo: "Cliente em casa", pessoa: "mulher brasileira, 35 anos, roupa simples do dia a dia", cenario: "sala de casa com luz natural, objetos comuns ao fundo", acao: "fala para a câmera em tom de conversa" },
+    { id: "out-2", rotulo: "Cliente no trabalho", pessoa: "homem brasileiro, 40 anos, roupa de trabalho comum", cenario: "ambiente de trabalho real, luz do dia", acao: "fala para a câmera numa pausa rápida" },
+    { id: "out-3", rotulo: "Cliente na rua", pessoa: "mulher brasileira, 28 anos, roupa casual", cenario: "rua do bairro, luz do dia, movimento natural ao fundo", acao: "fala para a câmera enquanto anda" },
+  ],
+};
+const PERSONAS_SUBNICHO_UGC = {
+  restaurante: [
+    { id: "rest-1", rotulo: "Cliente esperando o pedido", pessoa: "mulher brasileira, 33 anos, roupa de casa, cabelo preso", cenario: "cozinha de casa à noite, mesa posta simples, luz quente", acao: "fala para a câmera enquanto espera a entrega" },
+    { id: "rest-2", rotulo: "Cliente no almoço", pessoa: "homem brasileiro, 36 anos, camiseta lisa", cenario: "mesa de almoço em casa, prato à frente, luz natural", acao: "fala para a câmera entre uma garfada e outra" },
+  ],
+  dentista: [
+    { id: "dent-1", rotulo: "Paciente no espelho", pessoa: "mulher brasileira, 38 anos, roupa simples, sem maquiagem pesada", cenario: "banheiro de casa, luz natural da janela", acao: "fala para a câmera sorrindo de leve, sem exagero" },
+    { id: "dent-2", rotulo: "Paciente no carro", pessoa: "homem brasileiro, 47 anos, camisa social", cenario: "banco do motorista com o carro parado, luz do dia", acao: "fala para a câmera em tom tranquilo" },
+  ],
+  salao: [
+    { id: "sal-1", rotulo: "Cliente saindo do salão", pessoa: "mulher brasileira, 31 anos, cabelo recém-arrumado, roupa casual", cenario: "calçada em frente ao salão, luz do dia", acao: "fala para a câmera passando a mão no cabelo" },
+    { id: "sal-2", rotulo: "Cliente no espelho de casa", pessoa: "mulher brasileira, 26 anos, roupa de casa", cenario: "quarto com espelho e luz natural", acao: "fala para a câmera mostrando o visual" },
+  ],
+  academia: [
+    { id: "aca-1", rotulo: "Aluno depois do treino", pessoa: "homem brasileiro, 30 anos, roupa de treino, toalha no ombro", cenario: "área externa da academia, luz do dia, garrafa na mão", acao: "fala para a câmera ainda recuperando o fôlego" },
+    { id: "aca-2", rotulo: "Aluna em casa", pessoa: "mulher brasileira, 34 anos, roupa de treino simples", cenario: "sala de casa com tapete de exercício, luz natural", acao: "fala para a câmera sentada no tapete" },
+  ],
+  pet: [
+    { id: "pet-1", rotulo: "Tutora com o pet no colo", pessoa: "mulher brasileira, 36 anos, roupa de casa, cachorro pequeno no colo", cenario: "sofá de casa, luz natural, brinquedo do pet ao lado", acao: "fala para a câmera fazendo carinho no pet" },
+    { id: "pet-2", rotulo: "Tutor voltando do banho e tosa", pessoa: "homem brasileiro, 39 anos, camiseta simples, guia na mão", cenario: "calçada em frente ao pet shop, luz do dia", acao: "fala para a câmera com o pet ao lado" },
+  ],
+  advocacia: [
+    { id: "adv-1", rotulo: "Cliente no escritório dele", pessoa: "homem brasileiro, 48 anos, camisa social, ambiente de trabalho", cenario: "mesa de trabalho com papéis organizados, luz natural", acao: "fala para a câmera em tom sério e calmo" },
+    { id: "adv-2", rotulo: "Cliente em casa", pessoa: "mulher brasileira, 44 anos, roupa simples", cenario: "mesa da cozinha com documentos, luz natural", acao: "fala para a câmera como quem finalmente entendeu o caminho" },
+  ],
+  escola: [
+    { id: "esc-1", rotulo: "Aluna praticando em casa", pessoa: "mulher brasileira, 24 anos, moletom simples, caderno na mão", cenario: "quarto com escrivaninha, luz natural", acao: "fala para a câmera depois de praticar" },
+    { id: "esc-2", rotulo: "Aluno no intervalo", pessoa: "homem brasileiro, 28 anos, roupa casual", cenario: "área externa com movimento ao fundo, luz do dia", acao: "fala para a câmera no intervalo do trabalho" },
+  ],
+  automotiva: [
+    { id: "auto-1", rotulo: "Cliente ao lado do carro", pessoa: "homem brasileiro, 41 anos, camiseta lisa, boné", cenario: "garagem de casa com o carro limpo ao fundo, luz do dia", acao: "fala para a câmera passando a mão no capô" },
+    { id: "auto-2", rotulo: "Cliente no carro", pessoa: "mulher brasileira, 37 anos, roupa casual", cenario: "banco do motorista com o carro parado, interior limpo, luz do dia", acao: "fala para a câmera mostrando o interior" },
+  ],
+};
+const RESTRICOES_CANAL_UGC = {
+  "reels-organico": { rotulo: "Reels orgânico", naoIncluir: ["legendas queimadas", "textos na tela", "logos", "filtro de beleza", "luz de estúdio", "música por cima da voz", "cortes", "transições"] },
+  anuncio: { rotulo: "Anúncio", naoIncluir: ["legendas queimadas", "textos na tela", "logos de terceiros", "filtro de beleza", "luz de estúdio", "música por cima da voz", "cortes", "promessa de resultado na tela"] },
+  tiktok: { rotulo: "TikTok", naoIncluir: ["legendas queimadas", "textos na tela", "logos", "filtro de beleza", "luz de estúdio", "música por cima da voz", "cortes", "efeitos de transição"] },
+  shorts: { rotulo: "Shorts", naoIncluir: ["legendas queimadas", "textos na tela", "logos", "filtro de beleza", "luz de estúdio", "música por cima da voz", "cortes", "bordas ou molduras"] },
+};
+const personasUGC = (perfil) => {
+  const v = vocabNicho(perfil || {});
+  if (v.subnicho && PERSONAS_SUBNICHO_UGC[v.subnicho]) return PERSONAS_SUBNICHO_UGC[v.subnicho];
+  return PERSONAS_UGC[v.tipo] || PERSONAS_UGC.outros;
+};
+const contarPalavrasUGC = (frase) => String(frase || "").trim().split(/\s+/).filter(Boolean).length;
+const tempoFalaUGC = (frase) => Math.round((contarPalavrasUGC(frase) / 2.2) * 10) / 10;
+const limparFraseUGC = (frase) => {
+  let f = String(frase || "").replace(/\s+/g, " ").trim();
+  const palavras = f.split(" ").filter(Boolean);
+  if (palavras.length > 18) f = palavras.slice(0, 18).join(" ").replace(/[,;:]$/, "") + ".";
+  if (f && !/[.!?]$/.test(f)) f += ".";
+  return f;
+};
+const ofertaParaUGC = (d) => {
+  const dados = d || {};
+  const o = (dados.ofertas && dados.ofertas[0]) || {};
+  const m = montarOferta(dados.perfil, o);
+  const ng = (dados.perfil && dados.perfil.negocio) || {};
+  return {
+    nome: m.nome || String(o.nome || "").trim(),
+    promessa: m.promessa || "",
+    inclui: m.inclui || [],
+    publico: String(o.publico || ng.publico || "").trim(),
+    provas: m.provas || "",
+  };
+};
+const contextoOfertaUGC = (oferta, perfil) => {
+  const o = oferta || {};
+  const pf = perfil || {};
+  const ng = pf.negocio || {};
+  const produto = String(o.nome || ng.oferta || pf.empresa || "o serviço").trim().slice(0, 80);
+  const inclui = (Array.isArray(o.inclui) ? o.inclui : []).map(x => String(x || "").trim()).filter(Boolean).slice(0, 4);
+  const entrega = (inclui.length ? inclui.join(", ") : String(o.promessa || "").trim()).slice(0, 160);
+  const publico = String(o.publico || ng.publico || "quem precisa disso no dia a dia").trim().slice(0, 80);
+  const provas = String(o.provas || (ng.briefing && ng.briefing.provas) || "").trim();
+  return { produto, entrega, publico, promessaComProva: provas ? String(o.promessa || "").trim().slice(0, 160) : "", temProva: !!provas };
+};
+const gerarGanchosUGC = (d) => {
+  const dados = d || {};
+  const pf = dados.perfil || {};
+  const v = vocabNicho(pf);
+  const oferta = ofertaParaUGC(dados);
+  const ctx = contextoOfertaUGC(oferta, pf);
+  const evs = (Array.isArray(dados.conteudoEvidencias) ? dados.conteudoEvidencias : []).filter(e => e && e.prova);
+  const ev = evs[0] || null;
+  const dor = (v.dores && v.dores[0]) || "não saber por onde começar";
+  const produtoCurto = ctx.produto.length > 34 ? String(v.servico || "serviço").toLowerCase() : ctx.produto.toLowerCase();
+  const base = [
+    { estilo: "indicacao", frase: "Gente, olha essa ideia pra quem sofre com " + dor + ": " + produtoCurto + ".", angulo: ev ? "dor do nicho com evidência do radar" : "dor do nicho declarada no perfil" },
+    { estilo: "reacao", frase: "Eu não esperava, mas foi só " + String(v.agendar || "agendar seu horário") + " que eu entendi o caminho.", angulo: "reação ao próximo passo, sem promessa de resultado" },
+    { estilo: "mostrando", frase: "Olha como funciona: " + (ctx.entrega ? ctx.entrega.split(",")[0].toLowerCase() : "o atendimento") + ", simples assim, sem complicação.", angulo: "mostra a entrega real da oferta" },
+  ];
+  if (ctx.promessaComProva) base[0] = { estilo: "indicacao", frase: "Gente, " + ctx.promessaComProva.replace(/\.$/, "").toLowerCase() + ". Foi assim comigo.", angulo: "promessa com prova registrada na oferta" };
+  return base.map(b => { const frase = limparFraseUGC(b.frase); return { estilo: b.estilo, frase, palavras: contarPalavrasUGC(frase), tempoSeg: tempoFalaUGC(frase), evidencia: ev, angulo: b.angulo }; });
+};
+const montarPromptUGC = (c) => {
+  const estilo = ESTILOS_UGC.find(e => e.id === c.estilo) || ESTILOS_UGC[0];
+  const canal = RESTRICOES_CANAL_UGC[String(c.canal || "reels-organico")] || RESTRICOES_CANAL_UGC["reels-organico"];
+  const ctx = contextoOfertaUGC(c.oferta, c.perfil);
+  const frase = limparFraseUGC(c.frase);
+  const acao = String(c.acao || c.persona.acao || "").trim();
+  const prompt = [
+    "Vídeo vertical 9:16, estilo UGC, caseiro, gravado no celular.", "",
+    "PESSOA: " + c.persona.pessoa + ".", "",
+    "CENÁRIO: " + c.persona.cenario + ", com objetos do dia a dia e luz natural.", "",
+    "CÂMERA: selfie na mão, do peito para cima, leve tremor, sem cortes.", "",
+    "ESTILO: " + estilo.rotulo.toLowerCase() + " (" + estilo.direcao + ").", "",
+    "OFERTA (só contexto): " + ctx.produto + (ctx.entrega ? ", que entrega " + ctx.entrega : "") + ", para " + ctx.publico + ".", "",
+    "AÇÃO: " + acao + ".", "",
+    "FALA em português do Brasil, tom de conversa:", '"' + frase + '"', "",
+    "ÁUDIO: voz clara, som ambiente baixo, sem música.", "",
+    "NÃO INCLUIR: " + canal.naoIncluir.join(", ") + ".",
+  ].join("\n");
+  const roteiro = [
+    "UGC " + estilo.rotulo + " · " + c.persona.rotulo,
+    "Fala (" + contarPalavrasUGC(frase) + " palavras, cerca de " + tempoFalaUGC(frase) + "s): " + frase,
+    "Ação: " + acao,
+    "Cenário: " + c.persona.cenario,
+    "Destino: " + canal.rotulo + ". Sem legenda queimada, sem texto na tela, sem logo, sem filtro.",
+  ].join("\n");
+  return { prompt, roteiro, naoIncluir: canal.naoIncluir };
+};
+const portaoAutenticidadeUGC = (prompt, frase) => {
+  const p = String(prompt || "");
+  const f = String(frase || "");
+  const tem = (re) => re.test(p);
+  const itens = [
+    { id: "formato", rotulo: "Vertical 9:16 caseiro", ok: tem(/9:16/) && tem(/caseiro/i), critico: true, correcao: "declare o formato vertical 9:16 caseiro, gravado no celular" },
+    { id: "camera", rotulo: "Selfie na mão, peito para cima, leve tremor", ok: tem(/selfie/i) && tem(/peito para cima/i) && tem(/tremor/i), critico: true, correcao: "câmera selfie na mão, do peito para cima, com leve tremor" },
+    { id: "sem-cortes", rotulo: "Tomada única, sem cortes", ok: tem(/sem cortes/i), critico: true, correcao: "peça tomada única, sem cortes" },
+    { id: "luz", rotulo: "Luz natural, nada de estúdio", ok: tem(/luz natural/i), critico: true, correcao: "troque a luz de estúdio por luz natural do ambiente" },
+    { id: "cenario", rotulo: "Cenário do dia a dia", ok: tem(/dia a dia/i), critico: false, correcao: "coloque objetos do dia a dia no cenário" },
+    { id: "audio", rotulo: "Voz clara, ambiente baixo, sem música", ok: tem(/sem m[úu]sica/i) && tem(/ambiente/i), critico: true, correcao: "áudio com voz clara, ambiente baixo e sem música" },
+    { id: "nao-incluir", rotulo: "Sem legenda, texto, logo e filtro", ok: tem(/N[ÃA]O INCLUIR/i) && tem(/legenda/i) && tem(/logo/i) && tem(/filtro/i), critico: true, correcao: "inclua a lista do que não pode aparecer: legenda, texto, logo e filtro de beleza" },
+    { id: "frase", rotulo: "Fala curta de conversa (até 18 palavras)", ok: contarPalavrasUGC(f) > 0 && contarPalavrasUGC(f) <= 18, critico: true, correcao: "encurte a fala para até 18 palavras, em tom de conversa" },
+    { id: "oferta-contexto", rotulo: "Oferta só como contexto", ok: tem(/OFERTA \(só contexto\)/i), critico: false, correcao: "mantenha a oferta no fundo: a fala é conversa, não roteiro de venda" },
+    { id: "sem-anuncio", rotulo: "Sem linguagem de anúncio", ok: !tem(/compre agora|oferta imperd[íi]vel|promo[çc][ãa]o rel[âa]mpago|clique no link/i), critico: true, correcao: "tire a linguagem de anúncio da fala e da ação" },
+  ];
+  const criticosOk = itens.filter(i => i.critico).every(i => i.ok);
+  const nota = Math.round((itens.filter(i => i.ok).length / itens.length) * 100);
+  return { nota, ok: criticosOk && nota >= 70, itens };
+};
+const RE_RESULTADO_FABRICADO_UGC = [/perdi\s+\d+\s*(kg|quilos)/i, /emagreci/i, /ganhei\s+R\$/i, /faturei/i, /curei/i, /sarou/i, /resultado garantido/i, /100%\s*(garantido|eficaz|comprovado)/i, /milhares de clientes/i, /todo mundo (está|ta) (comprando|usando)/i, /depoimento/i, /antes e depois/i];
+const governancaUGC = (frase, oferta, perfil) => {
+  const ctx = contextoOfertaUGC(oferta, perfil);
+  const bloqueios = [];
+  const f = String(frase || "");
+  if (RE_RESULTADO_FABRICADO_UGC.some(re => re.test(f)) && !ctx.temProva) bloqueios.push("a fala afirma um resultado que a sua oferta ainda não prova: registre a prova real na oferta ou troque a fala pela experiência e pelo próximo passo");
+  if (/garantido|garantia de resultado/i.test(f)) bloqueios.push("garantia de resultado não entra em UGC: fale da experiência e do próximo passo");
+  return { ok: bloqueios.length === 0, bloqueios, divulgacao: "Conteúdo gerado com IA a partir do roteiro aprovado por você. Ao publicar, use a marcação de conteúdo de IA que a plataforma pede e mantenha a fala fiel ao que a sua oferta prova." };
+};
+const rotaFalaUGCFront = (dg) => {
+  if (dg && dg.ugcGeracao && dg.fal) return { rota: "fal-nativo", nome: "Vídeo com áudio nativo (MiniMax H3)", custoUSD: 0.64, limite: "a fala em português com sincronia labial ainda está em conferência: assista ao resultado e aprove antes de publicar" };
+  if (dg && dg.ugcGeracao) return { rota: "runway-voz", nome: "Vídeo Runway + voz do sistema", custoUSD: 0.4, limite: "o vídeo nasce sem fala: a voz entra pelo Estúdio e a sincronia da boca pode não acompanhar; confira antes de publicar" };
+  return { rota: "guiado", nome: "Pacote pronto para gerar", custoUSD: 0, limite: "o prompt, a fala e o roteiro saem prontos para gerar no seu gerador e trazer o vídeo de volta para conferir" };
+};
+
 const NOVIDADES = [
   { id: 49, v: "2026.12.06.3400", t: "Microfone que funciona, voz que nunca fica muda e foto que chega ao editor", x: "Correções profundas a partir do uso real. O microfone agora funciona no iPhone: o sistema confere a permissão antes, grava no formato certo para transcrever e, se algo bloquear, explica o caminho exato no seu navegador (Ajustes do iPhone, cadeado do Chrome) com botão de tentar de novo e o campo de texto sempre à mão. Gravando virou dourado, com ondas e cronômetro: vermelho só para erro de verdade. A voz nunca fica muda: o Ouvir tenta a voz premium, cai para a voz mais natural do aparelho se ela não responder e avisa na tela quando isso acontece; em O que está ligado, o cartão da voz mostra o teste de som deste aparelho com botão para testar agora. A foto anexada no chat agora chega ao editor: peça \"edita essa foto\" que o sistema melhora luz, cor e contraste e mostra o antes e depois para você aprovar, abrir no editor profissional com a foto carregada ou mandar para a Sofia, do Design. O editor também aceita foto enviada do aparelho, e o vídeo anexado abre carregado no Estúdio. E a tela inicial ganhou Seu dia em números no topo: leads novos, vendas do mês, avaliações, tarefas e aprovações dos seus registros, tocáveis, com a conversa logo abaixo. A conversa agora entrega resultado na hora: arte montada, roteiro de vídeo, estado das conexões e o esqueleto do seu site aparecem na conversa, e falar no chat já envia a mensagem. Navegação com nomes claros e áreas extras atrás de Mais, anexos com limite declarado, PDF lido de verdade e rodapé comercial recolhido. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 48, v: "2026.12.06.3300", t: "Construtor de UGC: vídeo com cara de pessoa comum", x: "Novo Construtor de UGC em Conteúdo (ou peça na conversa: “faz um UGC do meu produto”). Você escolhe quem aparece entre personas do seu nicho, o estilo da fala (indicação de amiga, reação ou mostrando o produto) e onde vai publicar. A frase que a pessoa fala nasce curta, com até 18 palavras, na língua do seu nicho e com a evidência do radar quando ela existe; a sua oferta entra só como contexto e a fala só afirma o que a oferta prova. O portão de autenticidade confere o vídeo antes de gerar (selfie na mão, luz natural, sem legenda, sem logo, sem filtro, sem linguagem de anúncio) e barra o que parecer propaganda, dizendo o ajuste em palavras simples. O custo aparece declarado antes de gerar e nada é publicado sem você assistir e aprovar: cada vídeo fica guardado com o recibo do prompt, da persona e da evidência que geraram ele." },
   { id: 47, v: "2026.12.06.3200", t: "Conversa primeiro, time com nome e conteúdo com evidência", x: "A porta de entrada agora é uma conversa: escreva ou fale, anexe foto, vídeo, arquivo ou link, e o sistema pesquisa, cria e mostra o resultado na conversa, respondendo com voz natural. A navegação virou 6 áreas claras (Hoje, Conteúdo, Vendas, Clientes, Time e Conexões) e cada tela mostra só o que pertence a ela. Cada agente tem nome e cargo (Lia, Caio, Marina, Rafael e o time todo), com prova de trabalho na Sala do time e varredura automática ao abrir. Aprovação só aparece quando algo sai do sistema, com o que vai acontecer, a prévia exata e os botões Fazer e Ajustar. O conteúdo nasce de pesquisa do nicho: cada pauta cita a evidência (vídeo que provou ou anúncio no ar há dias) e pauta genérica sem evidência não passa no portão." },
   { id: 46, t: "Avisos automáticos com agendador e conexões mais claras", x: "Os avisos de atraso de atendimento, o resumo da manhã e a conferência de avaliações novas ganharam agendador próprio: o sistema verifica sozinho, em intervalos curtos, mesmo com a tela fechada, sempre dentro das suas regras de aprovação, sem enviar nada por conta própria. A tela O que está ligado ficou mais precisa: o cartão Conta na nuvem mostra o seu login e a sincronização dos seus dados entre aparelhos, e o novo cartão Registros automáticos na nuvem mostra quando reservas, avisos e métricas estão guardados no servidor trabalhando por você. A caixa de leads também ganhou leitura fiel dos canais: captura manual, importação e página de agendamento já caem nela com próxima ação pronta, e o selo acompanha os canais automáticos ligados na sua conta. Os textos do sistema passaram ainda por uma revisão de linguagem: tudo descrito pelo benefício, direto ao ponto, sem conversa de bastidor." },
   { id: 45, t: "Integrações que se ligam sozinhas, skills que entram no time na hora e editores profissionais grátis", x: "Chegou a Central de Integrações, na aba Conexões. Você pede por voz ou toque, por exemplo \"integrar meu Google\", e o sistema faz o caminho inteiro: explica em uma linha o que aquilo destrava, abre a página oficial do provedor para você autorizar (a sua senha nunca é pedida aqui no chat), configura tudo sozinho, roda um teste ao vivo da conexão e confirma falando que ligou. Google, Meta com Instagram e Facebook, WhatsApp, Canva, domínios, publicação, pagamentos, agendamento, e-mail e SMS estão no catálogo, cada um com o benefício escrito. O vigia de conexões acompanha os prazos: se uma autorização vencer, aparece o botão de reconectar em um toque, sem perder nada. Na mesma aba, as Skills autoativas: pacotes de habilidade que você liga e entram na hora nos agentes certos, com recibo do que cada um ganhou e sugestões pelo seu nicho e pelo seu uso. A escrita de cada pacote só entra se você liberar, e cada ação continua pedindo a sua aprovação. Na aba Crescimento, os Editores profissionais grátis: foto em padrão de estúdio no editor profissional gratuito que roda no navegador (sem instalar nada e com o arquivo ficando no seu aparelho até exportar), com fundo removido, recorte inteligente e exportações prontas para feed, story e catálogo. O vídeo é editado automaticamente aqui dentro por comando de voz: \"tira os silêncios\", \"coloca legenda\", \"coloca música\", \"cortes automáticos\", com templates profissionais, efeitos polidos, cor de cinema e legenda que acende palavra a palavra. Se preferir terminar no CapCut ou no Edits, o pacote sai pronto em um toque (vídeo, legendas, roteiro de cortes e trilha) e, quando o vídeo final volta, o sistema confere formato, duração e legenda antes de você postar. E a voz do sistema ficou natural de verdade: estilos de narração como pessoa falando, confirmações faladas quando algo liga e a voz mais natural do seu aparelho enquanto a premium não chega. Nada é publicado, enviado ou pago sem a sua aprovação." },
@@ -6853,6 +7067,7 @@ const ITENS_EM_BREVE = [
   { id: "enriquecimento", t: "E-mail do prospecto na Prospecção", x: "Na Prospecção Ativa, além do perfil, o sistema entrega o e-mail da empresa com a mensagem pronta." },
   { id: "assinatura", t: "Assinatura eletrônica do contrato", x: "A proposta aprovada vira contrato e o cliente assina sem sair do sistema." },
   { id: "edicao-nuvem", t: "Renderização pesada de vídeo na nuvem", x: "Vídeos longos e efeitos pesados renderizados fora do seu aparelho, com aviso quando ficar pronto." },
+  { id: "ugc-fala", t: "UGC falado gerado direto no sistema", x: "A pessoa do UGC falando em português com a boca acompanhando a fala, gerada e conferida aqui dentro." },
 ];
 // ===== Biblioteca de Anúncios: ranking por cópias ao longo do tempo =====
 // Um anúncio sozinho no ar por muito tempo pode ser só um post turbinado.
@@ -8959,6 +9174,21 @@ function iniciarCapturaVoz(cb) {
     },
   };
 }
+function proximoEstadoDitado(estado, evento) {
+  const e = String(estado || "parado");
+  const ev = String(evento || "");
+  if (e === "parado" && ev === "tocar") return "gravando";
+  if (e === "gravando" && ev === "parar") return "gravado";
+  if (e === "gravando" && ev === "erro") return "erro";
+  if (e === "gravado" && ev === "enviar") return "enviando";
+  if (e === "gravado" && ev === "cancelar") return "parado";
+  if (e === "enviando" && ev === "sucesso") return "parado";
+  if (e === "enviando" && ev === "erro") return "erro";
+  if (e === "erro" && ev === "tentar") return "gravando";
+  if (e === "erro" && ev === "reenviar") return "enviando";
+  if (e === "erro" && ev === "cancelar") return "parado";
+  return e;
+}
 function OndasGravacao({ nivel }) {
   const alturas = [0.5, 0.8, 1, 0.7, 0.9, 0.6, 0.85];
   const n = Math.max(0.15, Math.min(1, Number(nivel) || 0.4));
@@ -9474,6 +9704,228 @@ async function blobParaBase64(blob) {
   for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
   return btoa(bin);
 }
+function ConstrutorUGC({ d, setD, email, irParaSec }) {
+  const perfil = (d && d.perfil) || {};
+  const salvo = normUGC(d && d.ugc);
+  const personas = personasUGC(perfil);
+  const oferta = ofertaParaUGC(d);
+  const ctx = contextoOfertaUGC(oferta, perfil);
+  const ganchos = gerarGanchosUGC(d);
+  const [personaId, setPersonaId] = useState(salvo.personaId && personas.some(p => p.id === salvo.personaId) ? salvo.personaId : personas[0].id);
+  const [estilo, setEstilo] = useState(salvo.estilo || "indicacao");
+  const [canal, setCanal] = useState(salvo.canal || "reels-organico");
+  const [frase, setFrase] = useState(salvo.frase || "");
+  const [acao, setAcao] = useState(salvo.acao || "");
+  const [dg, setDg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState("");
+  const [ajustes, setAjustes] = useState([]);
+  const [resultado, setResultado] = useState(null);
+  const [copiado, setCopiado] = useState("");
+  const persona = personas.find(p => p.id === personaId) || personas[0];
+  const fraseAtual = frase || (ganchos.find(g => g.estilo === estilo) || ganchos[0]).frase;
+  const montado = montarPromptUGC({ persona, estilo, acao, frase: fraseAtual, canal, oferta, perfil });
+  const portao = portaoAutenticidadeUGC(montado.prompt, fraseAtual);
+  const gov = governancaUGC(fraseAtual, oferta, perfil);
+  const rota = rotaFalaUGCFront(dg);
+  const projetos = salvo.projetos || [];
+  React.useEffect(() => { let vivo = true; fetch("/api/health").then(r => r.json()).then(j => { if (vivo) setDg(j || null); }).catch(() => {}); return () => { vivo = false; }; }, []);
+  const persistir = (patch) => setD(x => ({ ...x, ugc: normUGC({ ...normUGC(x.ugc), ...patch }) }));
+  const escolher = (patch) => {
+    if (patch.personaId) setPersonaId(patch.personaId);
+    if (patch.estilo) { setEstilo(patch.estilo); setFrase(""); }
+    if (patch.canal) setCanal(patch.canal);
+    if (patch.frase !== undefined) setFrase(patch.frase);
+    if (patch.acao !== undefined) setAcao(patch.acao);
+    persistir({ personaId: patch.personaId || personaId, estilo: patch.estilo || estilo, canal: patch.canal || canal, frase: patch.frase !== undefined ? patch.frase : frase, acao: patch.acao !== undefined ? patch.acao : acao });
+  };
+  const copiar = async (texto, rotulo) => {
+    try { await navigator.clipboard.writeText(texto); setCopiado(rotulo); setTimeout(() => setCopiado(""), 2500); }
+    catch (e) { setErro("Não consegui copiar automaticamente. Selecione o texto e copie."); }
+  };
+  const corpoBase = () => {
+    const v = vocabNicho(perfil);
+    return {
+      perfil: { ...perfil, nichoTipo: v.tipo, subnichoUGC: v.subnicho || "", vocabUGC: { dores: v.dores || [], servico: v.servico || "serviço", agendar: v.agendar || "agendar seu horário" } },
+      oferta, evidencias: (d.conteudoEvidencias || []).slice(0, 5).map(e => ({ prova: e.prova, titulo: e.titulo })),
+      personaId, estilo, canal, frase: fraseAtual, acao,
+    };
+  };
+  const salvarProjeto = async (projeto) => {
+    const lista = [projeto, ...projetos.filter(p => p.id !== projeto.id)].slice(0, 30);
+    persistir({ projetos: lista });
+    try { await chamarApiElite("/api/ugc", { action: "salvar", projeto }); } catch (e) {}
+  };
+  const gerar = async () => {
+    setErro(""); setAjustes([]); setResultado(null);
+    if (!portao.ok) { setErro("O portão de autenticidade barrou este UGC. Ajuste os itens marcados e tente de novo."); return; }
+    if (!gov.ok) { setErro(gov.bloqueios[0] || "A governança barrou esta fala."); return; }
+    setOcupado(true);
+    try {
+      const r = await chamarApiElite("/api/ugc", { action: "gerar", ...corpoBase() });
+      if (!r.ok) {
+        if (r.j && Array.isArray(r.j.ajustes)) setAjustes(r.j.ajustes);
+        if (r.j && Array.isArray(r.j.bloqueios)) setAjustes(r.j.bloqueios);
+        throw new Error((r.j && r.j.error) || "Não foi possível gerar o UGC agora.");
+      }
+      const j = r.j;
+      setResultado(j);
+      if (j.guiado) {
+        await salvarProjeto({ id: "ugc-" + Date.now(), titulo: persona.rotulo + " · " + (ESTILOS_UGC.find(e => e.id === estilo) || {}).rotulo, personaId, estilo, canal, frase: j.frase || fraseAtual, prompt: j.prompt || montado.prompt, roteiro: j.roteiro || montado.roteiro, evidencia: (ganchos[0] && ganchos[0].evidencia && ganchos[0].evidencia.prova) || "", notaPortao: portao.nota, rota: "guiado", estado: "guiado", videoUrl: "", consulta: "", provedor: "", atualizadoEm: new Date().toISOString() });
+      } else if (j.url) {
+        registrarUsoLocalIA(setD, rota.custoUSD || 0);
+        await salvarProjeto({ id: "ugc-" + Date.now(), titulo: persona.rotulo + " · " + (ESTILOS_UGC.find(e => e.id === estilo) || {}).rotulo, personaId, estilo, canal, frase: j.frase || fraseAtual, prompt: j.prompt || montado.prompt, roteiro: j.roteiro || montado.roteiro, evidencia: (ganchos[0] && ganchos[0].evidencia && ganchos[0].evidencia.prova) || "", notaPortao: portao.nota, rota: rota.rota, estado: "pronto", videoUrl: j.url, consulta: "", provedor: j.provedor || "", atualizadoEm: new Date().toISOString() });
+      } else if (j.pendente) {
+        await salvarProjeto({ id: "ugc-" + Date.now(), titulo: persona.rotulo + " · " + (ESTILOS_UGC.find(e => e.id === estilo) || {}).rotulo, personaId, estilo, canal, frase: j.frase || fraseAtual, prompt: j.prompt || montado.prompt, roteiro: j.roteiro || montado.roteiro, evidencia: (ganchos[0] && ganchos[0].evidencia && ganchos[0].evidencia.prova) || "", notaPortao: portao.nota, rota: rota.rota, estado: "gerando", videoUrl: "", consulta: j.consulta || "", provedor: j.provedor || "", atualizadoEm: new Date().toISOString() });
+      }
+    } catch (e) { setErro(String((e && e.message) || e)); }
+    setOcupado(false);
+  };
+  const verificar = async (projeto) => {
+    setErro(""); setOcupado(true);
+    try {
+      const r = await chamarApiElite("/api/ugc", { action: "status", provedor: projeto.provedor || "fal", consulta: projeto.consulta });
+      if (!r.ok) throw new Error((r.j && r.j.error) || "Não foi possível verificar agora.");
+      const j = r.j;
+      if (j.pendente) { setErro("O vídeo ainda está sendo gerado. Verifique de novo em instantes, sem gerar de novo."); }
+      else if (j.url) {
+        registrarUsoLocalIA(setD, rota.custoUSD || 0);
+        await salvarProjeto({ ...projeto, estado: "pronto", videoUrl: j.url, consulta: "", atualizadoEm: new Date().toISOString() });
+        setResultado({ ...j, prompt: projeto.prompt, roteiro: projeto.roteiro, frase: projeto.frase });
+      }
+    } catch (e) { setErro(String((e && e.message) || e)); }
+    setOcupado(false);
+  };
+  const aprovar = async (projeto) => {
+    await salvarProjeto({ ...projeto, estado: "aprovado", atualizadoEm: new Date().toISOString() });
+    if (irParaSec) irParaSec("conteudo", "sec-planejador");
+  };
+  const remover = async (projeto) => {
+    persistir({ projetos: projetos.filter(p => p.id !== projeto.id) });
+    try { await chamarApiElite("/api/ugc", { action: "remover", id: projeto.id }); } catch (e) {}
+  };
+  const palavras = contarPalavrasUGC(fraseAtual);
+  const inp = "w-full rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D4AF37]/70";
+  const chip = (ativo) => "rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (ativo ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-[#27272a] text-gray-300 hover:border-[#D4AF37]/60");
+  return (
+    <section id="sec-ugc" className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-base font-extrabold text-gray-100">Construtor de UGC</h3>
+          <p className="mt-1 text-sm text-gray-400">Vídeo com cara de pessoa comum gravando no celular, falando do seu {String(vocabNicho(perfil).servico || "serviço").toLowerCase()}. Você escolhe quem aparece, o que ela fala e o sistema monta o vídeo com portão de autenticidade e governança.</p>
+        </div>
+        <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-bold text-[#D4AF37]">Portão {portao.nota}/100</span>
+      </div>
+
+      <div className="mt-4 grid gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Quem aparece (persona do seu nicho)</p>
+          <div className="mt-2 flex flex-wrap gap-2">{personas.map(p => <button key={p.id} onClick={() => escolher({ personaId: p.id })} className={chip(p.id === personaId)}>{p.rotulo}</button>)}</div>
+          <p className="mt-2 text-xs text-gray-500">{persona.pessoa}. Cenário: {persona.cenario}.</p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Estilo da fala</p>
+            <div className="mt-2 flex flex-wrap gap-2">{ESTILOS_UGC.map(e => <button key={e.id} onClick={() => escolher({ estilo: e.id })} className={chip(e.id === estilo)}>{e.rotulo}</button>)}</div>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Onde vai publicar</p>
+            <div className="mt-2 flex flex-wrap gap-2">{Object.keys(RESTRICOES_CANAL_UGC).map(k => <button key={k} onClick={() => escolher({ canal: k })} className={chip(k === canal)}>{RESTRICOES_CANAL_UGC[k].rotulo}</button>)}</div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Sua oferta entra só como contexto</p>
+          <p className="mt-1 text-sm text-gray-200">{ctx.produto}{ctx.entrega ? " · entrega " + ctx.entrega : ""}</p>
+          <p className="mt-1 text-xs text-gray-500">{ctx.temProva ? "Promessa com prova registrada: a fala pode usar a promessa." : "Sem prova registrada na oferta, a fala fica na experiência e no próximo passo. Registre provas reais na sua oferta para liberar a promessa."}</p>
+        </div>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Frases prontas para falar (até 18 palavras)</p>
+          <div className="mt-2 grid gap-2">
+            {ganchos.map(g => (
+              <button key={g.estilo} onClick={() => escolher({ estilo: g.estilo, frase: g.frase })} className={"rounded-xl border p-3 text-left transition " + (fraseAtual === g.frase ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b] hover:border-[#D4AF37]/50")}>
+                <span className="flex flex-wrap items-center gap-2"><span className="text-xs font-extrabold text-[#D4AF37]">{(ESTILOS_UGC.find(e => e.id === g.estilo) || {}).rotulo}</span><span className="text-[11px] text-gray-500">{g.palavras} palavras · cerca de {g.tempoSeg}s</span></span>
+                <span className="mt-1 block text-sm text-gray-100">“{g.frase}”</span>
+                <span className="mt-1 block text-[11px] text-gray-500">{g.angulo}{g.evidencia ? " · evidência do radar: " + g.evidencia.prova : ""}</span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-3">
+            <label className="text-xs font-bold uppercase tracking-wide text-gray-400">Ou ajuste a frase do seu jeito</label>
+            <textarea value={fraseAtual} onChange={e => escolher({ frase: e.target.value })} rows={2} className={inp + " mt-2"} />
+            <p className={"mt-1 text-xs " + (palavras > 18 ? "font-bold text-red-400" : "text-gray-500")}>{palavras} de 18 palavras · cerca de {tempoFalaUGC(fraseAtual)}s de fala{palavras > 18 ? " · encurte para caber no vídeo" : ""}</p>
+          </div>
+          <div className="mt-3">
+            <label className="text-xs font-bold uppercase tracking-wide text-gray-400">O que a pessoa faz enquanto fala</label>
+            <input value={acao || persona.acao} onChange={e => escolher({ acao: e.target.value })} className={inp + " mt-2"} />
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Portão de autenticidade · {portao.nota}/100 {portao.ok ? "· liberado" : "· barrado"}</p>
+          <div className="mt-2 grid gap-1.5">
+            {portao.itens.map(i => <p key={i.id} className="flex items-start gap-2 text-xs"><span className={i.ok ? "text-emerald-400" : "text-red-400"}>{i.ok ? "✓" : "✕"}</span><span className="text-gray-300">{i.rotulo}{i.ok ? "" : " · ajuste: " + i.correcao}</span></p>)}
+          </div>
+          {!gov.ok && <div className="mt-2 rounded-lg border border-red-500/40 bg-red-500/10 p-2">{gov.bloqueios.map((b, k) => <p key={k} className="text-xs text-red-300">{b}</p>)}</div>}
+        </div>
+
+        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Como o vídeo é gerado</p>
+          <p className="mt-1 text-sm text-gray-200">{rota.nome}{rota.custoUSD ? " · custo estimado US$ " + rota.custoUSD.toFixed(2) + " por vídeo" : " · sem custo aqui"}</p>
+          <p className="mt-1 text-xs text-gray-500">{rota.limite}. Nada é publicado sem você assistir e aprovar.</p>
+        </div>
+
+        {erro && <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3"><p className="text-sm text-red-300">{erro}</p>{ajustes.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-red-200">{ajustes.map((a, k) => <li key={k}>{a}</li>)}</ul>}</div>}
+
+        <div className="flex flex-wrap gap-2">
+          <button onClick={gerar} disabled={ocupado || !portao.ok || !gov.ok} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-40" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>{ocupado ? "Gerando..." : rota.rota === "guiado" ? "Montar pacote pronto para gerar" : "Gerar o vídeo UGC"}</button>
+          <button onClick={() => copiar(montado.prompt, "prompt")} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200 hover:border-[#D4AF37]/60">{copiado === "prompt" ? "Prompt copiado" : "Copiar o prompt pronto"}</button>
+          <button onClick={() => copiar(montado.roteiro, "roteiro")} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200 hover:border-[#D4AF37]/60">{copiado === "roteiro" ? "Roteiro copiado" : "Copiar o roteiro"}</button>
+        </div>
+
+        {resultado && (
+          <div className="rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+            {resultado.url && <video src={resultado.url} controls playsInline className="mx-auto w-full max-w-[280px] rounded-xl" />}
+            {resultado.pendente && <p className="text-sm text-gray-200">O vídeo ainda está sendo gerado. Use o botão Verificar vídeo no projeto abaixo, sem gerar de novo.</p>}
+            {resultado.guiado && <div><p className="text-sm font-bold text-gray-100">Pacote pronto para gerar</p><ol className="mt-1 list-decimal pl-5 text-xs text-gray-400">{(resultado.passos || []).map((p, k) => <li key={k}>{p}</li>)}</ol></div>}
+            {resultado.aviso && <p className="mt-2 text-xs text-gray-400">{resultado.aviso}</p>}
+            <p className="mt-2 text-xs text-gray-500">{gov.divulgacao}</p>
+            <details className="mt-2"><summary className="cursor-pointer text-xs font-bold text-[#D4AF37]">Ver o prompt e o roteiro usados</summary><pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#18181b] p-2 text-[11px] text-gray-300">{resultado.prompt || montado.prompt}</pre><pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#18181b] p-2 text-[11px] text-gray-300">{resultado.roteiro || montado.roteiro}</pre></details>
+          </div>
+        )}
+
+        {projetos.length > 0 && (
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Seus UGCs (recibo de cada vídeo)</p>
+            <div className="mt-2 grid gap-2">
+              {projetos.map(p => (
+                <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-gray-100">{p.titulo}</p>
+                    <span className="rounded-full border border-[#27272a] px-2 py-0.5 text-[11px] text-gray-400">{p.estado === "aprovado" ? "Aprovado por você" : p.estado === "pronto" ? "Pronto para conferir" : p.estado === "gerando" ? "Gerando" : p.estado === "guiado" ? "Pacote pronto" : "Rascunho"} · portão {p.notaPortao}/100</span>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-400">“{p.frase}”</p>
+                  {p.evidencia && <p className="mt-1 text-[11px] text-gray-500">Evidência usada: {p.evidencia}</p>}
+                  {p.videoUrl && <video src={p.videoUrl} controls playsInline className="mt-2 w-full max-w-[240px] rounded-xl" />}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {p.estado === "gerando" && p.consulta && <button onClick={() => verificar(p)} disabled={ocupado} className="rounded-lg border border-[#D4AF37]/60 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-40">Verificar vídeo</button>}
+                    {p.videoUrl && p.estado !== "aprovado" && <button onClick={() => aprovar(p)} className="rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Conferi: aprovar e levar ao Planejador</button>}
+                    <button onClick={() => copiar(p.prompt, "p-" + p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === "p-" + p.id ? "Copiado" : "Copiar prompt"}</button>
+                    {p.videoUrl && <a href={p.videoUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Abrir o vídeo</a>}
+                    <button onClick={() => remover(p)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-500">Excluir</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function EstudioVozVideo({ d, setD, email, irParaSec }) {
   const cfg = normVozEstudio(d && d.vozEstudio);
   const perfil = (d && d.perfil) || {};
@@ -9614,24 +10066,29 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
   const [nivelAudio, setNivelAudio] = useState(0.4);
   const capturaEstudioRef = React.useRef(null);
   const mostrarErroMic = (m) => { if (m && m.titulo) setErro(m.titulo + " " + (m.passos || []).join(" ")); };
+  const [audioPronto, setAudioPronto] = useState(null);
   const gravarAudio = () => {
     setErro("");
     if (ouvindo) { if (capturaEstudioRef.current) capturaEstudioRef.current.parar(); return; }
     desbloquearAudio();
     setTempoAudio(0);
+    setAudioPronto(null);
     capturaEstudioRef.current = iniciarCapturaVoz({
       onEstado: (e) => { if (e.gravando) { setOuvindo(true); setTempoAudio(e.segundos || 0); } else setOuvindo(false); },
       onNivel: (n) => setNivelAudio(n),
-      onTexto: (t) => { setPedidoTexto(t); processarPedido(t); },
-      onAudio: async (blob) => {
-        setPensando(true);
-        const r = await transcreverBlobAudio(blob);
-        setPensando(false);
-        if (r.ok && r.texto) { setPedidoTexto(r.texto); processarPedido(r.texto); }
-        else setErro((r.erro || "Não consegui transcrever agora.") + " Toque em Falar com o sistema para tentar de novo, ou escreva o pedido no campo abaixo.");
-      },
+      onTexto: (t) => { setOuvindo(false); setAudioPronto({ texto: t }); },
+      onAudio: (blob) => { setOuvindo(false); setAudioPronto({ blob }); },
       onErro: (m) => { setOuvindo(false); mostrarErroMic(m); },
     });
+  };
+  const enviarAudioEstudio = async () => {
+    if (!audioPronto) return;
+    if (audioPronto.texto) { const t = audioPronto.texto; setAudioPronto(null); setPedidoTexto(t); processarPedido(t); return; }
+    setPensando(true);
+    const r = await transcreverBlobAudio(audioPronto.blob);
+    setPensando(false);
+    if (r.ok && r.texto) { setAudioPronto(null); setPedidoTexto(r.texto); processarPedido(r.texto); }
+    else setErro((r.erro || "Não consegui transcrever agora.") + " Toque em Enviar de novo: o áudio continua guardado aqui.");
   };
   const carregarVideo = (arquivo, nome) => {
     const url = URL.createObjectURL(arquivo);
@@ -9906,7 +10363,8 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className="text-sm font-extrabold text-gray-100">Converse por voz</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button onClick={gravarAudio} aria-label="Falar com o sistema" className={"rounded-full px-5 py-3 text-sm font-extrabold " + (ouvindo ? "gravando-anel border" : "bg-[#D4AF37] text-black hover:bg-[#EAB308]")}>{ouvindo ? <span className="inline-flex items-center gap-2"><OndasGravacao nivel={nivelAudio} /> Gravando... toque para enviar · {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")}</span> : "🎙 Falar com o sistema"}</button>
+          <button onClick={gravarAudio} aria-label="Falar com o sistema" className={"rounded-full px-5 py-3 text-sm font-extrabold " + (ouvindo ? "gravando-anel border" : "bg-[#D4AF37] text-black hover:bg-[#EAB308]")}>{ouvindo ? <span className="inline-flex items-center gap-2"><OndasGravacao nivel={nivelAudio} /> Gravando... {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")} · toque para parar</span> : "🎙 Falar com o sistema"}</button>
+          {audioPronto && <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-2"><span className="text-xs font-bold text-[#D4AF37]">Áudio pronto · {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")}</span><button onClick={enviarAudioEstudio} disabled={pensando} className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">Enviar</button><button onClick={() => setAudioPronto(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button></span>}
           <label className="flex items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={responderFalando} onChange={e => { setResponderFalando(e.target.checked); guardarCfg({ responderFalando: e.target.checked }); }} /> Responder falando</label>
           <span className="text-[11px] text-gray-500">{diagVoz ? (diagVoz.premium ? "Voz premium ligada: " + diagVoz.nomeProvedor + "." : "Voz do navegador ativa. A voz premium com IA está a caminho.") : "Conferindo a voz..."}</span>
         </div>
@@ -12406,6 +12864,7 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       }
       return;
     }
+    if (intencao === "criar-ugc") { const g = gerarGanchosUGC(d); const fraseUGC = (g[0] && g[0].frase) || ""; responder("Vamos fazer o UGC: vídeo com cara de pessoa comum falando do seu produto. Já preparei a frase de abertura: “" + fraseUGC + "” (" + contarPalavrasUGC(fraseUGC) + " palavras, cerca de " + tempoFalaUGC(fraseUGC) + "s). No Construtor de UGC você escolhe quem aparece, confere o portão de autenticidade e o custo aparece declarado antes de gerar. Nada é publicado sem você assistir e aprovar.", { tipo: "abrir", titulo: "Abrir o Construtor de UGC", detalhe: "Persona do nicho, frase curta e portão de autenticidade.", tab: "conteudo", sec: "sec-ugc" }); return; }
     if (intencao === "criar-video") {
       const roteiro = roteiroVideoInline(t, d.perfil);
       responder("Roteiro pronto aqui na conversa:\n\n" + roteiro.join("\n") + "\n\nGrave ou envie o vídeo no Estúdio: eu coloco legenda, corto silêncios e exporto nos formatos certos, com custo declarado antes de gerar.", { tipo: "abrir", titulo: "Abrir o Estúdio de Voz e Vídeo", detalhe: "Grave, legende e exporte o vídeo.", tab: "conteudo", sec: "sec-estudio-voz" });
@@ -13488,49 +13947,85 @@ function RadarModelos({ perfil, d, setD, onUsarPauta, onUsarTexto }) {
 }
 
 function BotaoDitar({ onTexto, rotulo }) {
-  const [estado, setEstado] = useState("parado"); // parado | gravando | transcrevendo | erro
+  const [estado, setEstado] = useState("parado"); // parado | gravando | gravado | enviando | erro
   const [segundos, setSegundos] = useState(0);
   const [nivel, setNivel] = useState(0.4);
   const [erroMic, setErroMic] = useState(null);
+  const [textoPronto, setTextoPronto] = useState("");
+  const [urlPreview, setUrlPreview] = useState("");
   const capturaRef = React.useRef(null);
-  const pararRef = React.useRef(false);
+  const blobRef = React.useRef(null);
   const fmtTempo = (t) => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  const limpar = () => {
+    blobRef.current = null;
+    setTextoPronto("");
+    if (urlPreview) { try { URL.revokeObjectURL(urlPreview); } catch (e) {} setUrlPreview(""); }
+  };
   const comecar = () => {
     desbloquearAudio();
     setErroMic(null);
     setSegundos(0);
-    pararRef.current = false;
+    limpar();
+    setEstado(proximoEstadoDitado("parado", "tocar"));
     capturaRef.current = iniciarCapturaVoz({
-      onEstado: (e) => {
-        if (e.gravando) { setEstado("gravando"); setSegundos(e.segundos || 0); }
-        else if (e.transcrevendo) setEstado("transcrevendo");
-        else if (!pararRef.current) setEstado("parado");
-      },
+      onEstado: (e) => { if (e.gravando) setSegundos(e.segundos || 0); },
       onNivel: (n) => setNivel(n),
-      onTexto: (t) => { setEstado("parado"); if (t) onTexto(t); },
-      onAudio: async (blob) => {
-        const r = await transcreverBlobAudio(blob);
-        if (r.ok && r.texto) { setEstado("parado"); onTexto(r.texto); }
-        else { setEstado("erro"); setErroMic({ titulo: r.erro || "Não consegui transcrever agora.", passos: ["Toque em Tentar de novo e fale perto do microfone", "Você também pode digitar o texto no campo"], tentarDeNovo: true }); }
+      onTexto: (t) => { setTextoPronto(t); setEstado(proximoEstadoDitado("gravando", "parar")); },
+      onAudio: (blob) => {
+        blobRef.current = blob;
+        try { setUrlPreview(URL.createObjectURL(blob)); } catch (e) {}
+        setEstado(proximoEstadoDitado("gravando", "parar"));
       },
-      onErro: (m) => { if (m && m.titulo) { setEstado("erro"); setErroMic(m); } else setEstado("parado"); },
+      onErro: (m) => { if (m && m.titulo) { setEstado(proximoEstadoDitado("gravando", "erro")); setErroMic(m); } else setEstado("parado"); },
     });
   };
-  const parar = () => {
-    pararRef.current = true;
-    if (capturaRef.current) capturaRef.current.parar();
+  const parar = () => { if (capturaRef.current) capturaRef.current.parar(); };
+  const enviar = async () => {
+    if (textoPronto) {
+      const t = textoPronto;
+      limpar();
+      setEstado(proximoEstadoDitado("enviando", "sucesso"));
+      onTexto(t);
+      return;
+    }
+    if (!blobRef.current) return;
+    setEstado(proximoEstadoDitado("gravado", "enviar"));
+    const r = await transcreverBlobAudio(blobRef.current);
+    if (r.ok && r.texto) {
+      limpar();
+      setEstado(proximoEstadoDitado("enviando", "sucesso"));
+      onTexto(r.texto);
+    } else {
+      setEstado(proximoEstadoDitado("enviando", "erro"));
+      setErroMic({ titulo: r.erro || "Não consegui transcrever agora.", passos: ["Toque em Enviar de novo: o áudio continua guardado aqui", "Se preferir, cancele e digite o texto no campo"], tentarDeNovo: true, reenviar: true });
+    }
   };
+  const cancelar = () => { limpar(); setErroMic(null); setEstado(proximoEstadoDitado(estado, "cancelar")); };
+  const tentarDeNovo = () => { if (erroMic && erroMic.reenviar && blobRef.current) { setErroMic(null); enviar(); } else comecar(); };
   if (estado === "gravando") {
     return (
       <span className="inline-flex flex-wrap items-center gap-2">
-        <button onClick={parar} aria-label="Parar e enviar o áudio" className="gravando-anel inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-bold">
-          <OndasGravacao nivel={nivel} /> Gravando... toque para enviar · {fmtTempo(segundos)}
-        </button>
+        <span className="gravando-anel inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-bold">
+          <OndasGravacao nivel={nivel} /> Gravando... {fmtTempo(segundos)}
+        </span>
+        <button onClick={parar} aria-label="Parar a gravação para revisar" className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black">Parar</button>
+        <button onClick={() => { parar(); cancelar(); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button>
       </span>
     );
   }
-  if (estado === "transcrevendo") {
-    return <span className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]"><span className="pulse2">Transcrevendo o seu áudio...</span></span>;
+  if (estado === "gravado") {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-2">
+        <span className="text-xs font-bold text-[#D4AF37]">Áudio pronto · {fmtTempo(segundos)}</span>
+        {textoPronto && <span className="w-full text-[11px] italic text-gray-300">"{textoPronto}"</span>}
+        {urlPreview && <button onClick={() => { const a = new Audio(urlPreview); a.play().catch(() => {}); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Ouvir</button>}
+        <button onClick={enviar} aria-label="Enviar o áudio" className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black">Enviar</button>
+        <button onClick={cancelar} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button>
+      </span>
+    );
+  }
+  if (estado === "enviando") {
+    return <span className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]"><span className="pulse2">Enviando e transcrevendo...</span></span>;
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
@@ -13539,7 +14034,10 @@ function BotaoDitar({ onTexto, rotulo }) {
         <span className="block w-full rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200">
           <b>{erroMic.titulo}</b>
           {(erroMic.passos || []).map((p, i) => <span key={i} className="block mt-0.5">{i + 1}. {p}</span>)}
-          {erroMic.tentarDeNovo && <button onClick={comecar} className="mt-1.5 rounded-lg bg-[#D4AF37] px-3 py-1 text-[11px] font-bold text-black">Tentar de novo</button>}
+          <span className="mt-1.5 flex flex-wrap gap-2">
+            {erroMic.tentarDeNovo && <button onClick={tentarDeNovo} className="rounded-lg bg-[#D4AF37] px-3 py-1 text-[11px] font-bold text-black">{erroMic.reenviar ? "Enviar de novo" : "Tentar de novo"}</button>}
+            <button onClick={cancelar} className="rounded-lg border border-[#27272a] px-3 py-1 text-[11px] font-bold text-gray-300">Cancelar</button>
+          </span>
           <span className="block mt-1 text-gray-400">Prefere digitar? O campo de texto continua aqui do lado.</span>
         </span>
       )}
@@ -14085,6 +14583,7 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir agentes</button>)}
         {(() => { let auto = null; try { auto = JSON.parse(localStorage.getItem("elite_autoteste_voz") || "null"); } catch (e) {} const cls = classificarAutotesteVoz(auto ? { premiumLigado: auto.estado === "premium" || auto.estado === "reserva", premiumOk: auto.estado === "premium", navegadorOk: auto.estado !== "sem-voz", sessao: auto.estado !== "aparelho-sem-sessao" } : null); return card("Voz do sistema neste aparelho", cls.rotulo + ". " + cls.detalhe, cls.estado === "premium" || cls.estado === "aparelho" || cls.estado === "reserva" || cls.estado === "aparelho-sem-sessao", <button onClick={async () => { desbloquearAudio(); await rodarAutotesteVoz(); falarUnificado("Teste de som do Elite 360. Se você está ouvindo, a voz está funcionando neste aparelho.", { diag: { voz: true }, preset: "natural" }); }} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Testar o som agora</button>); })()}
         {card("Estúdio de Voz e Vídeo", "Converse falando com o sistema, crie foto e vídeo pelo pedido e edite o seu vídeo com legenda automática, cortes e trilha gratuita.", !!dg.estudioVoz, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o Estúdio</button>)}
+        {card("Construtor de UGC", "Vídeo com cara de pessoa comum falando do seu produto: persona do nicho, frase curta com evidência, portão de autenticidade e custo declarado antes de gerar.", !!dg.ugc, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o Construtor</button>)}
         {card("Voz premium com IA", "Seis estilos de voz naturais para o sistema falar, narrar e responder, com prévia de cada voz.", !!dg.vozIA, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Escolher a voz</button>)}
         {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Conectar o WhatsApp</button>)}
         {card("Avisos no celular", "Lead quente, avaliação nova, agendamento e rascunho esperando aprovação na tela do celular, mesmo com o sistema fechado.", !!dg.push)}
@@ -18054,7 +18553,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PecaAoSistema d={d} setD={setD} irParaSec={irParaSec} /><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && tab === "leads" && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
@@ -18461,7 +18960,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-    const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Pedidos ao time", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Domínio e publicação do site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Central de Integrações", "conexoes", "sec-integracoes", null], ["Skills autoativas", "conexoes", "sec-skills", null], ["Editores profissionais grátis", "crescer", "sec-editores-pro", null], ["Voz natural", "crescer", "sec-editores-pro", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Estúdio de Voz e Vídeo com IA", "conteudo", "sec-estudio-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Perdidos", "calc", null, null], ["Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Meu salário", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+    const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Pedidos ao time", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Domínio e publicação do site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Central de Integrações", "conexoes", "sec-integracoes", null], ["Skills autoativas", "conexoes", "sec-skills", null], ["Editores profissionais grátis", "crescer", "sec-editores-pro", null], ["Voz natural", "crescer", "sec-editores-pro", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Estúdio de Voz e Vídeo com IA", "conteudo", "sec-estudio-voz", null], ["Construtor de UGC", "conteudo", "sec-ugc", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Perdidos", "calc", null, null], ["Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Meu salário", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
 
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
