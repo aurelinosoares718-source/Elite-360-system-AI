@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.3800">
+<meta name="app-version" content="2026.12.06.4000">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -2058,6 +2058,56 @@ function lintVisualIA(spec, html) {
   if (pequenos > 0) achados.push({ id: "texto-pequeno", grave: true, texto: "texto abaixo de 12px, ilegível no celular: aumente para pelo menos 14px no corpo" });
   if (h && !/<h1[\s>]/i.test(h)) achados.push({ id: "sem-h1", grave: false, texto: "página sem título principal (H1) visível" });
   return { achados, nota: Math.max(0, 10 - achados.filter(a => a.grave).length * 3 - achados.filter(a => !a.grave).length) };
+}
+// Auditoria anti cara de IA (lote 47, item 572): lista cada problema
+// visual e de texto, propõe a direção antes de mexer e corrige em
+// etapas seguras. Vale para site gerado e para qualquer tela ou texto
+// colado na auditoria.
+const COPY_GENERICA_IA = ["bem-vindo ao nosso site", "bem vindo ao nosso site", "soluções inovadoras", "solucoes inovadoras", "clique aqui", "lorem ipsum", "empresa líder", "empresa lider", "qualidade e excelência", "qualidade e excelencia", "venha nos conhecer", "não perca essa oportunidade", "nao perca essa oportunidade", "solução completa para você", "solucao completa para voce", "conteúdo de qualidade", "conteudo de qualidade", "impulsione seu negócio", "impulsione seu negocio", "alcance novos patamares"];
+function auditarCaraDeIA(entrada, opcoes) {
+  const o = opcoes || {};
+  const h = String(entrada || "");
+  const problemas = [];
+  const base = lintVisualIA({}, h);
+  base.achados.forEach(a => problemas.push({ id: a.id, rotulo: a.texto.split(":")[0], detalhe: a.texto, correcao: "troque pelo padrão da marca: cor principal registrada, fonte do design system e hierarquia clara", grave: a.grave }));
+  const emojis = (h.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []).length;
+  if (emojis > 0 && emojis <= 3 && !problemas.some(x => x.id === "emoji-icone")) problemas.push({ id: "emoji-decorativo", rotulo: "emoji decorativo", detalhe: emojis + " emoji(s) na página: emoji em texto de venda passa amadorismo", correcao: "remova os emojis e deixe o texto falar", grave: false });
+  const hSem = semAcento(h);
+  const genericas = COPY_GENERICA_IA.filter(f => hSem.includes(semAcento(f)));
+  if (genericas.length) problemas.push({ id: "copy-generica", rotulo: "texto genérico de IA", detalhe: "frases que servem para qualquer negócio: " + genericas.join("; "), correcao: "reescreva nomeando a dor do nicho, a prova real e o próximo passo", grave: true });
+  const pxs = [];
+  (h.match(/style="[^"]*"/gi) || []).forEach(st => { (st.match(/(?:margin|padding|gap)[^;"]*?(\d+)px/gi) || []).forEach(m => pxs.push(Number(m.replace(/\D/g, "")))); });
+  const tortos = pxs.filter(v => v > 0 && v % 4 !== 0);
+  if (tortos.length >= 3) problemas.push({ id: "espacamento-torto", rotulo: "espaçamento fora da grade", detalhe: tortos.length + " espaçamentos fora da grade de 4px (" + [...new Set(tortos)].slice(0, 5).join(", ") + "px)", correcao: "arredonde os espaçamentos para a grade de 8px", grave: false });
+  if (h.includes("—")) problemas.push({ id: "travessao", rotulo: "travessão no texto", detalhe: "travessão é marca de texto automático", correcao: "troque por vírgula ou ponto", grave: false });
+  const exclamacoes = (h.match(/!/g) || []).length;
+  if (exclamacoes > 3) problemas.push({ id: "exclamacao-excesso", rotulo: "exclamação em excesso", detalhe: exclamacoes + " exclamações: entusiasmo forçado cansa o leitor", correcao: "deixe no máximo uma exclamação, na chamada", grave: false });
+  const nota = Math.max(0, 100 - problemas.filter(x => x.grave).length * 25 - problemas.filter(x => !x.grave).length * 8);
+  const direcao = "Direção proposta: cores da marca" + (o.corMarca ? " (" + o.corMarca + ")" : " registradas no Perfil") + ", uma fonte do design system, espaçamento em grade de 8px, zero emoji decorativo, títulos com hierarquia e copy nomeando a dor do nicho com um único próximo passo.";
+  return { nota, problemas, direcao, ok: problemas.filter(x => x.grave).length === 0 && nota >= 70 };
+}
+function corrigirCaraDeIA(entrada, opcoes) {
+  const o = opcoes || {};
+  let t = String(entrada || "");
+  const aplicadas = [];
+  const antes = t;
+  t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "");
+  if (t !== antes) aplicadas.push("emoji-decorativo");
+  const cor = o.corMarca || "#111111";
+  const t2 = t.replace(/linear-gradient\([^)]*(?:#7c3aed|#8b5cf6|#6366f1|#a855f7|purple|violet)[^)]*\)/gi, cor);
+  if (t2 !== t) { t = t2; aplicadas.push("degrade-generico"); }
+  let mudouCopy = false;
+  COPY_GENERICA_IA.forEach(f => {
+    const re = new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    if (re.test(t)) { t = t.replace(re, ""); mudouCopy = true; }
+  });
+  if (mudouCopy) aplicadas.push("copy-generica");
+  let mudouGrade = false;
+  t = t.replace(/style="([^"]*)"/gi, (m, estilo) => "style=\"" + estilo.replace(/((?:margin|padding|gap)[^;"]*?)(\d+)px/gi, (mm, pre, num) => { const v = Number(num); const r = Math.max(0, Math.round(v / 8) * 8); if (r !== v) mudouGrade = true; return pre + r + "px"; }) + "\"");
+  if (mudouGrade) aplicadas.push("espacamento-torto");
+  if (t.includes("—")) { t = t.replace(/—/g, ", "); aplicadas.push("travessao"); }
+  t = t.replace(/[ \t]{2,}/g, " ").replace(/\s+([.,!?;:])/g, "$1");
+  return { texto: t, aplicadas };
 }
 function briefing30Dias(fontes, hoje) {
   const f = fontes || {};
@@ -4332,6 +4382,9 @@ function avaliarAntiAmador(spec, html) {
   const desc = String(s.descricao || "");
   add("descricao-busca", "Descrição pronta para busca", desc.length >= 80 && desc.length <= 160, false, desc.length + " caracteres", "ajuste a descrição para 80 a 160 caracteres");
   add("marca-cliente", "Só a marca da sua empresa", !!s.empresa && h.includes(s.empresa) && !h.includes("Elite 360"), true, "", "o site publicado carrega só a sua marca");
+  const auditoria = auditarCaraDeIA(h, { corMarca: corPrincipal });
+  const gravesIA = auditoria.problemas.filter(x => x.grave);
+  add("cara-de-ia", "Sem cara de IA genérica", gravesIA.length === 0, true, gravesIA.length ? gravesIA.map(x => x.rotulo).join("; ") : "auditoria anti cara de IA limpa (nota " + auditoria.nota + "/100)", gravesIA.length ? gravesIA[0].correcao : "");
   const criticos = checks.filter(c => c.critico && !c.ok);
   const nota = Math.round(checks.filter(c => c.ok).length / checks.length * 10);
   const correcoes = checks.filter(c => !c.ok).map(c => c.correcao || c.nome);
@@ -7132,6 +7185,8 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 55, v: "2026.12.06.4000", t: "Contexto único de marketing, resposta ação primeiro e auditoria anti cara de IA", x: "Três reforços contra o genérico. Primeiro: o Contexto de marketing da sua conta, na tela inicial, guarda produto, público, posicionamento, oferta e prova num lugar só, e todo agente lê esse contexto antes de gerar qualquer coisa, para nada sair inventado nem com a cara de outro negócio. Segundo: as respostas do chat e dos agentes agora seguem o estilo ação primeiro: abrem pela ação ou pelo resultado, passos numerados, listas de no máximo 5 itens e um único próximo passo no fim, sem elogio de enchimento. Terceiro: a Auditoria anti cara de IA, em Conteúdo, lista o que entrega página automática (degradê genérico, emoji em tudo, espaçamento fora da grade, texto que serve para qualquer negócio), propõe a direção e corrige em etapas seguras; o construtor de sites usa a mesma auditoria no portão anti-amador. A prospecção também ficou mais direta e mais aberta: a busca automática procura no Brasil inteiro pelo termo, sem filtro de cidade (a cidade só é registrada quando aparece no próprio anúncio), e o critério de potencial passou a ser o fechamento: ticket alto, margem e caixa para investir em setup e recorrência. Os sinais de ticket e estrutura do próprio anúncio pesam mais que o rótulo do nicho, então nichos novos com potencial sobem na lista marcados como descoberta, enquanto produto barato, bijuteria e varejo sem margem e salão de baixo orçamento ficam fora do foco. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 54, v: "2026.12.06.3900", t: "Prospecção que caça quem tem potencial de compra", x: "A Prospecção Ativa e a Biblioteca de Anúncios ganharam a pontuação de potencial de compra. O sistema lê os sinais que importam: nicho de alto ticket (médicos, clínicas, harmonização e estética avançada em primeiro lugar), investimento contínuo em anúncio (cópias no ar e tempo de veiculação), estrutura de empresa com equipe, e a falha de funil que dá para corrigir (post turbinado sem página, clique direto no WhatsApp sem filtro). Quem soma esses sinais vem primeiro, com a nota e os motivos na tela; salão de baixo orçamento e quem não mostra sinal de orçamento ficam no fim, marcados como fora do foco. A mensagem de abordagem foi refeita no padrão consultivo: uma mensagem só, em parágrafos, reconhecendo o posicionamento e a trajetória da empresa com a evidência do anúncio, nomeando a falha exata do funil dela e sugerindo na medida da campanha (turbinado migra para campanhas profissionais; quem já roda estruturado recebe página, filtros e rastreamento). Nada continua sendo enviado sem a sua aprovação, e a pontuação funciona também na entrada manual, enquanto a busca ao vivo da Biblioteca termina de ligar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 53, v: "2026.12.06.3800", t: "Voz que fala limpo, biblioteca de prompts UGC e funil de palavra-chave", x: "Correção da voz: algumas vozes do aparelho soletravam acentos e símbolos. Agora a fala passa por um saneador que só deixa passar palavra falável, a marca é falada como Elite trezentos e sessenta System ei ai, sem acento solto, e símbolos, emojis e marcações de texto nunca chegam à voz. O texto que você lê na tela não muda. O Construtor de UGC ganhou a Biblioteca de prompts do seu nicho: prompts estruturados em blocos (produto, público, cena, falas, legendas de gancho e CTA) montados com as dores e objeções do seu mercado, com um toque para preencher o construtor. Cada vídeo agora nasce com o plano de legendas de gancho com tempos (dor, fala, prova e chamada) para a edição, guardado no recibo do projeto. E chegou o Funil de palavra-chave nos comentários: você define a palavra e o material, o sistema prepara a resposta pública e a mensagem com o material para a sua aprovação e registra a pessoa na caixa de leads. Nada é enviado sem você aprovar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 52, v: "2026.12.06.3700", t: "Áudio que envia de verdade e cérebro com comando de mercado por nicho", x: "Correção do áudio: gravar e tocar Enviar agora transcreve e responde de verdade, com reserva de transcrição e erro honesto que nunca perde a sua gravação. O cérebro ganhou o comando mestre: inteligência por nicho específico, com dores, objeções e vocabulário do seu mercado, tom elevado de governança e um portão anti-genérico que recusa texto eco, hashtag de outro nicho, valor inventado e resposta sem próximo passo. A tela inicial ganhou Mercado do seu nicho hoje: sinais ao vivo da Biblioteca de Anúncios, dos vídeos que viralizaram e do seu Google, sempre com a fonte rotulada; sem fonte ao vivo, o sistema diz isso com honestidade em vez de inventar tendência. A arte do post agora usa o texto da arte, o pedido de uma frase entrega uma frase, o tour pausa e continua na mesma voz e a voz premium ganhou guarda de orçamento com cache: repetir o mesmo Ouvir não gasta crédito de novo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 51, v: "2026.12.06.3600", t: "Conversa com inteligência de verdade e voz que fala tudo", x: "A conversa agora responde com inteligência usando os seus números e o seu nicho: se o faturamento caiu, o sistema diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas; pergunta conceitual é respondida na hora. Os rascunhos do time também nascem escritos com IA, com os seus fatos, prontos para você aprovar. E a voz foi refeita: uma única voz em todo o sistema, que fala o texto inteiro do começo ao fim, pausa e continua do mesmo ponto sem trocar a voz, e pronuncia certo o nome do sistema, valores e percentuais. O tour foi atualizado com tudo isso. Nada muda nos seus dados, acessos ou vendas." },
@@ -7459,7 +7514,7 @@ function classificarModelo(copias, primeira, ultima) {
   if (c >= 2 || dias >= 30) return { rotulo: "médio", motivo: c >= 2 ? c + " cópias no ar" : "no ar há " + dias + " dias", dias };
   return { rotulo: "fraco", motivo: "poucas cópias e pouco tempo no ar", dias };
 }
-function agruparAnuncios(ads) {
+function agruparAnuncios(ads, nicho) {
   const m = new Map();
   (ads || []).forEach(a => {
     const chave = ((a.pagina || "") + " | " + (a.texto || "").slice(0, 80)).toLowerCase();
@@ -7471,7 +7526,10 @@ function agruparAnuncios(ads) {
     if (!g.imagem && a.imagem) g.imagem = a.imagem;
     m.set(chave, g);
   });
-  return [...m.values()].map(g => ({ ...g, ...classificarModelo(g.copias, g.primeira, g.ultima) })).sort((a, b) => (b.rotulo === "forte" ? 2 : b.rotulo === "médio" ? 1 : 0) - (a.rotulo === "forte" ? 2 : a.rotulo === "médio" ? 1 : 0) || b.copias - a.copias);
+  return [...m.values()].map(g => {
+    const base = { ...g, ...classificarModelo(g.copias, g.primeira, g.ultima) };
+    return { ...base, potencial: pontuarPotencialCompra({ nicho: nicho || g.nicho || "", destino: destinoParaProspecto(destinoTipo(g.link)), leitura: base.copias <= 1 && base.dias >= 30 ? "turbinado" : "indefinido", copias: base.copias, rotulo: base.rotulo, dias: base.dias, tipo: "empresa", link: g.link, texto: g.texto || "", nome: g.pagina || "" }) };
+  }).sort((a, b) => (b.potencial.nota - a.potencial.nota) || ((b.rotulo === "forte" ? 2 : b.rotulo === "médio" ? 1 : 0) - (a.rotulo === "forte" ? 2 : a.rotulo === "médio" ? 1 : 0)) || b.copias - a.copias);
 }
 function notaFunil(link) {
   const l = (link || "").toLowerCase();
@@ -7609,9 +7667,19 @@ function anuncioAtivoConfirmado(g, agoraMs) {
   const agora = typeof agoraMs === "number" ? agoraMs : Date.now();
   return (agora - fim) >= 0 && (agora - fim) <= 90 * 86400000;
 }
+// A cidade só é registrada quando aparece no próprio anúncio
+// (ex.: "Indaiatuba/SP"): a busca é pelo termo, no Brasil inteiro,
+// nunca filtrada por cidade (direção do Neto, 2026-12-07).
+function cidadeVisivelDoAnuncio(g) {
+  const texto = String(((g || {}).texto || "") + " " + ((g || {}).titulo || "") + " " + ((g || {}).pagina || ""));
+  const m = texto.match(/([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s(?:de|do|da|dos|das)\s[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+|\s[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)?)\s*[-\/]\s*(SP|RJ|MG|PR|SC|RS|BA|GO|DF|ES|CE|PE|PA|AM|MA|MT|MS|PB|RN|AL|PI|SE|RO|TO|AC|AP|RR)\b/);
+  return m ? m[1] + "/" + m[2] : "";
+}
 function anuncioParaProspecto(g, nicho, regiao, agoraMs) {
   const nome = (((g || {}).pagina) || "").trim();
-  return { nome, tipo: "empresa", nicho: (nicho || "").trim(), cidade: (regiao || "").trim(), insta: "", destino: destinoParaProspecto(destinoTipo((g || {}).link)), leitura: "indefinido", temEquipe: false, destaque: "", status: "novo", copias: ((g || {}).copias || 0), primeira: ((g || {}).primeira || null), ultima: ((g || {}).ultima || null), rotulo: ((g || {}).rotulo || "fraco"), ativoConfirmado: anuncioAtivoConfirmado(g, agoraMs), link: ((g || {}).link || "") };
+  const dias = diasNoArProsp(g || {});
+  const copias = ((g || {}).copias || 0);
+  return { nome, tipo: "empresa", nicho: (nicho || "").trim(), cidade: (regiao || "").trim() || cidadeVisivelDoAnuncio(g), insta: "", destino: destinoParaProspecto(destinoTipo((g || {}).link)), leitura: copias <= 1 && dias >= 30 ? "turbinado" : "indefinido", temEquipe: false, destaque: "", status: "novo", copias, dias, primeira: ((g || {}).primeira || null), ultima: ((g || {}).ultima || null), rotulo: ((g || {}).rotulo || "fraco"), ativoConfirmado: anuncioAtivoConfirmado(g, agoraMs), link: ((g || {}).link || ""), texto: String((g || {}).texto || "").slice(0, 1200) };
 }
 function dedupProspectosAuto(lista, existentes) {
   const vistos = new Set(((existentes || []).map(p => String(p.nome || "").toLowerCase().trim()).filter(Boolean)));
@@ -7658,7 +7726,7 @@ async function mensagemErroNuvem(status, erro, prefixo) {
 // escrito de verdade (origem "ia"). Sem ela, vale o modelo guiado (origem
 // "guiado"), sempre marcado como modelo. A resposta é sempre para revisar
 // antes de usar. Nada é enviado ou publicado aqui.
-async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, perfil, onDelta, maxTokens, sinaisMercado, pedido, exigirProximoPasso }) {
+async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, perfil, onDelta, maxTokens, sinaisMercado, pedido, exigirProximoPasso, contextoMarketing }) {
   const fb = String(fallback || "");
   const tarefaFinal = tarefa || "escrita";
   // Comando mestre + instrução de nicho entram em TODA escrita com IA:
@@ -7667,7 +7735,7 @@ async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rota
   // na de outro nicho, e nunca genérico.
   const instrucao = perfil ? instrucaoNicho(perfil) : "";
   const mestre = perfil ? comandoMestre(perfil, sinaisMercado) : "";
-  const sistemaFinal = [String(sistema || ""), instrucao, mestre].filter(Boolean).join(" ");
+  const sistemaFinal = [String(sistema || ""), instrucao, mestre, String(contextoMarketing || "")].filter(Boolean).join(" ");
   const tarefasPortao = ["conversa", "diagnostico", "conteudo", "voz-estudio"];
   const aplicarPortao = !!perfil && tarefasPortao.includes(tarefaFinal);
   const chamarUmaVez = async (sistemaUsado, tok) => {
@@ -7794,7 +7862,38 @@ function contextoContaIA(d) {
     "Aprovações esperando decisão: " + n.aprovacoesPendentes,
     "Perfil do negócio: " + n.perfilPct + "% completo" + (n.perfilFaltantes.length ? " (faltam: " + n.perfilFaltantes.join(", ") + ")" : ""),
   ];
-  return linhas.join("\n");
+  return linhas.join("\n") + "\n\n" + textoContextoMarketing(dados);
+}
+// Contexto único de marketing da conta (lote 47, item 573): produto,
+// público, posicionamento, oferta e prova num lugar só, lido por todo
+// agente e toda escrita antes de gerar. Campo vazio é declarado como
+// não registrado, nunca inventado.
+function contextoMarketingConta(d) {
+  const dados = d || {};
+  const pf = dados.perfil || {};
+  const ng = pf.negocio || {};
+  const oferta = ofertaParaUGC(dados);
+  const ctx = contextoOfertaUGC(oferta, pf);
+  const ev = (Array.isArray(dados.conteudoEvidencias) ? dados.conteudoEvidencias : []).find(e => e && e.prova);
+  return {
+    produto: ctx.produto || "",
+    publico: clienteIdealDaConta(pf) || ctx.publico || "",
+    posicionamento: String(ng.posicionamento || (ng.briefing && ng.briefing.promessa) || "").trim(),
+    oferta: ctx.entrega ? ctx.produto + ", que entrega " + ctx.entrega : String(oferta.promessa || "").trim(),
+    prova: String((ng.briefing && ng.briefing.provas) || (ev && ev.prova) || "").trim(),
+  };
+}
+function textoContextoMarketing(d) {
+  const c = contextoMarketingConta(d);
+  const linha = (rotulo, valor) => rotulo + ": " + (valor || "não registrado ainda (complete no Perfil para os agentes usarem)");
+  return [
+    "CONTEXTO DE MARKETING DA CONTA (leia antes de gerar qualquer coisa; use só estes fatos sobre o negócio):",
+    linha("Produto", c.produto),
+    linha("Público", c.publico),
+    linha("Posicionamento", c.posicionamento),
+    linha("Oferta", c.oferta),
+    linha("Prova", c.prova),
+  ].join("\n");
 }
 // Padrão de persona do time (lote 45, item 554): cada agente assina com
 // persona, fluxo de trabalho e entregável. É o antídoto contra o texto
@@ -7985,6 +8084,43 @@ function portaoQualidade(texto, pedido, perfil, opcoes) {
   return { ok: motivos.length === 0, motivos };
 }
 // Formato pedido pelo cliente é lei: "em uma frase" entrega uma frase.
+// Estilo ação primeiro (lote 47, item 574): a resposta abre pela ação
+// ou pelo resultado, passos numerados, listas de no máximo 5 itens e
+// um único próximo passo no fim. Sem elogio de enchimento e sem frase
+// de encerramento vazia.
+function formatarAcaoPrimeiro(texto) {
+  let t = String(texto || "").trim();
+  if (!t) return t;
+  for (let i = 0; i < 4; i++) {
+    const antes = t;
+    t = t.replace(/^(claro|com certeza|ótima pergunta|otima pergunta|excelente|perfeito|boa pergunta|vamos lá|vamos la|aqui está|aqui esta|aqui vai|segue|veja só|veja so)[!.:,\s]+/i, "");
+    t = t.replace(/^(aqui vai|aqui está|aqui esta|segue|veja só|veja so)[^\n]*:\s*/i, "");
+    if (t === antes) break;
+  }
+  const linhas = t.split("\n").map(l => l.trim());
+  const saida = [];
+  let itensLista = 0;
+  for (const l of linhas) {
+    if (!l) continue;
+    const mLista = l.match(/^(?:[-•*]|\d+[.)])\s+(.*)$/);
+    if (mLista) {
+      itensLista++;
+      if (itensLista <= 5) saida.push(itensLista + ". " + mLista[1].trim());
+      continue;
+    }
+    saida.push(l);
+  }
+  let corpo = saida.join("\n");
+  const passos = corpo.match(/Próximo passo:[^\n]*/g) || [];
+  if (passos.length > 1) {
+    const ultimo = passos[passos.length - 1];
+    corpo = corpo.replace(/Próximo passo:[^\n]*/g, "").replace(/\n{2,}/g, "\n").trim() + "\n" + ultimo;
+  } else if (passos.length === 0) {
+    corpo = corpo + "\nPróximo passo: me diga se quer que eu execute isso agora.";
+  }
+  corpo = corpo.replace(/\n{3,}/g, "\n\n").trim();
+  return corpo.charAt(0).toUpperCase() + corpo.slice(1);
+}
 function honrarFormatoPedido(texto, pedido) {
   const p = semAcento(pedido);
   let t = String(texto || "").trim();
@@ -7995,12 +8131,13 @@ function honrarFormatoPedido(texto, pedido) {
   }
   return t;
 }
+const REGRA_ACAO_PRIMEIRO = "Estilo de resposta ação primeiro: comece pela ação ou pelo resultado, sem elogio de enchimento. Passos numerados quando houver sequência. Listas de no máximo 5 itens. Termine com um único próximo passo, na forma Próximo passo: ação concreta. Nada de frase de encerramento vazia.";
 function sistemaCerebroChat(d, agenteId, pedido) {
   const p = personaDoAgente(agenteId || "diretor");
   const umaFrase = /em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(pedido || ""));
   return "Você é " + p.pessoa + ", " + p.cargo + " do time Elite 360 System AI, respondendo dentro do sistema de governança e vendas do cliente. Sua personalidade: " + p.personalidade + ". Seu fluxo: " + p.fluxo + ". Seu entregável: " + p.entregavel + "." +
     " Regras invioláveis: responda em português brasileiro, direto, humano e específico, usando SOMENTE os fatos do contexto da conta; nunca invente números, clientes, preços, prazos, garantias ou depoimentos; se o cliente relata um problema (queda, perda, dificuldade), reconheça o problema pelo nome e pelo tamanho antes de qualquer diagnóstico; perguntas conceituais (o que é, como funciona, por que) são respondidas direto, na hora, sem mandar para outra tela; toda resposta termina com UM próximo passo concreto que o cliente pode fazer agora; nada é enviado, publicado ou cobrado sem a aprovação dele; sem travessão; frases curtas; no máximo 180 palavras, salvo quando o pedido é criar um texto (post, legenda, roteiro), aí entregue o texto completo e pronto para revisar." +
-    (umaFrase ? " FORMATO PEDIDO: responda em UMA única frase completa, sem pergunta depois e sem segunda frase. O próximo passo, se couber, entra dentro dessa mesma frase." : "");
+    (umaFrase ? " FORMATO PEDIDO: responda em UMA única frase completa, sem pergunta depois e sem segunda frase. O próximo passo, se couber, entra dentro dessa mesma frase." : " " + REGRA_ACAO_PRIMEIRO);
 }
 function ehPerguntaConceitual(texto) {
   const t = semAcento(texto);
@@ -8114,12 +8251,15 @@ async function responderComCerebro(texto, d, opcoes) {
   // Sem cache de conversa: repetir a pergunta gera resposta nova e
   // natural, como uma conversa de verdade.
   const fallback = o.fallback || respostaGuiadaInteligente(texto, dados, rota);
-  const r = await gerarTextoIA({ sistema, usuario, fallback, tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: o.maxTokens || 700, sinaisMercado: sinais, pedido: String(texto || "") });
+  const r = await gerarTextoIA({ sistema, usuario, fallback, tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: o.maxTokens || 700, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
+  const umaFrase = /em uma frase|numa frase|em 1 frase|uma unica frase/.test(semAcento(texto || ""));
   if (r.origem === "ia" && r.texto && r.texto.trim()) {
-    return { texto: honrarFormatoPedido(r.texto.trim(), texto), origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
+    const honrado = honrarFormatoPedido(r.texto.trim(), texto);
+    return { texto: umaFrase ? honrado : formatarAcaoPrimeiro(honrado), origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
   }
   const motivo = motivoHumanoIA(r.motivo);
-  return { texto: honrarFormatoPedido(fallback, texto) + "\n\n(Inteligência completa indisponível neste momento porque " + motivo + ": resposta guiada com os seus números e o seu nicho, pronta para revisar.)", origem: "guiado", custoUSD: r.custoUSD || 0, agenteId, motivo: r.motivo || "" };
+  const guiado = umaFrase ? honrarFormatoPedido(fallback, texto) : formatarAcaoPrimeiro(honrarFormatoPedido(fallback, texto));
+  return { texto: guiado + "\n\n(Inteligência completa indisponível neste momento porque " + motivo + ": resposta guiada com os seus números e o seu nicho, pronta para revisar.)", origem: "guiado", custoUSD: r.custoUSD || 0, agenteId, motivo: r.motivo || "" };
 }
 // Rascunhos do time com IA: depois da varredura, os textos pendentes
 // são reescritos pelo cérebro com a persona do agente e os fatos da
@@ -8140,7 +8280,7 @@ async function reescreverRascunhosComIA(dados) {
     const persona = personaDoAgente(agenteId === "automacao" ? "respostas" : agenteId);
     const sistema = "Você é " + persona.pessoa + ", " + persona.cargo + ". " + persona.personalidade + ". Fluxo: " + persona.fluxo + ". Reescreva cada rascunho abaixo para ficar específico, humano e pronto para aprovar, usando SOMENTE os fatos do contexto. Nunca invente preço, prazo, garantia, resultado ou depoimento. Mantenha o objetivo de cada texto e o próximo passo. Sem travessão. Devolva SOMENTE os textos reescritos, na mesma ordem, separados por uma linha com ---, sem comentários.";
     const usuario = "CONTEXTO DA CONTA:\n" + contextoContaIA(d) + "\n\nRASCUNHOS:\n" + lista.map((p, i) => "[" + (i + 1) + "] " + p.titulo + " (" + (p.contexto || "") + ")\n" + p.texto).join("\n\n---\n\n");
-    const r = await gerarTextoIA({ sistema, usuario, fallback: "", tarefa: "conteudo", perfil: d.perfil, maxTokens: 1200 });
+    const r = await gerarTextoIA({ sistema, usuario, fallback: "", tarefa: "conteudo", perfil: d.perfil, maxTokens: 1200, contextoMarketing: textoContextoMarketing(d) });
     if (r.origem !== "ia" || !r.texto) continue;
     custoTotal += r.custoUSD || 0;
     const partes = r.texto.split(/\n?---\n?/).map(s => s.trim()).filter(Boolean);
@@ -8330,14 +8470,15 @@ function SegModal({ email, onClose }) {
       const r = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: qFinal, country: pais }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setCodigoErro(String(j.codigo || "")); setErro(await mensagemErroNuvem(r.status, j.error, "")); setBuscando(false); return; }
-      setResultados(agruparAnuncios(j.ads || []));
+      setResultados(agruparAnuncios(j.ads || [], perfil.nicho));
     } catch (e) { setErro("Não foi possível falar com o servidor agora. Tente novamente."); }
     setBuscando(false);
   };
   const classificarManual = () => {
     if (!manAnunciante.trim()) { setErro("Informe o anunciante no modo manual."); return; }
     const c = parseInt(manCopias, 10) || 0;
-    const g = { pagina: manAnunciante.trim(), texto: "", titulo: "", link: manDestino.trim(), copias: c, primeira: manPrimeira || null, ultima: manUltima || null, ...classificarModelo(c, manPrimeira || null, manUltima || null), nicho: (perfil.nicho || "").trim() };
+    const base = { pagina: manAnunciante.trim(), texto: "", titulo: "", link: manDestino.trim(), copias: c, primeira: manPrimeira || null, ultima: manUltima || null, ...classificarModelo(c, manPrimeira || null, manUltima || null), nicho: (perfil.nicho || "").trim() };
+    const g = { ...base, potencial: pontuarPotencialCompra({ nicho: base.nicho, destino: destinoDeTextoManual(manDestino), leitura: c <= 1 && base.dias >= 30 ? "turbinado" : "indefinido", copias: c, rotulo: base.rotulo, dias: base.dias, tipo: "empresa", texto: base.texto || "", nome: base.pagina || "" }) };
     setManResultado(g); setErro("");
   };
   // Estrutura da oferta do modelo: gancho, promessa, ângulo, CTA, destino e
@@ -8360,6 +8501,7 @@ function SegModal({ email, onClose }) {
       <p className="mt-1 text-xs text-gray-400">{g.motivo}. {g.primeira ? "Primeira cópia em " + new Date(g.primeira).toLocaleDateString("pt-BR") + ". " : ""}{g.ultima ? "Última cópia em " + new Date(g.ultima).toLocaleDateString("pt-BR") + "." : ""}</p>
       {g.texto ? <p className="mt-2 text-xs text-gray-300 line-clamp-3">{g.texto}</p> : null}
       <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Destino: </b>{notaFunil(g.link)}</p>
+      {g.potencial ? <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs text-gray-300"><b className="text-[#D4AF37]">Potencial de compra: {g.potencial.nota}/100 · {g.potencial.faixa}{g.potencial.descoberta ? " · descoberta" : ""}</b></p><p className="mt-1 text-[11px] text-gray-500">{g.potencial.motivos.slice(0, 3).join(" · ")}</p></div> : null}
       {blocoEstrutura(g)}
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => modelar(g)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Modelar essa oferta</button>
@@ -8479,21 +8621,151 @@ function roteiroNicho(nichoTexto) {
   return { dor: base.dor, detalhe: base.detalhe, origem: "tipo" };
 }
 const ROTEIROS_PREVIEW = ["Estética", "Harmonização facial", "Dentista / implantes", "Advocacia trabalhista", "Advocacia previdenciária", "Clínica médica", "Salão de beleza", "Academia", "Restaurante / delivery", "Imobiliária", "Estética automotiva", "Pet shop", "Móveis planejados", "Escola de idiomas"];
+// ===== Potencial de compra (3900): quem tem estrutura para investir
+// em setup e recorrência vem primeiro. Foco: médicos, clínicas,
+// harmonização e estética avançada. Salão de baixo orçamento e quem
+// não mostra sinal de orçamento ficam no fim, marcados. A pontuação
+// usa só sinais observáveis (cópias, tempo no ar, destino, estrutura)
+// e funciona igual na busca ao vivo e na entrada manual.
+function classificarFocoCompra(nichoTexto) {
+  const t = semAcento(String(nichoTexto || ""));
+  if (/salao|barbearia|manicure|pedicure|depilacao|sobrancelha|cilios|maquiagem|nail|unhas|bijuteria|semijoia|variedades|preco unico|tudo por|brecho|mercadinho|mercearia|utilidades domesticas/.test(t)) return { foco: "baixo", rotulo: "baixo orçamento e margem apertada", motivo: "produto barato ou serviço de baixo orçamento: margem apertada para investir em estrutura" };
+  if (/medic|clinica|harmoniz|botox|preenchimento|bioestimulador|dermato|estetica avancada|odonto|dentist|implante|ortodont|cirurg|oftalmo|cardio|gineco|pediatria|ortopedia|fisioterap|nutri|psicolog|psiquiatr|endocrino|urolog|vascular|proctolog|reumatolog|neurolog|otorrino|alergolog|gastro|pneumolog|hematolog|oncolog|radiolog|anestesio|intensiv/.test(t)) return { foco: "alto", rotulo: "clínica e saúde de alto ticket", motivo: "nicho de alto ticket (clínica, harmonização ou estética avançada)" };
+  return { foco: "medio", rotulo: "negócio local", motivo: "nicho aberto: quem decide são os sinais de ticket, margem e estrutura" };
+}
+// Sinais de ticket e margem lidos do próprio anúncio (texto público do
+// anunciante): valor do procedimento ou produto, mais de uma unidade,
+// serviço premium. É isso que mostra caixa para setup e recorrência,
+// e pesa mais que o rótulo do nicho.
+function sinaisTicketMargem(p) {
+  const x = p || {};
+  const texto = String(x.texto || "") + " " + String(x.nome || "") + " " + String(x.nicho || "");
+  const t = semAcento(texto);
+  const motivos = [];
+  let pontos = 0;
+  const valores = [];
+  const re = /R\$\s*([\d.]+(?:,\d{2})?)/g;
+  let m;
+  while ((m = re.exec(texto)) !== null) {
+    const v = Number(String(m[1]).replace(/\./g, "").replace(",", "."));
+    if (isFinite(v) && v > 0) valores.push(v);
+  }
+  const maiorValor = valores.length ? Math.max(...valores) : 0;
+  if (maiorValor >= 1500) { pontos += 18; motivos.push("ticket alto visível no anúncio: procedimento ou produto de valor alto"); }
+  else if (maiorValor >= 500) { pontos += 12; motivos.push("ticket médio alto visível no anúncio"); }
+  else if (maiorValor > 0 && maiorValor < 50) { pontos -= 20; motivos.push("preço baixo no anúncio: margem apertada para investir em estrutura"); }
+  else if (maiorValor >= 50 && maiorValor < 200) { pontos -= 6; motivos.push("ticket baixo no anúncio"); }
+  if (/unidades|lojas em|franquia|rede de|filiais|mais de uma unidade|duas unidades|tres unidades/.test(t)) { pontos += 10; motivos.push("mais de uma unidade: estrutura e caixa para investir"); }
+  if (/implante|harmoniz|botox|preenchimento|bioestimulador|fertiliz|reproducao assistida|cirurgia|protese|lente de contato dental|criolipolise|ultraformer|transplante|bariatrica|plastica|invisalign|moveis planejados|arquitetura|engenharia|advocacia|consultoria|mentoria|curso|formacao/.test(t)) { pontos += 8; motivos.push("procedimento ou serviço de ticket alto"); }
+  return { pontos, motivos };
+}
+function diasNoArProsp(p) {
+  const x = p || {};
+  if (Number(x.dias) > 0) return Number(x.dias);
+  const ini = x.primeira ? new Date(x.primeira).getTime() : NaN;
+  const fim = x.ultima ? new Date(x.ultima).getTime() : NaN;
+  return (!Number.isNaN(ini) && !Number.isNaN(fim) && fim >= ini) ? Math.max(1, Math.round((fim - ini) / 86400000) + 1) : 0;
+}
+function pontuarPotencialCompra(p) {
+  const x = p || {};
+  const foco = classificarFocoCompra(String(x.nicho || "") + " " + String(x.nome || "") + " " + String(x.texto || "").slice(0, 200));
+  const copias = Math.max(0, Number(x.copias) || 0);
+  const dias = diasNoArProsp(x);
+  const motivos = [];
+  let nota = 0;
+  if (foco.foco === "alto") { nota += 12; motivos.push(foco.motivo); }
+  else if (foco.foco === "medio") { nota += 6; }
+  else { nota -= 25; motivos.push(foco.motivo); }
+  const ticket = sinaisTicketMargem(x);
+  nota += ticket.pontos;
+  ticket.motivos.forEach(mt => motivos.push(mt));
+  if (copias >= 5) { nota += 20; motivos.push(copias + " cópias no ar: investimento contínuo em anúncio"); }
+  else if (copias >= 3) { nota += 14; motivos.push(copias + " cópias no ar: investimento em anúncio"); }
+  else if (copias >= 2) { nota += 8; motivos.push(copias + " cópias no ar"); }
+  else if (copias === 1) { nota += 3; }
+  if (x.rotulo === "forte") { nota += 10; motivos.push("modelo forte: várias cópias por muito tempo"); }
+  else if (x.rotulo === "médio") { nota += 5; }
+  if (dias >= 30) { nota += 8; motivos.push("no ar há " + dias + " dias"); }
+  else if (dias >= 14) { nota += 4; }
+  if (x.tipo === "empresa") { nota += 8; motivos.push("empresa com estrutura"); }
+  if (x.temEquipe) { nota += 8; motivos.push("equipe e volume de atendimento"); }
+  if (String(x.destaque || "").trim()) { nota += 4; motivos.push("trajetória visível: " + String(x.destaque).trim().slice(0, 60)); }
+  if (x.leitura === "turbinado") { nota += 12; motivos.push("post turbinado sem página: falha de funil clara para corrigir"); }
+  if (x.destino === "whatsapp" || x.destino === "direct") { nota += 10; motivos.push("manda direto para o contato, sem filtro antes"); }
+  else if (x.destino === "link-bio") { nota += 7; motivos.push("link da bio sem triagem antes do contato"); }
+  else if (x.destino === "perfil") { nota += 6; motivos.push("manda para o perfil, sem caminho claro"); }
+  else if (x.destino === "pagina") { nota += 4; motivos.push("tem página, mas sem filtro antes do contato"); }
+  if (x.ativoConfirmado) { nota += 5; motivos.push("anúncio ativo confirmado"); }
+  if (copias <= 1 && (!x.rotulo || x.rotulo === "fraco") && dias < 14) { nota -= 8; motivos.push("sem sinal de investimento contínuo"); }
+  nota = Math.max(0, Math.min(100, nota));
+  const descoberta = foco.foco === "medio" && nota >= 65;
+  if (descoberta) motivos.push("nicho descoberto pela caça: sinais de ticket, margem e estrutura fortes mesmo fora dos nichos clássicos");
+  const faixa = nota >= 65 ? "Prioridade alta" : nota >= 40 ? "Vale abordar" : nota >= 20 ? "Baixa prioridade" : "Fora do foco agora";
+  return { nota, faixa, motivos, foco: foco.foco, descoberta, despriorizado: nota < 20 };
+}
+function ordenarPorPotencial(lista) {
+  return (Array.isArray(lista) ? lista : []).map(p => ({ ...p, potencial: pontuarPotencialCompra(p) })).sort((a, b) => b.potencial.nota - a.potencial.nota);
+}
+function destinoDeTextoManual(texto) {
+  const t = semAcento(String(texto || ""));
+  if (/whats|wa\.me/.test(t)) return "whatsapp";
+  if (/direct/.test(t)) return "direct";
+  if (/pagina|site|http/.test(t)) return "pagina";
+  if (/link|bio/.test(t)) return "link-bio";
+  if (/perfil/.test(t)) return "perfil";
+  return destinoParaProspecto(destinoTipo(texto));
+}
+// A falha exata observada no funil, em palavras do que foi visto: é o
+// centro da abordagem personalizada.
+function falhaFunilEspecifica(p) {
+  const x = p || {};
+  const dest = x.destino || "whatsapp";
+  const direto = dest === "direct" ? "direct" : "WhatsApp";
+  if (x.leitura === "turbinado") {
+    if (dest === "pagina") return "o anúncio é um post turbinado e a página recebe todo mundo sem triagem antes do contato";
+    if (dest === "link-bio") return "o anúncio é um post turbinado e quem clica cai no link da bio e de lá direto para o contato, sem página e sem filtro antes";
+    if (dest === "perfil") return "o anúncio é um post turbinado e manda para o perfil, sem página e sem caminho claro para o próximo passo";
+    return "o anúncio é um post turbinado e quem clica cai direto no " + direto + ", sem página e sem filtro antes";
+  }
+  if (x.leitura === "gerenciador") {
+    if (dest === "pagina") return "a campanha já está rodando e a página existe, mas ela abre o contato sem filtrar quem já está pronto";
+    if (dest === "link-bio") return "a campanha já está rodando, mas o clique cai no link da bio e de lá direto para o contato, sem qualificação";
+    if (dest === "perfil") return "a campanha já está rodando, mas o anúncio manda para o perfil, sem caminho claro para o próximo passo";
+    return "a campanha já está rodando, mas o clique cai direto no " + direto + " sem qualificação, então chega muita gente só tirando dúvida";
+  }
+  if (dest === "pagina") return "quem clica chega na página sem filtro antes, então a equipe gasta tempo com quem só está pesquisando";
+  if (dest === "link-bio") return "quem clica no link da bio cai direto no contato, sem página e sem triagem antes";
+  if (dest === "perfil") return "o anúncio manda para o perfil, sem caminho claro para o próximo passo, então muito clique se perde no meio do caminho";
+  return "quem clica cai direto no " + direto + ", sem página e sem filtro antes";
+}
 function gerarDMProspeccao(p, nichoPadrao) {
   const empresa = p.tipo === "empresa";
   const nome = (p.nome || "").trim() || (empresa ? "sua equipe" : "você");
   const saudacao = empresa ? "Olá, equipe " + nome + ", tudo bem?" : "Olá, " + nome + ", tudo bem?";
-  const viu = empresa ? "Vi o anúncio de vocês rodando aqui na região" : "Vi seu anúncio rodando aqui na região";
+  const viu = empresa ? "Vi o anúncio de vocês rodando" : "Vi seu anúncio rodando";
   const destaque = (p.destaque || "").trim() ? ", " + p.destaque.trim() : "";
-  const falha = FALHA_DESTINO[p.destino] || FALHA_DESTINO.whatsapp;
+  const falha = falhaFunilEspecifica(p);
   // Roteiro do nicho do prospecto (ou do nicho do usuário, quando o
   // prospecto não tem nicho): a dor do mercado e o detalhe da sugestão.
   const rot = roteiroNicho(((p.nicho || "").trim()) || nichoPadrao || "");
   const sug = p.leitura === "turbinado"
     ? "sugiro criar campanhas profissionais no gerenciador de anúncios, levando para uma página focada em conversão, com filtros estratégicos e rastreamento avançado"
-    : "sugiro criar uma página focada em conversão para esse anúncio, com filtros estratégicos e rastreamento avançado";
+    : (p.leitura === "gerenciador" && p.destino === "pagina"
+      ? "sugiro colocar filtros estratégicos e rastreamento avançado nessa página, para ela qualificar antes de abrir o contato"
+      : "sugiro criar uma página focada em conversão para esse anúncio, com filtros estratégicos e rastreamento avançado");
   const crm = p.temEquipe ? " Com CRM integrado e área de atendimento, garantimos leads mais qualificados." : "";
-  return saudacao + " " + viu + " e tomei a liberdade de analisar o " + (empresa ? "funil de vocês" : "seu funil") + ". Parabéns pelo posicionamento e pela trajetória" + destaque + ". " + falha + " " + rot.dor + " Para otimizar o investimento em anúncio e ter um retorno mais qualificado, " + sug + rot.detalhe + "." + crm + " Se fizer sentido, podemos colocar isso em prática ainda essa semana. Vamos conversar?";
+  const copias = Math.max(0, Number(p.copias) || 0);
+  const dias = diasNoArProsp(p);
+  const evidencia = copias >= 2 ? ", com " + copias + " cópias do anúncio no ar" + (dias ? " há " + dias + " dias" : "") + ": dá para ver investimento contínuo" : "";
+  // Uma mensagem só, em parágrafos: apresentação, reconhecimento
+  // específico do posicionamento e da trajetória, a falha exata do
+  // funil com a sugestão na medida da campanha, e o convite.
+  return [
+    saudacao + " " + viu + " e tomei a liberdade de analisar o " + (empresa ? "funil de vocês" : "seu funil") + ".",
+    "Parabéns pelo posicionamento e pela trajetória" + destaque + evidencia + ". " + rot.dor,
+    "O ponto que eu vi: " + falha + ". Para otimizar o investimento em anúncio e ter um retorno mais qualificado, " + sug + rot.detalhe + "." + crm,
+    "Se fizer sentido, podemos colocar isso em prática ainda essa semana. Vamos conversar?",
+  ].join("\n\n");
 }
 function validarCNPJ(v) {
   const c = String(v || "").replace(/\D/g, "");
@@ -8512,6 +8784,7 @@ function ProspeccaoAtiva({ perfil, email }) {
   const [destino, setDestino] = useState("whatsapp");
   const [leitura, setLeitura] = useState("indefinido");
   const [temEquipe, setTemEquipe] = useState(false);
+  const [copiasManual, setCopiasManual] = useState("");
   const [destaque, setDestaque] = useState("");
   const [dmAberta, setDmAberta] = useState(null);
   const [roteiroPrev, setRoteiroPrev] = useState("");
@@ -8548,9 +8821,9 @@ function ProspeccaoAtiva({ perfil, email }) {
     if (nome.trim().length < 2) return;
     // Sem nicho digitado, o prospecto entra com o nicho do usuário: a lista
     // nunca mistura nicho, e trocar o nicho no Perfil muda o que aparece.
-    const p = { id: Date.now(), nome: nome.trim(), tipo, nicho: (nicho.trim() || (perfil.nicho || "").trim()), cidade: cidade.trim(), insta: insta.trim().replace(/^@/, ""), destino, leitura, temEquipe, destaque: destaque.trim(), status: "novo" };
+    const p = { id: Date.now(), nome: nome.trim(), tipo, nicho: (nicho.trim() || (perfil.nicho || "").trim()), cidade: cidade.trim(), insta: insta.trim().replace(/^@/, ""), destino, leitura, temEquipe, destaque: destaque.trim(), copias: Math.max(0, parseInt(copiasManual, 10) || 0), status: "novo" };
     guardar([p, ...lista]);
-    setNome(""); setNicho(""); setCidade(""); setInsta(""); setDestaque(""); setTemEquipe(false);
+    setNome(""); setNicho(""); setCidade(""); setInsta(""); setDestaque(""); setTemEquipe(false); setCopiasManual("");
   };
   // Busca automática de clientes: tipo de cliente + região, e o sistema
   // traz os anunciantes ativos da Biblioteca com a auditoria do funil e a
@@ -8560,22 +8833,20 @@ function ProspeccaoAtiva({ perfil, email }) {
   const buscarEmpresas = async () => {
     setErroAuto("");
     const n = (buscaNicho.trim() || nichoAtual).trim();
-    const r = buscaRegiao.trim();
     if (n.length < 2) { setErroAuto("Digite o tipo de cliente que você quer buscar."); return; }
-    if (r.length < 2) { setErroAuto("Digite a região (cidade)."); return; }
     setBuscandoAuto(true);
     try {
       const tok = await tokenSessao();
       if (!tok) { setErroAuto("Entre com a sua conta da nuvem para usar a busca automática."); setBuscandoAuto(false); return; }
       const diagAuto = await diagnosticoServidor();
       if (diagAuto && diagAuto.supabase === false) { setErroAuto("Não consegui confirmar a sua conta na nuvem agora. Entre de novo com a conta da nuvem ou siga pelo modo manual, que continua funcionando."); setBuscandoAuto(false); return; }
-      const resp = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: (n + " " + r).trim(), country: "BR" }) });
+      const resp = await fetch("/api/ad-library", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "search", q: n, country: "BR" }) });
       const j = await resp.json().catch(() => ({}));
       if (!resp.ok) { setErroAuto(await mensagemErroNuvem(resp.status, j.error, "")); setBuscandoAuto(false); return; }
-      const grupos = agruparAnuncios(j.ads || []);
-      const novos = dedupProspectosAuto(grupos.map(g => anuncioParaProspecto(g, n, r)), lista);
-      setAchados(novos.map(p => ({ ...p, dm: gerarDMProspeccao(p, perfil.nicho) })));
-      if (novos.length === 0) setErroAuto("Nenhum anunciante ativo encontrado para esse nicho e região. Tente outra região ou outro tipo de cliente.");
+      const grupos = agruparAnuncios(j.ads || [], n);
+      const novos = dedupProspectosAuto(grupos.map(g => anuncioParaProspecto(g, n, "", Date.now())), lista);
+      setAchados(ordenarPorPotencial(novos).map(p => ({ ...p, dm: gerarDMProspeccao(p, perfil.nicho) })));
+      if (novos.length === 0) setErroAuto("Nenhum anunciante ativo encontrado para esse termo no Brasil. Tente outro tipo de cliente ou uma palavra mais ampla.");
     } catch (e) { setErroAuto("Não foi possível falar com o servidor agora. Tente novamente."); }
     setBuscandoAuto(false);
   };
@@ -8588,18 +8859,17 @@ function ProspeccaoAtiva({ perfil, email }) {
   const remover = (id) => { guardar(lista.filter(p => p.id !== id)); if (dmAberta && dmAberta.id === id) setDmAberta(null); };
   // Trava de nicho: a lista mostra só os prospectos do nicho do login.
   const nichoAtual = (perfil.nicho || "").trim();
-  const visiveis = lista.filter(p => nichoPertence(p.nicho, perfil));
+  const visiveis = ordenarPorPotencial(lista.filter(p => nichoPertence(p.nicho, perfil)));
   const ocultos = lista.length - visiveis.length;
   return (
     <section id="sec-prospeccao" className="mt-8 scroll-mt-24">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Prospecção Ativa</h2>
-      <p className="text-xs text-gray-500 mb-3">Digite o tipo de cliente e a região e o sistema traz os anunciantes ativos com a mensagem pronta para aprovar, ou monte a lista manualmente com o funil auditado. Nada é enviado sozinho: revise a mensagem e envie pelo seu Instagram. A abordagem é sempre consultiva: elogio ao posicionamento, falha do funil e sugestão na medida do que a empresa já usa. {nichoAtual ? "A lista mostra só o seu nicho: " + nichoAtual + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a prospecção no seu mercado."}</p>
+      <p className="text-xs text-gray-500 mb-3">Digite o tipo de cliente e o sistema busca no Brasil inteiro e traz os anunciantes ativos com a mensagem pronta para aprovar, ou monte a lista manualmente com o funil auditado. A lista é ordenada pelo potencial de fechamento: ticket alto, margem e caixa para investir em setup e recorrência. A caça é aberta: médicos, clínicas, harmonização e estética avançada seguem fortes, mas qualquer nicho com sinais de ticket e estrutura sobe na lista marcado como descoberta; produto barato, bijuteria e varejo sem margem e salão de baixo orçamento ficam no fim, marcados. Nada é enviado sozinho: revise a mensagem e envie pelo seu Instagram. A abordagem é sempre consultiva: reconhecimento do posicionamento e da trajetória, a falha exata do funil e a sugestão na medida do que a empresa já usa. {nichoAtual ? "A lista mostra só o seu nicho: " + nichoAtual + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a prospecção no seu mercado."}</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Buscar clientes automaticamente</p>
-        <p className="text-xs text-gray-500">Digite o tipo de cliente e a região: o sistema busca os anunciantes ativos na Biblioteca e traz a lista com a auditoria do funil e a mensagem pronta para cada um. Só entram empresas reais encontradas na busca, com o anúncio ativo confirmado quando possível. Nada é enviado sozinho: revise a mensagem, edite se quiser, e mande pelo seu Instagram.</p>
+        <p className="text-xs text-gray-500">Digite o tipo de cliente: o sistema busca os anunciantes ativos no Brasil inteiro pelo termo, sem filtro de cidade, e traz a lista ordenada pelo potencial de compra, com a auditoria do funil e a mensagem pronta para cada um. A cidade só é registrada quando aparece no próprio anúncio. Só entram empresas reais encontradas na busca, com o anúncio ativo confirmado quando possível. Nada é enviado sozinho: revise a mensagem, edite se quiser, e mande pelo seu Instagram.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Tipo de cliente (nicho)</label><input className={field} placeholder={nichoAtual ? "Seu nicho: " + nichoAtual : "Ex.: harmonização facial"} value={buscaNicho} onChange={e => setBuscaNicho(e.target.value)} /></div>
-          <div><label className={lbl}>Região</label><input className={field} placeholder="Ex.: Indaiatuba" value={buscaRegiao} onChange={e => setBuscaRegiao(e.target.value)} /></div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">{vocabNicho(perfil).prospeccao.alvos.map(a => <button key={a} onClick={() => setBuscaNicho(a)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-[11px] font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">{a}</button>)}</div>
         <p className="mt-2 text-xs text-gray-500">No seu nicho, os sinais que importam: {vocabNicho(perfil).prospeccao.sinais}.</p>
@@ -8610,6 +8880,8 @@ function ProspeccaoAtiva({ perfil, email }) {
             <p className="text-sm font-bold text-gray-100">{a.nome}<span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.ativoConfirmado ? "#39FF1422" : "#EAB30822", color: a.ativoConfirmado ? "#39FF14" : "#EAB308" }}>{a.ativoConfirmado ? "Anúncio ativo confirmado" : "Atividade não confirmada"}</span></p>
             <p className="mt-1 text-xs text-gray-400">{[a.nicho, a.cidade].filter(Boolean).join(" · ")}{" · "}{a.copias} cópias no ar{a.primeira ? " · primeira cópia em " + new Date(a.primeira).toLocaleDateString("pt-BR") : ""}{a.ultima ? " · última cópia em " + new Date(a.ultima).toLocaleDateString("pt-BR") : ""}{" · "}{DESTINOS_PROSP.find(([v]) => v === a.destino)?.[1] || ""}</p>
             <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Funil: </b>{notaFunil(a.link)}</p>
+            {a.potencial ? <p className="mt-2 text-xs text-gray-300"><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.potencial.nota >= 65 ? "#39FF1422" : a.potencial.nota >= 40 ? "#EAB30822" : "#f8717122", color: a.potencial.nota >= 65 ? "#39FF14" : a.potencial.nota >= 40 ? "#EAB308" : "#f87171" }}>Potencial {a.potencial.nota}/100 · {a.potencial.faixa}{a.potencial.descoberta ? " · descoberta" : ""}</span></p> : null}
+            {a.potencial ? <p className="mt-1 text-[11px] text-gray-500">{a.potencial.motivos.slice(0, 3).join(" · ")}</p> : null}
             <textarea className={field + " mt-3"} rows={4} value={a.dm || ""} onChange={e => setAchados(achados.map((x, j) => j === i ? { ...x, dm: e.target.value } : x))} />
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={() => adicionarAchado(a)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button>
@@ -8635,6 +8907,7 @@ function ProspeccaoAtiva({ perfil, email }) {
           <div><label className={lbl}>Para onde o anúncio manda</label><select className={field} value={destino} onChange={e => setDestino(e.target.value)}>{DESTINOS_PROSP.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
           <div><label className={lbl}>Leitura da campanha</label><select className={field} value={leitura} onChange={e => setLeitura(e.target.value)}>{LEITURAS_PROSP.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
           <div><label className={lbl}>Destaque (opcional)</label><input className={field} placeholder="Ex.: mais de vinte anos de experiência" value={destaque} onChange={e => setDestaque(e.target.value)} /></div>
+          <div><label className={lbl}>Cópias do anúncio no ar (opcional)</label><input className={field} type="number" min="0" placeholder="Ex.: 5" value={copiasManual} onChange={e => setCopiasManual(e.target.value)} /></div>
         </div>
         <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-gray-200"><input type="checkbox" checked={temEquipe} onChange={e => setTemEquipe(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#D4AF37]" /><span>Tem equipe e volume de atendimento (vale falar de CRM integrado e área de atendimento)</span></label>
         <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button></div>
@@ -8656,6 +8929,8 @@ function ProspeccaoAtiva({ perfil, email }) {
                 <select className="rounded-lg bg-[#09090b] border border-[#27272a] px-2 py-1.5 text-xs text-gray-200" value={p.status} onChange={e => mudarStatus(p.id, e.target.value)}>{STATUS_PROSP.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
               </div>
               <p className="mt-1 text-xs text-gray-400">{[p.nicho, p.cidade].filter(Boolean).join(" · ")}{p.nicho || p.cidade ? " · " : ""}{DESTINOS_PROSP.find(([v]) => v === p.destino)?.[1] || ""} · {LEITURAS_PROSP.find(([v]) => v === p.leitura)?.[1] || ""}{p.temEquipe ? " · com equipe" : ""}</p>
+              {p.potencial ? <p className="mt-1 text-xs text-gray-300"><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: p.potencial.nota >= 65 ? "#39FF1422" : p.potencial.nota >= 40 ? "#EAB30822" : "#f8717122", color: p.potencial.nota >= 65 ? "#39FF14" : p.potencial.nota >= 40 ? "#EAB308" : "#f87171" }}>Potencial {p.potencial.nota}/100 · {p.potencial.faixa}{p.potencial.descoberta ? " · descoberta" : ""}</span></p> : null}
+              {p.potencial ? <p className="mt-1 text-[11px] text-gray-500">{p.potencial.motivos.slice(0, 3).join(" · ")}</p> : null}
               {p.copias ? <p className="mt-1 text-xs text-gray-400">{p.copias} cópias no ar{p.ultima ? " · última cópia em " + new Date(p.ultima).toLocaleDateString("pt-BR") : ""}{" · "}{p.ativoConfirmado ? "anúncio ativo confirmado" : "atividade não confirmada, confira antes de abordar"}</p> : null}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button onClick={() => abrirDM(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">{dmAberta && dmAberta.id === p.id ? "Fechar mensagem" : "Gerar mensagem"}</button>
@@ -10149,6 +10424,83 @@ function MercadoDoDia({ d, setD, email, irParaSec }) {
         </div>
       )}
       {erro && <p className="mt-2 text-xs font-semibold text-red-400">{erro}</p>}
+    </section>
+  );
+}
+function ContextoMarketing({ d, setD }) {
+  const c = contextoMarketingConta(d);
+  const [posicionamento, setPosicionamento] = useState(c.posicionamento);
+  const [prova, setProva] = useState(c.prova);
+  const [msg, setMsg] = useState("");
+  const inp = "w-full rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D4AF37]/70";
+  const salvar = () => {
+    setD(x => {
+      const pf = x.perfil || {};
+      const ng = normNegocio(pf.negocio);
+      return { ...x, perfil: { ...pf, negocio: normNegocio({ ...ng, posicionamento: posicionamento.trim(), briefing: { ...ng.briefing, provas: prova.trim() } }) } };
+    });
+    setMsg("Contexto salvo. Todo agente lê este contexto antes de gerar qualquer coisa.");
+  };
+  const linha = (rotulo, valor) => <p className="text-xs text-gray-400"><b className="text-gray-200">{rotulo}:</b> {valor || <span className="text-[#EAB308]">não registrado ainda</span>}</p>;
+  return (
+    <section id="sec-contexto-marketing" className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Contexto de marketing da sua conta</h2>
+      <p className="mt-1 text-xs text-gray-500">Um lugar só com produto, público, posicionamento, oferta e prova. Todo agente e toda escrita do sistema leem este contexto antes de gerar, para nada sair genérico nem inventado.</p>
+      <div className="mt-3 grid gap-1.5">
+        {linha("Produto", c.produto)}
+        {linha("Público", c.publico)}
+        {linha("Oferta", c.oferta)}
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Posicionamento</label><textarea value={posicionamento} onChange={e => setPosicionamento(e.target.value)} rows={2} placeholder="Ex.: implante com acompanhamento completo, sem surpresa no valor" className={inp + " mt-2"} /></div>
+        <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Prova real</label><textarea value={prova} onChange={e => setProva(e.target.value)} rows={2} placeholder="Ex.: 12 anos de clínica, 800 implantes acompanhados" className={inp + " mt-2"} /></div>
+      </div>
+      <button onClick={salvar} className="mt-3 rounded-xl px-4 py-2 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Salvar o contexto</button>
+      {msg && <p className="mt-2 text-xs font-semibold text-gray-300">{msg}</p>}
+    </section>
+  );
+}
+function AuditoriaCaraIA({ d }) {
+  const [entrada, setEntrada] = useState("");
+  const [auditoria, setAuditoria] = useState(null);
+  const [corrigido, setCorrigido] = useState(null);
+  const [copiado, setCopiado] = useState(false);
+  const inp = "w-full rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D4AF37]/70";
+  const corMarca = (() => { try { const m = normMarca(d && d.marca); return (m.cores && m.cores[0]) || ""; } catch (e) { return ""; } })();
+  const auditar = () => { setCorrigido(null); setAuditoria(auditarCaraDeIA(entrada, { corMarca })); };
+  const corrigir = () => {
+    const r = corrigirCaraDeIA(entrada, { corMarca });
+    setCorrigido({ ...r, depois: auditarCaraDeIA(r.texto, { corMarca }) });
+  };
+  const usarSite = () => {
+    const site = (d && d.site) || {};
+    setEntrada([site.titulo || "", site.descricao || "", site.chamada || ""].filter(Boolean).join("\n"));
+  };
+  return (
+    <section id="sec-auditoria-cara-ia" className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <h3 className="text-base font-extrabold text-gray-100">Auditoria anti cara de IA</h3>
+      <p className="mt-1 text-sm text-gray-400">Cole o texto ou o código de uma página, arte ou tela e o sistema lista o que entrega cara de IA genérica (degradê genérico, emoji em tudo, espaçamento fora da grade, texto que serve para qualquer negócio), propõe a direção e corrige em etapas seguras. O construtor de sites já usa esta auditoria no portão anti-amador.</p>
+      <textarea value={entrada} onChange={e => setEntrada(e.target.value)} rows={6} placeholder="Cole aqui o texto ou o código para auditar" className={inp + " mt-3"} />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button onClick={auditar} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Auditar</button>
+        <button onClick={usarSite} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200">Usar o texto do meu site</button>
+      </div>
+      {auditoria && (
+        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">Nota {auditoria.nota}/100 · {auditoria.ok ? "sem cara de IA genérica" : "precisa de correção"}</p>
+          {auditoria.problemas.length === 0 ? <p className="mt-1 text-xs text-gray-400">Nenhum problema encontrado nesta auditoria.</p> : <div className="mt-2 grid gap-1.5">{auditoria.problemas.map((x, k) => <p key={k} className="text-xs text-gray-300"><span className={x.grave ? "text-red-400" : "text-[#EAB308]"}>{x.grave ? "✕" : "!"}</span> <b>{x.rotulo}:</b> {x.detalhe}. Correção: {x.correcao}.</p>)}</div>}
+          <p className="mt-2 text-xs text-[#D4AF37]">{auditoria.direcao}</p>
+          {auditoria.problemas.length > 0 && <button onClick={corrigir} className="mt-3 rounded-lg border border-[#D4AF37]/60 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Corrigir em etapas</button>}
+        </div>
+      )}
+      {corrigido && (
+        <div className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+          <p className="text-sm font-bold text-gray-100">Depois da correção: nota {corrigido.depois.nota}/100</p>
+          <p className="mt-1 text-xs text-gray-400">Etapas aplicadas: {corrigido.aplicadas.length ? corrigido.aplicadas.join(", ") : "nenhuma etapa automática se aplicou"}.</p>
+          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-[#18181b] p-2 text-[11px] text-gray-300">{corrigido.texto}</pre>
+          <button onClick={async () => { try { await navigator.clipboard.writeText(corrigido.texto); setCopiado(true); setTimeout(() => setCopiado(false), 2500); } catch (e) {} }} className="mt-2 rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado ? "Copiado" : "Copiar o texto corrigido"}</button>
+        </div>
+      )}
     </section>
   );
 }
@@ -19682,6 +20034,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "hoje" && <>
       <NumerosDoDia d={d} rec={rec} irPara={irPara} />
       <MercadoDoDia d={d} setD={setD} email={email} irParaSec={irParaSec} />
+      <ContextoMarketing d={d} setD={setD} />
       <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
       <FilaAcaoDia d={d} rec={rec} irPara={irPara} />
@@ -19733,7 +20086,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PecaAoSistema d={d} setD={setD} irParaSec={irParaSec} /><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><FunilPalavraChave d={d} setD={setD} irParaSec={irParaSec} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
+    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><FunilPalavraChave d={d} setD={setD} irParaSec={irParaSec} /><AuditoriaCaraIA d={d} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && tab === "leads" && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
