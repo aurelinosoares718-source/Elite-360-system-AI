@@ -17,7 +17,7 @@ function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if
 
 // ---------- Estatico ----------
 ok(!llm.includes('"gemini-2.0-flash"'), "modelo aposentado fora do padrao");
-ok(llm.includes("modelosGemini") && llm.includes('"gemini-2.5-flash"') && llm.includes('"gemini-2.5-flash-lite"'), "cadeia de modelos vivos com reserva");
+ok(llm.includes("modelosGemini") && llm.includes('"gemini-3.5-flash"') && llm.includes('"gemini-flash-latest"'), "cadeia de modelos vivos com reserva");
 ok(llm.includes("thinkingBudget: 0"), "raciocinio interno desligado nos 2.5 (resposta curta nao volta vazia)");
 ok(llm.includes("registrarStatusModeloGemini"), "reserva tenta o proximo modelo e registra status por modelo");
 ok(health.includes("llmStatus"), "health mostra o status HTTP do provedor (sem segredo)");
@@ -39,14 +39,14 @@ const corpoOk = { candidates: [{ content: { parts: [{ text: "Resposta viva do pr
 // sucesso direto no modelo primario
 let urls = [];
 let r = await mod.chamarLLM(env, { sistema: "Sistema de teste.", usuario: "Pergunta de teste?", tarefa: "conversa" }, async (url) => { urls.push(String(url)); return resp(200, corpoOk); });
-ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-2.5-flash", "sucesso no modelo primario 2.5");
-ok(urls.some((u) => u.includes("gemini-2.5-flash:generateContent")), "endpoint generateContent do modelo vivo");
+ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-3.5-flash", "sucesso no modelo primario 3.5");
+ok(urls.some((u) => u.includes("gemini-3.5-flash:generateContent")), "endpoint generateContent do modelo vivo");
 
 // 404 no primario (modelo aposentado) cai para a reserva e responde
 urls = [];
-r = await mod.chamarLLM(env, { sistema: "Sistema de teste.", usuario: "Pergunta de teste?", tarefa: "conversa" }, async (url) => { urls.push(String(url)); return String(url).includes("gemini-2.5-flash-lite") ? resp(200, corpoOk) : resp(404, { error: { message: "model not found" } }); });
-ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-2.5-flash-lite", "404 no primario: reserva responde");
-ok(mod.statusModelosGemini()["gemini-2.5-flash"].status === 404, "diagnostico guarda 404 por modelo sem envenenar o provedor");
+r = await mod.chamarLLM(env, { sistema: "Sistema de teste.", usuario: "Pergunta de teste?", tarefa: "conversa" }, async (url) => { urls.push(String(url)); return String(url).includes("gemini-flash-latest") ? resp(200, corpoOk) : resp(404, { error: { message: "model not found" } }); });
+ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-flash-latest", "404 no primario: reserva responde");
+ok(mod.statusModelosGemini()["gemini-3.5-flash"].status === 404, "diagnostico guarda 404 por modelo sem envenenar o provedor");
 
 // 429 (cota) e por modelo: a cadeia tenta o proximo e so desiste no fim
 urls = [];

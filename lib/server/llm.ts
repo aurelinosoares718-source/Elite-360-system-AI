@@ -38,7 +38,7 @@ export function catalogoProvedores(env: Record<string, string | undefined>): Pro
   const t = (v: string | undefined, padrao: string) => String(v || "").trim() || padrao;
   return [
     { id: "openai", nome: "OpenAI", modeloBarato: t(env.OPENAI_MODEL_BARATO, "gpt-4o-mini"), modeloPadrao: t(env.OPENAI_MODEL, MODELO_PADRAO), modeloForte: t(env.OPENAI_MODEL_FORTE, "gpt-4o") },
-    { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-2.5-flash-lite"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-2.5-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-2.5-flash") },
+    { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-3.5-flash"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-3.5-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-3.5-flash") },
     { id: "claude", nome: "Claude", modeloBarato: t(env.ANTHROPIC_MODEL_BARATO, "claude-3-5-haiku-latest"), modeloPadrao: t(env.ANTHROPIC_MODEL, "claude-3-5-haiku-latest"), modeloForte: t(env.ANTHROPIC_MODEL_FORTE, "claude-sonnet-4-5") },
   ];
 }
@@ -190,18 +190,18 @@ export function ultimoMotivoLLM(): { motivo: string; status: number; quando: str
 }
 
 /**
- * Pura, testável: cadeia de modelos Gemini. O gemini-2.0-flash foi
- * aposentado pelo provedor (404 em modelo aposentado), então o padrão
- * é a geração 2.5, com reservas vivas para a aposentadoria de um
- * modelo nunca derrubar o cérebro inteiro.
+ * Pura, testável: cadeia de modelos Gemini. A prova ao vivo de
+ * 2026-12-07 capturou o corpo do 404: a linha 2.5 responde "no
+ * longer available to new users" para a classe de conta desta
+ * chave, nas duas versões da API. Modelo 2.5 fora da cadeia de vez;
+ * o gemini-3.5-flash (200 confirmado via v1beta) abre a fila, com
+ * gemini-flash-latest e gemini-3.1-flash-lite como reservas vivas.
  */
 export function modelosGemini(env: Record<string, string | undefined>, nivel: NivelIA): string[] {
   const info = catalogoProvedores(env).find((p) => p.id === "gemini");
-  const primario = info ? modeloDoNivel(info, nivel) : "gemini-2.5-flash";
-  // Só modelos vivos e conferidos na API atual: gemini-3.5-flash não
-  // existe para esta chave (404 garantido) e envenenava o diagnóstico.
-  const cadeia = [primario, "gemini-2.5-flash", "gemini-2.5-flash-lite"];
-  return [...new Set(cadeia.map((m) => String(m || "").trim()).filter(Boolean))];
+  const primario = info ? modeloDoNivel(info, nivel) : "gemini-3.5-flash";
+  const cadeia = [primario, "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.1-flash-lite"];
+  return [...new Set(cadeia.map((m) => String(m || "").trim()).filter(Boolean).filter((m) => !/^gemini-2\.5/.test(m)))];
 }
 
 /** Diagnóstico interno: último status por modelo Gemini (só códigos). */
@@ -278,14 +278,16 @@ export function interpretarListaModelosGemini(j: any): ModeloGeminiInfo[] {
 export function pontuarModeloGemini(id: string): number {
   const m = String(id || "").toLowerCase();
   if (/embedding|imagen|veo|tts|audio|live|aqa|image/.test(m)) return 999;
-  if (m === "gemini-2.5-flash") return 10;
-  if (m === "gemini-2.5-flash-lite") return 20;
-  if (/^gemini-2\.5-flash/.test(m) && !/preview|exp/.test(m)) return 30;
-  if (/^gemini-2\.5-flash/.test(m)) return 40;
-  if (/^gemini-2\.0-flash/.test(m) && !/preview|exp/.test(m)) return 50;
+  // Linha 2.5 fora: 404 "no longer available to new users" para esta
+  // chave, mesmo aparecendo na lista de modelos.
+  if (/^gemini-2\.5/.test(m)) return 999;
+  if (m === "gemini-3.5-flash") return 10;
+  if (m === "gemini-flash-latest") return 20;
+  if (m === "gemini-3.1-flash-lite") return 30;
+  if (/^gemini-3\.5-flash/.test(m) && !/preview|exp/.test(m)) return 35;
+  if (/^gemini-3/.test(m) && /flash/.test(m) && !/preview|exp/.test(m)) return 40;
   if (/flash/.test(m) && !/preview|exp/.test(m)) return 60;
   if (/flash/.test(m)) return 70;
-  if (/^gemini-2\.5-pro/.test(m)) return 80;
   if (/^gemini/.test(m)) return 90;
   if (/^gemma/.test(m)) return 95;
   return 99;
@@ -409,7 +411,8 @@ async function tentarGemini(chave: string, pedido: { nivel: NivelIA; stream?: bo
     if (feitas >= 8) break;
     if (modelosSemCota.has(combo.modelo)) continue;
     const ajustes: { semRaciocinio?: boolean; semInstrucaoSistema?: boolean } = {};
-    for (let rodada = 0; rodada < 3; rodada++) {
+    let retentou503 = false;
+    for (let rodada = 0; rodada < 4; rodada++) {
       feitas++;
       const url = urlGemini(combo.versao, combo.modelo, pedido.stream ? "streamGenerateContent" : "generateContent") + (pedido.stream ? "?alt=sse" : "");
       let r: any;
@@ -442,6 +445,9 @@ async function tentarGemini(chave: string, pedido: { nivel: NivelIA; stream?: bo
       if (campo === "sistema" && !ajustes.semInstrucaoSistema) { ajustes.semInstrucaoSistema = true; continue; }
       if (status === 404 && valido && valido.modelo === combo.modelo) invalidarComboGemini();
       if (status === 429) modelosSemCota.add(combo.modelo);
+      // 503 é demanda alta passageira: uma nova tentativa no mesmo
+      // modelo após pausa curta antes de descer a fila.
+      if (status === 503 && !retentou503) { retentou503 = true; await new Promise((r2) => setTimeout(r2, 500)); continue; }
       break;
     }
     if (ultimo.status === 401 || ultimo.status === 403) break;
@@ -586,6 +592,8 @@ export const CUSTOS_IA: Record<string, { entrada: number; saida: number }> = {
   "gemini-2.5-flash": { entrada: 0.3, saida: 2.5 },
   "gemini-2.5-flash-lite": { entrada: 0.1, saida: 0.4 },
   "gemini-3.5-flash": { entrada: 0.5, saida: 3 },
+  "gemini-flash-latest": { entrada: 0.5, saida: 3 },
+  "gemini-3.1-flash-lite": { entrada: 0.25, saida: 1.5 },
   "gemini-2.5-pro": { entrada: 1.25, saida: 10 },
   "claude-3-5-haiku-latest": { entrada: 0.8, saida: 4 },
   "claude-sonnet-4-5": { entrada: 3, saida: 15 },
