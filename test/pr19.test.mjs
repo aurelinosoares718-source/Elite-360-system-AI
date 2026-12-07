@@ -13,7 +13,7 @@ function ok(cond, nome) {
 }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const sw = readFileSync("sw.js", "utf8");
 const proibida = "Viver de " + "IA";
 
@@ -35,7 +35,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 36,"), "novidade 36 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 36,"), html.indexOf("{ id: 34,"))), "novidade 36 sem preço");
 ok(html.includes('rel="manifest" href="/manifest.webmanifest"'), "manifesto estático ligado");

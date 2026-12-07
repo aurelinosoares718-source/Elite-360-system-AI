@@ -13,13 +13,13 @@
 // 6. Gramatica: juncao do sinal de mercado com ponto final.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4500 com historico 4400");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4500 com historico 4400");
 ok(html.includes("limparTextoProvedor") && html.includes("linhaAndaimePrompt") && html.includes("validarEstruturaPost") && html.includes("inicioCortado"), "limpeza e validacao do post na tela");
 ok(html.includes("sem primeiro passo concreto de receita") && html.includes("só pede permissão"), "portao exige passo concreto de receita");
 ok(html.includes('avisoGuiado: "Resposta guiada, pronta para revisar"'), "uma frase: selo curto fora do texto");

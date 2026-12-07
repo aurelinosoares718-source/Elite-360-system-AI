@@ -1,1 +1,98 @@
-{"$schema": "https://openapi.vercel.sh/vercel.json", "crons": [{"path": "/api/notify?action=scan_all", "schedule": "0 12 * * *"}], "functions": {"api/[...rota].ts": {"maxDuration": 60}}, "rewrites": [{"destination": "/api/leads-externo?canal=bolten", "source": "/api/webhooks/bolten"}, {"destination": "/api/leads-externo?canal=instagram-automacao", "source": "/api/webhooks/instagram-automacao"}], "headers": [{"source": "/", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]}, {"source": "/index.html", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]}, {"source": "/sw.js", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]}, {"source": "/manifest.webmanifest", "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]}]}
+{
+ "$schema": "https://openapi.vercel.sh/vercel.json",
+ "crons": [
+  {
+   "path": "/api/notify?action=scan_all",
+   "schedule": "0 12 * * *"
+  }
+ ],
+ "functions": {
+  "api/[...rota].ts": {
+   "maxDuration": 60
+  }
+ },
+ "rewrites": [
+  {
+   "destination": "/api/leads-externo?canal=bolten",
+   "source": "/api/webhooks/bolten"
+  },
+  {
+   "destination": "/api/leads-externo?canal=instagram-automacao",
+   "source": "/api/webhooks/instagram-automacao"
+  }
+ ],
+ "headers": [
+  {
+   "source": "/",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=0, must-revalidate"
+    }
+   ]
+  },
+  {
+   "source": "/index.html",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=0, must-revalidate"
+    }
+   ]
+  },
+  {
+   "source": "/sw.js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=0, must-revalidate"
+    }
+   ]
+  },
+  {
+   "source": "/manifest.webmanifest",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=0, must-revalidate"
+    }
+   ]
+  },
+  {
+   "source": "/elite-estilos-5500.css",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/elite-react-5500.js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/elite-react-dom-5500.js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/elite-app-5500.js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  }
+ ]
+}

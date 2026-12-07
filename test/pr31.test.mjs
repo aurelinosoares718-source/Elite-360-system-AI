@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8"); // 5500: fonte do app fora do index
 let pass = 0, fail = 0;
 function ok(cond, nome) { if (cond) { pass++; console.log("  ok  " + nome); } else { fail++; console.log("FALHOU  " + nome); } }
 function eq(a, b, nome) { ok(a === b, nome + " (" + JSON.stringify(a) + " === " + JSON.stringify(b) + ")"); }

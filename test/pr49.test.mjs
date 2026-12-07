@@ -16,7 +16,7 @@
 //    Correcao: aviso separado (avisoGuiado) vira selo na tela.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 const health = readFileSync("lib/server/handlers/health.ts", "utf8");
 const outliers = readFileSync("lib/server/handlers/outliers.ts", "utf8");
@@ -24,7 +24,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
 ok(llm.includes("autodiagnosticoGemini") && llm.includes("listarModelosGemini") && llm.includes("urlGemini") && llm.includes("sanitizarErroGemini"), "autodiagnostico do Gemini no servidor");
 ok(llm.includes("registrarComboGeminiVerificado") && llm.includes("invalidarComboGemini") && llm.includes("campoRejeitadoGemini"), "combinacao verificada guardada e campo rejeitado detectado");
 ok(health.includes("llmUltimoErro") && health.includes("geminiComboVerificado") && health.includes("geminiDiagnostico") && health.includes("diag=ia"), "health expoe erro saneado e autodiagnostico");

@@ -1,7 +1,7 @@
 // PR 30: chat primeiro, time com nome e prova de trabalho, conteúdo com
 // evidência, aprovações claras, voz única e navegação limpa.
 import { readFileSync } from "node:fs";
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8"); // 5500: fonte do app fora do index
 let pass = 0, fail = 0;
 function ok(cond, nome) { if (cond) { pass++; console.log("  ok  " + nome); } else { fail++; console.log("FALHOU  " + nome); } }
 function extrai(inicio, fim) { const a = html.indexOf(inicio); const b = html.indexOf(fim, a); if (a < 0 || b < 0) throw new Error("extrai falhou: " + inicio); return html.slice(a, b); }
@@ -147,7 +147,7 @@ ok(html.includes("Pesquisar o que está provando no nicho"), "conteúdo começa 
 ok(html.includes("capture=\"environment\""), "câmera disponível na conversa");
 const tourBloco = extrai("const TOUR = [", "];");
 ok((tourBloco.match(/\{ t:/g) || []).length === 6, "tour de primeira vez com 6 passos");
-ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
 ok(html.includes("id: 47"), "novidade 47 registrada");
 ok(!/speechSynthesis/.test(html.slice(html.indexOf("function Guia("), html.indexOf("function Guia(") + 3000)), "Guia fala pelo motor único");
 

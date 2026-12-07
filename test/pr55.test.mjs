@@ -10,12 +10,12 @@
 // frase. Fica só a primeira chamada de cada objeto; a validação
 // de estrutura recusa chamada duplicada e dispara a regeneração.
 import { readFileSync, writeFileSync } from "node:fs";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 64, v: "2026.12.06.4900"'), "versao 4900 e novidade 64");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 64, v: "2026.12.06.4900"'), "versao 4900 e novidade 64");
 ok(html.includes("function blocosPost") && html.includes("function frasesDaLegenda"), "legenda final lida em blocos, atravessando paragrafos");
 ok(html.includes("deduplicarCTA(removerInstrucoesVazadas(garantirEstruturaPost"), "dedupe por ultimo no caminho do post");
 ok(html.includes("Guarda final (4900)") && html.includes('faltam.push("chamada duplicada")'), "validacao recusa chamada duplicada");

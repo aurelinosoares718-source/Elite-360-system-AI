@@ -16,13 +16,13 @@
 //    do TEXTO DA ARTE.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 65, v: "2026.12.06.5000"'), "versao 5000 e novidade 65");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 65, v: "2026.12.06.5000"'), "versao 5000 e novidade 65");
 ok(html.includes("FRAG_VERBO_A") && llm.includes("FRAG_VERBO_A"), "regra de verbo partido na tela e no servidor");
 ok(html.includes('"adia","adiar"') && llm.includes('"adia","adiar"'), "verbos comuns protegidos nos dois lados");
 ok(html.includes("function integridadePalavrasPost") && html.includes("function moverHashtagsAntesDaArte"), "integridade e posicao das hashtags na estrutura");

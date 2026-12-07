@@ -15,13 +15,13 @@
 //    recusam vazamento (regenera uma vez).
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 61, v: "2026.12.06.4600"'), "versao 4700 com historico da 4600 e novidade 61");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 61, v: "2026.12.06.4600"'), "versao 4700 com historico da 4600 e novidade 61");
 ok(html.includes("VALIDAS_COLADAS") && llm.includes("VALIDAS_COLADAS") && llm.includes("juntarContinuacao"), "palavra valida protegida no servidor e na tela");
 ok(html.includes("fotoUtilizavelNaArte(lerFotoPendente())") && html.includes("arteGerada: true") && html.includes("espacoTitulo"), "arte: gerada nunca vira foto e titulo mede altura");
 ok(html.includes("normalizarHashtags") && html.includes("hashtags com espaco"), "hashtags normalizadas e validadas");

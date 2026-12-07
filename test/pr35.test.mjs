@@ -6,7 +6,7 @@
 // governada.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const vozNatural = readFileSync("lib/server/voz-natural.ts", "utf8");
 const tts = readFileSync("lib/server/tts.ts", "utf8");
 const vozEstudio = readFileSync("lib/server/handlers/voz-estudio.ts", "utf8");
@@ -28,7 +28,7 @@ ok(html.includes("function gerarLegendasGanchoUGC(") && html.includes("Copiar le
 ok(html.includes("function FunilPalavraChave(") && html.includes("Funil de palavra-chave nos comentários"), "funil de palavra-chave na tela");
 ok(html.includes("Aprovar e registrar na caixa de leads") && html.includes("Nada é enviado sem a sua aprovação"), "funil com aprovacao antes de qualquer envio");
 ok(html.includes("funilPalavraChave: normFunilPalavraChave"), "funil guardado na conta");
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 
 // ---------- Servidor: saneador puro ----------
 function extraiTs(fonte, nome) {
@@ -51,9 +51,7 @@ ok(!/[#^~*&<>😀—]/.test(limpoServidor), "servidor: saneador tira simbolo, ma
 ok(limpoServidor.includes("implante") && limpoServidor.includes("por cento"), "servidor: saneador mantem a palavra e fala o percentual");
 
 // ---------- Front compilado ----------
-const i = html.indexOf('<script type="text/babel">');
-const j = html.indexOf("</script>", i);
-writeFileSync("/tmp/pr35-front.jsx", html.slice(i + '<script type="text/babel">'.length, j));
+writeFileSync("/tmp/pr35-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
 execSync("npx esbuild /tmp/pr35-front.jsx --loader:.jsx=jsx --jsx=transform --outfile=/tmp/pr35-front.js --log-level=error", { stdio: "pipe" });
 const compilado = readFileSync("/tmp/pr35-front.js", "utf8");
 const stub = `

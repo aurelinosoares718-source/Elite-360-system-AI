@@ -14,7 +14,7 @@
 // 5. Novidades inconsistente e rodape sem versao.
 import { readFileSync, mkdirSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 const health = readFileSync("lib/server/handlers/health.ts", "utf8");
 const outliers = readFileSync("lib/server/handlers/outliers.ts", "utf8");
@@ -31,7 +31,7 @@ ok(html.includes("fraseUnicaValida") && html.includes("PRIMEIRO PASSO CONCRETO D
 ok(html.includes("maxTokens: o.maxTokens || 2200"), "chat com teto de saida maior");
 ok(html.includes("termosMercadoNicho") && html.includes('"implante dentário"') && html.includes('"harmonização facial"'), "mercado busca por subnicho em pt-BR");
 ok(outliers.includes("videoDoNicho") && outliers.includes("palavrasDoNicho"), "servidor filtra video fora do nicho");
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4300 com historico da 4200");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4300 com historico da 4200");
 ok(html.includes("atualizações registradas · a mais recente é a nº"), "contagem de novidades da mesma fonte do numero mais recente");
 ok(html.includes("© Elite Estratégia · Engenheiro de Escala · Elite 360 System AI · versão {APP_VERSAO}"), "versao no rodape visivel");
 

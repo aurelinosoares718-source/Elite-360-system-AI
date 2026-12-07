@@ -18,12 +18,12 @@
 //    como foto. Correcao: nome de arte gerada e ultima arte gerada
 //    sao recusados como foto; arte nasce do zero a cada geracao.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 62, v: "2026.12.06.4700"'), "versao 4700 e novidade 62");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 62, v: "2026.12.06.4700"'), "versao 4700 e novidade 62");
 ok(html.includes("pedePostChat") && html.includes("function pedidoPostComArte"), "intencao de post com arte reconhecida");
 ok(html.includes("dividirFrasesInstrucao") && html.includes("OBJETOS_META"), "divisao de frases a prova de juncao e objetos de meta");
 ok(html.includes("removerInstrucoesVazadas(garantirEstruturaPost(honrado") && html.includes("if (typeof removerInstrucoesVazadas === \"function\") t = removerInstrucoesVazadas(t);"), "filtro na legenda final montada, depois das juncoes");

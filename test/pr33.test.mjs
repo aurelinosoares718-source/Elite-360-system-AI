@@ -4,7 +4,7 @@
 // caracteres, troca de voz ao retomar e pronuncia errada de "AI".
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const tts = readFileSync("lib/server/tts.ts", "utf8");
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 const auth = readFileSync("lib/server/auth.ts", "utf8");
@@ -32,12 +32,10 @@ ok(html.includes("estado.audio = el") && /continuarFalaUnificada[\s\S]{0,300}aud
 ok(tts.includes("VOZ_UNICA") && (tts.match(/elevenlabs: VOZ_UNICA\.elevenlabs/g) || []).length === 6, "uma unica voz ElevenLabs em todos os estilos");
 ok(tts.includes("vozElevenUnica"), "voz travada com troca so por variavel de ambiente");
 ok(html.includes("Ouvir este passo") && html.includes("Seus números na porta"), "tour atualizado com voz por passo");
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 
 // Comportamento: funcoes puras do cerebro e da voz.
-const i = html.indexOf('<script type="text/babel">');
-const j = html.indexOf("</script>", i);
-writeFileSync("/tmp/pr33-front.jsx", html.slice(i + '<script type="text/babel">'.length, j));
+writeFileSync("/tmp/pr33-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
 execSync("npx esbuild /tmp/pr33-front.jsx --loader:.jsx=jsx --jsx=transform --outfile=/tmp/pr33-front.js --log-level=error", { stdio: "pipe" });
 const compilado = readFileSync("/tmp/pr33-front.js", "utf8");
 const stub = `

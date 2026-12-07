@@ -10,12 +10,16 @@
 
 // Cache versionado pela versao do app: cada versao nova usa um
 // cache novo e a ativacao apaga os caches das versoes anteriores.
-const CACHE_ATUAL = "elite360-app-5400";
+const CACHE_ATUAL = "elite360-app-5500";
+
+// 5500: precache do pacote pronto (HTML, estilos, React e app
+// versionados). Abertura seguinte sai do aparelho, sem rede.
+const PRECACHE_5500 = ["/", "/elite-estilos-5500.css", "/elite-react-5500.js", "/elite-react-dom-5500.js", "/elite-app-5500.js", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_ATUAL).then((cache) =>
-      cache.addAll(["/manifest.webmanifest", "/icon.svg"]).catch(() => {})
+      cache.addAll(PRECACHE_5500).catch(() => {})
     )
   );
 });
@@ -32,9 +36,36 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+const VERSIONADOS_5500 = ["/elite-estilos-5500.css", "/elite-react-5500.js", "/elite-react-dom-5500.js", "/elite-app-5500.js"];
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
+  // Navegacao: rede primeiro (versao nova aparece), copia guardada
+  // como reserva para rede lenta ou queda.
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).then((r) => {
+        const copia = r.clone();
+        caches.open(CACHE_ATUAL).then((cache) => cache.put("/", copia)).catch(() => {});
+        return r;
+      }).catch(() => caches.match("/"))
+    );
+    return;
+  }
+  // Arquivos versionados: copia do aparelho primeiro (imutaveis).
+  if (VERSIONADOS_5500.includes(url.pathname)) {
+    event.respondWith(
+      caches.match(event.request).then((guardado) =>
+        guardado || fetch(event.request).then((r) => {
+          const copia = r.clone();
+          caches.open(CACHE_ATUAL).then((cache) => cache.put(event.request, copia)).catch(() => {});
+          return r;
+        })
+      )
+    );
+    return;
+  }
   if (url.pathname === "/manifest.webmanifest" || url.pathname === "/icon.svg" || url.pathname.startsWith("/api/icone")) {
     event.respondWith(
       caches.match(event.request).then((guardado) =>
