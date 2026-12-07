@@ -620,17 +620,30 @@ const FUNC_COLADAS = new Set(["de","do","da","dos","das","em","no","na","nos","n
 const CONTEUDO_COLADAS = new Set(["contato","resultado","plano","mensagem","tratamento","retenção","etapas","mordida","fechamento","agendamento","implante","paciente","clínica","venda","preço","valor","visita","proposta","página","anúncio","equipe","empresa","mercado","serviço","trabalho","duradouro","firme","sorrir","comer","hora","vez","dia","mês","ano","tempo","forma","parte","coisa","gente","pessoa","cliente","casa","caso","porta","início","começo"]);
 const CONHECIDAS_COLADAS = new Set([...FUNC_COLADAS, ...CONTEUDO_COLADAS, "queda","porque","porquê","comum","parada","parado","comigo","consigo","nada","cada","todo","toda","dois","duas","três","novo","nova","bem","mal","menos","já","não","sim","só","aqui","ali","dentro","fora","cima","baixo","frente","lado","meio","fim","quando","onde","quem","qual","tudo","algo","outro","outra","mesmo","mesma","esse","essa","isso","este","esta","isto","aquele","aquela","aquilo","pode","poder","deve","dever","quer","querer","fazer","dizer","chegar","olhar","falar","ficar","passar","deixar","levar","trazer","saber","achar","pensar","sentir","ouvir","comer","beber","viver","morar","trabalhar","comprar","vender","pagar","receber","entrar","sair","voltar","começar","terminar","continuar","ajudar","mostrar","contar","perguntar","responder","durante","sempre","agora","hoje","ontem","amanhã","muito","pouco","quase","também","ainda","desde","contra","portanto","porém","depois","antes","semana","semanas","meses","anos","dias","horas","vezes","coisas","pessoas","clientes","pacientes","tratamentos","resultados","planos","mensagens","contatos","vendas","preços","visitas","propostas","páginas","equipes","empresas","mercados","serviços","trabalhos","formas","partes","tempos","casas","casos","portas","implantes","clínicas","valores","etapa","mordidas","fechamentos","agendamentos","anúncios","retenções","duradouros","duradoura","firme","firmes"]);
 const SUBST_ESQ_COLADAS = new Set(["resultado","plano","queda","antes","mensagem","tratamento","implante","paciente","clínica","fechamento","agendamento","contato","retenção","mordida","venda","preço","valor","visita","proposta","página","anúncio","equipe","empresa","mercado","serviço","trabalho","forma","parte","tempo","coisa","gente","pessoa","cliente","casa","caso","porta","semana","hora","vez","dia","mês","ano","início","começo"]);
+/**
+ * Palavra válida nunca é partida (4600): a reprova da 4500 mostrou
+ * "valoriza" virando "valor iza" porque "valor" é substantivo comum
+ * e o resto tinha 3 letras. Agora o lado direito também precisa ser
+ * palavra conhecida (função ou conteúdo), e formas verbais válidas
+ * (-iza/-izar, advérbios em -mente) nunca são separadas.
+ */
+const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizada","valorizado","valorizou","organiza","organizar","organizando","realiza","realizar","realizando","utiliza","utilizar","utilizando","finaliza","finalizar","atualiza","atualizar","prioriza","priorizar","minimiza","maximiza","caracteriza","especializa","centraliza","normaliza","padroniza","digitaliza","automatiza","organização","organizações","realização","utilização","atualização","valorização","casamento","temporal","horário","horários","portal","formal","normal","finalmente","realmente","naturalmente","geralmente","principalmente","especialmente","totalmente","somente","novamente","certamente","provavelmente","diretamente","rapidamente","facilmente","dificilmente","exatamente","claramente","simplesmente","anteriormente","posteriormente","atualmente","recentemente","frequentemente","constante","importante","interessante","durante","seguinte","presente","ausente","recente","frequente","eficiente","suficiente","permanente","transparente","ambiente","paciente","cliente","urgente","evidente","competente","independente","correspondente"]);
 export function repararEspacosColados(texto: string): string {
   let t = String(texto || "");
   t = t.replace(/(^|\s)(de|em|a|o|para|com|entre|até)(\d)/gi, "$1$2 $3");
   t = t.replace(/[A-Za-zÀ-ÿ]+/g, (token) => {
     const baixo = token.toLowerCase();
-    if (baixo.length < 4 || CONHECIDAS_COLADAS.has(baixo)) return token;
+    if (baixo.length < 4 || CONHECIDAS_COLADAS.has(baixo) || VALIDAS_COLADAS.has(baixo)) return token;
+    // Forma verbal válida em -iza/-izar e advérbio em -mente: a
+    // palavra é inteira por construção, nunca separar.
+    if (/(iza|izar|izou|izando|izada|izado|izam|izes|ize)$/.test(baixo) && baixo.length >= 6) return token;
+    if (/mente$/.test(baixo) && baixo.length >= 8) return token;
     for (let i = baixo.length - 1; i >= 1; i--) {
       const esq = baixo.slice(0, i);
       const dir = baixo.slice(i);
-      const regraA = FUNC_COLADAS.has(esq) && (FUNC_COLADAS.has(dir) || CONTEUDO_COLADAS.has(dir));
-      const regraB = SUBST_ESQ_COLADAS.has(esq) && (dir.length >= 3 || FUNC_COLADAS.has(dir));
+      const dirConhecida = FUNC_COLADAS.has(dir) || CONTEUDO_COLADAS.has(dir) || CONHECIDAS_COLADAS.has(dir);
+      const regraA = FUNC_COLADAS.has(esq) && dirConhecida;
+      const regraB = SUBST_ESQ_COLADAS.has(esq) && dirConhecida;
       if (regraA || regraB) {
         const esqOriginal = token.slice(0, i);
         const dirOriginal = token.slice(i);
@@ -640,6 +653,28 @@ export function repararEspacosColados(texto: string): string {
     return token;
   });
   return t;
+}
+
+/**
+ * Pura, testável: junta a continuação de uma geração cortada no teto
+ * sem inventar espaço dentro de palavra ("valor" + "iza..." vira
+ * "valoriza...", nunca "valor iza..."). Espaço só entra quando a
+ * fronteira é de palavra: continuação com espaço/pontuação inicial,
+ * texto anterior fechado com pontuação, ou junção que não forma
+ * palavra válida conhecida.
+ */
+export function juntarContinuacao(texto: string, cont: string): string {
+  const a = String(texto || "");
+  const b = String(cont || "");
+  if (!a) return b.trim();
+  if (!b) return a.trim();
+  if (/^\s/.test(b) || /^[.,;:!?…)\]}"'”’]/.test(b)) return (a.replace(/\s+$/, "") + b).trim();
+  if (/\s$/.test(a) || /[.!?…:;,)\]}"'”’]$/.test(a)) return (a.replace(/\s+$/, "") + " " + b.trim()).trim();
+  const ultimaA = (a.match(/[A-Za-zÀ-ÿ]+$/) || [""])[0].toLowerCase();
+  const primeiraB = (b.match(/^[A-Za-zÀ-ÿ]+/) || [""])[0].toLowerCase();
+  const junta = ultimaA + primeiraB;
+  const formaPalavra = !!ultimaA && !!primeiraB && (VALIDAS_COLADAS.has(junta) || CONHECIDAS_COLADAS.has(junta) || /(iza|izar|izou|izando|izada|izado|izam)$/.test(junta) || /mente$/.test(junta));
+  return formaPalavra ? (a + b).trim() : (a + " " + b).trim();
 }
 
 /** Pura, testável: tira o texto da resposta do Claude. */
@@ -759,7 +794,7 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
               },
             }, fetchImpl, comTempo);
             const cont = rc.ok ? extrairTextoGemini(rc.j) : "";
-            if (cont) { textoT = (textoT + " " + cont).trim(); const usoC = extrairUsoIA("gemini", rc.j); usoT.tokensEntrada += usoC.tokensEntrada; usoT.tokensSaida += usoC.tokensSaida; }
+            if (cont) { textoT = juntarContinuacao(textoT, cont); const usoC = extrairUsoIA("gemini", rc.j); usoT.tokensEntrada += usoC.tokensEntrada; usoT.tokensSaida += usoC.tokensSaida; }
           } catch {}
           textoT = apararFraseCompleta(textoT);
         }
