@@ -49,7 +49,9 @@ export function vozElevenUnica(env: Record<string, string | undefined>): string 
   return String(env.ELEVENLABS_VOICE_ID || "").trim() || VOZ_UNICA.elevenlabs;
 }
 
-export const LIMITE_TEXTO_VOZ = 1200;
+// Teto por fala (5400): a fala inteira vai numa geração só (voz única
+// do começo ao fim e uma ação de cota por fala, não uma por trecho).
+export const LIMITE_TEXTO_VOZ = 2400;
 
 /** Puro, testável: estilo por id (padrão natural). */
 export function estiloVozPorId(id: unknown): EstiloVoz {

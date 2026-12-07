@@ -43,7 +43,12 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     runway: !!env.RUNWAY_API_KEY,
     stock: !!(env.UNSPLASH_ACCESS_KEY || env.PIXABAY_API_KEY),
     canva: !!(env.CANVA_CLIENT_ID && env.CANVA_CLIENT_SECRET),
-    voz: !!env.DASHSCOPE_API_KEY,
+    // Voz premium (5400): "voz" é a voz do servidor que fala no tour e
+    // nos botões Ouvir. Antes lia só a chave Qwen (DASHSCOPE) e vinha
+    // falsa com a ElevenLabs ligada: o front fechava a porta da voz
+    // premium e caía na voz robótica do aparelho. Voz ligada é
+    // qualquer provedor premium da escada.
+    voz: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
     whatsapp: !!((env.WA_API_URL && env.WA_API_KEY) || (env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY)),
     push: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
     sms: !!(env.SMS_API_URL && env.SMS_API_KEY),

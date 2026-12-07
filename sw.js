@@ -10,7 +10,7 @@
 
 // Cache versionado pela versao do app: cada versao nova usa um
 // cache novo e a ativacao apaga os caches das versoes anteriores.
-const CACHE_ATUAL = "elite360-app-5300";
+const CACHE_ATUAL = "elite360-app-5400";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -129,8 +129,8 @@ eq(n.receitaMes, 800, "números: receita do mês");
 eq(n.avaliacoesSemResposta, 2, "números: avaliações sem resposta");
 eq(n.tarefasHoje, 2, "números: tarefas de hoje (agenda + retorno)");
 eq(n.aprovacoes, 2, "números: aprovações esperando");
-ok(n.cartoes.length === 5 && n.cartoes.every(c => c.tab), "cinco cartões tocáveis com destino");
-eq(F.numerosDoDia({}, hoje).cartoes.length, 5, "sem dados, cartões zerados (sem quebrar)");
+ok(n.cartoes.length === 6 && n.cartoes.every(c => c.tab), "seis cartões tocáveis com destino (5400: conversões)");
+eq(F.numerosDoDia({}, hoje).cartoes.length, 6, "sem dados, cartões zerados (sem quebrar)");
 
 // ---- foto: intencao e roteamento (a causa da mensagem estranha) ----
 eq(F.intencaoChat("edita essa foto pra mim"), "editar-foto", "'edita essa foto' é intenção de editar");
@@ -155,7 +155,8 @@ eq(F.classificarAnexo({ tipo: "image/png", nome: "arte.png" }).ofertas[0], "Edit
 
 // ---- fonte: caminhos silenciosos fechados ----
 const falar = extraiFuncao("falarUnificado");
-ok(falar.includes("/api/voz-estudio") && falar.includes("resolverFalaPremium"), "falarUnificado usa a rota premium certa e lê r.j");
+const buscarPremium = extraiFuncao("buscarAudioPremium");
+ok(buscarPremium.includes("/api/voz-estudio") && falar.includes("buscarAudioPremium") && falar.includes("resolverFalaPremium"), "falarUnificado usa a rota premium certa e lê r.j");
 ok(!falar.includes('"/api/voz"'), "falarUnificado não chama mais a rota antiga sem voz");
 ok(falar.includes("desbloquearAudio()"), "falarUnificado desbloqueia o áudio no toque");
 ok(falar.includes("onErro"), "falarUnificado nunca termina em silêncio: avisa o erro");
