@@ -41,7 +41,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.06.5200"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5300"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 42,"), "novidade 42 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 42,"), html.indexOf("{ id: 36,"))), "novidade 42 sem preço");
 ok(html.includes("Seu Google em números"), "painel Seu Google em números presente");

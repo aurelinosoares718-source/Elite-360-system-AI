@@ -8,9 +8,13 @@
 // - Se a inscrição do aparelho mudar, avisa as abas abertas para o
 //   sistema registrar de novo; sem aba aberta, o próximo acesso registra.
 
+// Cache versionado pela versao do app: cada versao nova usa um
+// cache novo e a ativacao apaga os caches das versoes anteriores.
+const CACHE_ATUAL = "elite360-app-5300";
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open("elite360-app-v1").then((cache) =>
+    caches.open(CACHE_ATUAL).then((cache) =>
       cache.addAll(["/manifest.webmanifest", "/icon.svg"]).catch(() => {})
     )
   );
@@ -19,7 +23,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((chaves) =>
-      Promise.all(chaves.filter((c) => c !== "elite360-app-v1").map((c) => caches.delete(c)))
+      Promise.all(chaves.filter((c) => c !== CACHE_ATUAL).map((c) => caches.delete(c)))
     ).then(() => self.clients.claim())
   );
 });
@@ -36,7 +40,7 @@ self.addEventListener("fetch", (event) => {
       caches.match(event.request).then((guardado) =>
         guardado || fetch(event.request).then((r) => {
           const copia = r.clone();
-          caches.open("elite360-app-v1").then((cache) => cache.put(event.request, copia)).catch(() => {});
+          caches.open(CACHE_ATUAL).then((cache) => cache.put(event.request, copia)).catch(() => {});
           return r;
         })
       )

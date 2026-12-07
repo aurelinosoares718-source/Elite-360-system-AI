@@ -15,7 +15,7 @@
  * Nada aqui responde ao lead: responder continua sendo aprovação do
  * dono. Sem o segredo do servidor, a entrada fica fechada.
  */
-import { usuarioDaSessao } from "../auth";
+import { usuarioDaSessao, usuarioDaSessaoLocal } from "../auth";
 import { cors, type Req, type Res } from "../http";
 import { getStore } from "../store";
 import { canalDaCaixa, parsearLeadExterno, segredoServidor, temperaturaLeadExterno, tokenConfere, tokenConta } from "../leads-externos";
@@ -36,10 +36,14 @@ export default async function handler(req: Req, res: Res) {
 
   try {
     if (action === "config" || action === "testar") {
-      const u = await usuarioDaSessao(req);
-      if (!u) return res.status(401).json({ error: "sessão inválida" });
-      const email = String(u.email || "").toLowerCase();
-      if (!email) return res.status(400).json({ error: "conta sem e-mail" });
+      // O token do cartao e amarrado ao e-mail real da conta. A sessao
+      // da nuvem pode ser anonima (sem e-mail) ou nem existir; nesses
+      // casos a sessao local assinada (5300) identifica a conta sem
+      // depender da chave de servidor do Supabase.
+      let u = await usuarioDaSessao(req);
+      if (!u || String(u.email || "").startsWith("anon:")) u = usuarioDaSessaoLocal(req) || u;
+      const email = String(u?.email || "").toLowerCase();
+      if (!u || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(401).json({ error: "sessão inválida" });
       const base = origemPublica(req);
       const st = getStore();
       const eventos = await st.listarEventos(email, 0, 400).catch(() => []);

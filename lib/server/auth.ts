@@ -52,6 +52,27 @@ export function emitirTokenLocalServidor(email: string, dispositivo: string): { 
   return emitirTokenLocal(email, dispositivo, Date.now(), segredoSessaoLocal());
 }
 export function segredoSessaoLocalPresente(): boolean { return !!segredoSessaoLocal(); }
+/**
+ * Identidade pela sessão local assinada (5300): aceita o token local
+ * no cabeçalho "x-elite-sessao-local" ou no corpo ("sessaoLocal"),
+ * além do Bearer. Serve aos endpoints que precisam do e-mail real da
+ * conta (ex.: token dos cartões de integração) mesmo quando a sessão
+ * da nuvem é anônima ou inexistente. O dono continua vindo do token
+ * assinado, nunca de e-mail solto no corpo.
+ */
+export function usuarioDaSessaoLocal(req: Req): Usuario | null {
+  const segredo = segredoSessaoLocal();
+  if (!segredo) return null;
+  const candidatos = [header(req, "x-elite-sessao-local"), String((req.body as any)?.sessaoLocal || "")];
+  for (const c of candidatos) {
+    const local = verificarTokenLocal(String(c || ""), Date.now(), segredo);
+    if (local) {
+      const id = "local:" + createHmac("sha256", segredo).update(local.email + "|" + local.dispositivo).digest("hex").slice(0, 24);
+      return { id, email: local.email };
+    }
+  }
+  return null;
+}
 
 export async function usuarioDaSessao(req: Req): Promise<Usuario | null> {
   const m = /^Bearer\s+(.+)$/i.exec(header(req, "authorization"));
