@@ -49,6 +49,23 @@ async function contextoCota(email: string, chavePropria: boolean) {
   return { mes, registros, cota };
 }
 
+// Governança de custo (3600): teto por minuto por identidade e cache
+// curto de respostas idênticas. A cota mensal por plano continua valendo.
+const janelaIA = new Map<string, number[]>();
+const cacheIA = new Map<string, { quando: number; corpo: Record<string, unknown> }>();
+function dentroDoRitmoIA(email: string): boolean {
+  const agora = Date.now();
+  const lista = (janelaIA.get(email) || []).filter((t) => agora - t < 60000);
+  if (lista.length >= 20) { janelaIA.set(email, lista); return false; }
+  lista.push(agora); janelaIA.set(email, lista);
+  return true;
+}
+function chaveCacheIA(sistema: string, usuario: string, tarefa: string): string {
+  let h = 0; const txt = sistema + "\n" + usuario + "\n" + tarefa;
+  for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0;
+  return "c" + h;
+}
+
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
@@ -124,11 +141,18 @@ export default async function handler(req: Req, res: Res) {
         const depois = await contextoCota(email, !!propria);
         return res.status(200).json({ ok: true, resultados: resultados.map((r) => ({ provedor: r.provedor, modelo: r.modelo, texto: r.texto, erro: r.erro, ms: r.ms, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, nivel: r.nivel })), cota: depois.cota });
       }
-      const r = await chamarLLM(process.env, { sistema, usuario, maxTokens, tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria });
+      if (!dentroDoRitmoIA(email)) return res.status(429).json({ error: "Muitos pedidos de IA em sequência. Aguarde um minuto: o modelo guiado continua respondendo.", guiado: true });
+      const chaveCache = chaveCacheIA(sistema, usuario, tarefa);
+      const emCache = cacheIA.get(chaveCache);
+      if (emCache && Date.now() - emCache.quando < 60000) return res.status(200).json({ ...emCache.corpo, cache: true });
+      const r = await chamarLLM(process.env, { sistema, usuario, maxTokens: Math.min(maxTokens || 800, 1500), tarefa, provedor: String(req.body?.provedor || ""), rotaPreferida: String(req.body?.rotaPreferida || ""), chavePropria: propria });
       if (r.erro) return res.status(400).json({ error: r.erro, guiado: true });
       await registrar(r);
       const depois = await contextoCota(email, !!propria);
-      return res.status(200).json({ ok: true, texto: r.texto, origem: "ia", provedor: r.provedor, modelo: r.modelo, nivel: r.nivel, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, ms: r.ms, chavePropria: !!propria, cota: depois.cota });
+      const corpoResposta = { ok: true, texto: r.texto, origem: "ia", provedor: r.provedor, modelo: r.modelo, nivel: r.nivel, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, custoUSD: r.custoUSD, ms: r.ms, chavePropria: !!propria, cota: depois.cota };
+      cacheIA.set(chaveCache, { quando: Date.now(), corpo: corpoResposta });
+      if (cacheIA.size > 100) cacheIA.delete(cacheIA.keys().next().value as string);
+      return res.status(200).json(corpoResposta);
     }
 
     if (action === "agente") {

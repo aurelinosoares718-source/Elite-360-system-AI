@@ -29,6 +29,7 @@ import {
   ordemProvedoresVoz,
   provedorVozAtivo,
   validarPedidoFala,
+  vozElevenUnica,
   type EstiloVoz,
   type ProvedorVoz,
 } from "../tts";
@@ -41,7 +42,7 @@ const URL_QWEN = "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multi
 type ResultadoFala = { audioBase64?: string; audioUrl?: string; mime?: string; status: number; corpo?: unknown };
 
 async function falarElevenLabs(texto: string, estilo: EstiloVoz, chave: string): Promise<ResultadoFala> {
-  const r = await fetch(URL_ELEVENLABS + estilo.elevenlabs, {
+  const r = await fetch(URL_ELEVENLABS + vozElevenUnica(process.env), {
     method: "POST",
     headers: { "Content-Type": "application/json", "xi-api-key": chave },
     body: JSON.stringify(montarCorpoElevenLabs(texto, estilo)),

@@ -16,6 +16,9 @@ export async function usuarioDaSessao(req: Req): Promise<Usuario | null> {
     const r = await fetch(url + "/auth/v1/user", { headers: { apikey: key, Authorization: "Bearer " + m[1] } });
     if (!r.ok) return null;
     const j: any = await r.json();
+    // Sessão anônima da nuvem (conta local do aparelho): identidade real
+    // para cota e medição, sem e-mail. O dono continua vindo do token.
+    if (j && j.id && j.is_anonymous) return { id: String(j.id), email: "anon:" + String(j.id) };
     return j && j.id && j.email ? { id: String(j.id), email: String(j.email).toLowerCase() } : null;
   } catch { return null; }
 }

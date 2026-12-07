@@ -146,8 +146,8 @@ ok(html.includes(">Fazer</button>") && html.includes("Ajustar"), "botões Fazer 
 ok(html.includes("Pesquisar o que está provando no nicho"), "conteúdo começa pela pesquisa");
 ok(html.includes("capture=\"environment\""), "câmera disponível na conversa");
 const tourBloco = extrai("const TOUR = [", "];");
-ok((tourBloco.match(/\{ t:/g) || []).length === 3, "tour de primeira vez com 3 passos");
-ok(html.includes('content="2026.12.06.3500"'), "versão 2026.12.06.3500");
+ok((tourBloco.match(/\{ t:/g) || []).length === 6, "tour de primeira vez com 6 passos");
+ok(html.includes('content="2026.12.06.3600"'), "versão 2026.12.06.3600");
 ok(html.includes("id: 47"), "novidade 47 registrada");
 ok(!/speechSynthesis/.test(html.slice(html.indexOf("function Guia("), html.indexOf("function Guia(") + 3000)), "Guia fala pelo motor único");
 
