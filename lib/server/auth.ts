@@ -32,7 +32,9 @@ export const tokenWebhook = (owner: string): string => createHmac("sha256", segr
 export function tokenValido(owner: string, token: string): boolean {
   try { const a = Buffer.from(tokenWebhook(owner)), b = Buffer.from(String(token || "")); return a.length === b.length && timingSafeEqual(a, b); } catch { return false; }
 }
-export const urlWebhook = (base: string, canal: "whatsapp" | "instagram", owner: string): string => `${base}/api/webhooks/${canal}?u=${encodeURIComponent(owner)}&t=${tokenWebhook(owner)}`;
+// URL de um segmento só: em produção o roteador responde em /api/<canal>;
+// caminhos com dois segmentos (/api/webhooks/<canal>) retornam 404 na borda.
+export const urlWebhook = (base: string, canal: "whatsapp" | "instagram", owner: string): string => `${base}/api/${canal}?u=${encodeURIComponent(owner)}&t=${tokenWebhook(owner)}`;
 export const donoValido = (s: string): boolean => /^[A-Za-z0-9_-]{8,64}$/.test(s);
 
 /** Assinatura HMAC SHA-256 da Meta (X-Hub-Signature-256). */
