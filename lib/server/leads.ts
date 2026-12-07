@@ -37,6 +37,7 @@ export function rotuloOrigem(origem: string): string {
     meta: "Anúncio Meta",
     instagram: "Instagram",
     whatsapp: "WhatsApp",
+    bolten: "CRM (WhatsApp)",
     google: "Avaliação do Google",
     agendamento: "Página de agendamento",
   };

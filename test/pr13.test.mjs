@@ -249,7 +249,7 @@ const CIFRAO = "R" + "$";
 {
   ok(typeof roteador.ROTAS.voz === "function", "rotas: /api/voz existe no roteador");
   ok(typeof roteador.ROTAS.tribunal === "function", "rotas: /api/tribunal existe no roteador");
-  eq(Object.keys(roteador.ROTAS).length, 39, "rotas: 35 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; Estúdio soma voz-estudio e midia-projetos)");
+  eq(Object.keys(roteador.ROTAS).length, 40, "rotas: 35 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; Estúdio soma voz-estudio e midia-projetos)");
   const funcoes = (await import("node:fs")).readdirSync(path.join(raiz, "api")).filter((f) => f.endsWith(".ts"));
   eq(funcoes, ["[...rota].ts", "instagram.ts"], "funções: ainda só o roteador e o webhook do Instagram em api/");
 }
