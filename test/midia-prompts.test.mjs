@@ -47,7 +47,7 @@ const fal = await import("/tmp/midia-test-build/handlers/fal.js");
 // Tela: custo declarado antes de gerar e paleta enviada.
 {
   const html = readFileSync("index.html", "utf8");
-  ok(html.includes('content="2026.12.06.4700"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.06.4800"'), "versão 2026.12.06.4100");
   ok(html.includes("US$ 0,003 por imagem"), "tela: custo da imagem declarado");
   ok(html.includes("US$ 0,40 no vídeo de 5 segundos"), "tela: custo do vídeo declarado");
   ok(html.includes("paleta: ((d.marca || {}).cores || []).join"), "tela: paleta da marca vai no pedido");

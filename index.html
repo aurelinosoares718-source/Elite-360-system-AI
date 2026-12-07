@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4700">
+<meta name="app-version" content="2026.12.06.4800">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -7212,6 +7212,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 63, v: "2026.12.06.4800", t: "Palavra inteira de verdade e legenda com uma chamada só", x: "Correções a partir da reprova ao vivo. A palavra \"agente\" não é mais partida em \"a gente\": o reparo de espaços agora conhece o vocabulário do sistema (agente, triagem, aprovação, avaliação, tomografia), nunca insere espaço dentro de palavra ao juntar os pedaços da resposta e, se um espaço indevido partir uma palavra, ela volta a ser inteira no contexto certo (\"o agente responsável\"), sem tocar em frase válida como \"a gente faz\". E a legenda do post ficou com uma chamada só: se a chamada de agendamento aparecer repetida (\"Agende sua avaliação hoje...\" e depois \"Agende sua avaliação.\"), fica só a primeira, completa. Nada muda nos seus dados, acessos ou vendas." },
   { id: 62, v: "2026.12.06.4700", t: "Segundo post também nasce com arte nova e legenda conferida no fim", x: "Correções a partir da reprova ao vivo. Pedir outro post com arte (\"cria outro post, agora sobre avaliação com tomografia, com arte\") agora é reconhecido como pedido de post com arte: a arte é gerada do texto do post atual, substitui a arte anterior na conversa e a resposta avisa que a arte foi montada. A arte nova nasce do zero, só com o título, o subtítulo e o rodapé do post atual: arte antiga guardada na sessão nunca entra como foto dentro da arte nova, nem com o título velho no topo. E a legenda passou a ser conferida no fim, já montada, frase a frase: ordem interna do modelo (\"explique etapa por etapa...\") é removida mesmo escondida no meio da legenda ou colada na frase anterior, sem tirar a chamada para o seu cliente agendar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 61, v: "2026.12.06.4600", t: "Acabamento do post: palavra inteira, arte do post atual e legenda limpa", x: "Correções a partir da reprova ao vivo. Palavra válida nunca mais é partida: \"valoriza\" não vira mais \"valor iza\"; o reparo de espaços só separa quando os dois lados são palavras conhecidas, e a continuação de uma resposta longa nunca inventa espaço dentro de palavra. A arte agora nasce sempre do post atual: a arte anterior não entra mais dentro da arte nova, e o título é medido também na altura, cabendo inteiro dentro da moldura mesmo com foto. Hashtag sai sempre em uma palavra só, sem espaço dentro. E a legenda ficou limpa de verdade: instrução interna do modelo nunca chega ao seu cliente, e os rótulos do post saem sempre limpos (GANCHO, LEGENDA, TEXTO DA ARTE). Nada muda nos seus dados, acessos ou vendas." },
   { id: 60, v: "2026.12.06.4500", t: "Espaços no lugar, cérebro que desvia da cota e arte sem corte", x: "Correções a partir da reprova ao vivo. As palavras coladas (quedade, antesdo) acabaram: o texto do provedor agora é montado preservando cada espaço entre os pedaços, com uma rede de reparo que separa palavra colada sem partir palavra certa. O cérebro ficou adaptativo: modelo que bate o limite de cota do provedor entra em pausa por 30 minutos e sai da fila, e o modelo que está respondendo abre as tentativas, então o post e a conversa não caem para o guiado por cota passageira. O diagnóstico do servidor mostra a pausa de cada modelo. E a arte parou de cortar o gancho: o texto da arte entra inteiro, medido e quebrado em linhas dentro da moldura, sem reticências no meio da frase. Nada muda nos seus dados, acessos ou vendas." },
@@ -8082,7 +8083,43 @@ const SUBST_ESQ_COLADAS = new Set(["resultado","plano","queda","antes","mensagem
 // Palavra válida nunca é partida (4600): "valoriza" virava "valor
 // iza". O lado direito também precisa ser palavra conhecida, e
 // formas verbais em -iza/-izar e advérbios em -mente ficam inteiros.
-const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizada","valorizado","valorizou","organiza","organizar","organizando","realiza","realizar","realizando","utiliza","utilizar","utilizando","finaliza","finalizar","atualiza","atualizar","prioriza","priorizar","minimiza","maximiza","caracteriza","especializa","centraliza","normaliza","padroniza","digitaliza","automatiza","organização","organizações","realização","utilização","atualização","valorização","casamento","temporal","horário","horários","portal","formal","normal","finalmente","realmente","naturalmente","geralmente","principalmente","especialmente","totalmente","somente","novamente","certamente","provavelmente","diretamente","rapidamente","facilmente","dificilmente","exatamente","claramente","simplesmente","anteriormente","posteriormente","atualmente","recentemente","frequentemente","constante","importante","interessante","durante","seguinte","presente","ausente","recente","frequente","eficiente","suficiente","permanente","transparente","ambiente","paciente","cliente","urgente","evidente","competente","independente","correspondente"]);
+const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizada","valorizado","valorizou","organiza","organizar","organizando","realiza","realizar","realizando","utiliza","utilizar","utilizando","finaliza","finalizar","atualiza","atualizar","prioriza","priorizar","minimiza","maximiza","caracteriza","especializa","centraliza","normaliza","padroniza","digitaliza","automatiza","organização","organizações","realização","utilização","atualização","valorização","casamento","temporal","horário","horários","portal","formal","normal","finalmente","realmente","naturalmente","geralmente","principalmente","especialmente","totalmente","somente","novamente","certamente","provavelmente","diretamente","rapidamente","facilmente","dificilmente","exatamente","claramente","simplesmente","anteriormente","posteriormente","atualmente","recentemente","frequentemente","constante","importante","interessante","durante","seguinte","presente","ausente","recente","frequente","eficiente","suficiente","permanente","transparente","ambiente","paciente","cliente","urgente","evidente","competente","independente","correspondente","agente","agentes","triagem","aprovação","aprovações","responsável","responsáveis","governança","jornada","jornadas","avaliação","avaliações","tomografia","funil","funis","sorriso","sorrisos","mastigar","mastigação","dentadura","dentaduras","acompanhamento","atendimento","atendimentos","fechamentos","agendamentos","orçamento","orçamentos","procedimento","procedimentos","tratamentos","implantes","diagnóstico","diagnósticos","estratégia","estratégias","campanha","campanhas","conversão","conversões","qualificação","qualificações","automação","automações","integração","integrações","operação","operações","resultado","resultados","decisão","decisões","reunião","reuniões","prospecção","prospecções","conteúdo","conteúdos","legenda","legendas","hashtag","hashtags","público","públicos","objeção","objeções","recuperação","recuperações","indicação","indicações","recomendação","recomendações","experiência","experiências","confiança","segurança","qualidade","prioridade","prioridades","oportunidade","oportunidades"]);
+// Palavra partida por espaço indevido volta a ser inteira (4800):
+// "o a gente responsável" -> "o agente responsável", "valor iza"
+// -> "valoriza". Só junta quando a forma junta é palavra conhecida
+// e um dos lados é fragmento (não é palavra solta), ou no contexto
+// inequívoco de agente. Frase válida ("a gente faz") fica intacta.
+function juntarPalavrasPartidas(texto) {
+  let t = String(texto || "");
+  t = t.replace(/\b(o|do|no|ao|pelo|um)\s+a\s+gente\s+(responsável|responsavel|encarregado|designado|da|do|de|que)\b/gi, (_m, art, seg) => art + " agente " + seg);
+  const solta = (w) => FUNC_COLADAS.has(w) || CONTEUDO_COLADAS.has(w) || CONHECIDAS_COLADAS.has(w) || VALIDAS_COLADAS.has(w);
+  const tokens = [];
+  const re = /[A-Za-zÀ-ÿ]+/g;
+  let m;
+  while ((m = re.exec(t))) tokens.push({ w: m[0], start: m.index, end: m.index + m[0].length });
+  let saida = "";
+  let cursor = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const atual = tokens[i];
+    const prox = tokens[i + 1];
+    saida += t.slice(cursor, atual.end);
+    cursor = atual.end;
+    if (!prox) break;
+    const entre = t.slice(atual.end, prox.start);
+    if (!/^\s+$/.test(entre)) continue;
+    const a = atual.w.toLowerCase();
+    const b = prox.w.toLowerCase();
+    const junta = a + b;
+    const juntaConhecida = VALIDAS_COLADAS.has(junta) || CONHECIDAS_COLADAS.has(junta) || CONTEUDO_COLADAS.has(junta);
+    if (juntaConhecida && !(solta(a) && solta(b))) {
+      saida += prox.w.charAt(0).toLowerCase() + prox.w.slice(1);
+      cursor = prox.end;
+      i++;
+    }
+  }
+  saida += t.slice(cursor);
+  return saida;
+}
 function repararEspacosColados(texto) {
   let t = String(texto || "");
   t = t.replace(/(^|\s)(de|em|a|o|para|com|entre|até)(\d)/gi, "$1$2 $3");
@@ -8091,6 +8128,9 @@ function repararEspacosColados(texto) {
     if (baixo.length < 4 || CONHECIDAS_COLADAS.has(baixo) || VALIDAS_COLADAS.has(baixo)) return token;
     if (/(iza|izar|izou|izando|izada|izado|izam|izes|ize)$/.test(baixo) && baixo.length >= 6) return token;
     if (/mente$/.test(baixo) && baixo.length >= 8) return token;
+    // Particípio válido nunca é partido (4800): "parados" não vira
+    // "para dos".
+    if (/(ado|ada|ados|adas|ido|ida|idos|idas)$/.test(baixo) && baixo.length >= 6) return token;
     for (let i = baixo.length - 1; i >= 1; i--) {
       const esq = baixo.slice(0, i);
       const dir = baixo.slice(i);
@@ -8105,7 +8145,7 @@ function repararEspacosColados(texto) {
     }
     return token;
   });
-  return t;
+  return juntarPalavrasPartidas(t);
 }
 function linhaAndaimePrompt(linha) {
   const l = String(linha || "").trim();
@@ -8247,12 +8287,67 @@ function inicioCortado(texto) {
   if (/^[a-záéíóúâêôãõç]/.test(primeira) && primeira.length < 60 && !/^(eu|a|o|as|os|um|uma|para|com|se|no|na|em|de|do|da)\s/i.test(primeira)) return true;
   return false;
 }
+// Chamada duplicada na legenda (4800): a reprova mostrou duas
+// chamadas de agendamento na mesma legenda ("Agende sua avaliação
+// hoje..." e, isolada depois, "Agende sua avaliação."). A legenda
+// montada guarda só a primeira chamada de agendamento de cada
+// objeto (avaliação, visita, consulta); a repetida sai.
+function objetoCTA(frase) {
+  const fs = semAcento(frase);
+  if (/avaliacao/.test(fs)) return "avaliacao";
+  if (/visita/.test(fs)) return "visita";
+  if (/consulta/.test(fs)) return "consulta";
+  if (/horario/.test(fs)) return "horario";
+  if (/whatsapp/.test(fs)) return "whatsapp";
+  return "agendar";
+}
+function ehFraseCTA(frase) {
+  const fs = semAcento(frase).trim();
+  return /^(agende|chame|garanta|reserve|marque|fale|toque|clique|peca|envie|venha)\b/.test(fs) && /(agend|avaliacao|whatsapp|visita|consulta|horario)/.test(fs);
+}
+function deduplicarCTA(texto) {
+  const vistos = new Set();
+  return String(texto || "").split("\n").map(linha => {
+    const l = linha.trim();
+    if (!l || l.startsWith("#")) return linha;
+    const mRot = l.match(/^(GANCHO|LEGENDA|TEXTO DA ARTE)\s*:\s*(.*)$/i);
+    const rotulo = mRot ? mRot[1].toUpperCase() : "";
+    if (rotulo === "GANCHO" || rotulo === "TEXTO DA ARTE") return linha;
+    const corpo = mRot ? mRot[2] : l;
+    const frases = dividirFrasesInstrucao(corpo);
+    const limpas = frases.filter(f => {
+      if (!ehFraseCTA(f)) return true;
+      const chave = objetoCTA(f);
+      if (vistos.has(chave)) return false;
+      vistos.add(chave);
+      return true;
+    });
+    if (!limpas.length) return mRot ? rotulo + ":" : "";
+    return (mRot ? rotulo + ": " : "") + limpas.join(" ");
+  }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function temCTADuplicada(texto) {
+  const vistos = new Set();
+  for (const linha of String(texto || "").split("\n")) {
+    const l = linha.trim();
+    if (!l || l.startsWith("#") || /^(GANCHO|TEXTO DA ARTE)\s*:/i.test(l)) continue;
+    const corpo = l.replace(/^LEGENDA\s*:\s*/i, "");
+    for (const f of dividirFrasesInstrucao(corpo)) {
+      if (!ehFraseCTA(f)) continue;
+      const chave = objetoCTA(f);
+      if (vistos.has(chave)) return true;
+      vistos.add(chave);
+    }
+  }
+  return false;
+}
 function validarEstruturaPost(texto) {
   const t = String(texto || "");
   const faltam = [];
   const primeira = t.split("\n").map(l => l.trim()).find(Boolean) || "";
   if (!/GANCHO:/i.test(t) && primeira.length < 12) faltam.push("gancho");
   if (!/agendar|agende|chame no whatsapp/i.test(semAcento(t))) faltam.push("chamada para agendar");
+  if (temCTADuplicada(t)) faltam.push("chamada duplicada");
   if (!/(^|\n)\s*#[a-z0-9_]/i.test(t)) faltam.push("hashtags");
   if (hashtagsComEspaco(t)) faltam.push("hashtags com espaco");
   if (!/TEXTO DA ARTE:/i.test(t)) faltam.push("texto da arte");
@@ -8532,6 +8627,8 @@ function garantirEstruturaPost(texto, pedido, d) {
   // junções, a instrução vazada sai frase a frase e a estrutura é
   // reconferida por quem chama (validarEstruturaPost).
   if (typeof removerInstrucoesVazadas === "function") t = removerInstrucoesVazadas(t);
+  // Chamada de agendamento repetida sai (4800): fica só a primeira.
+  if (typeof deduplicarCTA === "function") t = deduplicarCTA(t);
   if (!/TEXTO DA ARTE:/i.test(t)) t += "\n\nTEXTO DA ARTE: " + arteDoPacote(pk);
   return t;
 }

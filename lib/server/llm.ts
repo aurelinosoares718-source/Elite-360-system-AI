@@ -627,7 +627,47 @@ const SUBST_ESQ_COLADAS = new Set(["resultado","plano","queda","antes","mensagem
  * palavra conhecida (função ou conteúdo), e formas verbais válidas
  * (-iza/-izar, advérbios em -mente) nunca são separadas.
  */
-const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizada","valorizado","valorizou","organiza","organizar","organizando","realiza","realizar","realizando","utiliza","utilizar","utilizando","finaliza","finalizar","atualiza","atualizar","prioriza","priorizar","minimiza","maximiza","caracteriza","especializa","centraliza","normaliza","padroniza","digitaliza","automatiza","organização","organizações","realização","utilização","atualização","valorização","casamento","temporal","horário","horários","portal","formal","normal","finalmente","realmente","naturalmente","geralmente","principalmente","especialmente","totalmente","somente","novamente","certamente","provavelmente","diretamente","rapidamente","facilmente","dificilmente","exatamente","claramente","simplesmente","anteriormente","posteriormente","atualmente","recentemente","frequentemente","constante","importante","interessante","durante","seguinte","presente","ausente","recente","frequente","eficiente","suficiente","permanente","transparente","ambiente","paciente","cliente","urgente","evidente","competente","independente","correspondente"]);
+const VALIDAS_COLADAS = new Set(["valoriza","valorizar","valorizando","valorizada","valorizado","valorizou","organiza","organizar","organizando","realiza","realizar","realizando","utiliza","utilizar","utilizando","finaliza","finalizar","atualiza","atualizar","prioriza","priorizar","minimiza","maximiza","caracteriza","especializa","centraliza","normaliza","padroniza","digitaliza","automatiza","organização","organizações","realização","utilização","atualização","valorização","casamento","temporal","horário","horários","portal","formal","normal","finalmente","realmente","naturalmente","geralmente","principalmente","especialmente","totalmente","somente","novamente","certamente","provavelmente","diretamente","rapidamente","facilmente","dificilmente","exatamente","claramente","simplesmente","anteriormente","posteriormente","atualmente","recentemente","frequentemente","constante","importante","interessante","durante","seguinte","presente","ausente","recente","frequente","eficiente","suficiente","permanente","transparente","ambiente","paciente","cliente","urgente","evidente","competente","independente","correspondente","agente","agentes","triagem","aprovação","aprovações","responsável","responsáveis","governança","jornada","jornadas","avaliação","avaliações","tomografia","funil","funis","sorriso","sorrisos","mastigar","mastigação","dentadura","dentaduras","acompanhamento","atendimento","atendimentos","fechamentos","agendamentos","orçamento","orçamentos","procedimento","procedimentos","tratamentos","implantes","diagnóstico","diagnósticos","estratégia","estratégias","campanha","campanhas","conversão","conversões","qualificação","qualificações","automação","automações","integração","integrações","operação","operações","resultado","resultados","decisão","decisões","reunião","reuniões","prospecção","prospecções","conteúdo","conteúdos","legenda","legendas","hashtag","hashtags","público","públicos","objeção","objeções","recuperação","recuperações","indicação","indicações","recomendação","recomendações","experiência","experiências","confiança","segurança","qualidade","prioridade","prioridades","oportunidade","oportunidades"]);
+/**
+ * Pura, testável: junta palavra partida por espaço indevido
+ * ("o a gente responsável" -> "o agente responsável", "valor iza"
+ * -> "valoriza"). Conservadora: só junta quando a forma junta é
+ * palavra conhecida E um dos lados não é palavra solta conhecida
+ * (fragmento), ou no contexto inequívoco de "agente" ("o a gente"
+ * + responsável/da/do/de/que). Frase válida com os dois lados
+ * soltos ("a gente faz") nunca é tocada.
+ */
+export function juntarPalavrasPartidas(texto: string): string {
+  let t = String(texto || "");
+  t = t.replace(/\b(o|do|no|ao|pelo|um)\s+a\s+gente\s+(responsável|responsavel|encarregado|designado|da|do|de|que)\b/gi, (_m, art: string, seg: string) => art + " agente " + seg);
+  const solta = (w: string) => FUNC_COLADAS.has(w) || CONTEUDO_COLADAS.has(w) || CONHECIDAS_COLADAS.has(w) || VALIDAS_COLADAS.has(w);
+  const tokens: { w: string; start: number; end: number }[] = [];
+  const re = /[A-Za-zÀ-ÿ]+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(t))) tokens.push({ w: m[0], start: m.index, end: m.index + m[0].length });
+  let saida = "";
+  let cursor = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const atual = tokens[i];
+    const prox = tokens[i + 1];
+    saida += t.slice(cursor, atual.end);
+    cursor = atual.end;
+    if (!prox) break;
+    const entre = t.slice(atual.end, prox.start);
+    if (!/^\s+$/.test(entre)) continue;
+    const a = atual.w.toLowerCase();
+    const b = prox.w.toLowerCase();
+    const junta = a + b;
+    const juntaConhecida = VALIDAS_COLADAS.has(junta) || CONHECIDAS_COLADAS.has(junta) || CONTEUDO_COLADAS.has(junta);
+    if (juntaConhecida && !(solta(a) && solta(b))) {
+      saida += prox.w.charAt(0).toLowerCase() + prox.w.slice(1);
+      cursor = prox.end;
+      i++;
+    }
+  }
+  saida += t.slice(cursor);
+  return saida;
+}
 export function repararEspacosColados(texto: string): string {
   let t = String(texto || "");
   t = t.replace(/(^|\s)(de|em|a|o|para|com|entre|até)(\d)/gi, "$1$2 $3");
@@ -638,6 +678,9 @@ export function repararEspacosColados(texto: string): string {
     // palavra é inteira por construção, nunca separar.
     if (/(iza|izar|izou|izando|izada|izado|izam|izes|ize)$/.test(baixo) && baixo.length >= 6) return token;
     if (/mente$/.test(baixo) && baixo.length >= 8) return token;
+    // Particípio válido nunca é partido (4800): "parados" não vira
+    // "para dos", "ligado" não vira "liga do".
+    if (/(ado|ada|ados|adas|ido|ida|idos|idas)$/.test(baixo) && baixo.length >= 6) return token;
     for (let i = baixo.length - 1; i >= 1; i--) {
       const esq = baixo.slice(0, i);
       const dir = baixo.slice(i);
@@ -652,7 +695,10 @@ export function repararEspacosColados(texto: string): string {
     }
     return token;
   });
-  return t;
+  // Última passada (4800): palavra partida por espaço indevido volta
+  // a ser inteira ("o a gente responsável" -> "o agente
+  // responsável"); frase válida ("a gente faz") fica intacta.
+  return juntarPalavrasPartidas(t);
 }
 
 /**
@@ -673,7 +719,21 @@ export function juntarContinuacao(texto: string, cont: string): string {
   const ultimaA = (a.match(/[A-Za-zÀ-ÿ]+$/) || [""])[0].toLowerCase();
   const primeiraB = (b.match(/^[A-Za-zÀ-ÿ]+/) || [""])[0].toLowerCase();
   const junta = ultimaA + primeiraB;
-  const formaPalavra = !!ultimaA && !!primeiraB && (VALIDAS_COLADAS.has(junta) || CONHECIDAS_COLADAS.has(junta) || /(iza|izar|izou|izando|izada|izado|izam)$/.test(junta) || /mente$/.test(junta));
+  // Espaço só entra na fronteira quando os DOIS lados são palavras
+  // soltas conhecidas e a forma junta não é palavra (4800):
+  // "jornada" + "do" ganha espaço; "a" + "gente" (agente) e
+  // "valor" + "iza" (valoriza) juntam sem espaço, e fragmento que
+  // não é palavra solta nunca ganha espaço inventado.
+  const dobrar = (w: string) => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const conjuntosDob = [FUNC_COLADAS, CONTEUDO_COLADAS, CONHECIDAS_COLADAS, VALIDAS_COLADAS].map((s) => new Set([...s].map(dobrar)));
+  const solta = (w: string) => conjuntosDob.some((s) => s.has(dobrar(w))) || (/(ando|endo|indo)$/.test(w) && w.length >= 6) || (/(ado|ada|ados|adas|ido|ida|idos|idas)$/.test(w) && w.length >= 6) || (/mente$/.test(w) && w.length >= 8);
+  const juntaConhecida = VALIDAS_COLADAS.has(junta) || CONHECIDAS_COLADAS.has(junta) || CONTEUDO_COLADAS.has(junta) || conjuntosDob.some((s) => s.has(dobrar(junta))) || /(iza|izar|izou|izando|izada|izado|izam)$/.test(junta) || /mente$/.test(junta);
+  // Fronteira de palavra de verdade: a continuação começa com
+  // palavra solta (conhecida ou forma verbal inteira) e a forma
+  // junta não é palavra: aí o espaço entra ("cenario chamando",
+  // "jornada do"). Fragmento ("iza", "te", "mento") junta sem
+  // espaço, e forma junta conhecida ("agente", "valoriza") também.
+  const formaPalavra = !!ultimaA && !!primeiraB && (juntaConhecida || !solta(primeiraB));
   return formaPalavra ? (a + b).trim() : (a + " " + b).trim();
 }
 
