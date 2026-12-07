@@ -337,7 +337,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 10. Regras absolutas ----------
 {
-  ok(html.includes('content="2026.12.06.2000"'), "versão 2026.12.06.2000");
+  ok(html.includes('content="2026.12.06.2100"'), "versão 2026.12.06.2100");
   ok(html.indexOf("id: 33") > 0 && html.indexOf("id: 33") < html.indexOf("id: 32"), "Novidades id 33 antes do 32");
   const nov33 = extrai("id: 33", "id: 32");
   ok(!nov33.includes(CIFRAO) && !nov33.includes(proibida), "Novidades 33 sem preço e sem a marca proibida");
@@ -347,7 +347,7 @@ const dadosRicos = () => P.normDados({
   const rota = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = rota.slice(rota.indexOf("const ROTAS"), rota.indexOf("};", rota.indexOf("const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
-  eq(rotas.length, 27, "roteador com 27 rotas");
+  eq(rotas.length, 30, "roteador com 30 rotas");
   const emBreve = extrai("ITENS_EM_BREVE", "];");
   ok(!emBreve.includes("analista"), "Em breve sem o analista (virou Peça ao sistema)");
   ok(html.includes('tb("pedir"'), "aba Peça ao sistema no menu");

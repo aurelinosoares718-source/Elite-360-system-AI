@@ -401,7 +401,7 @@ const CIFRAO = "R" + "$";
   for (const nome of ["Briefing pré-reunião", "Proposta comercial", "Contrato de prestação de serviço", "Retomar negociação", "Coach de objeção", "Conta de anúncios · leitura e verba", "Vídeos que viralizaram", "Busca por dor"]) {
     ok(html.includes(nome), "menu: " + nome + " no menu");
   }
-  ok(html.includes("2026.12.06.2000"), "render: versão 2026.12.06.2000");
+  ok(html.includes("2026.12.06.2100"), "render: versão 2026.12.06.2100");
   ok(html.includes("id: 28"), "render: Novidades id 28");
   // PR 9: "Imagem pronta do anúncio" saiu do Em breve (a geração de imagem virou real com o fal.ai); entrou a voz com IA.
   // PR 13: a voz com IA saiu do Em breve (virou função de verdade) e segue como seção real.
