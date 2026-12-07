@@ -338,7 +338,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 10. Regras absolutas ----------
 {
-  ok(html.includes('content="2026.12.06.3300"'), "versão 2026.12.06.3300");
+  ok(html.includes('content="2026.12.06.3400"'), "versão 2026.12.06.3400");
   ok(html.indexOf("id: 33") > 0 && html.indexOf("id: 33") < html.indexOf("id: 32"), "Novidades id 33 antes do 32");
   const nov33 = extrai("id: 33", "id: 32");
   ok(!nov33.includes(CIFRAO) && !nov33.includes(proibida), "Novidades 33 sem preço e sem a marca proibida");
@@ -355,7 +355,7 @@ const dadosRicos = () => P.normDados({
   ok(html.includes('tb("pedir"'), "aba Peça ao sistema no menu");
   ok(html.includes('tb("crescer"'), "aba Crescimento no menu");
   ok(html.includes('"sec-site"'), "ITENS_FUNC conhece o construtor de site");
-  ok(html.includes('["pedir", "Peça ao sistema"]'), "governança conhece a aba Peça ao sistema");
+  ok(html.includes('["pedir", "Pedidos"]'), "governança conhece a aba Pedidos (nome claro da antiga Peça ao sistema)");
   ok(html.includes("pedir: { apelido:"), "guia conhece Peça ao sistema");
   for (const fn of ["PecaAoSistema", "PainelIA", "ConstrutorSite", "OfertaFinancas", "PesquisaBI", "EstudioCanal", "LeadsPro", "AuditorAutomacoes", "RegrasAds", "PresetTimeMarketing", "MarcaKit", "VideoEstudio"]) {
     ok(html.includes("function " + fn + "("), "componente presente: " + fn);

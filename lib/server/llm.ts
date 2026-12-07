@@ -111,6 +111,18 @@ export function escolherProvedor(env: Record<string, string | undefined>, pedido
   return disponiveis[0] || null;
 }
 
+/**
+ * Pura, testável: ordem de tentativa dos provedores. O escolhido vem
+ * primeiro; os demais disponíveis entram como reserva, para uma falha
+ * (limite, queda) nunca deixar a escrita muda quando há outro cérebro.
+ */
+export function ordemProvedoresLLM(env: Record<string, string | undefined>, pedido: { provedor?: unknown; rotaPreferida?: unknown; chavePropriaProvedor?: unknown }): ProvedorInfo[] {
+  const disponiveis = provedoresDisponiveis(env);
+  const escolhido = escolherProvedor(env, pedido);
+  if (!escolhido) return disponiveis;
+  return [escolhido, ...disponiveis.filter((p) => p.id !== escolhido.id)];
+}
+
 /** Pura, testável: monta o corpo da chamada à OpenAI (chat/completions). */
 export function montarCorpoLLM(sistema: string, usuario: string, modelo: string, maxTokens: number): {
   model: string; messages: { role: string; content: string }[]; max_tokens: number; temperature: number;
@@ -299,7 +311,17 @@ export async function chamarLLM(env: Record<string, string | undefined>, pedido:
   if (!chave) {
     return { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: info.id, modelo: modeloDoNivel(info, nivel), nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
   }
-  return chamarProvedorIA(info, chave, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel }, fetchImpl);
+  // Reserva entre cérebros: se o escolhido falhar, tenta os outros
+  // disponíveis antes de devolver o modelo guiado.
+  let ultimo: ResultadoIA | null = null;
+  for (const alvo of ordemProvedoresLLM(env, { provedor: pedido.provedor, rotaPreferida: pedido.rotaPreferida, chavePropriaProvedor: pedido.chavePropria ? pedido.chavePropria.provedor : "" })) {
+    const chaveAlvo = pedido.chavePropria && pedido.chavePropria.provedor === alvo.id ? String(pedido.chavePropria.chave || "").trim() : chaveCentralizada(env, alvo.id);
+    if (!chaveAlvo) continue;
+    const r = await chamarProvedorIA(alvo, chaveAlvo, { sistema: pedido.sistema, usuario: pedido.usuario, maxTokens: pedido.maxTokens || 800, nivel }, fetchImpl);
+    if (r.texto) return r;
+    ultimo = r;
+  }
+  return ultimo || { texto: "", erro: "a escrita com IA está a caminho: vale o modelo guiado, pronto para revisar.", provedor: info.id, modelo: modeloDoNivel(info, nivel), nivel, tokensEntrada: 0, tokensSaida: 0, custoUSD: 0, ms: 0 };
 }
 
 /**

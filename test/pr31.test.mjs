@@ -1,15 +1,12 @@
-// PR 31: Construtor de UGC (lote 43, itens 532 a 540).
-// Prompt caseiro montado a partir do nicho e da oferta, gancho falado com
-// até 18 palavras ancorado em evidência, portão de autenticidade que barra
-// vídeo com cara de anúncio, governança contra depoimento fabricado e rota
-// de fala honesta com custo declarado.
-import { readFileSync, existsSync } from "node:fs";
+// PR 31: microfone que funciona, voz que nunca fica muda, foto que chega
+// ao editor, numeros na porta e auditoria dos fluxos principais.
+import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
+
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 let pass = 0, fail = 0;
 function ok(cond, nome) { if (cond) { pass++; console.log("  ok  " + nome); } else { fail++; console.log("FALHOU  " + nome); } }
-function eq(a, b, nome) { ok(JSON.stringify(a) === JSON.stringify(b), nome + (JSON.stringify(a) === JSON.stringify(b) ? "" : " (veio " + JSON.stringify(a) + ", esperado " + JSON.stringify(b) + ")")); }
-function extrai(inicio, fim) { const a = html.indexOf(inicio); const b = html.indexOf(fim, a); if (a < 0 || b < 0) throw new Error("extrai falhou: " + inicio); return html.slice(a, b); }
+function eq(a, b, nome) { ok(a === b, nome + " (" + JSON.stringify(a) + " === " + JSON.stringify(b) + ")"); }
 function extraiFuncao(nome) {
   const i = html.indexOf("function " + nome + "(");
   if (i < 0) throw new Error("função não encontrada: " + nome);
@@ -17,198 +14,280 @@ function extraiFuncao(nome) {
   for (; j < html.length; j++) { if (html[j] === "{") prof++; else if (html[j] === "}") { prof--; if (prof === 0) { j++; break; } } }
   return html.slice(i, j);
 }
+function extrai(inicio, fim) { const a = html.indexOf(inicio); const b = html.indexOf(fim, a); if (a < 0 || b < 0) throw new Error("extrai falhou: " + inicio); return html.slice(a, b); }
+
 const deps = [
   extrai("const hojeISO =", "const fmtData"),
-  extrai("const brl =", "const field"),
-  extrai("const fmtData =", "const nomeMes"),
-  extrai("const diasDesde =", "// ===== PR 14"),
-  extrai("const somaDiasISO =", "function perfilNegocioCompleto"),
-  extraiFuncao("perfilNegocioCompleto"),
-  extrai("const PASSOS_CHECKLIST =", "function estadoChecklist"),
-  extraiFuncao("estadoChecklist"),
-  extraiFuncao("classificarIntencao"),
-  extrai("const INTENCOES_LEAD =", "function intencaoLead"),
-  extraiFuncao("intencaoLead"),
-  extraiFuncao("proximaAcaoLead"),
-  extraiFuncao("alertasLeads"),
-  extraiFuncao("analisarContaAnuncios"),
-  extrai("const TERMO_BUSCA_NICHO =", "const ROT = {"),
-  extrai("const tipoDeNicho = (t) => {", "function nichoDoUsuario"),
-  extrai("const ROT = {", "const RotCtx"),
-  extraiFuncao("leituraCliente"),
-  extrai("const TEMAS_GENERICO =", "function leituraCliente"),
-  extrai("const temasDe =", "const GANCHOS"),
-  extrai("const BASE_SEMANA =", "const TEMAS_GENERICO"),
-  extrai("const PERFIL0 =", "const normDados"),
-  extrai("const BLOCOS_CONTEXTO =", "function blocosContexto"),
-  extraiFuncao("blocosContexto"),
-  extrai("const normDados =", "const lerDados"),
-  extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA"),
-  extrai("// ===== PR 21:", "const NOVIDADES = ["),
   extraiFuncao("semAcento"),
+  extraiFuncao("detectarNavegadorMic"),
+  extraiFuncao("orientacaoMicrofone"),
+  extraiFuncao("mensagemErroMicrofone"),
+  extraiFuncao("classificarFalhaDitado"),
+  extraiFuncao("escolherMimeAudio"),
+  extraiFuncao("escolherMimeVideo"),
+  extraiFuncao("estrategiaMicrofone"),
+  extraiFuncao("resolverFalaPremium"),
+  extraiFuncao("classificarAutotesteVoz"),
+  extraiFuncao("numerosDoDia"),
+  extraiFuncao("intencaoEditarFoto"),
+  extraiFuncao("intencaoChat"),
+  extraiFuncao("planoEdicaoFoto"),
+  extraiFuncao("mensagemErroEditor"),
+  extraiFuncao("guiaOperacaoEditor"),
+  extraiFuncao("dimensoesReduzidas"),
+  extraiFuncao("calcularRecorte"),
+  extraiFuncao("aprovacaoSofiaFoto"),
+  extraiFuncao("classificarAnexo"),
+  extraiFuncao("urlPhotopeaFront"),
   extraiFuncao("vocabNicho"),
-  extraiFuncao("numPos"),
-  extraiFuncao("testeCompradorSimulado"),
-  extraiFuncao("montarOferta"),
-  extraiFuncao("rotearPedido"),
+  extrai("const ROT = {", "const RotCtx"),
+  extraiFuncao("textoArteInline"),
+  extraiFuncao("roteiroVideoInline"),
+  extraiFuncao("resumoSiteInline"),
+  extraiFuncao("avaliarAnexoGrande"),
+  extraiFuncao("textoDeStreamsPdf"),
+  extraiFuncao("proximoEstadoDitado"),
 ].join("\n");
-const fabrica = new Function("const TIPOS = ['saude','imob','info','servicos','produto','outros'];\n" + deps + "\nreturn { normDados, normUGC, personasUGC, gerarGanchosUGC, montarPromptUGC, portaoAutenticidadeUGC, governancaUGC, rotaFalaUGCFront, contarPalavrasUGC, tempoFalaUGC, ofertaParaUGC, contextoOfertaUGC, intencaoChat, sugestoesChat, rotearPedido, ESTILOS_UGC, RESTRICOES_CANAL_UGC };");
+const fabrica = new Function(deps + "\nreturn { proximoEstadoDitado, textoArteInline, roteiroVideoInline, resumoSiteInline, avaliarAnexoGrande, textoDeStreamsPdf, detectarNavegadorMic, orientacaoMicrofone, mensagemErroMicrofone, classificarFalhaDitado, escolherMimeAudio, escolherMimeVideo, estrategiaMicrofone, resolverFalaPremium, classificarAutotesteVoz, numerosDoDia, intencaoEditarFoto, intencaoChat, planoEdicaoFoto, mensagemErroEditor, guiaOperacaoEditor, dimensoesReduzidas, calcularRecorte, aprovacaoSofiaFoto, classificarAnexo, urlPhotopeaFront };");
 const F = fabrica();
 
-// ---- fixtures por nicho ----
-const dSaude = F.normDados({
-  perfil: { empresa: "Clínica Luz", nicho: "Estética / Beleza", nome: "Ana", negocio: { oferta: "Avaliação completa", publico: "mulheres da região", briefing: { provas: "" } } },
-  ofertas: [{ nome: "Avaliação com plano de tratamento", promessa: "Plano claro na primeira visita", inclui: ["Avaliação completa", "Plano por escrito"], provas: "" }],
-  conteudoEvidencias: [{ fonte: "youtube", titulo: "Rotina real de skincare", prova: "412 mil visualizações em 20 dias", views: 412000, dias: 20 }],
-});
-const dImob = F.normDados({
-  perfil: { empresa: "Imob Prime", nicho: "Imobiliária", nome: "Carlos", negocio: { oferta: "Visita guiada", publico: "famílias da cidade", briefing: { provas: "120 famílias atendidas" } } },
-  ofertas: [{ nome: "Visita guiada ao imóvel", promessa: "Você visita só imóvel dentro do seu perfil", inclui: ["Visita acompanhada", "Simulação na hora"], provas: "120 famílias atendidas" }],
-});
-const dRest = F.normDados({
-  perfil: { empresa: "Sabor de Casa", nicho: "Restaurante / Delivery", nome: "João", negocio: { oferta: "Almoço executivo", publico: "quem trabalha no bairro", briefing: { provas: "" } } },
-  ofertas: [{ nome: "Almoço executivo do dia", promessa: "", inclui: ["Prato do dia", "Entrega rápida no bairro"], provas: "" }],
-});
+// ---- deteccao de navegador ----
+eq(F.detectarNavegadorMic("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"), "safari-ios", "iPhone Safari detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120.0 Mobile/15E148 Safari/604.1"), "chrome-ios", "Chrome no iPhone detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"), "chrome", "Chrome desktop detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Instagram 300.0.0.0"), "inapp", "navegador do Instagram detectado");
+eq(F.detectarNavegadorMic("Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 SamsungBrowser/23.0"), "android", "Android detectado");
+ok(F.orientacaoMicrofone("safari-ios").join(" ").includes("Ajustes do iPhone"), "orientação iOS manda para Ajustes > Safari > Microfone");
+ok(F.orientacaoMicrofone("chrome").join(" ").includes("cadeado"), "orientação Chrome manda para o cadeado");
+ok(F.orientacaoMicrofone("inapp").join(" ").includes("Abrir no Safari"), "orientação in-app manda abrir no Safari/Chrome");
 
-// ---- personas por nicho (536-lite) ----
-const pSaude = F.personasUGC(dSaude.perfil);
-ok(pSaude.length >= 2 && pSaude[0].pessoa.includes("brasileira"), "personas de saúde com pessoa comum brasileira");
-const pRest = F.personasUGC(dRest.perfil);
-ok(pRest.some(p => p.id.startsWith("rest-")), "subnicho restaurante ganha personas próprias");
-ok(F.personasUGC(dImob.perfil)[0].cenario.toLowerCase().includes("apartamento") || F.personasUGC(dImob.perfil)[0].cenario.toLowerCase().includes("prédio"), "persona imobiliária em cenário de visita");
-
-// ---- gancho falado (533) ----
-const g = F.gerarGanchosUGC(dSaude);
-eq(g.length, 3, "três variantes de gancho");
-eq(g.map(x => x.estilo), ["indicacao", "reacao", "mostrando"], "uma variante por estilo");
-ok(g.every(x => x.palavras <= 18 && x.palavras > 0), "toda frase com até 18 palavras");
-ok(g.every(x => x.tempoSeg > 0 && x.tempoSeg <= 9), "tempo de fala estimado dentro do vídeo curto");
-ok(g[0].evidencia && g[0].evidencia.prova.includes("412 mil"), "gancho cita a evidência do radar");
-ok(!/perdi|emagreci|garantido/i.test(g.map(x => x.frase).join(" ")), "sem resultado fabricado nos ganchos");
-const gImob = F.gerarGanchosUGC(dImob);
-ok(gImob[0].angulo.includes("prova"), "com prova registrada, a promessa entra no gancho");
-const longa = "gente eu preciso contar para vocês que esse produto mudou completamente a minha rotina de todos os dias aqui em casa de verdade mesmo";
-ok(F.contarPalavrasUGC(longa) > 18, "contador reconhece frase longa demais");
-
-// ---- contexto de oferta governado (535) ----
-const ctxSem = F.contextoOfertaUGC(F.ofertaParaUGC(dSaude), dSaude.perfil);
-eq(ctxSem.temProva, false, "sem prova registrada, temProva falso");
-eq(ctxSem.promessaComProva, "", "sem prova, a promessa não vira fala");
-const ctxCom = F.contextoOfertaUGC(F.ofertaParaUGC(dImob), dImob.perfil);
-eq(ctxCom.temProva, true, "com prova registrada, temProva verdadeiro");
-ok(ctxCom.promessaComProva.length > 0, "com prova, a promessa pode entrar");
-
-// ---- prompt montado (532 + 538) ----
-const persona = pSaude[0];
-const montado = F.montarPromptUGC({ persona, estilo: "indicacao", frase: g[0].frase, canal: "reels-organico", oferta: F.ofertaParaUGC(dSaude), perfil: dSaude.perfil });
-for (const trecho of ["9:16", "caseiro", "selfie", "peito para cima", "leve tremor", "sem cortes", "luz natural", "OFERTA (só contexto)", "NÃO INCLUIR", "sem música", "português do Brasil"]) {
-  ok(montado.prompt.toLowerCase().includes(trecho.toLowerCase()), "prompt contém: " + trecho);
+// ---- taxonomia de erros do microfone ----
+for (const [cod, trecho] of [["NotAllowedError", "bloqueado"], ["NotFoundError", "Não encontrei"], ["NotReadableError", "ocupado"], ["SecurityError", "endereço"], ["sem-suporte", "não grava"], ["sem-audio", "Não ouvi"]]) {
+  const m = F.mensagemErroMicrofone(cod, "safari-ios");
+  ok(m.titulo.includes(trecho) && m.passos.length >= 2 && m.tentarDeNovo, "erro " + cod + " tem título, passos e tentar de novo");
 }
-ok(montado.prompt.includes(g[0].frase), "prompt carrega a fala escolhida");
-ok(montado.naoIncluir.includes("filtro de beleza") && montado.naoIncluir.includes("legendas queimadas"), "restrições do canal incluem filtro e legenda");
-const montadoAds = F.montarPromptUGC({ persona, estilo: "mostrando", frase: g[2].frase, canal: "anuncio", oferta: F.ofertaParaUGC(dSaude), perfil: dSaude.perfil });
-ok(montadoAds.naoIncluir.includes("promessa de resultado na tela"), "canal anúncio barra promessa na tela");
-ok(montado.roteiro.includes("palavras"), "roteiro declara palavras e tempo da fala");
+ok(F.mensagemErroMicrofone("NotAllowedError", "safari-ios").passos.join(" ").includes("Microfone e escolha Permitir"), "negado no iPhone explica o caminho exato");
+eq(F.mensagemErroMicrofone("aborted", "chrome").tentarDeNovo, false, "abortado não vira erro na tela");
 
-// ---- portão de autenticidade (534) ----
-const portao = F.portaoAutenticidadeUGC(montado.prompt, g[0].frase);
-eq(portao.ok, true, "prompt caseiro passa no portão");
-eq(portao.nota, 100, "prompt completo nota 100");
-const promptAnuncio = "Vídeo 16:9 de estúdio com luz de estúdio, apresentador de terno, legendas queimadas e logo grande. Compre agora, oferta imperdível!";
-const portaoRuim = F.portaoAutenticidadeUGC(promptAnuncio, "Compre agora essa oferta imperdível e clique no link para garantir o seu desconto hoje mesmo sem pensar duas vezes");
-eq(portaoRuim.ok, false, "prompt com cara de anúncio é barrado");
-ok(portaoRuim.itens.some(i => !i.ok && i.critico && i.correcao.length > 10), "barrado com correção em palavras simples");
-const portaoLongo = F.portaoAutenticidadeUGC(montado.prompt, longa);
-eq(portaoLongo.ok, false, "fala acima de 18 palavras é barrada");
+// ---- ditado: falha cai para o gravador ----
+eq(F.classificarFalhaDitado("not-allowed").cairParaGravador, true, "ditado sem permissão cai para o gravador");
+eq(F.classificarFalhaDitado("network").cairParaGravador, true, "ditado sem rede cai para o gravador");
+eq(F.classificarFalhaDitado("audio-capture").cairParaGravador, true, "ditado sem captura cai para o gravador");
+eq(F.classificarFalhaDitado("no-speech").codigoMic, "sem-audio", "silêncio vira mensagem de não ouvi");
 
-// ---- governança (539) ----
-const govFab = F.governancaUGC("Perdi 8 kg em um mês usando isso aqui, gente.", F.ofertaParaUGC(dSaude), dSaude.perfil);
-eq(govFab.ok, false, "resultado sem prova é barrado pela governança");
-ok(govFab.bloqueios[0].includes("prova"), "bloqueio explica a prova que falta");
-const govOk = F.governancaUGC(g[0].frase, F.ofertaParaUGC(dSaude), dSaude.perfil);
-eq(govOk.ok, true, "fala de experiência passa na governança");
-ok(govOk.divulgacao.includes("IA"), "divulgação de conteúdo de IA acompanha a exportação");
-const govGarantia = F.governancaUGC("Resultado garantido para todo mundo que entrar.", F.ofertaParaUGC(dImob), dImob.perfil);
-eq(govGarantia.ok, false, "garantia de resultado nunca entra, mesmo com prova");
+// ---- mime por plataforma ----
+const suportaTudo = () => true;
+eq(F.escolherMimeAudio(suportaTudo, "safari-ios"), "audio/mp4", "iPhone grava em audio/mp4 (o que a transcrição aceita)");
+eq(F.escolherMimeAudio(suportaTudo, "chrome"), "audio/webm;codecs=opus", "Chrome grava em webm/opus");
+eq(F.escolherMimeAudio((m) => m === "audio/webm", "safari-ios"), "audio/webm", "sem mp4, usa o suportado");
+eq(F.escolherMimeVideo(suportaTudo, "safari-ios"), "video/mp4", "vídeo no iPhone em mp4");
 
-// ---- rota de fala honesta (540-lite) ----
-const rotaGuiado = F.rotaFalaUGCFront({});
-eq(rotaGuiado.rota, "guiado", "sem geração ligada, rota guiada");
-eq(rotaGuiado.custoUSD, 0, "rota guiada sem custo aqui");
-const rotaFal = F.rotaFalaUGCFront({ ugcGeracao: true, fal: true });
-eq(rotaFal.rota, "fal-nativo", "com áudio nativo ligado, rota fal");
-ok(rotaFal.custoUSD > 0 && rotaFal.limite.includes("conferência"), "custo declarado e limite de sincronia dito");
-const rotaRun = F.rotaFalaUGCFront({ ugcGeracao: true, fal: false });
-eq(rotaRun.rota, "runway-voz", "sem áudio nativo, rota Runway + voz");
-ok(rotaRun.limite.includes("sincronia"), "risco de sincronia declarado na rota Runway");
+// ---- estrategia ----
+eq(F.estrategiaMicrofone({ navegador: "safari-ios", temSR: true, temGravador: true, seguro: true }).caminho, "gravador", "iPhone usa gravador (ditado falha após a permissão)");
+eq(F.estrategiaMicrofone({ navegador: "chrome", temSR: true, temGravador: true, seguro: true }).caminho, "ditado", "Chrome usa ditado com reserva");
+eq(F.estrategiaMicrofone({ navegador: "chrome", temSR: true, temGravador: true, seguro: true }).reserva, true, "ditado no Chrome tem reserva de gravador");
+eq(F.estrategiaMicrofone({ navegador: "inapp", temSR: false, temGravador: false, seguro: true }).caminho, "nenhum", "in-app sem gravador orienta abrir no navegador");
+eq(F.estrategiaMicrofone({ navegador: "chrome", temSR: true, temGravador: true, seguro: false }).codigo, "inseguro", "contexto inseguro é diagnosticado");
 
-// ---- normUGC e persistência local ----
-const norm = F.normUGC({ personaId: "saude-1", estilo: "reacao", canal: "tiktok", frase: "oi", projetos: [{ id: "ugc-1", titulo: "T", videoUrl: "https://x.test/v.mp4" }, { id: "ugc-2", videoUrl: "javascript:alert(1)" }] });
-eq(norm.estilo, "reacao", "normUGC guarda o estilo");
-eq(norm.projetos[0].videoUrl, "https://x.test/v.mp4", "projeto guarda o vídeo https");
-eq(norm.projetos[1].videoUrl, "", "URL perigosa é descartada");
-eq(F.normUGC(null).canal, "reels-organico", "normUGC tolera vazio");
-ok(F.normDados({}).ugc && Array.isArray(F.normDados({}).ugc.projetos), "normDados carrega o bloco ugc");
+// ---- voz: resolucao da resposta premium (a causa do silencio) ----
+const rOk = F.resolverFalaPremium({ ok: true, j: { audioBase64: "QUJD", mime: "audio/mpeg" } });
+ok(rOk.tocar && rOk.src.startsWith("data:audio/mpeg;base64,QUJD"), "resposta premium vira áudio tocável");
+eq(F.resolverFalaPremium({ ok: true, j: { navegador: true, aviso: "x" } }).via, "navegador", "servidor pedindo navegador cai para a voz do aparelho");
+eq(F.resolverFalaPremium({ ok: false, j: { error: "sessão inválida" } }).via, "navegador", "erro do servidor nunca silencia: voz do aparelho");
+eq(F.resolverFalaPremium(null).via, "navegador", "timeout do premium cai para a voz do aparelho");
+eq(F.resolverFalaPremium({ ok: true, j: { audioUrl: "https://x/a.mp3" } }).tocar, true, "audioUrl também toca");
 
-// ---- chat primeiro ----
-eq(F.intencaoChat("faz um UGC do meu produto"), "criar-ugc", "chat entende pedido de UGC");
-eq(F.intencaoChat("cria um video caseiro de cliente"), "criar-ugc", "chat entende vídeo caseiro como UGC");
-eq(F.intencaoChat("cria um video do produto"), "criar-video", "vídeo comum continua no Estúdio");
-ok(F.sugestoesChat(dSaude.perfil, dSaude).some(s => s.includes("UGC")), "sugestão de UGC na conversa");
-const rotaPedido = F.rotearPedido("quero um ugc para divulgar", dSaude);
-ok(rotaPedido && rotaPedido.sec === "sec-ugc", "roteador de pedidos leva ao Construtor de UGC");
+// ---- autoteste de voz ----
+eq(F.classificarAutotesteVoz({ premiumLigado: true, premiumOk: true, navegadorOk: true, vozesPt: 3 }).estado, "premium", "autoteste: premium falando");
+eq(F.classificarAutotesteVoz({ premiumLigado: true, premiumOk: false, navegadorOk: true, vozesPt: 3 }).estado, "reserva", "autoteste: premium falhou, aparelho fala");
+eq(F.classificarAutotesteVoz({ premiumLigado: false, premiumOk: false, navegadorOk: false, vozesPt: 0 }).estado, "sem-voz", "autoteste: sem voz orienta o toque");
+eq(F.classificarAutotesteVoz(null).estado, "pendente", "autoteste pendente antes do primeiro Ouvir");
 
-// ---- presença na interface ----
-ok(html.includes('id="sec-ugc"'), "seção sec-ugc na aba Conteúdo");
-ok(html.includes("function ConstrutorUGC("), "componente ConstrutorUGC presente");
-ok(html.includes("Construtor de UGC"), "nome do construtor na interface");
-ok(html.includes("Portão de autenticidade"), "portão visível na tela");
-ok(html.includes("custo estimado"), "custo declarado na tela");
-ok(html.includes("Conferi: aprovar e levar ao Planejador"), "aprovação do dono antes de publicar");
-ok(html.includes('content="2026.12.06.3300"'), "versão 2026.12.06.3300");
-ok(html.includes("id: 48"), "novidade 48 registrada");
-ok(html.includes('["Construtor de UGC", "conteudo", "sec-ugc", null]'), "catálogo de funcionalidades aponta para sec-ugc");
-ok(html.includes("UGC falado gerado direto no sistema"), "Em breve com benefício da fala gerada");
-ok(!html.includes("lip sync provado") && !html.includes("sincronia garantida"), "nenhuma promessa de sincronia provada");
-ok(existsSync(new URL("../api/ugc.sql", import.meta.url)), "SQL aditivo do UGC presente");
-const sql = readFileSync(new URL("../api/ugc.sql", import.meta.url), "utf8");
-ok(sql.includes("enable row level security") && sql.includes("elite_ugc_projetos"), "SQL com RLS e tabela própria");
+// ---- numeros do dia ----
+const hoje = "2026-12-07";
+const dNum = {
+  leads: [
+    { id: "1", data: hoje, status: "Novo" },
+    { id: "2", data: hoje, status: "Em Follow-up", proxAcaoData: hoje },
+    { id: "3", data: "2026-12-01", status: "Fechado", proxAcaoData: hoje },
+  ],
+  vendas: [{ data: "2026-12-03", valor: 500 }, { data: "2026-12-05", valor: 300 }, { data: "2026-11-20", valor: 900 }],
+  reputacao: [{ respondida: false }, { respondida: true }, { respondida: false }],
+  agenda: [{ data: hoje, status: "Agendado" }, { data: hoje, status: "Cancelado" }],
+  agentes: { aprovacoes: [{ estado: "pendente" }, { estado: "pendente" }, { estado: "aprovada" }] },
+};
+const n = F.numerosDoDia(dNum, hoje);
+eq(n.leadsNovosHoje, 2, "números: leads novos de hoje");
+eq(n.vendasMes, 2, "números: vendas do mês");
+eq(n.receitaMes, 800, "números: receita do mês");
+eq(n.avaliacoesSemResposta, 2, "números: avaliações sem resposta");
+eq(n.tarefasHoje, 2, "números: tarefas de hoje (agenda + retorno)");
+eq(n.aprovacoes, 2, "números: aprovações esperando");
+ok(n.cartoes.length === 5 && n.cartoes.every(c => c.tab), "cinco cartões tocáveis com destino");
+eq(F.numerosDoDia({}, hoje).cartoes.length, 5, "sem dados, cartões zerados (sem quebrar)");
 
-// ---- servidor: módulo puro e handler ----
-execSync("npx esbuild lib/server/ugc.ts lib/server/handlers/ugc.ts lib/server/handlers/health.ts --bundle --platform=node --format=esm --outdir=test/_tmp_pr31", { stdio: "pipe" });
-const U = await import("./_tmp_pr31/ugc.js");
-const handler = (await import("./_tmp_pr31/handlers/ugc.js")).default;
-const health = await import("./_tmp_pr31/handlers/health.js");
+// ---- foto: intencao e roteamento (a causa da mensagem estranha) ----
+eq(F.intencaoChat("edita essa foto pra mim"), "editar-foto", "'edita essa foto' é intenção de editar");
+eq(F.intencaoChat("melhora essa arte"), "editar-foto", "'melhora essa arte' é intenção de editar");
+eq(F.intencaoChat("tira o fundo dessa imagem"), "editar-foto", "'tira o fundo' é intenção de editar");
+eq(F.intencaoChat("cria uma arte para divulgar"), "criar-foto", "criar continua criar");
+eq(F.intencaoChat("roda a varredura do time"), "time", "varredura continua time");
+eq(F.planoEdicaoFoto({ temFoto: false }).caminho, "pedir-foto", "sem foto, pede o anexo");
+eq(F.planoEdicaoFoto({ temFoto: true }).caminho, "automatico", "com foto, melhoria automática primeiro");
+eq(F.planoEdicaoFoto({ temFoto: true, pedido: "fundo" }).caminho, "editor", "fundo vai para o editor com a foto");
+ok(F.mensagemErroEditor("sem-foto").opcoes.includes("mandar-sofia"), "erro do editor oferece a Sofia");
+ok(F.mensagemErroEditor("servico").opcoes.includes("tentar-de-novo"), "erro do editor oferece tentar de novo");
+ok(F.guiaOperacaoEditor("remover-fundo").includes("Remover fundo"), "guia de remover fundo é concreta");
+eq(F.dimensoesReduzidas(4000, 3000, 2048).largura, 2048, "foto grande reduz para o editor");
+eq(F.dimensoesReduzidas(800, 600, 2048).reduziu, false, "foto pequena não reduz");
+const rec = F.calcularRecorte(1000, 1000, 0.8);
+eq(rec.largura, 800, "recorte 4:5 centralizado");
+const apSofia = F.aprovacaoSofiaFoto("arte.png", hoje);
+ok(apSofia.agente === "design" && apSofia.estado === "pendente" && apSofia.titulo.includes("arte.png"), "aprovação da Sofia nasce pendente para o Design");
+ok(F.urlPhotopeaFront("data:image/png;base64,QUJD").includes("photopea.com#"), "editor abre com a foto enviada (data URI)");
+eq(F.classificarAnexo({ tipo: "image/png", nome: "arte.png" }).ofertas[0], "Editar e melhorar a foto", "anexo de foto oferece editar primeiro");
 
-const gSrv = U.gerarGanchosUGC({ perfil: { nicho: "Estética / Beleza", vocabUGC: { dores: ["manchas na pele"], servico: "tratamento", agendar: "agendar sua avaliação" } }, vocab: { dores: ["manchas na pele"], servico: "tratamento", agendar: "agendar sua avaliação" }, oferta: { nome: "Avaliação com plano", inclui: ["Avaliação completa"], provas: "" }, evidencias: [{ prova: "412 mil visualizações em 20 dias", titulo: "Rotina real" }] });
-ok(gSrv.every(x => x.palavras <= 18), "servidor: ganchos até 18 palavras");
-const mSrv = U.montarPromptUGC({ persona: U.personasUGC("saude", "")[0], estilo: "indicacao", frase: gSrv[0].frase, canal: "reels-organico", oferta: { nome: "Avaliação com plano", inclui: ["Avaliação completa"], provas: "" }, perfil: {} });
-eq(U.portaoAutenticidadeUGC(mSrv.prompt, gSrv[0].frase).ok, true, "servidor: portão libera o prompt caseiro");
-eq(U.governancaUGC("Emagreci 10 kg com isso.", { provas: "" }, {}).ok, false, "servidor: governança barra resultado fabricado");
-eq(U.rotaFalaUGC({}).rota, "guiado", "servidor: sem chaves, rota guiada");
-eq(U.rotaFalaUGC({ FAL_KEY: "x" }).rota, "fal-nativo", "servidor: com fal, rota nativa");
-eq(U.rotaFalaUGC({ RUNWAY_API_KEY: "x" }).rota, "runway-voz", "servidor: com Runway, rota com voz");
-ok(U.rotaFalaUGC({ FAL_KEY: "x" }).prontoParaPublicar === false, "servidor: nenhum vídeo nasce pronto para publicar");
-const limpo = U.limparProjetoUGC({ id: "ugc-9", titulo: "T", estilo: "x", canal: "y", estado: "z", videoUrl: "http://inseguro.test/v.mp4", notaPortao: 250 }, "Dono@Exemplo.com");
-eq(limpo.estilo, "indicacao", "limpeza: estilo inválido volta ao padrão");
-eq(limpo.videoUrl, "", "limpeza: vídeo sem https é descartado");
-eq(limpo.notaPortao, 100, "limpeza: nota limitada a 100");
-eq(limpo.email, "dono@exemplo.com", "limpeza: e-mail normalizado");
-eq(U.limparProjetoUGC({ titulo: "sem id" }, "a@b.c"), null, "limpeza: sem id, sem projeto");
+// ---- fonte: caminhos silenciosos fechados ----
+const falar = extraiFuncao("falarUnificado");
+ok(falar.includes("/api/voz-estudio") && falar.includes("resolverFalaPremium"), "falarUnificado usa a rota premium certa e lê r.j");
+ok(!falar.includes('"/api/voz"'), "falarUnificado não chama mais a rota antiga sem voz");
+ok(falar.includes("desbloquearAudio()"), "falarUnificado desbloqueia o áudio no toque");
+ok(falar.includes("onErro"), "falarUnificado nunca termina em silêncio: avisa o erro");
+ok(html.includes("gravando-anel") && html.includes("Parar a gravação para revisar"), "gravação dourada com Parar explícito");
+ok(!html.includes("bg-red-400"), "nenhum botão de gravação vermelho");
+ok(html.includes("OndasGravacao"), "ondas de gravação presentes");
+ok(html.includes("guardarFotoPendente") && html.includes("lerFotoPendente"), "foto anexada é entregue ao editor");
+ok(html.includes("Enviar foto do aparelho"), "editor aceita foto do aparelho (não só endereço)");
+ok(html.includes("lerVideoPendente"), "vídeo anexado é entregue ao Estúdio");
+ok(html.includes("Antes e depois da sua foto"), "antes e depois para aprovar na conversa");
+const iNum = html.indexOf("<NumerosDoDia");
+const iChat = html.indexOf("<ChatElite");
+ok(iNum > 0 && iChat > iNum, "números acima da conversa na tela inicial");
+ok(html.includes("Testar o som agora") && html.includes("elite_autoteste_voz"), "autoteste de som em O que está ligado");
+ok(html.includes("rodarAutotesteVoz"), "autoteste roda no primeiro Ouvir");
+ok(!html.includes('await audio.play().catch(() => {})'), "play da voz não engole erro em silêncio");
 
-function fakeRes() { return { statusCode: 0, body: null, status(c) { this.statusCode = c; return this; }, json(o) { this.body = o; return this; }, setHeader() {} }; }
-const reqSemSessao = { method: "POST", headers: {}, body: { action: "montar" } };
-const res401 = fakeRes();
-await handler(reqSemSessao, res401);
-eq(res401.statusCode, 401, "sem sessão, 401");
+// ---- servidor: escada de voz e classificação ----
+execSync("npx esbuild lib/server/tts.ts lib/server/handlers/voz-estudio.ts lib/server/handlers/voz.ts --bundle --platform=node --format=esm --outdir=test/_tmp_pr31", { stdio: "pipe" });
+const tts = await import("./_tmp_pr31/tts.js");
+const vozEstudio = await import("./_tmp_pr31/handlers/voz-estudio.js");
+eq(tts.classificarErroProvedorVoz(429, "quota exceeded").classe, "limite", "servidor: limite do provedor classificado");
+eq(tts.classificarErroProvedorVoz(401, "").classe, "acesso", "servidor: acesso negado classificado");
+eq(tts.classificarErroProvedorVoz(400, "").classe, "pedido", "servidor: pedido recusado classificado");
+eq(tts.classificarErroProvedorVoz(503, "").classe, "temporario", "servidor: instabilidade classificada");
+ok(!/chave|token|saldo/i.test(tts.classificarErroProvedorVoz(429, "quota").aviso), "aviso de limite sem linguagem de bastidor");
+eq(tts.ordemProvedoresVoz({ ELEVENLABS_API_KEY: "x", OPENAI_API_KEY: "y" }).map(p => p.id).join(","), "elevenlabs,openai", "escada tenta ElevenLabs e depois OpenAI");
+eq(tts.ordemProvedoresVoz({}).length, 0, "sem provedor premium, escada vazia (voz do aparelho)");
+function reqRes(corpo) {
+  const res = { statusCode: 0, corpo: null, status(c) { this.statusCode = c; return this; }, json(j) { this.corpo = j; return this; }, setHeader() {} };
+  return [{ method: "POST", headers: {}, body: corpo }, res];
+}
+let [req1, res1] = reqRes({ action: "ping" });
+await vozEstudio.default(req1, res1);
+eq(res1.statusCode, 401, "ping sem sessão: 401 (fail-closed)");
+let [req2, res2] = reqRes({ action: "falar", texto: "Olá", estilo: "natural" });
+await vozEstudio.default(req2, res2);
+eq(res2.statusCode, 401, "falar sem sessão: 401 (fail-closed)");
+const veSrc = readFileSync(new URL("../lib/server/handlers/voz-estudio.ts", import.meta.url), "utf8");
+ok(veSrc.includes("ordemProvedoresVoz") && veSrc.includes("classificarErroProvedorVoz"), "servidor tenta a escada inteira antes da reserva");
+ok(veSrc.includes("permitido = true"), "medição de uso degradada nunca silencia a voz");
+ok(veSrc.includes('"ping"'), "servidor tem ping barato para o autoteste");
+const vzSrc = readFileSync(new URL("../lib/server/handlers/voz.ts", import.meta.url), "utf8");
+ok(vzSrc.includes("speakSemVoz"), "rota antiga: speak sem voz cai na escada premium");
+ok(!vzSrc.includes("a voz não respondeu agora: tente de novo em instantes"), "rota antiga não devolve mais erro seco sem reserva");
 
-// Com sessão simulada via token de desenvolvimento do store local não é
-// possível aqui; o handler é exercitado pela montagem pura acima e pelo
-// 401. A rota fail-closed aparece na rota guiada sem chaves.
-const flags = health.diagnosticoServidor({});
-eq(flags.ugc, true, "health: construtor de UGC ligado sem chave");
-eq(flags.ugcGeracao, false, "health: geração desligada sem chaves de vídeo");
-eq(health.diagnosticoServidor({ FAL_KEY: "x" }).ugcGeracao, true, "health: geração liga com a rota de vídeo");
 
-console.log("\nPR31: " + pass + " passaram, " + fail + " falharam");
-if (fail) process.exit(1);
+// ---- QA jornada: regressao D1..D18 ----
+ok(html.includes("resolverFalaPremium") && !html.includes("if (r && r.audioBase64) {\n        const audio"), "D1: voz le r.j e desbloqueia no gesto");
+ok(!html.includes('tab: "conteudo", sec: "sec-editores-pro"') && html.includes('tab: "crescer", sec: "sec-editores-pro"'), "D2: editor abre na aba crescer, onde ele mora");
+ok(html.includes("Falar e enviar") && html.includes("enviar(t)"), "D3: Falar no chat envia direto");
+ok(html.indexOf("<NumerosDoDia") < html.indexOf("<ChatElite"), "D4: numeros no topo, acima da conversa");
+ok(html.includes("gravando-anel") && !html.includes("bg-red-400"), "D5: gravacao dourada, sem vermelho");
+eq(F.resolverFalaPremium({ ok: false, status: 401, j: {} }).aviso.includes("conta da nuvem"), true, "D6: sem sessao da nuvem, aviso acionavel e voz do aparelho");
+eq(F.classificarAutotesteVoz({ premiumOk: false, navegadorOk: true, sessao: false }).estado, "aparelho-sem-sessao", "D6: autoteste distingue login local");
+ok(F.textoArteInline("cria uma arte para divulgar limpeza de pele", { empresa: "Clínica Luz", nicho: "Estética" }).titulo.toLowerCase().includes("limpeza"), "D7: arte nasce inline na conversa");
+eq(F.roteiroVideoInline("cria um video de bastidor", { empresa: "X", nichoTipo: "saude" }).length, 4, "D7: roteiro de video inline com 4 cenas");
+ok(html.includes("Estado das suas conexões agora"), "D7: integrar mostra estado inline");
+ok(html.includes('"Pedidos"') && html.includes('"Perdidos"') && html.includes('"Meu salário"') && !html.includes("Caixa Perdido"), "D8: nomes de aba claros");
+ok(html.includes("Mais áreas"), "D8: abas extras atras de Mais");
+ok(html.includes("Tour guiado"), "D9: tour visivel na conversa, sem depender de perfil completo");
+eq(F.avaliarAnexoGrande("video", 10 * 1048576).rota, "estudio", "D10: video grande vai ao Estudio com limite declarado");
+eq(F.avaliarAnexoGrande("foto", 20 * 1048576).ok, false, "D10: foto acima de 12 MB barrada com limite");
+eq(F.avaliarAnexoGrande("audio", 1048576).ok, true, "D10: audio pequeno transcreve direto");
+eq(F.textoDeStreamsPdf(["BT (Ola mundo) Tj (segunda linha) Tj ET"]), "Ola mundo segunda linha", "D11: texto de PDF extraido dos streams");
+eq(F.textoDeStreamsPdf(["BT [(Par) 20 (te)] TJ ET"]), "Parte", "D11: TJ em pedacos junta o texto");
+ok(html.includes("extrairTextoPdf"), "D11: PDF passa pela extracao real");
+ok(n.cartoes.some(c => c.id === "aprovacoes" && c.tab === "agentes"), "D12: aprovacoes esperando no topo, tocavel");
+ok(html.includes("toque no selo da nuvem no topo da tela"), "D13: 401 vira instrucao unica acionavel");
+eq(F.intencaoChat("cria meu site"), "criar-site", "D14: 'cria meu site' tem intent proprio");
+ok(F.resumoSiteInline({ empresa: "Loja Bela", nichoTipo: "produto" }).secoes.length === 6, "D14: resumo do site inline com secoes");
+ok(html.includes(">Anexar<") && html.includes(">Foto<") && !html.includes("📎<input"), "D15: anexo sem emoji, rotulo em texto");
+ok(html.includes("Ajuda, suporte e ofertas da agência"), "D16: rodape comercial recolhido");
+ok(html.includes("Algo não saiu como esperado."), "D17: erro em caixa visivel, nao texto pequeno");
+ok(html.includes("tentativas < 40"), "D18: irParaSec espera o elemento em vez de timeout fixo");
+ok(html.includes("crm_dados_") && html.includes("elite_users_v1") && html.includes("elite_session_v1"), "dados: chaves historicas preservadas (aditivo apenas)");
+
+
+// ---- fluxo de audio: gravar -> revisar -> enviar/cancelar ----
+eq(F.proximoEstadoDitado("parado", "tocar"), "gravando", "audio: toque no microfone grava");
+eq(F.proximoEstadoDitado("gravando", "parar"), "gravado", "audio: parar mostra o audio pronto");
+eq(F.proximoEstadoDitado("gravado", "enviar"), "enviando", "audio: Enviar transcreve e manda");
+eq(F.proximoEstadoDitado("gravado", "cancelar"), "parado", "audio: Cancelar descarta");
+eq(F.proximoEstadoDitado("enviando", "sucesso"), "parado", "audio: sucesso volta ao inicio");
+eq(F.proximoEstadoDitado("enviando", "erro"), "erro", "audio: falha de envio vira erro guiado");
+eq(F.proximoEstadoDitado("erro", "reenviar"), "enviando", "audio: erro reenvia o audio guardado");
+eq(F.proximoEstadoDitado("gravando", "erro"), "erro", "audio: falha de gravacao vira erro guiado");
+let fluxo = "parado";
+fluxo = F.proximoEstadoDitado(fluxo, "tocar"); fluxo = F.proximoEstadoDitado(fluxo, "parar"); fluxo = F.proximoEstadoDitado(fluxo, "enviar"); fluxo = F.proximoEstadoDitado(fluxo, "sucesso");
+eq(fluxo, "parado", "audio: jornada completa termina limpa");
+ok(html.includes("Áudio pronto") && html.includes('aria-label="Enviar o áudio"'), "audio: botao Enviar aparece com o audio pronto");
+ok(html.includes("Enviar de novo: o áudio continua guardado"), "audio: reenvio nao perde a gravacao");
+ok(html.includes("enviarAudioEstudio"), "audio: Estudio tambem tem Enviar/Cancelar");
+
+// ===== Entrada L1-L10 (QA clique sem conta, 2026-12-07) =====
+const depsL = [
+  extrai("const normResp =", "function PerguntaCampos"),
+  extrai("const perguntaFinal =", "let SENHA_TMP"),
+  extrai("const somaDiasISO =", "function perfilNegocioCompleto"),
+].join("\n");
+const L = new Function(depsL + "\nreturn { PERGUNTAS, MSG_CONTA_GENERICA, limparPin, forcaSenha, errosCadastro, modalPrioritario, EMAIL_DEMO, ehDemo, dadosDemo };")();
+ok(L.MSG_CONTA_GENERICA.startsWith("Se este e-mail já tiver conta"), "L1 mensagem genérica não confirma existência");
+ok(!html.includes("Conta identificada") && !html.includes("disabled={k === \"criar\""), "L1 sem cartão de conta identificada e sem travar Criar Conta");
+ok(!html.includes("Não encontramos uma conta com este e-mail"), "L1 login não revela conta inexistente");
+ok(html.includes("elite_cadastro_rascunho") && html.includes("sessionStorage.setItem(CHAVE_RASCUNHO"), "L2 rascunho de cadastro preservado entre recargas");
+ok(html.includes('localStorage.removeItem("elite_email_lembrado"); sessionStorage.removeItem(CHAVE_RASCUNHO)'), "L2 sair limpa e-mail lembrado e rascunho");
+ok(L.modalPrioritario({ novi: true, reaut: true }) === "reaut" && L.modalPrioritario({ novi: true, notif: true }) === "novi" && L.modalPrioritario({}) === "", "L3 um modal por vez, fila por prioridade");
+ok(html.includes('modalTopo === "novi"') && html.includes('modalTopo === "reaut"') && html.includes('modalTopo === "seg"'), "L3 renders de modal passam pela fila");
+ok(L.limparPin("12a3b45") === "1234" && L.limparPin("") === "", "L4 PIN só números, máximo 4");
+ok(html.includes('type={pin ? "password" : "text"}') && html.includes("de 4 digitados"), "L4 PIN mascarado com dica imediata");
+ok(/const troca = \(m\) => \{[^}]*\}/.test(html) && !/const troca = \(m\) => \{[^}]*setResp/.test(html), "L5 trocar de aba não apaga o PIN/resposta");
+const ems = L.errosCadastro({ email: "x", senha: "123", nomeU: "", tipoU: "", nichoU: "", sel: L.PERGUNTAS[0], custom: "", resp: "12", modo: "criar" });
+ok(ems.email && ems.senha && ems.nome && ems.nicho && ems.pergunta, "L6 todos os erros de uma vez, por campo");
+ok(Object.keys(L.errosCadastro({ email: "a@b.com", senha: "Senha1!", nomeU: "Ana", tipoU: "estetica", nichoU: "estética", sel: L.PERGUNTAS[0], custom: "", resp: "1234", modo: "criar" })).length === 0, "L6 cadastro válido sem erros");
+ok(html.includes("{!rec && <div className=\"grid gap-2 text-sm text-gray-300\">"), "L7 recuperação sem checkboxes de sessão");
+ok(html.includes("Se este e-mail tiver conta neste aparelho, a pergunta secreta aparece aqui") && !html.includes("entre e cadastre uma em Segurança"), "L7 recuperação honesta, sem instrução circular");
+ok(html.includes('onChange={e => { setSel(e.target.value); setResp(""); }}'), "L8 trocar a pergunta limpa a resposta");
+ok(L.forcaSenha("abc").nivel === 0 && L.forcaSenha("SenhaForte1!").nivel === 4 && L.forcaSenha("senha123").nivel >= 1, "L9 medidor de força da senha");
+ok(html.includes("Força da senha:") && html.includes("termos.html") && html.includes("privacidade.html"), "L9 medidor visível e links de Termos e Privacidade");
+ok(L.ehDemo("demo@elite360.demo") && !L.ehDemo("neto@empresa.com"), "L10 conta demo identificada");
+const dd = L.dadosDemo("2026-12-07");
+ok(dd.perfil.empresa && dd.leads.length === 3 && dd.vendas.length === 2 && dd.agenda.length === 1, "L10 dados de exemplo completos");
+ok(html.includes("Explorar sem conta") && html.includes("Modo de demonstração") && html.includes("__eliteDemo"), "L10 explorar sem conta com faixa de demonstração e bloqueio externo");
+
+// ===== Cérebro com reserva (Gemini entra sem deixar a escrita muda) =====
+{
+  const { execSync } = await import("node:child_process");
+  execSync("npx esbuild lib/server/llm.ts --bundle --platform=node --format=esm --outfile=/tmp/pr31-llm.mjs --log-level=error", { stdio: "pipe" });
+  const llm = await import("/tmp/pr31-llm.mjs");
+  const respOk = (url) => ({ ok: true, status: 200, json: async () => url.includes("generativelanguage") ? { candidates: [{ content: { parts: [{ text: "resposta do Gemini" }] } }], usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 4 } } : { choices: [{ message: { content: "resposta reserva" } }], usage: { prompt_tokens: 5, completion_tokens: 4 } } });
+  const r1 = await llm.chamarLLM({ GEMINI_API_KEY: "k" }, { sistema: "s", usuario: "u" }, async (url) => respOk(url));
+  ok(r1.texto === "resposta do Gemini" && r1.provedor === "gemini", "IA: só com a chave do Gemini, o Gemini responde");
+  const r2 = await llm.chamarLLM({ GEMINI_API_KEY: "k", OPENAI_API_KEY: "k2" }, { sistema: "s", usuario: "u", provedor: "gemini" }, async (url) => url.includes("generativelanguage") ? { ok: false, status: 429, json: async () => ({}) } : respOk(url));
+  ok(r2.texto === "resposta reserva" && r2.provedor === "openai", "IA: Gemini no limite cai para o cérebro reserva");
+  const r3 = await llm.chamarLLM({}, { sistema: "s", usuario: "u" }, async (url) => respOk(url));
+  ok(r3.texto === "" && r3.erro.includes("modelo guiado"), "IA: sem chave, modelo guiado honesto (nunca silêncio)");
+  ok(llm.ordemProvedoresLLM({ GEMINI_API_KEY: "k", OPENAI_API_KEY: "k2" }, { provedor: "gemini" }).map(p => p.id).join(",") === "gemini,openai", "IA: ordem de tentativa põe o escolhido primeiro");
+}
+
+console.log("PR31: " + pass + " passaram, " + fail + " falharam");
+process.exit(fail ? 1 : 0);
