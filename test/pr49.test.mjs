@@ -24,7 +24,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.4600"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
+ok(html.includes('content="2026.12.06.4700"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
 ok(llm.includes("autodiagnosticoGemini") && llm.includes("listarModelosGemini") && llm.includes("urlGemini") && llm.includes("sanitizarErroGemini"), "autodiagnostico do Gemini no servidor");
 ok(llm.includes("registrarComboGeminiVerificado") && llm.includes("invalidarComboGemini") && llm.includes("campoRejeitadoGemini"), "combinacao verificada guardada e campo rejeitado detectado");
 ok(health.includes("llmUltimoErro") && health.includes("geminiComboVerificado") && health.includes("geminiDiagnostico") && health.includes("diag=ia"), "health expoe erro saneado e autodiagnostico");
@@ -134,7 +134,8 @@ codigo += fatia("const TERMOS_NEGATIVOS_MERCADO", "];");
 // filtros novos (hashtags, rotulos, instrucao vazada).
 codigo += fatia("const VERBOS_INSTRUCAO", "]);");
 codigo += fatia("const MARCADORES_META", "];");
-for (const n of ["primeiraPalavraInstrucao", "sentencaInstrucaoVazada", "temInstrucaoVazada", "removerInstrucoesVazadas", "normalizarRotulosPost", "normalizarHashtags", "hashtagsComEspaco", "respostaObjecaoPaciente"]) { const f = extraiFn(html, n); if (f) codigo += f + "\n"; }
+codigo += fatia("const OBJETOS_META", "];");
+for (const n of ["primeiraPalavraInstrucao", "dividirFrasesInstrucao", "sentencaInstrucaoVazada", "temInstrucaoVazada", "removerInstrucoesVazadas", "normalizarRotulosPost", "normalizarHashtags", "hashtagsComEspaco", "respostaObjecaoPaciente"]) { const f = extraiFn(html, n); if (f) codigo += f + "\n"; }
 writeFileSync("/tmp/pr49-tela.mjs", codigo + "\nexport { formatarAcaoPrimeiro, garantirEstruturaPost, apararPalavras, textoArteDoPost, sinalNegativoMercado, respostaGuiadaInteligente };\n");
 try {
   const tela = await import("/tmp/pr49-tela.mjs");

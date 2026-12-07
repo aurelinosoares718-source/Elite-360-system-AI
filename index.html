@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.4600">
+<meta name="app-version" content="2026.12.06.4700">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -6849,7 +6849,14 @@ function intencaoChat(texto) {
   if (/bombando|viral|o que esta funcionando|pesquisa.*nicho|conteudo.*nicho|ideias? de (post|conteudo)|o que postar/.test(t)) return "pesquisar-conteudo";
   if (/cria(r)? (meu |o meu |um )?site|faz(er)? (meu |o meu |um )?site|quero um site|site para (minha|a minha) empresa/.test(t)) return "criar-site";
   if (intencaoEditarFoto(texto)) return "editar-foto";
-  if (/(cria|faz|monta|escreve)(r)? (um |uma )?(post|legenda|conteudo|texto para o instagram|texto pro instagram)/.test(t) || /post para|legenda para/.test(t)) return "criar-post";
+  // Post com arte é sempre criar-post (4700): "Cria outro post, agora
+  // sobre avaliação com tomografia, com arte" não casava com o padrão
+  // antigo (verbo colado no "post"), caía no caminho geral e o segundo
+  // post ficava sem arte nova, com a arte anterior na tela. Pedido de
+  // post/legenda com verbo de criação, "outro/novo" ou "com arte" é
+  // criar-post; pergunta conceitual sobre post continua geral.
+  const pedePostChat = /\b(post|legenda)\b/.test(t) && /(cria|faz|monta|escreve|gera|prepara|outro|novo|com arte|para o instagram|pro instagram)/.test(t) && !/^(o que e|o que significa|explica|explique|me explica|como funciona|por que|porque)/.test(t);
+  if (pedePostChat || /(cria|faz|monta|escreve)(r)? (um |uma )?(post|legenda|conteudo|texto para o instagram|texto pro instagram)/.test(t) || /post para|legenda para/.test(t)) return "criar-post";
   if (/cria(r)? (uma )?(foto|arte|imagem)|faz(er)? (uma )?(arte|foto|imagem)/.test(t)) return "criar-foto";
   if (/\bugc\b|video caseiro|video de cliente|depoimento em video|video de depoimento/.test(t)) return "criar-ugc";
   if (/cria(r)? (um )?video|faz(er)? (um )?video/.test(t)) return "criar-video";
@@ -6857,6 +6864,12 @@ function intencaoChat(texto) {
   if (/rodar|varredura|audita|otimiz|time|agentes/.test(t)) return "time";
   if (/https?:\/\//.test(String(texto || ""))) return "link";
   return "geral";
+}
+// Pedido de post com arte (4700): post/legenda + arte no mesmo pedido
+// obriga gerar a arte do post atual e avisar na resposta.
+function pedidoPostComArte(texto) {
+  const t = semAcento(texto);
+  return /\b(post|legenda)\b/.test(t) && /\barte\b/.test(t);
 }
 function sugestoesChat(perfil, d) {
   const pf = perfil || {};
@@ -7199,6 +7212,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 62, v: "2026.12.06.4700", t: "Segundo post também nasce com arte nova e legenda conferida no fim", x: "Correções a partir da reprova ao vivo. Pedir outro post com arte (\"cria outro post, agora sobre avaliação com tomografia, com arte\") agora é reconhecido como pedido de post com arte: a arte é gerada do texto do post atual, substitui a arte anterior na conversa e a resposta avisa que a arte foi montada. A arte nova nasce do zero, só com o título, o subtítulo e o rodapé do post atual: arte antiga guardada na sessão nunca entra como foto dentro da arte nova, nem com o título velho no topo. E a legenda passou a ser conferida no fim, já montada, frase a frase: ordem interna do modelo (\"explique etapa por etapa...\") é removida mesmo escondida no meio da legenda ou colada na frase anterior, sem tirar a chamada para o seu cliente agendar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 61, v: "2026.12.06.4600", t: "Acabamento do post: palavra inteira, arte do post atual e legenda limpa", x: "Correções a partir da reprova ao vivo. Palavra válida nunca mais é partida: \"valoriza\" não vira mais \"valor iza\"; o reparo de espaços só separa quando os dois lados são palavras conhecidas, e a continuação de uma resposta longa nunca inventa espaço dentro de palavra. A arte agora nasce sempre do post atual: a arte anterior não entra mais dentro da arte nova, e o título é medido também na altura, cabendo inteiro dentro da moldura mesmo com foto. Hashtag sai sempre em uma palavra só, sem espaço dentro. E a legenda ficou limpa de verdade: instrução interna do modelo nunca chega ao seu cliente, e os rótulos do post saem sempre limpos (GANCHO, LEGENDA, TEXTO DA ARTE). Nada muda nos seus dados, acessos ou vendas." },
   { id: 60, v: "2026.12.06.4500", t: "Espaços no lugar, cérebro que desvia da cota e arte sem corte", x: "Correções a partir da reprova ao vivo. As palavras coladas (quedade, antesdo) acabaram: o texto do provedor agora é montado preservando cada espaço entre os pedaços, com uma rede de reparo que separa palavra colada sem partir palavra certa. O cérebro ficou adaptativo: modelo que bate o limite de cota do provedor entra em pausa por 30 minutos e sai da fila, e o modelo que está respondendo abre as tentativas, então o post e a conversa não caem para o guiado por cota passageira. O diagnóstico do servidor mostra a pausa de cada modelo. E a arte parou de cortar o gancho: o texto da arte entra inteiro, medido e quebrado em linhas dentro da moldura, sem reticências no meio da frase. Nada muda nos seus dados, acessos ou vendas." },
   { id: 59, v: "2026.12.06.4400", t: "Cérebro estável, post limpo e resposta de vendas com passo concreto", x: "Correções a partir da reprova ao vivo. O cérebro ficou estável: o modelo que responde de verdade abre a fila, os modelos antigos que o provedor fechou para contas novas saíram da cadeia, e um erro passageiro de demanda alta ganha uma nova tentativa antes de trocar de modelo. O post saiu limpo: texto interno em inglês e início cortado no meio da frase são barrados antes de chegar a você; se o post vier incompleto, o sistema refaz uma vez e, se ainda faltar estrutura, entrega o post guiado completo, com gancho, legenda, chamada para agendar, hashtags e texto da arte. Resposta de vendas rasa não passa mais: problema de receita exige diagnóstico e primeiro passo concreto de receita para hoje, nunca só reconhecer e pedir permissão. Pedir uma frase entrega só a frase, com o selo de resposta guiada fora do texto. O texto de baixo da arte agora é medido e cabe inteiro dentro da moldura. Nada muda nos seus dados, acessos ou vendas." },
@@ -8112,7 +8126,13 @@ function linhaAndaimePrompt(linha) {
 // o cliente: sai do texto. Chamada para o cliente ("Chame no
 // WhatsApp", "Use fio dental") não tem marcador de meta e fica.
 const VERBOS_INSTRUCAO = new Set(["explique","mostre","evite","inclua","use","fale","descreva","apresente","destaque","reforce","nomeie","cite","liste","escreva","crie","monte","faca","mantenha","termine","comece","abra","feche","entregue","gere","adicione","remova","responda","conduza","trabalhe","foque","priorize","garanta","assegure","certifique","lembre","considere","utilize","empregue","adote","siga","respeite","limite","prefira","traga","coloque","deixe","ponha","trate","aborde","mencione","ressalte","enfatize","detalhe","especifique","indique","sugira","proponha","ofereca","construa","elabore","redija","formule","organize","estruture","defina","estabeleca","determine"]);
-const MARCADORES_META = ["etapa por etapa","o que esta incluso","antes de falar","antes de decidir","do nicho","chamada para","proximo passo","hashtag","gancho","legenda","texto da arte","prova do contexto","dor nomeada","contexto da conta","sem inventar","travessao","em portugues","formato","secao","paragrafo","frase","palavras","caracteres","uma unica","unico proximo","sem surpresa depois","condicao real","objeccao","objecao","tom elevado","generico","especifico do nicho","forte e especifico"];
+const MARCADORES_META = ["etapa por etapa","o que esta incluso","o que esta inclusa","antes de falar","antes de decidir","antes de mostrar","antes de apresentar","falar de condicao","falar de preco","falar de valor","sem falar de","cada etapa","do nicho","chamada para","proximo passo","hashtag","gancho","legenda","texto da arte","prova do contexto","dor nomeada","contexto da conta","sem inventar","travessao","em portugues","formato","secao","paragrafo","frase","palavras","caracteres","uma unica","unico proximo","sem surpresa depois","condicao real","objeccao","objecao","tom elevado","generico","especifico do nicho","forte e especifico"];
+// Objetos de meta (4700): verbo de instrução + objeto de meta logo no
+// começo da frase ("Explique etapa...", "Mostre a condição...",
+// "Fale do valor...") é ordem para o modelo, nunca texto do cliente.
+// Imperativo para o cliente sem objeto de meta ("Use fio dental",
+// "Chame no WhatsApp") fica.
+const OBJETOS_META = ["etapa","condicao","incluso","inclusa","preco","valor"];
 function primeiraPalavraInstrucao(fraseSem) {
   const palavras = String(fraseSem || "").trim().split(/\s+/).filter(Boolean);
   if (!palavras.length) return "";
@@ -8120,27 +8140,49 @@ function primeiraPalavraInstrucao(fraseSem) {
   if (palavras[0] === "nunca" && palavras[1]) return palavras[1];
   return palavras[0];
 }
+// Divisão de frases à prova de junção (4700): a frase vazada da
+// reprova escapou porque a divisão antiga exigia espaço depois do
+// ponto e a frase vinha colada na anterior ("...dor.Explique...") ou
+// logo depois do rótulo da legenda. Agora o ponto colado em maiúscula
+// também separa, e o rótulo (GANCHO:/LEGENDA:) não esconde a frase.
+function dividirFrasesInstrucao(texto) {
+  return String(texto || "")
+    .replace(/([.!?])([A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, "$1 $2")
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map(f => f.trim())
+    .filter(Boolean);
+}
 function sentencaInstrucaoVazada(frase) {
-  const fs = semAcento(frase);
+  const fs = semAcento(frase).replace(/^(gancho|legenda|texto da arte)\s*:\s*/, "");
   const verbo = primeiraPalavraInstrucao(fs);
   if (!VERBOS_INSTRUCAO.has(verbo)) return false;
-  return MARCADORES_META.some(m => fs.includes(m));
+  if (MARCADORES_META.some(m => fs.includes(m))) return true;
+  const inicio = fs.split(/\s+/).filter(Boolean).slice(0, 5).join(" ");
+  return OBJETOS_META.some(o => new RegExp("\\b" + o + "\\b").test(inicio));
 }
 function temInstrucaoVazada(texto) {
   const t = String(texto || "");
   if (/^\s*GANCHO\b[^:\n]{3,}:/im.test(t) || /^\s*LEGENDA\b[^:\n]{3,}:/im.test(t) || /^\s*(uma\s+única\s+)?chamada\b[^:\n]*:/im.test(t) || /^\s*hashtags\b[^:\n]*:/im.test(t)) return true;
-  const frases = t.split(/(?<=[.!?])\s+|\n+/).map(f => f.trim()).filter(Boolean);
+  const frases = dividirFrasesInstrucao(t.replace(/^(GANCHO|LEGENDA|TEXTO DA ARTE)\s*:\s*/gim, ""));
   return frases.some(sentencaInstrucaoVazada);
 }
+// Filtro na legenda final montada (4700): roda depois de todas as
+// junções, frase a frase, preservando o rótulo da linha e a chamada
+// para o cliente. Frase de instrução some; o resto fica.
 function removerInstrucoesVazadas(texto) {
-  const linhas = String(texto || "").split("\n");
+  const bruto = String(texto || "").replace(/([.!?])([A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, "$1 $2");
+  const linhas = bruto.split("\n");
   const saida = [];
   for (const linha of linhas) {
     const l = linha.trim();
     if (!l) { saida.push(""); continue; }
-    const frases = l.split(/(?<=[.!?])\s+/).map(f => f.trim()).filter(Boolean);
+    const mRot = l.match(/^(GANCHO|LEGENDA|TEXTO DA ARTE)\s*:\s*(.*)$/i);
+    const rotulo = mRot ? mRot[1].toUpperCase() + ": " : "";
+    const corpo = mRot ? mRot[2] : l;
+    const frases = dividirFrasesInstrucao(corpo);
     const limpas = frases.filter(f => !sentencaInstrucaoVazada(f));
-    if (limpas.length) saida.push(limpas.join(" "));
+    if (limpas.length) saida.push(rotulo + limpas.join(" "));
+    else if (rotulo) saida.push(rotulo.trim());
   }
   return saida.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
@@ -8194,7 +8236,9 @@ function hashtagsComEspaco(texto) {
 }
 function limparTextoProvedor(texto) {
   const linhas = String(texto || "").split("\n").filter(l => !linhaAndaimePrompt(l));
-  return corrigirEspacosTexto(normalizarHashtags(normalizarRotulosPost(linhas.join("\n")))).replace(/\n{3,}/g, "\n\n").trim();
+  // Limpeza final (4700): a instrução vazada sai do texto já montado,
+  // frase a frase, em qualquer caminho do provedor.
+  return removerInstrucoesVazadas(corrigirEspacosTexto(normalizarHashtags(normalizarRotulosPost(linhas.join("\n"))))).replace(/\n{3,}/g, "\n\n").trim();
 }
 function inicioCortado(texto) {
   const primeira = String(texto || "").split("\n").map(l => l.trim()).find(Boolean) || "";
@@ -8484,6 +8528,11 @@ function garantirEstruturaPost(texto, pedido, d) {
   const pk = pacoteComandoNicho({ ...pf, nicho: String(pf.nicho || "") + " " + String(pedido || "") });
   if (!/(^|\n)\s*#[a-z0-9_]/i.test(t) && (v.hashtags || []).length) t += "\n\n" + v.hashtags.join(" ");
   if (!/TEXTO DA ARTE:/i.test(t)) t += "\n\nTEXTO DA ARTE: " + arteDoPacote(pk);
+  // Filtro final na legenda montada (4700): depois de todas as
+  // junções, a instrução vazada sai frase a frase e a estrutura é
+  // reconferida por quem chama (validarEstruturaPost).
+  if (typeof removerInstrucoesVazadas === "function") t = removerInstrucoesVazadas(t);
+  if (!/TEXTO DA ARTE:/i.test(t)) t += "\n\nTEXTO DA ARTE: " + arteDoPacote(pk);
   return t;
 }
 function respostaDiretaUmaFrase(texto, d) {
@@ -8566,7 +8615,9 @@ async function responderComCerebro(texto, d, opcoes) {
       // Post vazado ou cortado nunca chega: valida a estrutura,
       // regenera uma vez e, se continuar incompleto, vale o post
       // guiado completo.
-      const postLimpo = garantirEstruturaPost(honrado, texto, dados);
+      // Filtro de instrução vazada na legenda final montada (4700),
+      // depois de todas as junções, e só então a validação.
+      const postLimpo = removerInstrucoesVazadas(garantirEstruturaPost(honrado, texto, dados));
       const val = validarEstruturaPost(postLimpo);
       if (val.ok) return { texto: postLimpo, origem: "ia", custoUSD: r.custoUSD || 0, agenteId };
       const rPost = await gerarTextoIA({ sistema: sistema + " A versão anterior do post falhou na estrutura (" + val.faltam.join(", ") + "). Entregue o post completo e limpo, em português, começando pelo gancho, com legenda, chamada para agendar, hashtags do nicho e a linha TEXTO DA ARTE. Nada de texto em inglês, nada de referência interna, nada cortado no meio da frase.", usuario, fallback: "", tarefa: o.tarefa || "conversa", perfil: dados.perfil, maxTokens: 1600, sinaisMercado: sinais, pedido: String(texto || ""), contextoMarketing: textoContextoMarketing(dados) });
@@ -10903,6 +10954,9 @@ function calcularRecorte(w, h, proporcao) {
 }
 let fotoPendenteEditor = null;
 let videoPendenteEstudio = null;
+// Última arte gerada na conversa (4700): nunca volta como "foto" da
+// arte seguinte, nem quando a sessão guarda arte antiga sem a marca.
+let ultimaArteGeradaUrl = "";
 function guardarFotoPendente(f) {
   fotoPendenteEditor = f || null;
   try { if (f) sessionStorage.setItem("elite_foto_pendente", JSON.stringify(f)); else sessionStorage.removeItem("elite_foto_pendente"); } catch (e) {}
@@ -11047,21 +11101,31 @@ async function extrairTextoPdf(file) {
     return textoDeStreamsPdf(conteudos);
   } catch (e) { return ""; }
 }
-// Arte gerada nunca vira "foto" da próxima arte (4600): a arte do
-// post anterior era guardada como foto pendente e entrava dentro da
-// arte nova, com o gancho velho cortado. Só foto de verdade do
-// cliente entra como imagem da arte.
+// Arte gerada nunca vira "foto" da próxima arte (4600/4700): a arte
+// do post anterior era guardada como foto pendente e entrava dentro
+// da arte nova, com os títulos velhos no topo. A reprova da 4600
+// mostrou resíduo de artes guardadas por versões anteriores, sem a
+// marca arteGerada: nome de arte gerada e a última arte gerada na
+// conversa também são recusados. Só foto de verdade do cliente
+// entra como imagem da arte.
 function fotoUtilizavelNaArte(fp) {
   if (!fp || !fp.dataUrl || fp.arteGerada) return null;
+  if (typeof ultimaArteGeradaUrl !== "undefined" && ultimaArteGeradaUrl && fp.dataUrl === ultimaArteGeradaUrl) return null;
+  const nome = String(fp.nome || "").toLowerCase();
+  if (/arte-(post|criada|elite)|^arte\.|arte gerada/.test(nome)) return null;
   return fp;
 }
 async function montarArteInline(pedido, perfil, postTexto) {
   try {
+    // Arte nasce do zero a cada geração (4700): só o título, o
+    // subtítulo e o rodapé do post atual entram no desenho; nenhum
+    // texto ou camada de arte anterior sobrevive.
     const t = textoArteInline(pedido, perfil, postTexto);
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, 1080, 1350);
     ctx.fillStyle = "#09090b";
     ctx.fillRect(0, 0, 1080, 1350);
     ctx.strokeStyle = "#D4AF37";
@@ -11134,7 +11198,9 @@ async function montarArteInline(pedido, perfil, postTexto) {
     ctx.fillStyle = "#D4AF37";
     const yRodape = 1240 - (linhasRodape.length - 1) * Math.round(tamRodape * 1.25);
     linhasRodape.slice(0, 2).forEach((l, i) => { ctx.fillText(l, 90, yRodape + i * Math.round(tamRodape * 1.25)); });
-    return canvas.toDataURL("image/jpeg", 0.9);
+    const urlArte = canvas.toDataURL("image/jpeg", 0.9);
+    ultimaArteGeradaUrl = urlArte;
+    return urlArte;
   } catch (e) { return ""; }
 }
 function aprovacaoSofiaFoto(nome, hoje) {
@@ -14715,7 +14781,11 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       setArteInline("");
       const cerebroPost = await responderComCerebro(t, d, { agenteId: "conteudo", tarefa: "conteudo", maxTokens: 900, fallback: postGuiadoEspecifico(t, d) });
       if (cerebroPost.origem === "ia") registrarUsoLocalIA(setD, cerebroPost.custoUSD);
-      const artePost = await montarArteInline(t, d.perfil, cerebroPost.texto).catch(() => "");
+      // Post com arte sempre gera a arte do post atual (4700): a arte
+      // anterior sai da tela, a nova nasce do TEXTO DA ARTE desta
+      // resposta e a linha da arte entra na mensagem.
+      let artePost = await montarArteInline(t, d.perfil, cerebroPost.texto).catch(() => "");
+      if (!artePost && pedidoPostComArte(t)) artePost = await montarArteInline(t, d.perfil, cerebroPost.texto).catch(() => "");
       setBusy(false);
       if (artePost) { setArteInline(artePost); guardarFotoPendente({ dataUrl: artePost, nome: "arte-post.jpg", arteGerada: true }); }
       responder(cerebroPost.texto + (artePost ? "\n\nMontei também a arte aqui embaixo, com a sua marca: baixe, refine no editor ou mande para a Sofia, do Design." : "\n\nPara a arte desse post, toque no cartão e gere com a sua identidade."), { tipo: "abrir", titulo: "Abrir o Planejador de Conteúdo", detalhe: "Ajuste, agende e gere variações do post.", tab: "conteudo", sec: "sec-planejador" }, cerebroPost.avisoGuiado);
