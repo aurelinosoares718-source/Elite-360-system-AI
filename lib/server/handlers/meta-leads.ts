@@ -38,8 +38,9 @@ function donoDaUrl(req: Req): string {
 
 export default async function handler(req: Req, res: Res) {
   if (cors(req, res)) return;
-  const st = getStore();
   try {
+    // A verificação do webhook responde sem tocar o armazenamento: a Meta
+    // precisa do 200/403 mesmo com o banco ainda não ligado no servidor.
     if (req.method === "GET") {
       if (param(req, "hub.mode") !== "subscribe") return res.status(400).json({ error: "verificação inválida" });
       const enviado = param(req, "hub.verify_token");
@@ -48,6 +49,7 @@ export default async function handler(req: Req, res: Res) {
       const ok = !!esperado && enviado === esperado;
       return ok ? res.status(200).send(param(req, "hub.challenge")) : res.status(403).json({ error: "verificação negada" });
     }
+    const st = getStore();
     if (req.method === "POST" && String(req.body?.action || "") && header(req, "authorization")) {
       // Ações de configuração com sessão (o webhook da Meta não manda Authorization).
       const u = await usuarioDaSessao(req);

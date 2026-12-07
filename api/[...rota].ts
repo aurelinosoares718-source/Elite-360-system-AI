@@ -155,5 +155,10 @@ export default async function handler(req: Req, res: Res) {
     if (!lido.ok) return res.status(400).json({ error: "corpo inválido" });
     if (lido.corpo !== undefined) (req as any).body = lido.corpo;
   }
-  return alvo(req, res);
+  try {
+    return await alvo(req, res);
+  } catch {
+    // Falha fechada e honesta: nunca derrubar a função com erro de plataforma.
+    return res.status(503).json({ error: "serviço indisponível no momento, tente de novo em instantes" });
+  }
 }
