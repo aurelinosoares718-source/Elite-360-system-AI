@@ -20,6 +20,7 @@
  */
 import { usuarioDaSessao } from "../auth";
 import { cors, type Req, type Res } from "../http";
+import { escolherProvedorVoz, presetVozPorId, montarPedidoEleven, montarPedidoOpenAI, montarPedidoGemini, prepararTextoFalado, validarCloneVoz, PRESETS_VOZ, VOZES_ELEVEN } from "../voz-natural";
 
 const DASHSCOPE_URL = "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation";
 const MODELO_VOZ = "qwen3-tts-flash";
@@ -87,7 +88,48 @@ export default async function handler(req: Req, res: Res) {
     const u = await usuarioDaSessao(req);
     if (!u) return res.status(401).json({ error: "sessão inválida" });
     const action = String(req.body?.action || "");
-    if (action !== "speak") return res.status(400).json({ error: "ação inválida" });
+    if (action === "catalogo-natural") {
+      const esc = escolherProvedorVoz(process.env);
+      return res.status(200).json({ ok: true, provedor: esc.provedor, natural: esc.natural, motivo: esc.motivo, presets: PRESETS_VOZ, vozesEleven: VOZES_ELEVEN, vozesQwen: VOZES_QWEN });
+    }
+    if (action === "validar-clone") {
+      const vc = validarCloneVoz({ consentimento: req.body?.consentimento, nome: req.body?.nome, amostraSeg: req.body?.amostraSeg });
+      return res.status(vc.ok ? 200 : 400).json(vc.ok ? { ok: true, aviso: "clone autorizado: a voz nasce só com o seu aceite e fica ligada à sua conta" } : { error: vc.erro });
+    }
+    if (action === "falar-natural") {
+      const textoBruto = String(req.body?.texto || "");
+      if (textoBruto.trim().length < 3) return res.status(400).json({ error: "escreva o texto que você quer ouvir" });
+      const preset = presetVozPorId(String(req.body?.preset || "natural"));
+      const texto = prepararTextoFalado(textoBruto, preset);
+      const esc = escolherProvedorVoz(process.env);
+      if (esc.provedor === "navegador") {
+        return res.status(200).json({ ok: true, caminho: "navegador", preset, texto, aviso: "a voz premium está a caminho: por enquanto o sistema fala com a voz mais natural do seu aparelho" });
+      }
+      if (esc.provedor === "elevenlabs") {
+        const p = montarPedidoEleven(texto, String(req.body?.vozEleven || ""), preset);
+        const r = await fetch(p.url, { method: "POST", headers: { "xi-api-key": String(process.env.ELEVENLABS_API_KEY || ""), "Content-Type": "application/json", Accept: "audio/mpeg" }, body: JSON.stringify(p.corpo) });
+        if (!r.ok) return res.status(502).json({ error: "a voz não respondeu agora: tente de novo em instantes" });
+        const buf = Buffer.from(await r.arrayBuffer());
+        return res.status(200).json({ ok: true, caminho: "elevenlabs", preset: preset.id, audioBase64: buf.toString("base64"), formato: "mp3" });
+      }
+      if (esc.provedor === "openai") {
+        const p = montarPedidoOpenAI(texto, preset);
+        const r = await fetch(p.url, { method: "POST", headers: { Authorization: "Bearer " + String(process.env.OPENAI_API_KEY || ""), "Content-Type": "application/json" }, body: JSON.stringify(p.corpo) });
+        if (!r.ok) return res.status(502).json({ error: "a voz não respondeu agora: tente de novo em instantes" });
+        const buf = Buffer.from(await r.arrayBuffer());
+        return res.status(200).json({ ok: true, caminho: "openai", preset: preset.id, audioBase64: buf.toString("base64"), formato: "mp3" });
+      }
+      if (esc.provedor === "gemini") {
+        const p = montarPedidoGemini(texto, preset);
+        const r = await fetch(p.url + "?key=" + encodeURIComponent(String(process.env.GEMINI_API_KEY || "")), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p.corpo) });
+        const j: any = await r.json().catch(() => ({}));
+        const dados = j?.candidates?.[0]?.content?.parts?.find((x: any) => x?.inlineData?.data)?.inlineData?.data || "";
+        if (!r.ok || !dados) return res.status(502).json({ error: "a voz não respondeu agora: tente de novo em instantes" });
+        return res.status(200).json({ ok: true, caminho: "gemini", preset: preset.id, audioBase64: dados, formato: "pcm" });
+      }
+      // qwen: cai no fluxo speak abaixo
+    }
+    if (action !== "speak" && action !== "falar-natural") return res.status(400).json({ error: "ação inválida" });
     const texto = String(req.body?.texto || "");
     const voz = String(req.body?.voz || "");
     const vozPersonalizada = String(req.body?.vozPersonalizada || "");
