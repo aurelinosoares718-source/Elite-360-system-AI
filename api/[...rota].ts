@@ -63,6 +63,7 @@ import midiaProjetosHandler from "../lib/server/handlers/midia-projetos";
 import integracoesHandler from "../lib/server/handlers/integracoes";
 import skillsHandler from "../lib/server/handlers/skills";
 import editoresProHandler from "../lib/server/handlers/editores-pro";
+import ugcHandler from "../lib/server/handlers/ugc";
 
 export const config = { api: { bodyParser: false } };
 
@@ -110,6 +111,7 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   integracoes: integracoesHandler,
   skills: skillsHandler,
   "editores-pro": editoresProHandler,
+  ugc: ugcHandler,
 };
 
 /** Segmentos do caminho depois de /api/ (o parâmetro catch-all "rota"). Puro, testável. */

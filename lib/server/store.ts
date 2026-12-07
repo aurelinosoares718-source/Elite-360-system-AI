@@ -33,6 +33,7 @@ export interface MidiaProjeto { id: string; email: string; titulo: string; durac
 export interface IntegracaoConta { email: string; integracao: string; estado: string; escopos: string[]; tokenRef?: string | null; expiraEm?: string | null; ligadoEm?: string | null; ultimoTesteEm?: string | null; ultimoTesteOk?: boolean; detalhe?: string | null; updated_at?: string }
 export interface SkillAtivaConta { email: string; skill: string; nivel: "leitura" | "escrita"; ativadaEm?: string; recibo?: string | null; updated_at?: string }
 export interface MidiaProJob { id?: number; email: string; tipo: "foto" | "video"; acao: string; estado: "preparado" | "concluido" | "erro"; detalhe?: string | null; created_at?: string }
+export interface ProjetoUGC { id: string; email: string; titulo: string; personaId: string; estilo: string; canal: string; frase: string; prompt: string; roteiro: string; evidencia: string; notaPortao: number; rota: string; estado: string; videoUrl: string; consulta: string; atualizadoEm?: string }
 export interface MidiaProjeto { id: string; email: string; titulo: string; duracaoSeg: number; formato: string; estiloLegenda: string; cortes: { inicio: number; fim: number; motivo: string }[]; musica: { titulo: string; autor: string; url: string; volume: number }; transcricao: string; palavras: { palavra: string; inicio: number; fim: number }[]; capaSeg: number; atualizadoEm?: string }
 
 export interface Store {
@@ -107,6 +108,9 @@ export interface Store {
   removerSkillAtiva(email: string, skill: string): Promise<void>;
   registrarMidiaProJob(j: MidiaProJob): Promise<void>;
   listarMidiaProJobs(email: string): Promise<MidiaProJob[]>;
+  salvarProjetoUGC(p: ProjetoUGC): Promise<void>;
+  listarProjetosUGC(email: string): Promise<ProjetoUGC[]>;
+  removerProjetoUGC(email: string, id: string): Promise<void>;
 }
 
 const SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), SB_KEY = () => process.env.SUPABASE_KEY || "";
@@ -219,10 +223,13 @@ const supabaseStore: Store = {
   async removerSkillAtiva(email, skill) { await sb(`elite_skills_ativas?email=eq.${enc(email.toLowerCase())}&skill=eq.${enc(skill)}`, { method: "DELETE", prefer: "return=minimal" }); },
   async registrarMidiaProJob(j) { await sb("elite_midia_pro_jobs", { method: "POST", prefer: "return=minimal", body: [{ email: j.email.toLowerCase(), tipo: j.tipo === "video" ? "video" : "foto", acao: String(j.acao || "").slice(0, 60), estado: ["preparado", "concluido", "erro"].includes(j.estado) ? j.estado : "preparado", detalhe: (j.detalhe || "").slice(0, 300) || null }] }); },
   async listarMidiaProJobs(email) { const r = await sb(`elite_midia_pro_jobs?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=50&select=id,email,tipo,acao,estado,detalhe,created_at`); return (r || []).map((x: any) => ({ id: x.id, email: x.email, tipo: x.tipo === "video" ? "video" : "foto", acao: x.acao, estado: x.estado, detalhe: x.detalhe, created_at: x.created_at })); },
+  async salvarProjetoUGC(p) { await sb("elite_ugc_projetos?on_conflict=email,id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ id: p.id, email: p.email.toLowerCase(), titulo: p.titulo, persona_id: p.personaId || "", estilo: p.estilo, canal: p.canal, frase: p.frase || "", prompt: p.prompt || "", roteiro: p.roteiro || "", evidencia: p.evidencia || "", nota_portao: p.notaPortao || 0, rota: p.rota || "", estado: p.estado, video_url: p.videoUrl || "", consulta: p.consulta || "", updated_at: new Date().toISOString() }] }); },
+  async listarProjetosUGC(email) { const r = await sb(`elite_ugc_projetos?email=eq.${enc(email.toLowerCase())}&order=updated_at.desc&limit=40&select=id,email,titulo,persona_id,estilo,canal,frase,prompt,roteiro,evidencia,nota_portao,rota,estado,video_url,consulta,updated_at`); return (r || []).map((x: any) => ({ id: x.id, email: x.email, titulo: x.titulo || "", personaId: x.persona_id || "", estilo: x.estilo || "indicacao", canal: x.canal || "reels-organico", frase: x.frase || "", prompt: x.prompt || "", roteiro: x.roteiro || "", evidencia: x.evidencia || "", notaPortao: Number(x.nota_portao) || 0, rota: x.rota || "", estado: x.estado || "rascunho", videoUrl: x.video_url || "", consulta: x.consulta || "", atualizadoEm: x.updated_at || "" })); },
+  async removerProjetoUGC(email, id) { await sb(`elite_ugc_projetos?email=eq.${enc(email.toLowerCase())}&id=eq.${enc(id)}`, { method: "DELETE", prefer: "return=minimal" }); },
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[]; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[]; sitesDominios?: SiteDominio[]; midiaProjetos?: MidiaProjeto[]; integracoesConta?: IntegracaoConta[]; skillsAtivas?: SkillAtivaConta[]; midiaProJobs?: MidiaProJob[] }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[]; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[]; sitesDominios?: SiteDominio[]; midiaProjetos?: MidiaProjeto[]; integracoesConta?: IntegracaoConta[]; skillsAtivas?: SkillAtivaConta[]; midiaProJobs?: MidiaProJob[]; ugcProjetos?: ProjetoUGC[] }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -300,6 +307,9 @@ const jsonStore: Store = {
   async removerSkillAtiva(email, skill) { const d = ler(); d.skillsAtivas = (d.skillsAtivas || []).filter((x) => !(x.email === email.toLowerCase() && x.skill === skill)); gravar(d); },
   async registrarMidiaProJob(j) { const d = ler(); d.midiaProJobs = d.midiaProJobs || []; d.midiaProJobs.unshift({ ...j, email: j.email.toLowerCase(), id: d.midiaProJobs.length + 1, created_at: new Date().toISOString() }); d.midiaProJobs = d.midiaProJobs.slice(0, 300); gravar(d); },
   async listarMidiaProJobs(email) { return (ler().midiaProJobs || []).filter((x) => x.email === email.toLowerCase()).slice(0, 50); },
+  async salvarProjetoUGC(p) { const d = ler(); const em = p.email.toLowerCase(); d.ugcProjetos = (d.ugcProjetos || []).filter((x) => !(x.email === em && x.id === p.id)); d.ugcProjetos.unshift({ ...p, email: em, atualizadoEm: new Date().toISOString() }); d.ugcProjetos = d.ugcProjetos.slice(0, 200); gravar(d); },
+  async listarProjetosUGC(email) { return (ler().ugcProjetos || []).filter((x) => x.email === email.toLowerCase()).slice(0, 40); },
+  async removerProjetoUGC(email, id) { const d = ler(); d.ugcProjetos = (d.ugcProjetos || []).filter((x) => !(x.email === email.toLowerCase() && x.id === id)); gravar(d); },
 };
 
 export function getStore(): Store {
