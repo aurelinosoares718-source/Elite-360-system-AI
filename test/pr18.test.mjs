@@ -188,7 +188,7 @@ eq(P.nichoMotorDoPerfil(curso), "info", "motor: curso abre em infoprodutos");
 ok(P.NICHOS.imob && P.NICHOS.info, "motor: nichos imob e info existem");
 
 // --- superfícies ligadas no HTML ---
-ok(html.includes('content="2026.12.06.4900"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5000"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 35,"), "novidade 35 registrada");
 ok(html.includes('"Confirmar " + v.agendamento'), "página pública confirma com a palavra do nicho");
 ok(html.includes("{pagina.empresa} · Agendamento online"), "página pública mantém a marca da empresa");

@@ -28,7 +28,7 @@ ok(html.includes("function gerarLegendasGanchoUGC(") && html.includes("Copiar le
 ok(html.includes("function FunilPalavraChave(") && html.includes("Funil de palavra-chave nos comentários"), "funil de palavra-chave na tela");
 ok(html.includes("Aprovar e registrar na caixa de leads") && html.includes("Nada é enviado sem a sua aprovação"), "funil com aprovacao antes de qualquer envio");
 ok(html.includes("funilPalavraChave: normFunilPalavraChave"), "funil guardado na conta");
-ok(html.includes('content="2026.12.06.4900"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.06.5000"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 
 // ---------- Servidor: saneador puro ----------
 function extraiTs(fonte, nome) {
