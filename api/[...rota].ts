@@ -49,6 +49,8 @@ import videoHandler from "../lib/server/handlers/video";
 import pesquisaHandler from "../lib/server/handlers/pesquisa";
 import ponteHandler from "../lib/server/handlers/ponte-automacao";
 import pushHandler from "../lib/server/handlers/push";
+import googlePerformanceHandler from "../lib/server/handlers/google-performance";
+import melhoriaHandler from "../lib/server/handlers/melhoria";
 import leadsHandler from "../lib/server/handlers/leads";
 import metaLeadsHandler from "../lib/server/handlers/meta-leads";
 import iconeHandler from "../lib/server/handlers/icone";
@@ -86,6 +88,8 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   pesquisa: pesquisaHandler,
   "ponte-automacao": ponteHandler,
   push: pushHandler,
+  "google-performance": googlePerformanceHandler,
+  melhoria: melhoriaHandler,
   leads: leadsHandler,
   // meta-leads também tem entrada aqui para o mapa de rotas ficar completo;
   // o desvio acima atende antes, com o corpo bruto para a assinatura.
