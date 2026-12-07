@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.2300">
+<meta name="app-version" content="2026.12.06.2400">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -797,6 +797,38 @@ const normPesquisas = (a) => (Array.isArray(a) ? a : []).filter(x => x && typeof
   tema: String(x.tema || "").slice(0, 200), criadoEm: String(x.criadoEm || "").slice(0, 10),
   fontes: (Array.isArray(x.fontes) ? x.fontes : []).filter(f => f && typeof f === "object").slice(0, 6).map(f => ({ url: String(f.url || "").slice(0, 300), titulo: String(f.titulo || "").slice(0, 200), data: String(f.data || "").slice(0, 10) })),
 }));
+const normGoogleMetricas = (g) => {
+  const o = g && typeof g === "object" && !Array.isArray(g) ? g : {};
+  const meses = (Array.isArray(o.meses) ? o.meses : []).filter(m => m && typeof m === "object" && /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m.mes || ""))).slice(0, 24).map(m => {
+    const met = m.metricas && typeof m.metricas === "object" && !Array.isArray(m.metricas) ? m.metricas : {};
+    const metricas = {};
+    Object.keys(met).slice(0, 20).forEach(k => { metricas[String(k).slice(0, 30)] = Math.min(100000000, Math.max(0, Math.floor(Number(met[k]) || 0))); });
+    return { mes: String(m.mes), origem: m.origem === "api" ? "api" : "manual", metricas, palavras: (Array.isArray(m.palavras) ? m.palavras : []).filter(p => p && typeof p === "object").map(p => ({ termo: String(p.termo || "").slice(0, 80), buscas: Math.min(100000000, Math.max(0, Math.floor(Number(p.buscas) || 0))) })).filter(p => p.termo).slice(0, 12) };
+  }).sort((a, b) => String(b.mes).localeCompare(String(a.mes)));
+  return { meses, atualizadoEm: String(o.atualizadoEm || "").slice(0, 10) };
+};
+const normMelhoria = (m) => {
+  const o = m && typeof m === "object" && !Array.isArray(m) ? m : {};
+  const txt = (v, max) => String(v || "").slice(0, max || 300);
+  const listaTxt = (v, max, n) => (Array.isArray(v) ? v : []).map(x => txt(x, max || 300)).filter(Boolean).slice(0, n || 16);
+  return {
+    ativa: o.ativa !== false,
+    autoRascunhos: o.autoRascunhos !== false,
+    lembretes: o.lembretes !== false,
+    cadenciaDias: Math.min(30, Math.max(1, Number(o.cadenciaDias) || 7)),
+    ultimaAuditoria: txt(o.ultimaAuditoria, 10),
+    historico: (Array.isArray(o.historico) ? o.historico : []).filter(h => h && typeof h === "object").slice(0, 24).map(h => ({
+      data: txt(h.data, 10), verificou: listaTxt(h.verificou, 80, 16),
+      achados: (Array.isArray(h.achados) ? h.achados : []).filter(a => a && typeof a === "object").slice(0, 24).map(a => ({ id: txt(a.id, 40), titulo: txt(a.titulo, 140), impacto: Math.min(100, Math.max(0, Number(a.impacto) || 0)) })),
+      propostas: Math.min(80, Math.max(0, Number(h.propostas) || 0)),
+    })),
+  };
+};
+const normComandos = (a) => (Array.isArray(a) ? a : []).filter(c => c && typeof c === "object").slice(0, 30).map(c => ({
+  id: String(c.id || Date.now()).slice(0, 40), texto: String(c.texto || "").slice(0, 400), criadoEm: String(c.criadoEm || "").slice(0, 10),
+  estado: ["executado", "aprovado", "arquivado"].includes(c.estado) ? c.estado : "executado",
+  distribuicao: (Array.isArray(c.distribuicao) ? c.distribuicao : []).filter(x => x && typeof x === "object").slice(0, 6).map(x => ({ agente: String(x.agente || "").slice(0, 30), motivo: String(x.motivo || "").slice(0, 160), tarefaId: String(x.tarefaId || "").slice(0, 40), recibo: String(x.recibo || "").slice(0, 240) })),
+}));
 const normDados = (d) => {
   const o = d && typeof d === "object" ? d : {};
   const pf = o.perfil && typeof o.perfil === "object" ? o.perfil : {};
@@ -812,6 +844,7 @@ const normDados = (d) => {
     iaUso: normUsoIA(o.iaUso), batalhasModelos: normBatalhasModelos(o.batalhasModelos), site: normSite(o.site), ofertas: normOfertas(o.ofertas),
     canal: normCanal(o.canal), leadsPro: normLeadsPro(o.leadsPro), marca: normMarca(o.marca), videoProjetos: normVideoProjetos(o.videoProjetos),
     presetTime: normPresetTime(o.presetTime), pesquisas: normPesquisas(o.pesquisas),
+    googleMetricas: normGoogleMetricas(o.googleMetricas), melhoria: normMelhoria(o.melhoria), comandos: normComandos(o.comandos),
     permissoesConectores: normPermissoesConectores(o.permissoesConectores), ponteAutomacao: normPonteAutomacao(o.ponteAutomacao),
     radarUsadas: (Array.isArray(o.radarUsadas) ? o.radarUsadas : []).map(x => String(x || "").slice(0, 60)).filter(Boolean).slice(0, 90),
     adsEntrevista: (() => { const e = o.adsEntrevista && typeof o.adsEntrevista === "object" && !Array.isArray(o.adsEntrevista) ? o.adsEntrevista : {}; const t = (v) => String(v || "").slice(0, 200); return { objetivo: t(e.objetivo), publico: t(e.publico), oferta: t(e.oferta), prova: t(e.prova), prazoReal: t(e.prazoReal) }; })(),
@@ -1406,6 +1439,9 @@ const FERRAMENTAS_AGENTE = [
   { id: "rascunhar-email", nome: "Rascunhar e-mail", aprovacao: true },
   { id: "notificar", nome: "Avisar você no painel", aprovacao: false },
   { id: "gerar-arte", nome: "Gerar arte na marca da empresa", aprovacao: true },
+  { id: "ler-google", nome: "Ler os números do perfil no Google", aprovacao: false },
+  { id: "auditar-conta", nome: "Auditar a conta e propor melhorias", aprovacao: false },
+  { id: "criar-lembrete", nome: "Criar lembrete no livro de pendências", aprovacao: false },
 ];
 const AGENTES = [
   { id: "respostas", nome: "Agente de Respostas", cargo: "Atendimento", x: "Lê os leads quentes sem resposta e prepara a resposta certa para cada um, pronta para você aprovar e enviar.", ferramentas: ["ler-leads", "rascunhar-resposta", "ler-perfil"], blocos: ["voz", "publico", "numeros"], criterio: "Cada lead quente sem resposta ganha um rascunho com próximo passo claro, sem valor inventado e sem promessa de resultado." },
@@ -1423,14 +1459,15 @@ const AGENTES = [
   { id: "juridico", nome: "Agente Jurídico", cargo: "Jurídico", x: "Revisa contratos e ofertas com triagem verde, amarelo e vermelho das cláusulas e confere a conformidade antes de lançar. Todo texto sai como rascunho para revisar com um advogado.", ferramentas: ["ler-perfil", "rascunhar-resposta"], blocos: ["publico", "numeros", "pops"], criterio: "Cada cláusula aparece na triagem verde, amarelo ou vermelho com o motivo, e todo rascunho jurídico carrega o aviso de revisão com um advogado." },
   { id: "operacoes", nome: "Agente de Operações", cargo: "Operações", x: "Transforma a rotina em POPs e runbooks claros e aponta onde o processo está travando, com rascunhos prontos para aprovar.", ferramentas: ["ler-leads", "ler-agenda", "ler-perfil"], blocos: ["pops", "metas"], criterio: "Cada POP tem objetivo, passos numerados e responsável; a otimização aponta o gargalo com base nos registros." },
   { id: "design", nome: "Agente de Design", cargo: "Design", x: "Monta o design system da sua marca (cores, tipografia, espaçamento e regras das artes) para o gerador de artes seguir sempre o mesmo padrão.", ferramentas: ["ler-perfil", "gerar-arte"], blocos: ["design", "voz"], criterio: "O design system traz cores, tipografia, espaçamento e as regras fixas das artes, incluindo a marca da sua empresa no rodapé." },
+  { id: "melhoria", nome: "Agente de Melhoria Contínua", cargo: "Governança · Otimização", x: "Audita a sua conta de tempos em tempos: leads parados, avaliações sem resposta, automações desligadas, conteúdo atrasado, números do Google caindo e funções que você ainda não usa. Ele entrega o plano de melhoria com a evidência de cada ponto e os rascunhos prontos para você aprovar em um toque. Ele nunca muda dado, preço ou login, e nunca envia nada para fora sem a sua aprovação.", ferramentas: ["auditar-conta", "ler-leads", "ler-avaliacoes", "ler-numeros", "ler-google", "criar-lembrete", "notificar"], blocos: ["metas", "numeros", "publico"], criterio: "Cada auditoria lista o que foi verificado, cada achado vem com a evidência dos registros e o plano sai ordenado por impacto, com rascunhos ou lembretes prontos para aprovar; nada muda sem aprovação." },
 ];
 const EQUIPES_NICHO = {
-  saude: ["respostas", "funil", "conteudo", "suporte", "social", "seo-local", "operacoes", "design"],
-  imob: ["respostas", "funil", "prospeccao", "conteudo", "ads", "captacao", "juridico", "operacoes"],
-  info: ["conteudo", "copy", "email", "captacao", "funil", "social", "juridico", "design"],
-  servicos: ["respostas", "funil", "prospeccao", "conteudo", "seo-local", "suporte", "juridico", "operacoes"],
-  produto: ["conteudo", "social", "ads", "copy", "cobranca", "suporte", "design", "operacoes"],
-  outros: ["respostas", "funil", "conteudo", "suporte", "social", "captacao", "operacoes", "design"],
+  saude: ["respostas", "funil", "conteudo", "suporte", "social", "seo-local", "operacoes", "design", "melhoria"],
+  imob: ["respostas", "funil", "prospeccao", "conteudo", "ads", "captacao", "juridico", "operacoes", "melhoria"],
+  info: ["conteudo", "copy", "email", "captacao", "funil", "social", "juridico", "design", "melhoria"],
+  servicos: ["respostas", "funil", "prospeccao", "conteudo", "seo-local", "suporte", "juridico", "operacoes", "melhoria"],
+  produto: ["conteudo", "social", "ads", "copy", "cobranca", "suporte", "design", "operacoes", "melhoria"],
+  outros: ["respostas", "funil", "conteudo", "suporte", "social", "captacao", "operacoes", "design", "melhoria"],
 };
 const agentePorId = (id) => AGENTES.find(a => a.id === id) || null;
 const primeiroNome = (n) => (String(n || "").trim().split(/\s+/)[0] || "tudo bem");
@@ -1510,6 +1547,16 @@ function executarAgente(agenteId, d, hoje, extras) {
     const pend = rep.filter(r => r && !r.respondida).length;
     const pn = perfilNegocioCompleto(pf);
     entrega.fatos.push("Perfil do negócio " + pn.pct + "% completo; " + pend + " avaliação(ões) sem resposta.");
+    const compGoogle = compararMetricasGoogle(dados.googleMetricas);
+    if (compGoogle && compGoogle.mesAnterior) {
+      const lig = compGoogle.variacoes.find(x => x.id === "ligacoes");
+      const rot = compGoogle.variacoes.find(x => x.id === "rotas");
+      entrega.fatos.push("Seu Google em números: em " + compGoogle.mesAtual + " foram " + (lig ? lig.atual : 0) + " ligação(ões) e " + (rot ? rot.atual : 0) + " pedido(s) de rota" + (lig && lig.pct !== null ? ", ligações " + (lig.pct >= 0 ? "subiram " : "caíram ") + Math.abs(lig.pct) + "% contra " + compGoogle.mesAnterior : "") + ".");
+      entrega.fontes.push("Números do perfil no Google guardados no sistema");
+      acoesGoogleNumeros(compGoogle, pf).slice(0, 3).forEach(a => entrega.recomendacoes.push(a.titulo + ": " + a.acao));
+    } else {
+      entrega.faltam.push("Lance os números do perfil no Google na aba Reputação (Seu Google em números) para o plano sair com as suas visualizações, ligações e pedidos de rota.");
+    }
     entrega.recomendacoes.push("Confira no Google: horários atualizados, fotos recentes do espaço e da equipe, e os serviços com descrição clara.");
     if (pend) entrega.recomendacoes.push("Responda as " + pend + " avaliações pendentes: perfil ativo responde todo mundo.");
     if (pn.faltantes.length) entrega.recomendacoes.push("Complete no perfil do negócio: " + pn.faltantes.slice(0, 3).join(", ") + ".");
@@ -1589,6 +1636,30 @@ function executarAgente(agenteId, d, hoje, extras) {
     ras("design-system", "Design system da sua marca", designSistemaTexto(pf), "Design · aprove para o gerador de artes seguir", "", "design-system");
     entrega.recomendacoes.push("Aprove o design system para as artes saírem sempre no mesmo padrão visual.");
     if (!cores) entrega.faltam.push("Registre as cores da sua marca no bloco Design do perfil (ex.: fundo e cor de destaque).");
+  } else if (agenteId === "melhoria") {
+    const aud = auditoriaMelhoria(dados, h, extras || {});
+    const plano = planoMelhoria(aud);
+    entrega.fatos.push("Auditoria de melhoria contínua de " + fmtData(h) + ": verifiquei " + aud.verificou.length + " frentes da sua conta (" + aud.verificou.join(", ") + ").");
+    entrega.fatos.push(aud.achados.length ? "Encontrei " + aud.achados.length + " ponto(s) para melhorar, ordenados por impacto. Nota de organização da conta: " + aud.nota + " de 100." : "Nenhum ponto crítico encontrado: a conta está organizada. Nota de organização: " + aud.nota + " de 100.");
+    aud.achados.slice(0, 8).forEach(a => entrega.fatos.push("[" + a.area + "] " + a.titulo + " Evidência: " + a.evidencia));
+    if (aud.semDados.length) entrega.faltam.push("Para a auditoria ficar completa, registre: " + aud.semDados.join("; ") + ".");
+    plano.slice(0, 8).forEach(p => entrega.recomendacoes.push(p.titulo + " (" + p.agenteNome + "): " + p.acao));
+    const cfgM = normMelhoria(dados.melhoria);
+    if (cfgM.autoRascunhos) {
+      const leadParado = al.parados.filter(l => intencaoLead(l) !== "nao")[0] || al.quentesSemResposta[0];
+      if (leadParado) ras("resposta", "Melhoria: responder " + (leadParado.nome || "lead"), rascunhoRespostaLead(leadParado, pf), "Auditoria de melhoria · lead esperando há " + diasDesde(leadParado.data) + " dia(s)", leadParado.tel || "", String(leadParado.id || ""));
+      const avalPendente = rep.filter(r => r && !r.respondida).sort((x, y) => (x.nota || 0) - (y.nota || 0))[0];
+      if (avalPendente) ras("avaliacao", "Melhoria: responder avaliação de " + (avalPendente.autor || avalPendente.nome || "cliente"), rascunhoAvaliacao(avalPendente, pf), "Auditoria de melhoria · " + (avalPendente.nota || 0) + " estrela(s) sem resposta", "", String(avalPendente.id || ""));
+      const achConteudo = aud.achados.find(a => a.id === "conteudo-parado" || a.id === "conteudo-sem-pauta");
+      if (achConteudo) { const pautas = radarPautas(pf, h, []); const p0 = pautas[0]; if (p0) ras("post", "Melhoria: legenda para retomar o conteúdo", legendaDaPauta(p0, pf), "Auditoria de melhoria · pauta do radar: " + p0.tema, "", p0.id); }
+      const achGoogle = aud.achados.find(a => a.id === "google-queda" || a.id === "google-sem-numeros");
+      if (achGoogle) ras("post-google", "Melhoria: novidade da semana no Google", "Novidade da semana aqui na " + (String(pf.empresa || "nossa empresa").trim() || "nossa empresa") + ": estamos com a agenda aberta e prontos para te atender. Chama a gente para " + vocabNicho(pf).agendar + "!", "Auditoria de melhoria · post do perfil do Google", "", "melhoria-google");
+    }
+    if (cfgM.lembretes) {
+      plano.filter(p => p.tipo === "lembrete").slice(0, 3).forEach(p => ras("lembrete", "Melhoria: " + p.titulo, p.acao + " Me conta quando fizer, ou aprove este lembrete para ele entrar no livro de pendências com revisão em 7 dias?", "Auditoria de melhoria · lembrete de baixo risco", "", p.id));
+    }
+    entrega.fontes.push("Registros do seu login auditados em " + fmtData(h));
+    entrega.recomendacoes.push("Aprove os rascunhos em um toque no painel Hoje: nada muda, nada é enviado e nenhum dado é alterado sem a sua aprovação.");
   }
   const pop = popParaAgente(agenteId, pf.negocio && pf.negocio.pops);
   if (pop) {
@@ -1738,6 +1809,9 @@ function aplicarAprovacao(d, aprovacao, hoje) {
   }
   if (aprovacao.tipo === "design-system") {
     dados.perfil = { ...dados.perfil, negocio: { ...(dados.perfil.negocio || {}), design: String(aprovacao.texto || "").slice(0, 600) } };
+  }
+  if (aprovacao.tipo === "lembrete") {
+    return registrarPendencia(dados, String(aprovacao.titulo || "Lembrete de melhoria").replace(/^Melhoria:\s*/i, "").slice(0, 140), "Melhoria Contínua", somaDiasISO(h, 7), h);
   }
   return dados;
 }
@@ -3047,6 +3121,8 @@ const ROTAS_PEDIDO = [
   { id: "respostas", departamento: "Atendimento", skill: "Respostas e avaliações", agente: "respostas", tab: "reputacao", sec: "sec-reputacao", palavras: ["responder", "resposta", "avaliacao", "avaliacoes", "review", "google meu negocio", "reclamacao"], descricao: "prepara respostas e avaliações para você aprovar" },
   { id: "relatorio", departamento: "Estratégia", skill: "Relatórios e documentos", agente: "operacoes", tab: "crescer", sec: "sec-pesquisa", palavras: ["relatorio", "documento", "planilha", "resumo do mes", "numeros"], descricao: "gera relatório, proposta e planilhas a partir dos seus dados reais" },
   { id: "ponte", departamento: "Operação", skill: "Ponte de automação", agente: "operacoes", tab: "crescer", sec: "sec-ponte", palavras: ["webhook", "n8n", "make", "zapier", "integrar com outro sistema", "ponte de automacao", "fluxo externo", "lead novo", "venda fechada", "disparar fluxo"], descricao: "dispara os seus fluxos externos quando um evento acontece no sistema" },
+  { id: "melhoria", departamento: "Governança", skill: "Melhoria contínua", agente: "melhoria", tab: "agentes", sec: "sec-melhoria", palavras: ["otimiza", "otimizar", "melhoria", "melhorar o sistema", "auditoria", "auditar", "o que esta faltando", "organizar a conta", "plano de melhoria"], descricao: "audita a conta com evidência e entrega o plano de melhoria com rascunhos para aprovar" },
+  { id: "google-numeros", departamento: "Marketing", skill: "Seu Google em números", agente: "seo-local", tab: "reputacao", sec: "sec-google-numeros", palavras: ["numeros do google", "google em numeros", "visualizacoes do perfil", "ligacoes do google", "pedidos de rota", "meu negocio em numeros", "quantas pessoas viram"], descricao: "mostra visualizações, ligações, rotas e buscas do perfil no Google comparados mês a mês, com o que fazer" },
 ];
 function semAcento(s) {
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -4699,7 +4775,237 @@ function Notas({ notas, setNotas }) {
   );
 }
 
+// ===== PR 21: Seu Google em números, Melhoria Contínua e comandos pro time =====
+// O perfil no Google vira número governado: visualizações, ligações, rotas,
+// cliques e buscas comparados mês a mês, com o que fazer em linguagem do
+// nicho. O Agente de Melhoria Contínua audita a conta de tempos em tempos e
+// entrega o plano com evidência; ele só cria rascunho e lembrete, nunca muda
+// dado, preço ou login, e nunca envia nada para fora. O quadro de comandos
+// recebe um pedido só e o Diretor distribui para os agentes certos, cada um
+// com recibo, e a aprovação é em um toque.
+const METRICAS_GOOGLE_FRONT = [
+  { id: "buscas", rotulo: "Visualizações na Busca", ajuda: "quantas vezes o perfil apareceu na Busca do Google" },
+  { id: "buscasCelular", rotulo: "Visualizações na Busca (celular)", ajuda: "o mesmo, no celular" },
+  { id: "mapas", rotulo: "Visualizações no Mapas", ajuda: "quantas vezes o perfil apareceu no Google Mapas" },
+  { id: "mapasCelular", rotulo: "Visualizações no Mapas (celular)", ajuda: "o mesmo, no celular" },
+  { id: "ligacoes", rotulo: "Ligações", ajuda: "toques no botão de ligar do perfil" },
+  { id: "rotas", rotulo: "Pedidos de rota", ajuda: "pessoas que pediram como chegar" },
+  { id: "site", rotulo: "Cliques no site", ajuda: "toques no link do site" },
+  { id: "fotos", rotulo: "Visualizações de fotos", ajuda: "vezes que as fotos do perfil foram vistas" },
+  { id: "conversas", rotulo: "Conversas iniciadas", ajuda: "conversas abertas pelo perfil" },
+];
+function mesAnteriorFront(mes) {
+  const m = String(mes || "").match(/^(\d{4})-(\d{2})$/);
+  if (!m) return "";
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 2, 1));
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+}
+function compararMetricasGoogle(googleMetricas) {
+  const gm = normGoogleMetricas(googleMetricas);
+  if (!gm.meses.length) return null;
+  const atual = gm.meses[0];
+  const anterior = gm.meses.find(m => m.mes === mesAnteriorFront(atual.mes)) || gm.meses[1] || null;
+  const variacoes = METRICAS_GOOGLE_FRONT.map(mt => {
+    const a = Math.max(0, Number(atual.metricas[mt.id]) || 0);
+    const b = anterior ? Math.max(0, Number(anterior.metricas[mt.id]) || 0) : 0;
+    return { id: mt.id, rotulo: mt.rotulo, atual: a, anterior: b, pct: anterior && b > 0 ? Math.round(((a - b) / b) * 100) : null };
+  });
+  const vis = (campo) => variacoes.filter(x => ["buscas", "buscasCelular", "mapas", "mapasCelular"].includes(x.id)).reduce((s, x) => s + x[campo], 0);
+  return { mesAtual: atual.mes, mesAnterior: anterior ? anterior.mes : "", origemAtual: atual.origem, variacoes, palavras: atual.palavras || [], visualizacoes: vis("atual"), visualizacoesAnterior: vis("anterior") };
+}
+function acoesGoogleNumeros(comp, perfil) {
+  const v = vocabNicho(perfil || {});
+  const cliente = v.cliente.toLowerCase();
+  if (!comp) return [{ id: "google-comecar", titulo: "Comece pelos números do Google", acao: "Lance os números do painel do Google (visualizações, ligações e pedidos de rota) ou conecte a conta Google: o sistema passa a comparar os meses e dizer o que fazer para mais " + v.clientes.toLowerCase() + " te encontrarem.", impacto: 60 }];
+  const por = (id) => comp.variacoes.find(x => x.id === id) || { atual: 0, anterior: 0, pct: null };
+  const lig = por("ligacoes"), rot = por("rotas"), site = por("site"), fotos = por("fotos");
+  const acoes = [];
+  if (lig.pct !== null && lig.pct <= -15) acoes.push({ id: "ligacoes-cairam", titulo: "As ligações caíram " + Math.abs(lig.pct) + "%", acao: "Confira se o telefone do perfil está certo e se o botão de ligar aparece para o " + cliente + ". Peça avaliação para quem " + v.vendaFeita + " esta semana: perfil com avaliação nova e respondida recebe mais ligação.", impacto: 88 });
+  if (lig.pct !== null && lig.pct >= 15) acoes.push({ id: "ligacoes-subiram", titulo: "As ligações subiram " + lig.pct + "%", acao: "Mantenha o ritmo: responda as avaliações novas no mesmo dia e poste a novidade da semana no perfil. Quem liga está decidindo agora: atenda rápido e já combine " + v.agendar + ".", impacto: 70 });
+  if (rot.pct !== null && rot.pct <= -15) acoes.push({ id: "rotas-cairam", titulo: "Os pedidos de rota caíram " + Math.abs(rot.pct) + "%", acao: "Confira o endereço, os horários e a foto da fachada " + v.lugarPrep + ". Quem pede rota está a caminho: endereço errado ou horário desatualizado faz a pessoa desistir.", impacto: 84 });
+  if (rot.pct !== null && rot.pct >= 15) acoes.push({ id: "rotas-subiram", titulo: "Os pedidos de rota subiram " + rot.pct + "%", acao: "Mais gente indo até você: garanta que " + v.lugar + " está pronto para receber bem e peça avaliação na saída. Rota virando " + v.venda + " é o Google trabalhando por você.", impacto: 72 });
+  if (comp.visualizacoesAnterior > 0 && comp.visualizacoes >= comp.visualizacoesAnterior && lig.pct !== null && lig.pct < 0) acoes.push({ id: "viu-nao-ligou", titulo: "Muita gente viu, pouca gente ligou", acao: "As visualizações se mantiveram, mas as ligações caíram: melhore as fotos e a descrição dos serviços para transformar quem viu em " + v.agendamento + ". Foto real de " + v.lugarPrep + " e serviço descrito com clareza convertem.", impacto: 82 });
+  if (fotos.atual < 50 && comp.visualizacoes > 0) acoes.push({ id: "fotos-poucas", titulo: "As fotos estão sendo pouco vistas", acao: "Suba fotos novas e claras " + v.lugarPrep + " e de " + v.servico.toLowerCase() + " acontecendo. O " + cliente + " decide pela foto antes de ligar.", impacto: 64 });
+  if (site.pct !== null && site.pct <= -15) acoes.push({ id: "site-caiu", titulo: "Os cliques no site caíram " + Math.abs(site.pct) + "%", acao: "Confira se o link do site no perfil abre a página certa e se a página tem um botão claro para " + v.agendar + ". Link quebrado no perfil é " + cliente + " perdido.", impacto: 76 });
+  const topBusca = (comp.palavras || [])[0];
+  if (topBusca && topBusca.termo) acoes.push({ id: "busca-top", titulo: "Quem te achou buscou por \"" + topBusca.termo + "\"", acao: "Vire essa busca em conteúdo e em serviço descrito no perfil: um post respondendo exatamente isso e o serviço com esse nome no Google fazem o próximo " + cliente + " te achar mais fácil.", impacto: 68 });
+  if (!comp.mesAnterior) acoes.push({ id: "primeiro-mes", titulo: "Primeiro mês guardado", acao: "Guarde o próximo mês também: com dois meses o sistema compara e mostra o que subiu, o que caiu e o que fazer. Conectando o Google, a leitura passa a ser automática.", impacto: 55 });
+  if (!acoes.length) acoes.push({ id: "google-estavel", titulo: "Perfil estável no Google", acao: "Os números estão estáveis: continue respondendo avaliações, subindo foto nova toda semana e postando a novidade. Constância é o que faz o perfil crescer.", impacto: 50 });
+  return acoes.sort((a, b) => b.impacto - a.impacto).slice(0, 6);
+}
+function auditoriaMelhoria(d, hoje, extras) {
+  const dados = d || {}, pf = dados.perfil || {}, h = hoje || hojeISO();
+  const leads = Array.isArray(dados.leads) ? dados.leads : [], vendas = Array.isArray(dados.vendas) ? dados.vendas : [], agenda = Array.isArray(dados.agenda) ? dados.agenda : [];
+  const rep = Array.isArray(dados.reputacao) ? dados.reputacao : [], rec = Array.isArray(dados.recorrencia) ? dados.recorrencia : [];
+  const autos = normAutomacoes(dados.automacoes);
+  const al = alertasLeads(leads, h);
+  const achados = [], semDados = [];
+  const add = (id, area, titulo, evidencia, impacto, agente, tipo, tab, sec) => achados.push({ id, area, titulo, evidencia, impacto, agente, tipo, tab, sec });
+  if (al.quentesSemResposta.length) add("leads-quentes", "Leads", al.quentesSemResposta.length + " lead(s) quente(s) sem resposta", "Leads de 1 a 3 dias sem interação registrada: " + al.quentesSemResposta.slice(0, 3).map(l => l.nome || "lead").join(", ") + ".", 90, "respostas", "rascunho", "leads", "sec-leads");
+  if (al.parados.length) add("leads-parados", "Leads", al.parados.length + " lead(s) parado(s) há 4 dias ou mais", "Parados sem interação: " + al.parados.slice(0, 3).map(l => (l.nome || "lead") + " (" + diasDesde(l.data) + " dia(s))").join(", ") + ".", 85, "prospeccao", "rascunho", "leads", "sec-leads");
+  if (al.vencidas.length) add("leads-vencidas", "Funil", al.vencidas.length + " próxima(s) ação(ões) vencida(s)", "O funil tem ações com prazo vencido esperando alguém fazer.", 80, "funil", "rascunho", "leads", "sec-leads");
+  const repPend = rep.filter(r => r && !r.respondida);
+  const repNeg = repPend.filter(r => (r.nota || 0) <= 2);
+  if (repNeg.length) add("avaliacoes-negativas", "Reputação", repNeg.length + " avaliação(ões) negativa(s) sem resposta", "Avaliação negativa sem resposta derruba a confiança de quem está decidindo.", 88, "suporte", "rascunho", "reputacao", "sec-reputacao");
+  else if (repPend.length) add("avaliacoes-pendentes", "Reputação", repPend.length + " avaliação(ões) sem resposta", "Responder toda avaliação mostra perfil ativo no Google.", 75, "suporte", "rascunho", "reputacao", "sec-reputacao");
+  const autosAtivas = autos.filter(a => a.ativa);
+  if (!autosAtivas.length) add("automacoes-inativas", "Automações", "Nenhuma automação ativa", "Sem automação, boas-vindas e acompanhamento dependem da sua memória.", 65, "operacoes", "lembrete", "agentes", "sec-automacoes");
+  else {
+    const dormindo = autosAtivas.filter(a => a.ultimaExecucao && diasDesde(a.ultimaExecucao) >= 14);
+    if (dormindo.length) add("automacoes-dormindo", "Automações", dormindo.length + " automação(ões) sem disparar há 14 dias ou mais", "Ativas mas sem execução recente: " + dormindo.slice(0, 2).map(a => a.nome).join(", ") + ".", 55, "operacoes", "lembrete", "agentes", "sec-automacoes");
+  }
+  const tarefas = ((dados.agentes && dados.agentes.tarefas) || []);
+  const ultimaConteudo = tarefas.filter(t => ["conteudo", "social"].includes(t.agente)).map(t => String(t.criadoEm || "")).sort().pop() || "";
+  const diasConteudo = ultimaConteudo ? Math.floor((Date.parse(h) - Date.parse(ultimaConteudo)) / 86400000) : null;
+  if (diasConteudo === null || diasConteudo >= 7) add("conteudo-parado", "Conteúdo", diasConteudo === null ? "O conteúdo ainda não rodou" : "Conteúdo parado há " + diasConteudo + " dia(s)", "Sem pauta nova, o perfil esfria e o " + vocabNicho(pf).cliente.toLowerCase() + " esquece de você.", 60, "conteudo", "rascunho", "conteudo", "sec-conteudo");
+  const pn = perfilNegocioCompleto(pf);
+  if (!String((pf.negocio && pf.negocio.pilares) || "").trim()) add("conteudo-sem-pauta", "Conteúdo", "Pilares de conteúdo vazios no perfil", "Sem pilares, o radar de pautas trabalha no escuro.", 50, "conteudo", "lembrete", "conteudo", "sec-perfil");
+  const compGoogle = compararMetricasGoogle(dados.googleMetricas);
+  if (!compGoogle) add("google-sem-numeros", "Google", "Os números do Google ainda não foram guardados", "Sem visualizações, ligações e rotas guardados, não dá para saber se o perfil está crescendo.", 58, "seo-local", "lembrete", "reputacao", "sec-google-numeros");
+  else {
+    const quedas = compGoogle.variacoes.filter(x => x.pct !== null && x.pct <= -20);
+    if (quedas.length) add("google-queda", "Google", "Queda no Google: " + quedas.slice(0, 2).map(x => x.rotulo.toLowerCase() + " " + x.pct + "%").join(", "), "Comparando " + compGoogle.mesAtual + " com " + compGoogle.mesAnterior + ", nos números guardados do perfil.", 78, "seo-local", "rascunho", "reputacao", "sec-google-numeros");
+  }
+  const ck = estadoChecklist(dados);
+  if (ck.proximo && !ck.proximo.breve) add("funcoes-sem-uso", "Sistema", "Próximo passo do checklist parado: " + ck.proximo.t.toLowerCase(), "Configuração em " + ck.pct + "%: cada passo ligado é uma função trabalhando por você.", 55, "operacoes", "lembrete", "motor", "sec-checklist");
+  if (!dados.agendamentoPublico || !dados.agendamentoPublico.publicado) add("agendamento-fechado", "Sistema", "Página pública de agendamento não publicada", "Sem o link, o " + vocabNicho(pf).cliente.toLowerCase() + " não marca sozinho e tudo passa pela sua mão.", 62, "operacoes", "lembrete", "agenda", "sec-agendamento");
+  if (!dados.site || !dados.site.aceitoEm) add("site-nao-gerado", "Sistema", "Site da empresa ainda não gerado", "Página própria com busca e chamada direta é o endereço que o Google mostra.", 52, "seo-local", "lembrete", "crescer", "sec-site");
+  if (!dados.clone || !(dados.clone.textos || []).length) add("clone-vazio", "Sistema", "Meu Clone sem textos seus", "Sem os seus textos reais, os agentes escrevem genérico em vez de escrever no seu jeito.", 45, "conteudo", "lembrete", "conteudo", "sec-clone");
+  if (pn.pct < 70) add("perfil-incompleto", "Perfil", "Perfil do negócio " + pn.pct + "% completo", "Faltam: " + pn.faltantes.slice(0, 3).join(", ") + ".", 66, "operacoes", "lembrete", "conteudo", "sec-perfil");
+  const uso = (extras && extras.usoIA) || null;
+  if (uso && uso.restante !== null && uso.restante !== undefined && Number(uso.restante) <= 10 && Number(uso.usado) > 0) add("cota-ia-baixa", "Uso de IA", "Restam " + Number(uso.restante) + " ação(ões) de IA neste mês", "A cota do mês está no fim: priorize as gerações que viram venda.", 70, "operacoes", "lembrete", "pedir", "sec-pedir");
+  if (!uso && dados.iaUso && String(dados.iaUso.mes || "") === h.slice(0, 7) && !(dados.iaUso.acoes > 0)) add("ia-sem-uso", "Uso de IA", "A escrita com IA ainda não foi usada neste mês", "A primeira geração mostra o custo antes e entrega o rascunho para aprovar.", 40, "conteudo", "lembrete", "pedir", "sec-pedir");
+  const pendV = pendenciasVencidas(dados, h);
+  if (pendV.length) add("pendencias-vencidas", "Pendências", pendV.length + " pendência(s) com revisão vencida", "A mais antiga: " + pendV[0].titulo + ".", 68, "operacoes", "lembrete", "agentes", "sec-pendencias");
+  const cobAtrasadas = rec.filter(i => i && i.cob && diasDesde(i.cob) > 0);
+  if (cobAtrasadas.length) add("cobrancas-atrasadas", "Cobrança", cobAtrasadas.length + " cobrança(s) atrasada(s)", "Cobrança educada e rápida recupera mais que cobrança tardia.", 72, "cobranca", "rascunho", "recorrencia", "");
+  const agendaPassada = agenda.filter(a => a && a.data < h && a.status === "Agendado");
+  if (agendaPassada.length) add("agenda-passada", "Agenda", agendaPassada.length + " " + vocabNicho(pf).sessoes.toLowerCase() + " passado(s) sem status atualizado", "Status parado suja os números e esconde falta e remarcação.", 50, "operacoes", "lembrete", "agenda", "sec-agenda");
+  if (!leads.length) semDados.push("cadastre os primeiros leads no CRM");
+  if (!rep.length) semDados.push("registre as avaliações na aba Reputação");
+  if (!vendas.length) semDados.push("registre as vendas no dia em que fecharem");
+  if (!compGoogle) semDados.push("lance os números do perfil no Google");
+  achados.sort((a, b) => b.impacto - a.impacto);
+  const desconto = achados.reduce((s, a) => s + Math.min(22, Math.round(a.impacto / 4)), 0);
+  const nota = achados.length ? Math.max(5, Math.min(95, 100 - desconto)) : 100;
+  return { verificou: ["leads e próximas ações", "avaliações e reputação", "automações", "conteúdo", "números do Google", "funções do sistema", "uso de IA", "pendências e cobrança", "agenda", "perfil do negócio"], achados, semDados, nota };
+}
+function planoMelhoria(aud) {
+  const acoes = {
+    "leads-quentes": "Aprovar as respostas preparadas e enviar hoje, começando pelo lead mais quente.",
+    "leads-parados": "Aprovar a retomada leve preparada: uma tentativa por lead, sem insistir em quem disse não.",
+    "leads-vencidas": "Fazer as próximas ações vencidas na ordem, a mais antiga primeiro.",
+    "avaliacoes-negativas": "Responder as negativas primeiro, com solução e canal direto, aprovando o rascunho preparado.",
+    "avaliacoes-pendentes": "Aprovar as respostas preparadas e publicar: perfil que responde todo mundo passa confiança.",
+    "automacoes-inativas": "Ligar a primeira automação de boas-vindas na aba Agentes e deixar o sistema preparar os rascunhos.",
+    "automacoes-dormindo": "Revisar o gatilho das automações paradas ou pausar as que não fazem mais sentido.",
+    "conteudo-parado": "Aprovar a legenda preparada, gerar a arte no Planejador e postar hoje.",
+    "conteudo-sem-pauta": "Preencher os pilares de conteúdo no perfil do negócio para o radar acertar o tema.",
+    "google-sem-numeros": "Lançar os números do painel do Google em Seu Google em números, na aba Reputação.",
+    "google-queda": "Seguir as ações do painel Seu Google em números e aprovar a novidade da semana preparada.",
+    "funcoes-sem-uso": "Fazer o próximo passo do checklist de configuração, um de cada vez.",
+    "agendamento-fechado": "Publicar a página de agendamento e colocar o link na bio e no WhatsApp.",
+    "site-nao-gerado": "Gerar o site da empresa no construtor e revisar antes de publicar.",
+    "clone-vazio": "Colar 2 ou 3 textos reais seus no Meu Clone para os agentes escreverem no seu jeito.",
+    "perfil-incompleto": "Completar o perfil do negócio: é a memória que o sistema usa para escrever por você.",
+    "cota-ia-baixa": "Priorizar as gerações de IA que viram venda até a cota virar o mês.",
+    "ia-sem-uso": "Fazer a primeira escrita com IA e conferir o custo declarado antes de gerar.",
+    "pendencias-vencidas": "Revisar as pendências vencidas do livro e resolver ou reagendar cada uma.",
+    "cobrancas-atrasadas": "Aprovar as cobranças educadas preparadas e enviar hoje.",
+    "agenda-passada": "Atualizar o status dos atendimentos passados: concluído, falta ou remarcado.",
+  };
+  return ((aud && aud.achados) || []).map(a => ({ id: a.id, titulo: a.titulo, acao: acoes[a.id] || "Abrir a área indicada e resolver com o rascunho preparado.", agente: a.agente, agenteNome: (agentePorId(a.agente) || {}).nome || a.agente, tipo: a.tipo, impacto: a.impacto, tab: a.tab, sec: a.sec }));
+}
+function melhoriaDevida(d, hoje) {
+  const cfg = normMelhoria(d && d.melhoria);
+  if (!cfg.ativa) return false;
+  if (!cfg.ultimaAuditoria) return true;
+  const diff = Math.floor((Date.parse(hoje || hojeISO()) - Date.parse(cfg.ultimaAuditoria)) / 86400000);
+  return Number.isFinite(diff) && diff >= cfg.cadenciaDias;
+}
+function rodarMelhoria(d, hoje, extras) {
+  const h = hoje || hojeISO();
+  const r = rodarAgente("melhoria", d, h, extras || {});
+  if (!r) return { dados: d, tarefa: null, aprovacoes: [], recibo: "" };
+  const atual = normAgentes(d.agentes);
+  const ids = new Set(atual.aprovacoes.map(p => p.id));
+  let dados = { ...d, agentes: { ...atual, tarefas: [r.tarefa, ...atual.tarefas].slice(0, 60), aprovacoes: [...r.aprovacoes.filter(p => !ids.has(p.id)), ...atual.aprovacoes].slice(0, 80) } };
+  (r.tarefa.faltam || []).forEach(f => { dados = registrarPendencia(dados, f, "Melhoria Contínua", somaDiasISO(h, 7), h); });
+  const aud = auditoriaMelhoria(d, h, extras || {});
+  const cfg = normMelhoria(dados.melhoria);
+  dados = { ...dados, melhoria: { ...cfg, ultimaAuditoria: h, historico: [{ data: h, verificou: aud.verificou, achados: aud.achados.map(a => ({ id: a.id, titulo: a.titulo, impacto: a.impacto })), propostas: r.aprovacoes.length }, ...cfg.historico].slice(0, 24) } };
+  const recibo = "Auditoria de " + fmtData(h) + ": verifiquei " + aud.verificou.length + " frentes, achei " + aud.achados.length + " ponto(s) e preparei " + r.aprovacoes.length + " proposta(s) para aprovar.";
+  return { dados, tarefa: r.tarefa, aprovacoes: r.aprovacoes, recibo, auditoria: aud };
+}
+function distribuirComando(texto, d) {
+  const t = semAcento(texto);
+  const temas = [
+    { re: /otimiz|melhor|audita|o que (esta|ta) faltando|organiza/, agentes: [["melhoria", "audita a conta e entrega o plano com evidência"], ["operacoes", "transforma o plano em rotina e POP"]] },
+    { re: /google|avaliac|reputac|perfil da empresa|pedidos de rota|ligac/, agentes: [["seo-local", "cuida do perfil e dos números do Google"], ["suporte", "prepara as respostas das avaliações"], ["melhoria", "confere o efeito na próxima auditoria"]] },
+    { re: /lead|venda|vender|funil|captar|prospect|cliente novo/, agentes: [["respostas", "prepara a resposta dos leads quentes"], ["funil", "organiza as próximas ações com prazo"], ["prospeccao", "retoma quem esfriou"]] },
+    { re: /post|conteudo|legenda|reels|instagram|carrossel|story|stories/, agentes: [["conteudo", "traz a pauta do dia com legenda pronta"], ["social", "monta o plano da semana"], ["copy", "escreve os ganchos"]] },
+    { re: /anuncio|campanha|trafego|impulsion/, agentes: [["ads", "lê a conta e aponta o que funciona e o que cansou"], ["copy", "escreve o anúncio novo"], ["captacao", "monta a isca e a qualificação"]] },
+    { re: /cobr|inadimpl|recorrencia|pagamento atras/, agentes: [["cobranca", "prepara a cobrança educada de quem atrasou"], ["funil", "agenda o próximo passo de cada cobrança"]] },
+    { re: /agenda|agend|horario|marcar/, agentes: [["operacoes", "organiza horários e a página de agendamento"], ["respostas", "confirma com cada cliente"]] },
+    { re: /e-?mail/, agentes: [["email", "prepara o e-mail pronto para revisar"], ["copy", "afina o assunto e o texto curto"]] },
+    { re: /site|pagina|landing/, agentes: [["seo-local", "cuida da busca e do perfil"], ["design", "mantém o padrão visual da marca"], ["copy", "escreve os textos da página"]] },
+    { re: /oferta|proposta|promocao|pacote/, agentes: [["copy", "escreve a oferta com um próximo passo claro"], ["captacao", "monta a isca e a qualificação"], ["juridico", "confere a conformidade antes de lançar"]] },
+    { re: /contrato|juridico|clausula/, agentes: [["juridico", "faz a triagem para revisar com um advogado"], ["operacoes", "registra o processo em POP"]] },
+    { re: /arte|logo|design|visual/, agentes: [["design", "mantém o design system da marca"], ["conteudo", "aplica nas artes do dia"]] },
+  ];
+  const rota = rotearPedido(texto, d || {});
+  const achados = [];
+  const vistos = new Set();
+  const push = (id, motivo) => { if (id && !vistos.has(id) && agentePorId(id) && achados.length < 4) { vistos.add(id); achados.push({ id, motivo }); } };
+  temas.forEach(tema => { if (tema.re.test(t)) tema.agentes.forEach(([id, motivo]) => push(id, motivo)); });
+  if (rota.encaixa && rota.agente) push(rota.agente, "o pedido combina com " + rota.skill.toLowerCase() + ": " + (rota.motivo || "").replace(/^o pedido combina com [^:]+:\s*/, ""));
+  if (!achados.length) push("melhoria", "o Diretor mandou para a Melhoria Contínua auditar a conta e propor o caminho");
+  return { agentes: achados, principal: achados[0] ? achados[0].id : "melhoria", rota };
+}
+function executarComando(d, texto, hoje, extrasPorAgente) {
+  const h = hoje || hojeISO();
+  const dist = distribuirComando(texto, d);
+  let dados = { ...d };
+  const distribuicao = [];
+  dist.agentes.forEach(({ id, motivo }) => {
+    const r = rodarAgente(id, dados, h, (extrasPorAgente && extrasPorAgente[id]) || {});
+    if (!r) { distribuicao.push({ agente: id, motivo, tarefaId: "", recibo: "não rodou agora" }); return; }
+    const atual = normAgentes(dados.agentes);
+    const ids = new Set(atual.aprovacoes.map(p => p.id));
+    dados = { ...dados, agentes: { ...atual, tarefas: [r.tarefa, ...atual.tarefas].slice(0, 60), aprovacoes: [...r.aprovacoes.filter(p => !ids.has(p.id)), ...atual.aprovacoes].slice(0, 80) } };
+    (r.tarefa.faltam || []).forEach(f => { dados = registrarPendencia(dados, f, (agentePorId(id) || {}).nome || "Agente", somaDiasISO(h, 7), h); });
+    distribuicao.push({ agente: id, motivo, tarefaId: r.tarefa.id, recibo: (r.tarefa.estado === "escalada" ? "escalada para você decidir" : "conferido") + " · " + r.aprovacoes.length + " rascunho(s) para aprovar" });
+  });
+  const comando = { id: "cmd" + Date.now(), texto: String(texto || "").slice(0, 400), criadoEm: h, estado: "executado", distribuicao };
+  dados = { ...dados, comandos: [comando, ...normComandos(dados.comandos)].slice(0, 30) };
+  return { dados, comando };
+}
+function aprovarAprovacoesComando(d, comandoId, hoje) {
+  const h = hoje || hojeISO();
+  const comandos = normComandos(d && d.comandos);
+  const comando = comandos.find(c => c.id === comandoId);
+  if (!comando) return { dados: d, aprovadas: 0 };
+  const tarefas = ((d.agentes && d.agentes.tarefas) || []);
+  const passIds = new Set(comando.distribuicao.map(x => x.tarefaId).filter(tid => { const t = tarefas.find(x => x.id === tid); return t && t.veredito && t.veredito.status === "PASS" && t.estado !== "escalada"; }));
+  let dados = { ...d };
+  let aprovadas = 0;
+  const pendentes = ((dados.agentes && dados.agentes.aprovacoes) || []).filter(p => p.estado === "pendente" && passIds.has(p.tarefaId));
+  pendentes.forEach(p => { dados = aplicarAprovacao(dados, p, h); aprovadas++; });
+  if (aprovadas) {
+    const ag = normAgentes(dados.agentes);
+    dados = { ...dados, agentes: { ...ag, aprovacoes: ag.aprovacoes.map(p => pendentes.some(x => x.id === p.id) ? { ...p, estado: "aprovada" } : p) } };
+  }
+  dados = { ...dados, comandos: comandos.map(c => c.id === comandoId ? { ...c, estado: "aprovado" } : c) };
+  return { dados, aprovadas };
+}
+function reciboComandoTexto(comando) {
+  if (!comando) return "";
+  const partes = (comando.distribuicao || []).map(x => ((agentePorId(x.agente) || {}).nome || x.agente) + ": " + x.recibo);
+  return "Comando distribuído pelo Diretor. " + partes.join(" · ") + ". Aprove em um toque o que passou no conferente; nada é enviado sem a sua aprovação.";
+}
+
 const NOVIDADES = [
+  { id: 41, t: "Seu Google em números, Agente de Melhoria Contínua e comandos pro time", x: "O perfil da sua empresa no Google virou número governado: visualizações na Busca e no Mapas, ligações, pedidos de rota, cliques no site, fotos vistas e as buscas que trouxeram a pessoa até você, comparados mês a mês na aba Reputação, com o que fazer em linguagem do seu nicho. Conectando a conta Google, a leitura é automática; enquanto isso, você lança os números do painel do Google e a comparação funciona do mesmo jeito, sem número inventado. Chegou o Agente de Melhoria Contínua: ele audita a sua conta de tempos em tempos (leads parados, avaliações sem resposta, automações desligadas, conteúdo atrasado, números do Google caindo, funções sem uso e cota de IA), entrega o plano de melhoria com a evidência de cada ponto e prepara os rascunhos para aprovar em um toque. Ele só cria rascunho e lembrete: nunca muda dado, preço ou login, e nunca envia nada para fora sem a sua aprovação. Cada auditoria deixa recibo do que foi verificado. E o painel Hoje ganhou Comandos pro time: você escreve ou dita um comando só, o Diretor distribui para os agentes certos, cada um devolve o recibo do que fez, e você aprova tudo que passou no conferente em um toque. Pedir para otimizar qualquer coisa no Peça ao sistema cai direto na Melhoria Contínua." },
   { id: 40, t: "Artes e vídeos com pedidos mais bem montados", x: "A geração de imagem e de vídeo ganhou direção de verdade: o pedido sai com composição, luz, espaço reservado para o título e as cores da sua marca, e o vídeo sai com direção de câmera, som ambiente e fala sincronizada. Antes de gerar, o custo estimado no provedor aparece na tela, para você decidir sabendo. Nada mudou nos seus dados, nos seus acessos ou nas suas vendas." },
   { id: 37, t: "Conexões conferidas uma a uma", x: "Fizemos uma conferência completa nas conexões do sistema: o que está ligado trabalha de verdade, e o que está em breve continua marcado como benefício, sem prometer o que ainda não entrega. A verificação dos canais de leads ficou mais firme e as respostas do sistema em caso de instabilidade ficaram claras, sem tela de erro. Nada mudou nos seus dados, nos seus acessos ou nas suas vendas." },
   { id: 36, t: "Avisos no celular, caixa de leads de todos os canais e agentes que leem seus dados", x: "O sistema agora avisa na tela do celular mesmo fechado: lead quente, lead novo, avaliação nova do Google, agendamento feito, rascunho do agente esperando aprovação e o resumo de hoje na hora que você escolher. Você permite uma vez, escolhe o que quer receber e o horário de silêncio, e pode ligar SMS para os avisos mais importantes, com teto mensal escolhido por você. Todos os canais caem numa caixa de leads só: anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento, cada um com origem, hora e próxima ação na linguagem do seu nicho, com um toque para virar lead no CRM. A escrita com IA ganhou fluxo ao vivo (o texto aparece enquanto escreve) e os agentes com IA leem os seus dados reais antes de responder, com o recibo do que leram, sempre como rascunho para aprovar. O app pode ser instalado na tela inicial. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
@@ -4842,7 +5148,8 @@ const TOUR = [
   { t: "Bem-vindo ao Elite 360 System AI", x: "Este painel junta governança, vendas, conteúdo e um time de agentes que trabalha por você com a sua aprovação. Neste tour rápido você conhece o essencial, incluindo as novidades mais recentes." },
   { t: "Checklist de configuração: comece por uma só", x: "O Checklist mostra o caminho completo para deixar o negócio rodando, com o percentual de cada passo. Ele abre perguntando qual tarefa mais toma o seu tempo e coloca a função certa na frente, com um teste de uma semana antes de ativar a próxima. O Perfil do negócio é a memória do sistema: posicionamento, público, serviços, regras e tom de voz." },
   { t: "Painel Hoje: o seu mordomo", x: "O painel Hoje junta o que fazer hoje num lugar só: aprovações dos agentes, leads quentes sem resposta, próximas ações vencidas, avaliações pendentes, atendimentos do dia e o ritmo da meta. Toque em Ouvir o resumo da manhã para escutar o dia em voz alta." },
-  { t: "Agentes que trabalham com a sua aprovação", x: "Na aba Agentes, o Diretor de Marketing recebe a sua meta, monta o plano por canal e distribui para 15 especialistas (incluindo jurídico, operações e design). Eles preparam os rascunhos e você aprova: nada é enviado, publicado, pago ou apagado sem você. As travas são visíveis e valem no código; cada entrega passa pelo conferente, pela mesa de checagem factual e pela porta de originalidade. O que for adiado entra no livro de pendências com data de revisão." },
+  { t: "Agentes que trabalham com a sua aprovação", x: "Na aba Agentes, o Diretor de Marketing recebe a sua meta, monta o plano por canal e distribui para 16 especialistas (incluindo jurídico, operações, design e o Agente de Melhoria Contínua, que audita a sua conta e entrega o plano de melhoria com evidência). Eles preparam os rascunhos e você aprova: nada é enviado, publicado, pago ou apagado sem você. As travas são visíveis e valem no código; cada entrega passa pelo conferente, pela mesa de checagem factual e pela porta de originalidade. O que for adiado entra no livro de pendências com data de revisão." },
+  { t: "Seu Google em números e comandos pro time", x: "Na aba Reputação, o painel Seu Google em números mostra visualizações, ligações, pedidos de rota e buscas do seu perfil no Google comparados mês a mês, com o que fazer em linguagem do seu nicho. No painel Hoje, os Comandos pro time recebem um comando só, escrito ou ditado: o Diretor distribui para os agentes certos, cada um devolve o recibo, e você aprova em um toque o que passou no conferente." },
   { t: "CRM com próxima ação e alertas", x: "Cada lead tem próxima ação obrigatória com prazo e intenção marcada: interessado, pediu preço, depois ou não quer. O sistema avisa quando um lead quente está sem resposta ou uma ação vence. O Índice de saúde resume meta, resposta, funil e rotina numa nota de 0 a 100." },
   { t: "Relatório mensal, semanal e BI", x: "O Relatório de governança mostra leads, agendamentos, vendas, conversão e receita comparados com o mês anterior, com PDF para baixar e resumo falado. O resumo da semana traz o veredito do Diretor por canal: continuar, corrigir ou pausar. O BI mostra o valor de cada cliente, o custo para conquistar um cliente, o tempo até fechar e a conversão por origem." },
   { t: "Conteúdo com radar, batalhas e modelos prontos", x: "O Radar de pautas diz o que postar hoje, com gancho pronto e o porquê de cada gancho funcionar. Nas batalhas de criativos, você escolhe a versão vencedora lado a lado e o sistema aprende o seu gosto. Os modelos de Instagram (Raio X com batalha de bios, Posicionamento, Calendário que respeita a sua capacidade, Carrossel em AIDA, Stories, Reels cronometrado, batalha de títulos, roteiro longo e brief de vídeo) usam os dados reais do seu negócio. O Meu Clone aprende a sua voz e o ditado por voz escreve nos campos principais." },
@@ -8926,6 +9233,14 @@ function PainelHoje({ d, rec, irPara, setD }) {
         if (r.aprovacoes.length) registrarNotificacao("Automação", r.aprovacoes.length + " rascunho(s) das automações esperando a sua aprovação na aba Agentes.");
       }
     } catch (e) {}
+    try {
+      if (melhoriaDevida(d, hojeISO())) {
+        const r = rodarMelhoria(d, hojeISO(), {});
+        setD(r.dados);
+        registrarReciboMelhoriaServidor(r.auditoria, r.aprovacoes.length);
+        if (r.aprovacoes.length) registrarNotificacao("Melhoria Contínua", r.recibo + " Aprove em um toque no painel Hoje.");
+      }
+    } catch (e) {}
   }, []);
   const chip = (rotulo, valor, destino, alerta) => (
     <button key={rotulo} onClick={() => irPara(destino)} className={"rounded-xl border p-3 text-left transition hover:border-[#D4AF37]/70 " + (alerta && valor > 0 ? "border-red-500/40 bg-red-500/5" : "border-[#27272a] bg-[#09090b]")}>
@@ -8953,7 +9268,198 @@ function PainelHoje({ d, rec, irPara, setD }) {
         <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">Configuração: <b className="text-gray-100">{ph.checklistPct}%</b>{ph.checklistProximo ? " · próximo passo: " + ph.checklistProximo.toLowerCase() : " · completa"}</p>
       </div>
       {ph.soltas.length > 0 && <div className="mt-3 grid gap-1.5">{ph.soltas.map((s, i) => <p key={i} className="rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">⚠️ {s}</p>)}</div>}
+      <ComandosProTime d={d} setD={setD} irPara={irPara} />
+      <MelhoriaResumo d={d} setD={setD} irPara={irPara} />
     </div>
+  );
+}
+function registrarReciboMelhoriaServidor(auditoria, propostas) {
+  if (!auditoria) return;
+  chamarApiElite("/api/melhoria", { action: "registrar-auditoria", data: hojeISO(), verificou: auditoria.verificou || [], achados: (auditoria.achados || []).map(a => ({ id: a.id, titulo: a.titulo, impacto: a.impacto })), propostas: propostas || 0 }).catch(() => {});
+}
+function ComandosProTime({ d, setD, irPara }) {
+  const [texto, setTexto] = useState("");
+  const [msg, setMsg] = useState("");
+  const comandos = normComandos(d.comandos);
+  const aprovacoes = ((d.agentes && d.agentes.aprovacoes) || []);
+  const executar = () => {
+    const t = texto.trim();
+    if (t.length < 3) { setMsg("Escreva ou dite o comando: por exemplo, \"otimiza meu google\" ou \"enche minha agenda da semana\"."); return; }
+    const r = executarComando(d, t, hojeISO(), {});
+    setD(r.dados);
+    setTexto("");
+    setMsg(reciboComandoTexto(r.comando));
+    registrarNotificacao("Comandos pro time", "O Diretor distribuiu o seu comando para " + r.comando.distribuicao.length + " agente(s). Confira os recibos e aprove em um toque.");
+  };
+  const aprovarTudo = (c) => {
+    const r = aprovarAprovacoesComando(d, c.id, hojeISO());
+    setD(r.dados);
+    setMsg(r.aprovadas ? r.aprovadas + " rascunho(s) aprovado(s). Os textos estão prontos na aba Agentes para enviar ou publicar." : "Nenhum rascunho deste comando passou no conferente ainda: veja os recibos na aba Agentes.");
+  };
+  const pendentesDoComando = (c) => {
+    const tids = new Set((c.distribuicao || []).map(x => x.tarefaId).filter(Boolean));
+    return aprovacoes.filter(p => p.estado === "pendente" && tids.has(p.tarefaId)).length;
+  };
+  return (
+    <div id="sec-comandos" data-guia-nome="Comandos pro time" data-guia-chave="comandos" data-desc="Um comando só, escrito ou ditado, e o Diretor distribui para os agentes certos. Cada agente devolve o recibo do que fez e você aprova em um toque o que passou no conferente." className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+      <p className="text-sm font-extrabold text-gray-100">Comandos pro time</p>
+      <p className="mt-1 text-xs text-gray-400">Escreva ou dite um comando só. O Diretor distribui para os agentes certos, cada um devolve o recibo do que fez, e você aprova em um toque. Nada é enviado sem a sua aprovação.</p>
+      <div className="mt-2 flex flex-wrap items-start gap-2">
+        <input className={field + " min-w-[220px] flex-1"} placeholder="Ex.: otimiza meu google e responde quem está esperando" value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executar(); }} />
+        <BotaoDitar onTexto={(t) => setTexto(x => (x ? x + " " : "") + t)} rotulo="Ditar comando" />
+        <button onClick={executar} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-2 text-sm font-extrabold text-black">Mandar pro time</button>
+      </div>
+      {msg && <p className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
+      {comandos.slice(0, 3).map(c => (
+        <div key={c.id} className="mt-2 rounded-xl border border-[#27272a] bg-[#0a0a0b] p-3">
+          <p className="text-xs font-bold text-gray-100">"{c.texto}" <span className="font-normal text-gray-500">· {fmtData(c.criadoEm)} · {c.estado === "aprovado" ? "aprovado" : "executado"}</span></p>
+          <div className="mt-1.5 grid gap-1">{(c.distribuicao || []).map((x, i) => <p key={i} className="text-[11px] text-gray-400"><b className="text-[#D4AF37]">{(agentePorId(x.agente) || {}).nome || x.agente}</b> ({x.motivo}): {x.recibo}.</p>)}</div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {pendentesDoComando(c) > 0 && <button onClick={() => aprovarTudo(c)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Aprovar o que passou no conferente ({pendentesDoComando(c)})</button>}
+            <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ver os rascunhos</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+function MelhoriaResumo({ d, setD, irPara }) {
+  const cfg = normMelhoria(d.melhoria);
+  const [msg, setMsg] = useState("");
+  const aud = auditoriaMelhoria(d, hojeISO(), {});
+  const ultima = cfg.historico[0] || null;
+  const rodar = () => {
+    const r = rodarMelhoria(d, hojeISO(), {});
+    setD(r.dados);
+    setMsg(r.recibo + " Os rascunhos estão esperando a sua aprovação.");
+    registrarReciboMelhoriaServidor(r.auditoria, r.aprovacoes.length);
+    registrarNotificacao("Melhoria Contínua", r.recibo);
+  };
+  const alternar = (campo, valor) => setD(x => ({ ...x, melhoria: { ...normMelhoria(x.melhoria), [campo]: valor } }));
+  const interruptor = (rotulo, campo, ajuda) => (
+    <div className="flex items-center gap-2">
+      <button onClick={() => alternar(campo, !cfg[campo])} role="switch" aria-checked={cfg[campo]} aria-label={rotulo} className={"relative h-6 w-11 shrink-0 rounded-full border transition " + (cfg[campo] ? "border-[#39FF14]/60 bg-[#39FF14]/25" : "border-[#3f3f46] bg-[#27272a]")}><span className="absolute top-0.5 h-4 w-4 rounded-full transition-all" style={{ left: cfg[campo] ? "22px" : "3px", background: cfg[campo] ? NEON : "#a1a1aa" }} /></button>
+      <p className="text-[11px] text-gray-300"><b className="text-gray-100">{rotulo}.</b> {ajuda}</p>
+    </div>
+  );
+  return (
+    <div id="sec-melhoria" data-guia-nome="Melhoria Contínua" data-guia-chave="melhoria" data-desc="O Agente de Melhoria Contínua audita a conta de tempos em tempos: leads parados, avaliações sem resposta, automações desligadas, conteúdo atrasado, números do Google caindo e funções sem uso. Ele entrega o plano com evidência e só cria rascunho e lembrete." className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm font-extrabold text-gray-100">Melhoria Contínua</p>
+        <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">Organização da conta: {aud.nota}/100</span>
+        <span className="text-[11px] text-gray-500">{cfg.ultimaAuditoria ? "Última auditoria: " + fmtData(cfg.ultimaAuditoria) : "Nenhuma auditoria ainda"}</span>
+        <button onClick={rodar} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Auditar agora</button>
+      </div>
+      {aud.achados.length ? <div className="mt-2 grid gap-1.5">{aud.achados.slice(0, 3).map(a => <p key={a.id} className="rounded-lg border border-[#27272a] bg-[#0a0a0b] p-2.5 text-xs text-gray-200"><b className="text-[#EAB308]">{a.titulo}.</b> {a.evidencia} <button onClick={() => irPara(a.tab)} className="font-bold text-[#D4AF37]">Abrir</button></p>)}</div> : <p className="mt-2 text-xs text-gray-300">Nenhum ponto crítico agora: a conta está organizada. A próxima auditoria roda sozinha na cadência escolhida.</p>}
+      {ultima && <p className="mt-2 text-[11px] text-gray-500">Recibo da última auditoria ({fmtData(ultima.data)}): verificou {ultima.verificou.length} frentes, achou {ultima.achados.length} ponto(s) e preparou {ultima.propostas} proposta(s).</p>}
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        {interruptor("Auditoria automática", "ativa", "Roda sozinha quando você abre o sistema, na cadência abaixo.")}
+        {interruptor("Rascunhos automáticos", "autoRascunhos", "Baixo risco: só cria rascunho para aprovar.")}
+        {interruptor("Lembretes automáticos", "lembretes", "Baixo risco: só cria lembrete no livro de pendências.")}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <label className="text-[11px] text-gray-400">Cadência da auditoria</label>
+        <select className={field + " w-auto"} value={cfg.cadenciaDias} onChange={e => alternar("cadenciaDias", Number(e.target.value))}><option value={7}>toda semana</option><option value={14}>a cada 2 semanas</option><option value={30}>todo mês</option></select>
+        <p className="text-[11px] text-gray-500">O agente nunca muda dado, preço ou login, e nunca envia nada para fora sem a sua aprovação.</p>
+      </div>
+      {msg && <p className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
+    </div>
+  );
+}
+function PainelGoogleNumeros({ d, setD, email, irPara }) {
+  const gm = normGoogleMetricas(d.googleMetricas);
+  const comp = compararMetricasGoogle(d.googleMetricas);
+  const acoes = acoesGoogleNumeros(comp, d.perfil);
+  const [mes, setMes] = useState(hojeISO().slice(0, 7));
+  const [form, setForm] = useState({});
+  const [palavrasTxt, setPalavrasTxt] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [diag, setDiag] = useState(null);
+  const mesclarSalvos = (salvos) => {
+    if (!Array.isArray(salvos) || !salvos.length) return;
+    setD(x => {
+      const atuais = normGoogleMetricas(x.googleMetricas).meses;
+      const porMes = {};
+      atuais.forEach(m => { porMes[m.mes] = m; });
+      salvos.forEach(m => { if (m && m.mes) porMes[m.mes] = m; });
+      return { ...x, googleMetricas: normGoogleMetricas({ meses: Object.values(porMes), atualizadoEm: hojeISO() }) };
+    });
+  };
+  React.useEffect(() => {
+    let vivo = true;
+    diagnosticoServidor().then(x => { if (vivo) setDiag(x || {}); });
+    chamarApiElite("/api/google-performance", { action: "listar" }).then(r => { if (vivo && r.ok) mesclarSalvos(r.j.salvos); });
+    return () => { vivo = false; };
+  }, []);
+  const lerDoGoogle = async () => {
+    setBusy(true); setMsg("Lendo os números direto do seu perfil no Google...");
+    const conn = lerGoogleConn(email);
+    const r = await chamarApiElite("/api/google-performance", { action: "resumo", mes, locationId: conn.locationId || "" });
+    setBusy(false);
+    if (!r.ok) { setMsg(await mensagemErroNuvem(r.status, r.j.error, "")); return; }
+    mesclarSalvos(r.j.salvos);
+    setMsg(r.j.modo === "api" ? (r.j.mensagem || "Números lidos direto do seu perfil no Google.") : (r.j.motivo || "Modo guiado: lance os números do painel do Google aqui embaixo."));
+  };
+  const salvarManual = async () => {
+    const metricas = {};
+    METRICAS_GOOGLE_FRONT.forEach(m => { metricas[m.id] = Math.max(0, Math.floor(Number(String(form[m.id] || "").replace(/\D/g, "")) || 0)); });
+    if (!Object.values(metricas).some(n => n > 0)) { setMsg("Lance pelo menos um número do painel do Google para guardar o mês."); return; }
+    const palavras = palavrasTxt.split(/\n+/).map(l => { const mm = l.match(/^(.*?)[\s:,-]+(\d+)\s*$/); return mm ? { termo: mm[1].trim().slice(0, 80), buscas: Number(mm[2]) || 0 } : { termo: l.trim().slice(0, 80), buscas: 0 }; }).filter(p => p.termo).slice(0, 12);
+    setD(x => { const atuais = normGoogleMetricas(x.googleMetricas).meses.filter(m => m.mes !== mes); return { ...x, googleMetricas: normGoogleMetricas({ meses: [{ mes, origem: "manual", metricas, palavras }, ...atuais], atualizadoEm: hojeISO() }) }; });
+    const r = await chamarApiElite("/api/google-performance", { action: "salvar-manual", mes, metricas, palavras });
+    setMsg(r.ok ? (r.j.mensagem || "Números guardados.") : "Números guardados neste aparelho. A comparação já funciona aqui embaixo.");
+  };
+  const mandarProTime = (a) => {
+    const r = executarComando(d, "otimiza meu google: " + a.titulo.toLowerCase(), hojeISO(), {});
+    setD(r.dados);
+    setMsg(reciboComandoTexto(r.comando));
+  };
+  const chipPct = (pct) => pct === null ? <span className="text-[10px] text-gray-500">sem base anterior</span> : <span className={"rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (pct >= 0 ? "text-black" : "bg-red-500/15 text-red-300")} style={pct >= 0 ? { background: NEON } : {}}>{pct >= 0 ? "+" : ""}{pct}%</span>;
+  const ligadoApi = diag ? !!diag.googlePerformance : false;
+  return (
+    <section id="sec-google-numeros" data-guia-nome="Seu Google em números" data-guia-chave="google-numeros" data-desc="Visualizações, ligações, pedidos de rota, cliques e buscas do perfil no Google comparados mês a mês, com o que fazer em linguagem do seu nicho." className="mt-4 scroll-mt-24 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <p className="text-sm font-extrabold text-[#D4AF37]">Seu Google em números</p>
+      <p className="mt-1 text-xs text-gray-400">Quantas pessoas viram o seu perfil, ligaram, pediram rota e o que buscaram para te achar, comparados mês a mês. {ligadoApi ? "Com a conta Google conectada, toque em Ler do Google e os números vêm direto do perfil." : "A leitura automática chega com a conexão do Google liberada: enquanto isso, lance os números do painel do Google e a comparação funciona do mesmo jeito."} Sem senha e sem chave para colar: a conexão é o login no Google que você já usa nas avaliações.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button onClick={lerDoGoogle} disabled={busy} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Lendo..." : "Ler do Google"}</button>
+        <button onClick={() => irPara("conteudo")} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37]">Conectar o Google</button>
+      </div>
+      {comp ? (
+        <>
+          <p className="mt-3 text-xs font-bold text-gray-100">{comp.mesAtual} {comp.mesAnterior ? "comparado com " + comp.mesAnterior : "(primeiro mês guardado)"} · {comp.origemAtual === "api" ? "lido direto do Google" : "lançado por você"} · {comp.visualizacoes.toLocaleString("pt-BR")} visualizações no total</p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {comp.variacoes.map(x => (
+              <div key={x.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+                <p className="text-[10px] uppercase tracking-wider text-gray-500">{x.rotulo}</p>
+                <p className="mt-1 text-lg font-extrabold text-gray-100">{x.atual.toLocaleString("pt-BR")}</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-gray-500">{chipPct(x.pct)}{comp.mesAnterior ? "antes: " + x.anterior.toLocaleString("pt-BR") : ""}</p>
+              </div>
+            ))}
+          </div>
+          {comp.palavras.length > 0 && <p className="mt-2 text-[11px] text-gray-400">Buscas que trouxeram a pessoa até você: {comp.palavras.slice(0, 5).map(p => "\"" + p.termo + "\"" + (p.buscas ? " (" + p.buscas.toLocaleString("pt-BR") + ")" : "")).join(" · ")}.</p>}
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">O que fazer com isso</p>
+          <div className="mt-1.5 grid gap-1.5">{acoes.map(a => (
+            <div key={a.id} className="flex flex-wrap items-start gap-2 rounded-lg border border-[#27272a] bg-[#09090b] p-2.5">
+              <p className="min-w-0 flex-1 text-xs text-gray-200"><b className="text-gray-100">{a.titulo}.</b> {a.acao}</p>
+              <button onClick={() => mandarProTime(a)} className="shrink-0 rounded-lg border border-[#D4AF37]/50 px-2.5 py-1 text-[11px] font-bold text-[#D4AF37]">Mandar pro time</button>
+            </div>
+          ))}</div>
+        </>
+      ) : <p className="mt-3 rounded-lg border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">Nenhum mês guardado ainda. Toque em Ler do Google com a conta conectada, ou lance abaixo os números do painel do Google (no Perfil da Empresa, em Desempenho): visualizações, ligações e pedidos de rota do mês. Com dois meses guardados, a comparação aparece aqui.</p>}
+      <div className="mt-4 border-t border-[#27272a] pt-3">
+        <p className="text-sm font-bold text-gray-100">Lançar os números do painel do Google</p>
+        <p className="mt-1 text-[11px] text-gray-500">Abra o Perfil da Empresa no Google, entre em Desempenho e copie os números do mês. Eles ficam guardados só na sua conta.</p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          <div><label className={lbl}>Mês</label><input className={field} type="month" value={mes} onChange={e => setMes(e.target.value)} /></div>
+          {METRICAS_GOOGLE_FRONT.map(m => <div key={m.id}><label className={lbl}>{m.rotulo}</label><input className={field} inputMode="numeric" placeholder="0" value={form[m.id] || ""} onChange={e => setForm({ ...form, [m.id]: e.target.value })} /><p className="mt-0.5 text-[10px] text-gray-600">{m.ajuda}</p></div>)}
+          <div className="sm:col-span-3"><label className={lbl}>Buscas que trouxeram a pessoa (uma por linha, com o número se tiver)</label><textarea className={field} rows={3} placeholder={"Ex.: dentista perto de mim: 120\nimplante dentário: 45"} value={palavrasTxt} onChange={e => setPalavrasTxt(e.target.value)} /></div>
+        </div>
+        <button onClick={salvarManual} className="mt-2 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-extrabold text-black">Guardar os números do mês</button>
+      </div>
+      {gm.meses.length > 0 && <p className="mt-3 text-[11px] text-gray-500">Meses guardados: {gm.meses.map(m => m.mes + " (" + (m.origem === "api" ? "Google" : "você lançou") + ")").join(" · ")}.</p>}
+      {msg && <p className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
+    </section>
   );
 }
 function PainelBI({ d, rec, email }) {
@@ -9045,6 +9551,14 @@ function EquipeAgentes({ d, setD, email, irPara }) {
   const rodar = async (id) => {
     setRodando(id); setMsg("");
     const extras = { adsRows: adsRows(), outliers: id === "conteudo" ? await buscarOutliers() : [] };
+    if (id === "melhoria") {
+      const rm = rodarMelhoria(d, hojeISO(), extras);
+      setD(rm.dados);
+      registrarReciboMelhoriaServidor(rm.auditoria, rm.aprovacoes.length);
+      setMsg(rm.recibo + " Confira as aprovações pendentes: nada muda sem a sua aprovação.");
+      setRodando("");
+      return;
+    }
     const r = rodarAgente(id, d, hojeISO(), extras);
     if (r) {
       setD(x => {
@@ -10003,6 +10517,9 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Biblioteca de Anúncios", "Busque anúncios validados do seu nicho para modelar.", !!dg.metaToken)}
         {card("Conta de anúncios Meta", "Leia o desempenho dos seus anúncios e receba sugestões.", !!dg.metaAds)}
         {card("Google (perfil e avaliações)", "Conecte o perfil da empresa e responda avaliações com um clique.", !!dg.googleOAuth)}
+        {card("Seu Google em números", "Visualizações, ligações, pedidos de rota e buscas do perfil comparados mês a mês, com o que fazer. Conecte o Google para a leitura automática ou lance os números do painel: a comparação funciona dos dois jeitos.", !!dg.googlePerformance, <button onClick={() => irPara("reputacao")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir Seu Google em números</button>)}
+        {card("Melhoria Contínua", "O agente que audita a sua conta de tempos em tempos e entrega o plano de melhoria com evidência, só criando rascunho e lembrete para aprovar.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o agente</button>)}
+        {card("Comandos pro time", "Um comando escrito ou ditado no painel Hoje e o Diretor distribui para os agentes certos, cada um com recibo.", true, <button onClick={() => { const el = document.getElementById("sec-comandos"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o painel Hoje</button>)}
         {card("Canva", "Artes e designs da sua marca direto do sistema.", !!dg.canva)}
         {card("Cérebro de IA (OpenAI, Gemini e Claude)", "Escrita com IA com custo declarado antes de gerar, batalha de modelos na sua tarefa e painel de custo do mês.", !!dg.llm, <button onClick={() => irPara("pedir")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir Peça ao sistema</button>)}
         {card("Vídeo com IA (fal.ai e Runway)", "Gere vídeos a partir do roteiro aprovado, com prévia e imagem de partida aprovadas antes do final.", !!(dg.fal || dg.runway), <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o estúdio de vídeo</button>)}
@@ -13408,7 +13925,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "estoque" && (d.perfil.nichoTipo === "produto" ? <Estoque itens={d.estoque} setD={setD} /> : <ModuloNA nome="Inteligência Preditiva de Estoque" msg="Este módulo é para quem vende produto físico. Ajuste em Editar Nicho se for o seu caso." />)}
     {tab === "recorrencia" && (rec ? <Protegida titulo="Recorrência & Retornos" /> : d.perfil.nichoTipo !== "produto" ? <Recorrencia itens={d.recorrencia} setD={setD} /> : <ModuloNA nome="Gestão de Recorrência & Retornos" msg="Este módulo é para serviços e agências. Ajuste em Editar Nicho se for o seu caso." />)}
     {tab === "feedback" && <Sugestoes itens={d.feedback} setD={setD} email={email} />}
-    {tab === "reputacao" && <Reputacao itens={d.reputacao} integ={d.integ} setD={setD} />}
+    {tab === "reputacao" && <><Reputacao itens={d.reputacao} integ={d.integ} setD={setD} /><PainelGoogleNumeros d={d} setD={setD} email={email} irPara={irPara} /></>}
     {tab === "equipe" && (rec ? <Protegida titulo="Painel de Indicadores Pessoais" /> : <Indicadores time={d.time} setD={setD} />)}
     {tab === "guia" && <Guia onTour={() => setTourOn(true)} />}
     {tab === "mercado" && <Mercado perfil={d.perfil} onConc={() => setConcOpen(true)} />}
