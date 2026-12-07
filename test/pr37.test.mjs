@@ -8,7 +8,7 @@ const html = readFileSync("index.html", "utf8");
 let falhas = 0;
 const ok = (cond, nome) => { if (!cond) { falhas++; console.log("FALHOU ", nome); } else console.log("ok     ", nome); };
 
-ok(html.includes('content="2026.12.06.4300"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 4000 e novidade 55");
+ok(html.includes('content="2026.12.06.4400"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 4000 e novidade 55");
 ok(html.includes("function auditarCaraDeIA") && html.includes("function corrigirCaraDeIA"), "auditoria anti cara de IA existe");
 ok(html.includes('add("cara-de-ia"'), "portao anti-amador usa a auditoria");
 ok(html.includes("Auditoria anti cara de IA") && html.includes("Corrigir em etapas"), "tela da auditoria existe");

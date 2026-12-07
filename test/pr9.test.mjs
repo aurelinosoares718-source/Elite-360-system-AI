@@ -81,8 +81,11 @@ const nomes = [
 const tmpFront = "/tmp/pr9-extraido.mjs";
 // diagnosticoServidor usa o cache de módulo; tokenSessao é substituído por
 // um stub para os testes do gerarTextoIA (a sessão de verdade é do navegador).
+const iLimpeza = html.indexOf("function corrigirEspacosTexto");
+const blocoLimpeza = iLimpeza >= 0 ? html.slice(iLimpeza, html.indexOf("function portaoQualidade", iLimpeza)) : "";
 writeFileSync(tmpFront,
   "let cacheDiagServidor;\nasync function tokenSessao() { return \"token-teste\"; }\n"
+  + blocoLimpeza + "\n"
   + nomes.map(extrairFonte).join("\n") + "\nexport { " + nomes.join(", ") + " };\n");
 const F = await import(tmpFront);
 

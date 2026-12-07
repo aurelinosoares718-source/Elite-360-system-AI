@@ -24,13 +24,13 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.4300"') && html.includes('{ id: 58, v: "2026.12.06.4300"'), "versao 4300 e novidade 58");
+ok(html.includes('content="2026.12.06.4400"') && html.includes('{ id: 59, v: "2026.12.06.4400"'), "versao 4400 e novidade 59");
 ok(llm.includes("autodiagnosticoGemini") && llm.includes("listarModelosGemini") && llm.includes("urlGemini") && llm.includes("sanitizarErroGemini"), "autodiagnostico do Gemini no servidor");
 ok(llm.includes("registrarComboGeminiVerificado") && llm.includes("invalidarComboGemini") && llm.includes("campoRejeitadoGemini"), "combinacao verificada guardada e campo rejeitado detectado");
 ok(health.includes("llmUltimoErro") && health.includes("geminiComboVerificado") && health.includes("geminiDiagnostico") && health.includes("diag=ia"), "health expoe erro saneado e autodiagnostico");
 ok(outliers.includes("avaliarVideoMercado") && outliers.includes("sinalNegativoMercado") && outliers.includes("VOCAB_SUBNICHO_MERCADO"), "mercado com barreira de negativos e vocabulario do subnicho");
 ok(html.includes("garantirEstruturaPost") && html.includes("apararPalavras") && html.includes("quebrarMedida"), "post garantido e arte medida na tela");
-ok(html.includes("avisoGuiado") && html.includes('if (umaFrase) return { texto: guiado, origem: "guiado", avisoGuiado:'), "uma frase no guiado sem aviso colado");
+ok(html.includes("avisoGuiado") && html.includes('avisoGuiado: "Resposta guiada, pronta para revisar"'), "uma frase no guiado sem aviso colado");
 ok(!html.includes('sem resposta), " + atracao') && html.includes('sem resposta). " + atracao.charAt(0).toUpperCase()'), "gramatica da juncao corrigida");
 ok(html.includes("FORMATO DO POST: entregue o post completo"), "prompt do post pede estrutura completa");
 
@@ -45,6 +45,8 @@ const corpoOk = { candidates: [{ content: { parts: [{ text: "ok" }] }, finishRea
 const listaModelos = { models: [
   { name: "models/gemini-2.5-pro", supportedGenerationMethods: ["generateContent"] },
   { name: "models/gemini-2.5-flash", supportedGenerationMethods: ["generateContent"] },
+  { name: "models/gemini-flash-latest", supportedGenerationMethods: ["generateContent"] },
+  { name: "models/gemini-3.5-flash", supportedGenerationMethods: ["generateContent"] },
   { name: "models/gemini-embedding-001", supportedGenerationMethods: ["embedContent"] },
   { name: "models/gemini-2.5-flash-image", supportedGenerationMethods: ["generateContent"] },
 ] };
@@ -59,7 +61,7 @@ ok(erroSujo.codigo === "NOT_FOUND" && erroSujo.mensagem.includes("not found") &&
 
 // lista da chave decide a ordem: flash antes de pro, embedding e imagem fora
 const ordenados = mod.ordenarModelosGeminiVerificados(mod.interpretarListaModelosGemini(listaModelos), env, "padrao");
-ok(ordenados[0] === "gemini-2.5-flash" && !ordenados.includes("gemini-embedding-001") && !ordenados.includes("gemini-2.5-flash-image"), "ordem pela lista da chave: " + ordenados.join(","));
+ok(ordenados[0] === "gemini-3.5-flash" && !ordenados.includes("gemini-2.5-flash") && !ordenados.includes("gemini-embedding-001") && !ordenados.includes("gemini-2.5-flash-image"), "ordem pela lista da chave, 2.5 fora: " + ordenados.join(","));
 
 // autodiagnostico: v1beta 404, v1 responde; combinacao guardada e a v1
 let diag = await mod.autodiagnosticoGemini(env, async (url) => {
@@ -68,10 +70,10 @@ let diag = await mod.autodiagnosticoGemini(env, async (url) => {
   if (u.includes("/v1beta/")) return resp(404, { error: { status: "NOT_FOUND", message: "models/gemini-2.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models." } });
   return resp(200, corpoOk);
 }, { forcar: true });
-ok(diag.verificado && diag.verificado.modelo === "gemini-2.5-flash" && diag.verificado.versao === "v1", "autodiagnostico verifica v1 quando v1beta da 404");
+ok(diag.verificado && diag.verificado.modelo === "gemini-3.5-flash" && diag.verificado.versao === "v1", "autodiagnostico verifica v1 quando v1beta da 404");
 ok(diag.tentativas.some((t) => t.status === 404 && t.codigo === "NOT_FOUND"), "tentativas guardam o 404 com codigo");
 ok(mod.comboGeminiVerificado() && mod.comboGeminiVerificado().versao === "v1", "combinacao verificada guardada");
-ok(diag.modelosDisponiveis.includes("gemini-2.5-flash"), "diagnostico lista os modelos da chave");
+ok(diag.modelosDisponiveis.includes("gemini-3.5-flash"), "diagnostico lista os modelos da chave");
 
 // campo rejeitado: thinkingConfig sai do pedido e a chamada passa
 ok(mod.campoRejeitadoGemini({ mensagem: "thinkingConfig is not supported for this model" }) === "raciocinio", "detecta thinkingConfig rejeitado");

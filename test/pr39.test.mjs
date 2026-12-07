@@ -22,7 +22,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(!llm.includes('"gemini-3.5-flash"]') && !/cadeia = \[[^\]]*gemini-3\.5-flash/.test(llm), "modelo inexistente fora da cadeia");
+ok(/cadeia = \[[^\]]*gemini-3\.5-flash/.test(llm) && !/cadeia = \[[^\]]*gemini-2\.5/.test(llm), "cadeia com 3.5 e sem 2.5");
 ok(llm.includes("registrarStatusModeloGemini") && llm.includes("statusModelosGemini"), "status por modelo registrado");
 ok(health.includes("modelosGemini"), "health expoe status por modelo");
 ok(llm.includes("parouPorTetoSaida") && llm.includes("apararFraseCompleta") && llm.includes("Continue exatamente de onde o texto parou"), "corte por teto: continua e apara");
@@ -31,7 +31,7 @@ ok(html.includes("fraseUnicaValida") && html.includes("PRIMEIRO PASSO CONCRETO D
 ok(html.includes("maxTokens: o.maxTokens || 2200"), "chat com teto de saida maior");
 ok(html.includes("termosMercadoNicho") && html.includes('"implante dentário"') && html.includes('"harmonização facial"'), "mercado busca por subnicho em pt-BR");
 ok(outliers.includes("videoDoNicho") && outliers.includes("palavrasDoNicho"), "servidor filtra video fora do nicho");
-ok(html.includes('content="2026.12.06.4300"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4300 com historico da 4200");
+ok(html.includes('content="2026.12.06.4400"') && html.includes('{ id: 57, v: "2026.12.06.4200"'), "versao 4300 com historico da 4200");
 ok(html.includes("atualizações registradas · a mais recente é a nº"), "contagem de novidades da mesma fonte do numero mais recente");
 ok(html.includes("© Elite Estratégia · Engenheiro de Escala · Elite 360 System AI · versão {APP_VERSAO}"), "versao no rodape visivel");
 
@@ -45,12 +45,12 @@ function resp(status, corpo) { return { ok: status >= 200 && status < 300, statu
 const corpoOk = { candidates: [{ content: { parts: [{ text: "Resposta viva do provedor." }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } };
 
 // cadeia sem modelo inexistente
-ok(!mod.modelosGemini(env, "padrao").includes("gemini-3.5-flash"), "cadeia so com modelos vivos");
+ok(mod.modelosGemini(env, "padrao")[0] === "gemini-3.5-flash" && !mod.modelosGemini(env, "padrao").some((m) => m.startsWith("gemini-2.5")), "cadeia abre no 3.5 e sem 2.5");
 
 // 404 no primario, sucesso na reserva: provedor limpo, modelo marcado
 let r = await mod.chamarLLM(env, { sistema: "Sistema.", usuario: "Pergunta?", tarefa: "conversa" }, async (url) => String(url).includes("flash-lite") ? resp(200, corpoOk) : resp(404, { error: { message: "not found" } }));
-ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-2.5-flash-lite", "404 no primario: reserva responde");
-ok(mod.statusModelosGemini()["gemini-2.5-flash"].status === 404 && mod.statusModelosGemini()["gemini-2.5-flash-lite"].status === 200, "status por modelo: 404 e 200 separados");
+ok(r.texto === "Resposta viva do provedor." && r.modelo === "gemini-3.1-flash-lite", "404 no primario: reserva responde");
+ok(mod.statusModelosGemini()["gemini-3.5-flash"].status === 404 && mod.statusModelosGemini()["gemini-3.1-flash-lite"].status === 200, "status por modelo: 404 e 200 separados");
 ok(mod.ultimoMotivoLLM().status === 200 && mod.ultimoMotivoLLM().motivo === "", "sucesso limpa o motivo do provedor");
 
 // 429 no primario (cota por modelo) cai para a reserva
@@ -60,7 +60,7 @@ ok(r.texto === "Resposta viva do provedor.", "429 no primario: proximo modelo re
 // MAX_TOKENS: continua de onde parou e fecha a frase
 let chamadas = 0;
 r = await mod.chamarLLM(env, { sistema: "Sistema.", usuario: "Pergunta?", tarefa: "conversa" }, async (url) => {
-  if (String(url).includes("/models?")) return resp(200, { models: [{ name: "models/gemini-2.5-flash", supportedGenerationMethods: ["generateContent"] }, { name: "models/gemini-2.5-flash-lite", supportedGenerationMethods: ["generateContent"] }] });
+  if (String(url).includes("/models?")) return resp(200, { models: [{ name: "models/gemini-3.5-flash", supportedGenerationMethods: ["generateContent"] }, { name: "models/gemini-3.1-flash-lite", supportedGenerationMethods: ["generateContent"] }] });
   chamadas++;
   if (chamadas === 1) return resp(200, { candidates: [{ content: { parts: [{ text: "Vamos agir para reverter esse cenario" }] }, finishReason: "MAX_TOKENS" }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 50 } });
   return resp(200, { candidates: [{ content: { parts: [{ text: "chamando os clientes antigos hoje." }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 20, candidatesTokenCount: 8 } });
