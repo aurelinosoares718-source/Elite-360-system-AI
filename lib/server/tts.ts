@@ -81,6 +81,27 @@ export function provedorVozAtivo(env: Record<string, string | undefined>): Prove
 }
 
 /** Puro, testável: custo estimado da fala, declarado antes de gerar. */
+/** Pura: saneador do texto falado (3800). A voz só recebe palavra
+ * falável: sem markdown, entidades, símbolos que a voz soletra
+ * (^ ~ ´ ` & < >), emojis, hashtags ou marcas combinantes soltas.
+ * Acento dentro de palavra normal fica. */
+export function limparTextoFaladoServidor(texto: string): string {
+  let t = String(texto || "").normalize("NFC");
+  t = t.replace(/\[([^\]]+)\]\((?:[^)]+)\)/g, "$1");
+  t = t.replace(/&amp;/gi, " e ").replace(/&lt;/gi, " ").replace(/&gt;/gi, " ").replace(/&quot;/gi, " ").replace(/&#39;|&apos;/gi, " ").replace(/&nbsp;/gi, " ").replace(/&[a-z]+;/gi, " ");
+  t = t.replace(/<[^>]+>/g, " ");
+  t = t.replace(/\s&\s/g, " e ").replace(/&/g, " ");
+  t = t.replace(/[*_`#~^´`¨¸]/g, " ");
+  t = t.replace(/[\u0300-\u036F]/g, "");
+  t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{FE0F}]/gu, " ");
+  t = t.replace(/…/g, ". ").replace(/[—–]/g, ", ").replace(/·/g, ", ").replace(/•/g, ", ");
+  t = t.replace(/@/g, " ").replace(/\//g, ", ").replace(/\\/g, ", ").replace(/\+/g, " mais ").replace(/=/g, " ");
+  t = t.replace(/["“”«»]/g, " ").replace(/['‘’]/g, " ");
+  t = t.replace(/\$/g, " ").replace(/%/g, " por cento ").replace(/[()\[\]{}<>|]/g, " ");
+  t = t.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").replace(/([.,!?;:])(\S)/g, "$1 $2").replace(/([.,!?;:])\s*([.,!?;:])/g, "$1").trim();
+  return t;
+}
+
 export function custoEstimadoVoz(texto: unknown, provedor: ProvedorVoz): { custoUSD: number; caracteres: number; detalhe: string } {
   const caracteres = String(texto || "").trim().length;
   const custoUSD = Math.round((caracteres / 1000) * provedor.custoPorMilCaracteresUSD * 100000) / 100000;

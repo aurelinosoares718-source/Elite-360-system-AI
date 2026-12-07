@@ -9,7 +9,7 @@ function ok(cond, nome) { total++; if (!cond) { falhas++; console.log("FALHOU:",
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = readFileSync("index.html", "utf8");
-ok(html.includes('content="2026.12.06.3700"'), "versão 2026.12.06.3700");
+ok(html.includes('content="2026.12.06.3800"'), "versão 2026.12.06.3800");
 ok(html.includes("{ id: 45,"), "Novidades id 45");
 ok(html.indexOf("{ id: 45,") < html.indexOf("{ id: 43,") && html.indexOf("{ id: 43,") < html.indexOf("{ id: 42,"), "Novidades 45 antes da 43 e da 42");
 ok(!html.includes("Viver de IA"), "sem menção proibida");
@@ -289,7 +289,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.06.3700"'), "versão 2026.12.06.3700");
+ok(html.includes('content="2026.12.06.3800"'), "versão 2026.12.06.3800");
 ok(html.includes("{ id: 43,"), "novidade 43 registrada");
 const blocoNovi43 = html.slice(html.indexOf("{ id: 43,"), html.indexOf("{ id: 42,"));
 ok(!/R\$\s?\d/.test(blocoNovi43), "novidade 43 sem preço do plano");
