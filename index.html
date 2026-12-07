@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.3400">
+<meta name="app-version" content="2026.12.06.3500">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
@@ -6835,6 +6835,7 @@ const rotaFalaUGCFront = (dg) => {
 };
 
 const NOVIDADES = [
+  { id: 50, v: "2026.12.06.3500", t: "Correção: tela inicial após criar conta", x: "Corrigimos uma falha que podia deixar a tela inicial vazia logo depois de criar a conta. Agora a entrada abre normalmente, com seus números no topo e a conversa pronta. E o sistema ganhou uma rede de segurança: se alguma tela falhar, ele mostra um caminho simples para recarregar ou voltar para a entrada, sem perder seus dados. Nada muda nos seus dados, acessos ou vendas." },
   { id: 49, v: "2026.12.06.3400", t: "Microfone que funciona, voz que nunca fica muda e foto que chega ao editor", x: "Correções profundas a partir do uso real. O microfone agora funciona no iPhone: o sistema confere a permissão antes, grava no formato certo para transcrever e, se algo bloquear, explica o caminho exato no seu navegador (Ajustes do iPhone, cadeado do Chrome) com botão de tentar de novo e o campo de texto sempre à mão. Gravando virou dourado, com ondas e cronômetro: vermelho só para erro de verdade. A voz nunca fica muda: o Ouvir tenta a voz premium, cai para a voz mais natural do aparelho se ela não responder e avisa na tela quando isso acontece; em O que está ligado, o cartão da voz mostra o teste de som deste aparelho com botão para testar agora. A foto anexada no chat agora chega ao editor: peça \"edita essa foto\" que o sistema melhora luz, cor e contraste e mostra o antes e depois para você aprovar, abrir no editor profissional com a foto carregada ou mandar para a Sofia, do Design. O editor também aceita foto enviada do aparelho, e o vídeo anexado abre carregado no Estúdio. E a tela inicial ganhou Seu dia em números no topo: leads novos, vendas do mês, avaliações, tarefas e aprovações dos seus registros, tocáveis, com a conversa logo abaixo. A conversa agora entrega resultado na hora: arte montada, roteiro de vídeo, estado das conexões e o esqueleto do seu site aparecem na conversa, e falar no chat já envia a mensagem. Navegação com nomes claros e áreas extras atrás de Mais, anexos com limite declarado, PDF lido de verdade e rodapé comercial recolhido. A entrada ficou mais simples e segura, com medidor de força da senha e o botão Explorar sem conta para conhecer o sistema com dados de exemplo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 48, v: "2026.12.06.3300", t: "Construtor de UGC: vídeo com cara de pessoa comum", x: "Novo Construtor de UGC em Conteúdo (ou peça na conversa: “faz um UGC do meu produto”). Você escolhe quem aparece entre personas do seu nicho, o estilo da fala (indicação de amiga, reação ou mostrando o produto) e onde vai publicar. A frase que a pessoa fala nasce curta, com até 18 palavras, na língua do seu nicho e com a evidência do radar quando ela existe; a sua oferta entra só como contexto e a fala só afirma o que a oferta prova. O portão de autenticidade confere o vídeo antes de gerar (selfie na mão, luz natural, sem legenda, sem logo, sem filtro, sem linguagem de anúncio) e barra o que parecer propaganda, dizendo o ajuste em palavras simples. O custo aparece declarado antes de gerar e nada é publicado sem você assistir e aprovar: cada vídeo fica guardado com o recibo do prompt, da persona e da evidência que geraram ele." },
   { id: 47, v: "2026.12.06.3200", t: "Conversa primeiro, time com nome e conteúdo com evidência", x: "A porta de entrada agora é uma conversa: escreva ou fale, anexe foto, vídeo, arquivo ou link, e o sistema pesquisa, cria e mostra o resultado na conversa, respondendo com voz natural. A navegação virou 6 áreas claras (Hoje, Conteúdo, Vendas, Clientes, Time e Conexões) e cada tela mostra só o que pertence a ela. Cada agente tem nome e cargo (Lia, Caio, Marina, Rafael e o time todo), com prova de trabalho na Sala do time e varredura automática ao abrir. Aprovação só aparece quando algo sai do sistema, com o que vai acontecer, a prévia exata e os botões Fazer e Ajustar. O conteúdo nasce de pesquisa do nicho: cada pauta cita a evidência (vídeo que provou ou anúncio no ar há dias) e pauta genérica sem evidência não passa no portão." },
@@ -18438,7 +18439,7 @@ function PonteAutomacao({ d, setD }) {
     </section>
   );
 }
-function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPerfilOpen, rec, abasBloq, onGov, noviEmail, alternarNoviEmail }) {
+function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPerfilOpen, rec, abasBloq, onGov, noviEmail, alternarNoviEmail, modalLivre, demo }) {
   const bloqSel = (t) => (abasBloq || []).includes(t) || ((t === "estoque" || t === "recorrencia") && (abasBloq || []).includes("estoque"));
   const bloqAba = rec && bloqSel(tabReal);
   const tab = bloqAba ? "__bloq" : tabReal;
@@ -18463,7 +18464,6 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   const nuvem = useNuvem(email, d, setD);
   useEventosWebhook(email, setD);
   const [nuvemOpen, setNuvemOpen] = useState(false);
-  const [maisAbas, setMaisAbas] = useState(false);
   const [reaut, setReaut] = useState(true);
   const [aviso, setAviso] = useState("");
   const [bk, setBk] = useState(false);
@@ -18556,7 +18556,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   return (<RotCtx.Provider value={rot}><IcpCtx.Provider value={d.perfil.cliente || ""}><PerfilCtx.Provider value={d.perfil}>
     <AlertaResgate leads={d.leads} perfil={d.perfil} setLeads={setLeads} />
     {DIAG && <NuvemChip st={nuvem.st} onClick={() => setNuvemOpen(true)} />}
-    {modalTopo === "reaut" && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
+    {modalLivre && !demo && nuvem.st.fase === "deslogado" && reaut && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
     {DIAG && nuvemOpen && <NuvemModal email={email} d={d} setD={setD} nuvem={nuvem} onClose={() => setNuvemOpen(false)} />}
     {tab === "hoje" && <>
       <NumerosDoDia d={d} rec={rec} irPara={irPara} />
@@ -18952,10 +18952,31 @@ function RedefinirSenha({ onFim }) {
   );
 }
 
+// Limite de erro: uma falha de tela nunca vira tela preta. Mostra recuperação
+// amigável, preserva a sessão e os dados, e registra o erro no console.
+class LimiteErro extends React.Component {
+  constructor(props) { super(props); this.state = { falhou: false }; }
+  static getDerivedStateFromError() { return { falhou: true }; }
+  componentDidCatch(erro, info) { try { console.error("[Elite 360] Falha de tela recuperada:", erro, info); } catch (e) {} }
+  render() {
+    if (!this.state.falhou) return this.props.children;
+    const voltarEntrada = () => { try { localStorage.removeItem(SESS); sessionStorage.removeItem(SESS); } catch (e) {} try { window.location.reload(); } catch (e) {} };
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-6 text-center">
+          <p className="text-lg font-extrabold text-[#D4AF37]">Algo travou nesta tela</p>
+          <p className="mt-2 text-sm text-gray-300">Seus dados estão salvos e nada foi perdido. Recarregue para continuar de onde parou. Se continuar travando, volte para a entrada e entre de novo.</p>
+          <button onClick={() => { try { window.location.reload(); } catch (e) {} }} className="mt-4 block w-full rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-bold text-black hover:bg-[#EAB308]">Recarregar</button>
+          <button onClick={voltarEntrada} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Voltar para a entrada</button>
+        </div>
+      </div>
+    );
+  }
+}
 function Root() {
   const slugPublico = (() => { try { return new URLSearchParams(location.search).get("agendar") || ""; } catch (e) { return ""; } })();
-  if (slugPublico) return <PaginaAgendamentoPublica slug={slugPublico.toLowerCase()} />;
-  return <RootApp />;
+  if (slugPublico) return <LimiteErro><PaginaAgendamentoPublica slug={slugPublico.toLowerCase()} /></LimiteErro>;
+  return <LimiteErro><RootApp /></LimiteErro>;
 }
 function RootApp() {
   const [email, setEmail] = useState(() => { try { const e = localStorage.getItem(SESS) || sessionStorage.getItem(SESS) || ""; return e ? acharConta(lerUsers(), e) : ""; } catch (e) { return ""; } });
@@ -18981,6 +19002,7 @@ function RootApp() {
 const LINK_RENOVACAO = "https://pay.cakto.com.br/33wmmrr_1417136";
 function App({ email, onLogout, demo }) {
   const [tab, setTab] = useState("hoje");
+  const [maisAbas, setMaisAbas] = useState(false);
   const [dp, setDp] = useState(null);
   const [dica, setDica] = useState(false);
   const [instOpen, setInstOpen] = useState(false);
@@ -19173,7 +19195,7 @@ function App({ email, onLogout, demo }) {
   }, []);
   const instalar = () => setInstOpen(true);
   const instalarNativo = async () => { if (dp) { dp.prompt(); try { await dp.userChoice; } catch (e) {} setDp(null); setInstOpen(false); } };
-  const modalTopo = modalPrioritario({ reaut: !demo && nuvem.st.fase === "deslogado" && reaut, novi: noviOpen, notif: notifOpen, seg: segOpen, func: funcOpen, inst: instOpen });
+  const modalTopo = modalPrioritario({ reaut: false, novi: noviOpen, notif: notifOpen, seg: segOpen, func: funcOpen, inst: instOpen });
   const tb = (k, t, ic) => (
     <button data-tab={k} onClick={() => setTab(k)} className={"shrink-0 whitespace-nowrap sm:flex-none flex items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold border transition " + (tab === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300 hover:border-[#D4AF37]/60")}><Icon d={ic} />{t}</button>
   );
@@ -19259,7 +19281,7 @@ function App({ email, onLogout, demo }) {
         </Modal>
       )}
       <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
-        <Dados email={email} tab={tab} setTab={setTab} rec={rec} abasBloq={abasBloq} onGov={() => setGovOpen(true)} perfilOpen={perfilOpen} setPerfilOpen={setPerfilOpen} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail}
+        <Dados email={email} tab={tab} setTab={setTab} rec={rec} abasBloq={abasBloq} onGov={() => setGovOpen(true)} perfilOpen={perfilOpen} setPerfilOpen={setPerfilOpen} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} modalLivre={modalTopo === ""} demo={demo}
           tabs={(() => {
             const grupoAtual = grupoDaAba(tab);
             const todas = { hoje: tb("hoje", "Conversa", I.cpu), motor: tb("motor", "Resumo do dia", I.cpu), pedir: tb("pedir", "Pedidos", I.cpu), crescer: tb("crescer", "Crescimento", I.trophy), calc: tb("calc", "Perdidos", I.calc), leads: tb("leads", "Leads", I.users), agentes: tb("agentes", "Agentes", I.cpu), agenda: tb("agenda", "Agenda", I.cal), criativos: tb("criativos", "Criativos", I.bulb), notas: tb("notas", "Notas", I.note), pf: tb("pf", "Meu salário", I.wallet), conteudo: tb("conteudo", "Conteúdo", I.bulb), integ: tb("integ", "Integrações", I.zap), conexoes: tb("conexoes", "O que está ligado", I.zap), mercado: tb("mercado", "Mercado", I.eye), conquistas: tb("conquistas", "Conquistas", I.trophy), reputacao: tb("reputacao", "Reputação", I.starEl), equipe: tb("equipe", "Indicadores", I.teamEl), feedback: tb("feedback", "Sugestões", I.bulb), guia: tb("guia", "Guia & Tour", I.bulb) };
