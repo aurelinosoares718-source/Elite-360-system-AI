@@ -338,7 +338,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 10. Regras absolutas ----------
 {
-  ok(html.includes('content="2026.12.06.3100"'), "versão 2026.12.06.3100");
+  ok(html.includes('content="2026.12.06.3200"'), "versão 2026.12.06.3200");
   ok(html.indexOf("id: 33") > 0 && html.indexOf("id: 33") < html.indexOf("id: 32"), "Novidades id 33 antes do 32");
   const nov33 = extrai("id: 33", "id: 32");
   ok(!nov33.includes(CIFRAO) && !nov33.includes(proibida), "Novidades 33 sem preço e sem a marca proibida");
@@ -348,7 +348,8 @@ const dadosRicos = () => P.normDados({
   const rota = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = rota.slice(rota.indexOf("const ROTAS"), rota.indexOf("};", rota.indexOf("const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
-  eq(rotas.length, 38, "rotas: 38 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; integrações soma integracoes, skills e editores-pro; Estúdio soma voz-estudio e midia-projetos)");
+  eq(rotas.length, 38, "roteador com 38 rotas");
+  eq(rotas.length, 38, "rotas: 38 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; integrações soma integracoes, skills e editores-pro)");
   const emBreve = extrai("ITENS_EM_BREVE", "];");
   ok(!emBreve.includes("analista"), "Em breve sem o analista (virou Peça ao sistema)");
   ok(html.includes('tb("pedir"'), "aba Peça ao sistema no menu");
