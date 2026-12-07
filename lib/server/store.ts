@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export interface EventoIn { owner: string; canal: "whatsapp" | "instagram"; tipo: string; direcao: "in" | "out"; nome: string; contato: string; texto: string; ts: string; extId?: string; temperatura?: string }
+export interface EventoIn { owner: string; canal: "whatsapp" | "instagram" | "meta" | "google" | "agendamento"; tipo: string; direcao: "in" | "out"; nome: string; contato: string; texto: string; ts: string; extId?: string; temperatura?: string }
 export interface EventoOut { seq: number; canal: string; tipo: string; direcao: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string }
 export interface Assinatura { email: string; plano: "vitalicio" | "mensal" | "trial"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null }
 export interface Instancia { owner: string; instance: string; status: string; qr: string | null; updated_at?: string }
@@ -18,6 +18,11 @@ export interface PaginaAgendamento { slug: string; email: string; vitrine: Recor
 export interface ReservaPublica { id?: number; slug: string; nome: string; tel?: string | null; servico?: string | null; data: string; hora: string; processada?: boolean; created_at?: string }
 export interface UsoIA { email: string; mes: string; provedor: string; modelo: string; tarefa: string; tokensEntrada: number; tokensSaida: number; custoUSD: number; chavePropria: boolean; criadoEm?: string }
 export interface ChaveIA { email: string; provedor: string; chave: string; updated_at?: string }
+export interface PushInscricao { owner: string; email: string; endpoint: string; p256dh: string; auth: string; aparelho?: string | null; updated_at?: string }
+export interface AvisosPrefs { email: string; push: boolean; sms: boolean; tipos: Record<string, boolean>; silencioIni: string; silencioFim: string; resumoHora: string; smsTelefone: string; smsCapMes: number; updated_at?: string }
+export interface SmsRegistro { email: string; mes: string; tipo: string; destino: string; texto: string; custoUSD: number; enviado: boolean; criadoEm?: string }
+export interface MetaPagina { pageId: string; owner: string; email: string; nome?: string | null; accessToken?: string | null; updated_at?: string }
+export interface GoogleLocal { email: string; accountId: string; locationId: string; titulo?: string | null; updated_at?: string }
 export interface EventoAgendaHub { id?: number; email: string; titulo: string; data: string; hora?: string | null; origem: string; ext_id?: string | null; created_at?: string }
 export interface LeadMeta { id?: number; email: string; nome: string; tel?: string | null; contato_email?: string | null; origem: string; leadgen_id?: string | null; created_at?: string }
 export interface EventoAnalytics { id?: number; email: string; tipo: string; pagina: string; botao?: string | null; etapa?: string | null; data: string; created_at?: string }
@@ -56,6 +61,21 @@ export interface Store {
   obterChaveIA(email: string): Promise<ChaveIA | null>;
   salvarChaveIA(c: ChaveIA): Promise<void>;
   removerChaveIA(email: string): Promise<void>;
+  salvarPushInscricao(p: PushInscricao): Promise<void>;
+  listarPushPorEmail(email: string): Promise<PushInscricao[]>;
+  removerPushInscricao(email: string, endpoint: string): Promise<void>;
+  emailDoDono(owner: string): Promise<string>;
+  obterAvisosPrefs(email: string): Promise<AvisosPrefs | null>;
+  salvarAvisosPrefs(p: AvisosPrefs): Promise<void>;
+  registrarSms(s: SmsRegistro): Promise<void>;
+  listarSms(email: string, mes: string): Promise<SmsRegistro[]>;
+  salvarMetaPagina(p: MetaPagina): Promise<void>;
+  listarMetaPaginas(email: string): Promise<MetaPagina[]>;
+  removerMetaPagina(email: string, pageId: string): Promise<void>;
+  donoMetaPagina(pageId: string): Promise<MetaPagina | null>;
+  salvarGoogleLocal(g: GoogleLocal): Promise<void>;
+  obterGoogleLocal(email: string): Promise<GoogleLocal | null>;
+  listarGoogleLocais(): Promise<GoogleLocal[]>;
   salvarEventosAgendaHub(email: string, eventos: EventoAgendaHub[]): Promise<number>;
   listarEventosAgendaHub(email: string): Promise<EventoAgendaHub[]>;
   salvarLeadMeta(l: LeadMeta): Promise<void>;
@@ -124,6 +144,21 @@ const supabaseStore: Store = {
   async obterChaveIA(email) { const r = await sb(`elite_chaves_ia?email=eq.${enc(email.toLowerCase())}&select=email,provedor,chave,updated_at`); return r && r[0] ? r[0] : null; },
   async salvarChaveIA(c) { await sb("elite_chaves_ia?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: c.email.toLowerCase(), provedor: c.provedor, chave: c.chave, updated_at: new Date().toISOString() }] }); },
   async removerChaveIA(email) { await sb(`elite_chaves_ia?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
+  async salvarPushInscricao(p) { await sb("elite_push_inscricoes?on_conflict=endpoint", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ owner: p.owner, email: p.email.toLowerCase(), endpoint: p.endpoint, p256dh: p.p256dh, auth: p.auth, aparelho: p.aparelho || null, updated_at: new Date().toISOString() }] }); },
+  async listarPushPorEmail(email) { const r = await sb(`elite_push_inscricoes?email=eq.${enc(email.toLowerCase())}&select=owner,email,endpoint,p256dh,auth,aparelho,updated_at`); return r || []; },
+  async removerPushInscricao(email, endpoint) { await sb(`elite_push_inscricoes?email=eq.${enc(email.toLowerCase())}&endpoint=eq.${enc(endpoint)}`, { method: "DELETE" }); },
+  async emailDoDono(owner) { try { const r = await sb(`elite_push_inscricoes?owner=eq.${enc(owner)}&select=email&limit=1`); if (r && r[0] && r[0].email) return r[0].email; } catch {} try { const s = await sb(`elite_wh_settings?owner=eq.${enc(owner)}&select=email`); return (s && s[0] && s[0].email) || ""; } catch { return ""; } },
+  async obterAvisosPrefs(email) { const r = await sb(`elite_avisos_prefs?email=eq.${enc(email.toLowerCase())}&select=email,push,sms,tipos,silencio_ini,silencio_fim,resumo_hora,sms_telefone,sms_cap_mes,updated_at`); if (!r || !r[0]) return null; const x = r[0]; return { email: x.email, push: x.push !== false, sms: x.sms === true, tipos: x.tipos && typeof x.tipos === "object" ? x.tipos : {}, silencioIni: x.silencio_ini || "22:00", silencioFim: x.silencio_fim || "07:00", resumoHora: x.resumo_hora || "08:00", smsTelefone: x.sms_telefone || "", smsCapMes: Number(x.sms_cap_mes) || 50, updated_at: x.updated_at }; },
+  async salvarAvisosPrefs(p) { await sb("elite_avisos_prefs?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: p.email.toLowerCase(), push: p.push !== false, sms: p.sms === true, tipos: p.tipos || {}, silencio_ini: p.silencioIni || "22:00", silencio_fim: p.silencioFim || "07:00", resumo_hora: p.resumoHora || "08:00", sms_telefone: p.smsTelefone || "", sms_cap_mes: Math.max(0, Math.min(500, Math.floor(Number(p.smsCapMes) || 0))), updated_at: new Date().toISOString() }] }); },
+  async registrarSms(s) { await sb("elite_sms_log", { method: "POST", prefer: "return=minimal", body: [{ email: s.email.toLowerCase(), mes: s.mes, tipo: s.tipo, destino: s.destino, texto: s.texto, custo_usd: Number(s.custoUSD) || 0, enviado: s.enviado === true }] }); },
+  async listarSms(email, mes) { const r = await sb(`elite_sms_log?email=eq.${enc(email.toLowerCase())}&mes=eq.${enc(mes)}&order=created_at.desc&limit=500&select=email,mes,tipo,destino,texto,custo_usd,enviado,created_at`); return (r || []).map((x: any) => ({ email: x.email, mes: x.mes, tipo: x.tipo, destino: x.destino, texto: x.texto, custoUSD: Number(x.custo_usd) || 0, enviado: x.enviado === true, criadoEm: x.created_at || "" })); },
+  async salvarMetaPagina(p) { await sb("elite_meta_paginas?on_conflict=page_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ page_id: p.pageId, owner: p.owner, email: p.email.toLowerCase(), nome: p.nome || null, access_token: p.accessToken || null, updated_at: new Date().toISOString() }] }); },
+  async listarMetaPaginas(email) { const r = await sb(`elite_meta_paginas?email=eq.${enc(email.toLowerCase())}&select=page_id,owner,email,nome,access_token,updated_at`); return (r || []).map((x: any) => ({ pageId: x.page_id, owner: x.owner, email: x.email, nome: x.nome, accessToken: x.access_token, updated_at: x.updated_at })); },
+  async removerMetaPagina(email, pageId) { await sb(`elite_meta_paginas?email=eq.${enc(email.toLowerCase())}&page_id=eq.${enc(pageId)}`, { method: "DELETE" }); },
+  async donoMetaPagina(pageId) { const r = await sb(`elite_meta_paginas?page_id=eq.${enc(pageId)}&select=page_id,owner,email,nome,access_token,updated_at`); if (!r || !r[0]) return null; const x = r[0]; return { pageId: x.page_id, owner: x.owner, email: x.email, nome: x.nome, accessToken: x.access_token, updated_at: x.updated_at }; },
+  async salvarGoogleLocal(g) { await sb("elite_google_locais?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: g.email.toLowerCase(), account_id: g.accountId, location_id: g.locationId, titulo: g.titulo || null, updated_at: new Date().toISOString() }] }); },
+  async obterGoogleLocal(email) { const r = await sb(`elite_google_locais?email=eq.${enc(email.toLowerCase())}&select=email,account_id,location_id,titulo,updated_at`); if (!r || !r[0]) return null; const x = r[0]; return { email: x.email, accountId: x.account_id, locationId: x.location_id, titulo: x.titulo, updated_at: x.updated_at }; },
+  async listarGoogleLocais() { const r = await sb("elite_google_locais?select=email,account_id,location_id,titulo,updated_at&limit=500"); return (r || []).map((x: any) => ({ email: x.email, accountId: x.account_id, locationId: x.location_id, titulo: x.titulo, updated_at: x.updated_at })); },
   async salvarEventosAgendaHub(email, eventos) {
     const linhas = eventos.slice(0, 200).map((e) => ({ email: email.toLowerCase(), titulo: String(e.titulo || "").slice(0, 160), data: String(e.data || "").slice(0, 10), hora: e.hora ? String(e.hora).slice(0, 5) : null, origem: String(e.origem || "importado").slice(0, 40), ext_id: e.ext_id ? String(e.ext_id).slice(0, 120) : null }));
     if (!linhas.length) return 0;
@@ -145,7 +180,7 @@ const supabaseStore: Store = {
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[] }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[] }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
@@ -185,6 +220,21 @@ const jsonStore: Store = {
   async obterChaveIA(email) { return (ler().chavesIA || {})[email.toLowerCase()] || null; },
   async salvarChaveIA(c) { const d = ler(); d.chavesIA = d.chavesIA || {}; d.chavesIA[c.email.toLowerCase()] = { ...c, email: c.email.toLowerCase(), updated_at: new Date().toISOString() }; gravar(d); },
   async removerChaveIA(email) { const d = ler(); if (d.chavesIA) delete d.chavesIA[email.toLowerCase()]; gravar(d); },
+  async salvarPushInscricao(p) { const d = ler(); d.pushInsc = (d.pushInsc || []).filter((x) => x.endpoint !== p.endpoint); d.pushInsc.push({ ...p, email: p.email.toLowerCase(), updated_at: new Date().toISOString() }); gravar(d); },
+  async listarPushPorEmail(email) { return (ler().pushInsc || []).filter((x) => x.email === email.toLowerCase()); },
+  async removerPushInscricao(email, endpoint) { const d = ler(); d.pushInsc = (d.pushInsc || []).filter((x) => !(x.email === email.toLowerCase() && x.endpoint === endpoint)); gravar(d); },
+  async emailDoDono(owner) { const p = (ler().pushInsc || []).find((x) => x.owner === owner); return p ? p.email : ""; },
+  async obterAvisosPrefs(email) { return (ler().avisosPrefs || {})[email.toLowerCase()] || null; },
+  async salvarAvisosPrefs(p) { const d = ler(); d.avisosPrefs = d.avisosPrefs || {}; d.avisosPrefs[p.email.toLowerCase()] = { ...p, email: p.email.toLowerCase(), updated_at: new Date().toISOString() }; gravar(d); },
+  async registrarSms(s) { const d = ler(); d.smsLog = d.smsLog || []; d.smsLog.unshift({ ...s, email: s.email.toLowerCase(), criadoEm: new Date().toISOString() }); d.smsLog = d.smsLog.slice(0, 2000); gravar(d); },
+  async listarSms(email, mes) { return (ler().smsLog || []).filter((x) => x.email === email.toLowerCase() && x.mes === mes).slice(0, 500); },
+  async salvarMetaPagina(p) { const d = ler(); d.metaPaginas = (d.metaPaginas || []).filter((x) => x.pageId !== p.pageId); d.metaPaginas.push({ ...p, email: p.email.toLowerCase(), updated_at: new Date().toISOString() }); gravar(d); },
+  async listarMetaPaginas(email) { return (ler().metaPaginas || []).filter((x) => x.email === email.toLowerCase()); },
+  async removerMetaPagina(email, pageId) { const d = ler(); d.metaPaginas = (d.metaPaginas || []).filter((x) => !(x.email === email.toLowerCase() && x.pageId === pageId)); gravar(d); },
+  async donoMetaPagina(pageId) { return (ler().metaPaginas || []).find((x) => x.pageId === pageId) || null; },
+  async salvarGoogleLocal(g) { const d = ler(); d.googleLocais = d.googleLocais || {}; d.googleLocais[g.email.toLowerCase()] = { ...g, email: g.email.toLowerCase(), updated_at: new Date().toISOString() }; gravar(d); },
+  async obterGoogleLocal(email) { return (ler().googleLocais || {})[email.toLowerCase()] || null; },
+  async listarGoogleLocais() { return Object.values(ler().googleLocais || {}); },
   async salvarEventosAgendaHub(email, eventos) { const d = ler(); d.agendaHub = d.agendaHub || []; let n = 0; eventos.slice(0, 200).forEach((e) => { const ext = e.ext_id || ""; if (ext && d.agendaHub!.some((x) => x.email === email.toLowerCase() && x.ext_id === ext)) return; d.agendaHub!.push({ ...e, email: email.toLowerCase(), id: d.agendaHub!.length + 1, created_at: new Date().toISOString() }); n++; }); gravar(d); return n; },
   async listarEventosAgendaHub(email) { return (ler().agendaHub || []).filter((x) => x.email === email.toLowerCase()).slice(0, 400); },
   async salvarLeadMeta(l) { const d = ler(); d.leadsMeta = d.leadsMeta || []; if (l.leadgen_id && d.leadsMeta.some((x) => x.email === l.email.toLowerCase() && x.leadgen_id === l.leadgen_id)) return; d.leadsMeta.unshift({ ...l, email: l.email.toLowerCase(), id: d.leadsMeta.length + 1, created_at: new Date().toISOString() }); d.leadsMeta = d.leadsMeta.slice(0, 500); gravar(d); },

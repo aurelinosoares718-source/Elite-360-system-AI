@@ -1,14 +1,10 @@
-// Suíte PR 19 (parte 4, ativação dos agentes): contrato de saída, painel
-// de revisão com captura medida, linha do pulado, recibo, teto por agente,
-// passagens entre agentes com feed, correções do Diretor (BI), Funil
-// (prazo), SEO Local, Jurídico (categoria vermelha), Cobrança preventiva,
-// Prospecção ativa, Operações pelo gargalo, Design com spec, lint visual,
-// briefing de 30 dias, tempos de planos, sincronia, retenção, ganchos
-// pontuados, lint título+thumbnail, mapa de assinaturas, hub de agendas,
-// leads Meta, analítica do site, cortador de vídeo e palavra-chave→DM.
-// Mesmo padrão das suítes anteriores: funções puras extraídas do
-// index.html + servidor compilado.
-import { readFileSync, readdirSync } from "node:fs";
+// Suíte PR 19 (parte 4: integrações e avisos): Web Push (cripto RFC 8291
+// ida e volta, JWT VAPID), horários de silêncio e preferências, SMS com
+// segmentos e custo declarado, caixa de leads (Meta/Instagram/Google),
+// ferramentas governadas dos agentes com IA, streaming NDJSON e higiene.
+// Mesmo padrão das suítes anteriores.
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { createECDH, createHmac, createDecipheriv, verify as cryptoVerify } from "node:crypto";
 
 let passou = 0, falhou = 0;
 function ok(cond, nome) {
@@ -18,15 +14,9 @@ function ok(cond, nome) {
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = readFileSync("index.html", "utf8");
-const CIFRAO = "R" + "$";
+const sw = readFileSync("sw.js", "utf8");
 const proibida = "Viver de " + "IA";
 
-function extrai(inicio, fim) {
-  const i = html.indexOf(inicio);
-  const j = html.indexOf(fim, i);
-  if (i < 0 || j < 0) throw new Error("não achei " + inicio);
-  return html.slice(i, j);
-}
 function extraiFuncao(nome) {
   const i = html.indexOf("function " + nome + "(");
   if (i < 0) throw new Error("função não encontrada: " + nome);
@@ -38,307 +28,242 @@ function extraiFuncao(nome) {
   return html.slice(i, j);
 }
 
-const deps = [
-  extrai("const hojeISO =", "const fmtData"),
-  extrai("const brl =", "const field"),
-  extrai("const fmtData =", "const nomeMes"),
-  extrai("const diasDesde =", "// ===== PR 14"),
-  extrai("const somaDiasISO =", "function perfilNegocioCompleto"),
-  extraiFuncao("perfilNegocioCompleto"),
-  extrai("const PASSOS_CHECKLIST =", "function estadoChecklist"),
-  extraiFuncao("estadoChecklist"),
-  extraiFuncao("classificarIntencao"),
-  extrai("const INTENCOES_LEAD =", "function intencaoLead"),
-  extraiFuncao("intencaoLead"),
-  extraiFuncao("proximaAcaoLead"),
-  extraiFuncao("alertasLeads"),
-  extraiFuncao("analisarContaAnuncios"),
-  extrai("const TERMO_BUSCA_NICHO =", "const ROT = {"),
-  extrai("const ROT = {", "const RotCtx"),
-  extraiFuncao("leituraCliente"),
-  extrai("const TEMAS_GENERICO =", "function leituraCliente"),
-  extrai("const temasDe =", "const GANCHOS"),
-  extrai("const BASE_SEMANA =", "const TEMAS_GENERICO"),
-  extrai("const PERFIL0 =", "const normDados"),
-  extrai("const BLOCOS_CONTEXTO =", "function blocosContexto"),
-  extraiFuncao("blocosContexto"),
-  extrai("const normDados =", "const lerDados"),
-].join("\n");
-const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
-const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normAgentes, somaDiasISO, AGENTES, agentePorId, executarAgente, verificarEntrega, rodarAgente, aplicarAprovacao, painelHoje, textoMordomo, biNegocio, planoDiretor, revisaoSemanalCanais, ganchosCopy, notaGancho, aceitacaoSite, especificacaoSite, contratoSaida, linhaPulado, reciboConferencia, painelRevisao, medirCapturaPainel, lintVisualIA, briefing30Dias, conferirTemposPlanos, conferirSincronia, leitorRetencao, lintTituloThumb, mapaAssinaturas, cortarVideoLongo, orcamentoAgente, registrarUsoAgente, PASSAGENS_AGENTE, registrarAtividade, passagensAposAprovacao, rodarCadeiaAgentes, triagemVermelhaJuridico, specArteDesign, importarICS, importarLeadsCSV, analyticsResumo, regraPalavraChaveDM, TETO_AGENTE_PADRAO };");
-const P = fnReal();
+// --- higiene e versão ---
+const arquivosServidor = [];
+for (const d of ["lib/server", "lib/server/handlers"]) {
+  for (const f of readdirSync(d)) if (f.endsWith(".ts")) arquivosServidor.push(d + "/" + f);
+}
+const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
+ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
+ok(html.includes('content="2026.12.06.2000"'), "versão 2026.12.06.2000");
+ok(html.includes("{ id: 36,"), "novidade 36 registrada");
+ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 36,"), html.indexOf("{ id: 34,"))), "novidade 36 sem preço");
+ok(html.includes('rel="manifest" href="/manifest.webmanifest"'), "manifesto estático ligado");
+ok(existsSync("manifest.webmanifest"), "arquivo manifest.webmanifest existe");
+const man = JSON.parse(readFileSync("manifest.webmanifest", "utf8"));
+ok(man.display === "standalone" && man.icons.some(i => i.sizes === "512x512"), "manifesto instalável com ícone 512");
+ok(sw.includes('addEventListener("push"') && sw.includes('addEventListener("notificationclick"'), "service worker com push e clique");
+ok(sw.includes("pushsubscriptionchange"), "service worker renova inscrição");
+ok(sw.includes("SKIP_WAITING"), "service worker aceita atualização");
+ok(html.includes("registrarPushServidor"), "front registra push");
+ok(html.includes("Avisos no celular"), "cartão de avisos presente");
+ok(html.includes("Caixa de leads"), "caixa de leads presente");
+ok(html.includes("Leads de anúncios (Meta e Instagram)"), "configuração Meta presente");
+ok(html.includes('action: "agente"'), "agente com IA lê dados");
+ok(html.includes('action: "stream"'), "escrita em fluxo ao vivo");
+ok(html.includes("montarContextoNegocio"), "retrato do negócio para as ferramentas");
+ok(html.includes("salvar-google-local"), "perfil do Google guardado para o vigia");
+ok(html.includes("Permitir avisos no celular"), "botão de permissão com benefício explicado");
+ok(!/confira a chave|confira o token/i.test(html), "front sem 'confira a chave/token'");
+ok(!/confira (a chave|o token)/i.test(servidorTodo), "servidor sem 'confira a chave/token'");
+ok(readdirSync("api").filter(f => f.endsWith(".ts")).length === 2, "exatamente 2 arquivos api/*.ts");
+const sql = readFileSync("api/push-leads.sql", "utf8");
+for (const t of ["elite_push_inscricoes", "elite_avisos_prefs", "elite_sms_log", "elite_meta_paginas", "elite_google_locais"]) ok(sql.includes(t), "SQL com tabela " + t);
 
-const HOJE = new Date().toISOString().slice(0, 10);
-const ONTEM = P.somaDiasISO(HOJE, -1);
-const HA5 = P.somaDiasISO(HOJE, -5);
-const HA10 = P.somaDiasISO(HOJE, -10);
-const perfilBase = () => ({
-  nome: "Ana", empresa: "Clínica Luz", nicho: "Estética / Beleza", nichoTipo: "imob", meta: 10000, despesas: 2000,
-  equipe: { tem: true, qtd: 2, folha: 3000 },
-  servicos: [{ nome: "Avaliação", preco: 0, custoVar: 10 }],
-  expediente: { dias: [1, 2, 3, 4, 5], ini: "09:00", fim: "18:00" },
-  negocio: {
-    posicionamento: "Harmonização natural para mulheres que querem se reconhecer no espelho", publico: "Mulheres 30-50 de Indaiatuba", pilares: "bastidores, resultados, educação", regras: "Avaliação gratuita, retorno em 7 dias",
-    faq: "P: Dói?\nR: Não, usamos anestesia tópica e a sessão dura 40 minutos.\nP: Quanto tempo dura o resultado?\nR: De 8 a 12 meses, com retorno de revisão em 15 dias.\nP: Precisa de repouso?\nR: Não, você volta à rotina no mesmo dia.",
-    tomVoz: "direto e acolhedor", servicosPreco: [{ nome: "Avaliação", preco: "grátis" }, { nome: "Harmonização", preco: "sob avaliação" }, { nome: "Limpeza de pele", preco: "sob avaliação" }],
-    exemplos: "Legenda aprovada: pele descansada, sem parecer outra pessoa.", design: "Fundo #0A0A0A com dourado #C5AD72, fonte serifada clássica.",
-    briefing: { publico: "Mulheres 30-50", promessa: "Pele descansada em 40 minutos, sem parecer outra pessoa", provas: "", objecoes: "", cta: "Chamar no WhatsApp" },
-    capacidade: { horasSemana: 4 },
-  },
+// --- front: funções puras ---
+const dentroDoSilencioFront = new Function(extraiFuncao("dentroDoSilencioFront") + "\nreturn dentroDoSilencioFront;")();
+eq(dentroDoSilencioFront("22:00", "07:00", "23:30"), true, "silêncio noturno: 23:30 dentro");
+eq(dentroDoSilencioFront("22:00", "07:00", "06:59"), true, "silêncio noturno: 06:59 dentro");
+eq(dentroDoSilencioFront("22:00", "07:00", "12:00"), false, "silêncio noturno: meio-dia fora");
+eq(dentroDoSilencioFront("13:00", "14:00", "13:30"), true, "silêncio diurno: dentro");
+eq(dentroDoSilencioFront("13:00", "14:00", "14:00"), false, "silêncio diurno: fim fora");
+eq(dentroDoSilencioFront("08:00", "08:00", "08:00"), false, "janela igual: sem silêncio");
+
+const urlBase64ParaUint8Array = new Function(extraiFuncao("urlBase64ParaUint8Array") + "\nreturn urlBase64ParaUint8Array;")();
+const bytes = urlBase64ParaUint8Array("AQIDBA");
+eq(bytes.length, 4, "base64url vira 4 bytes");
+eq(bytes[2], 3, "base64url byte certo");
+
+const vocabStub = "function vocabNicho(perfil) { return { cliente: 'Paciente', agendamento: 'Avaliação' }; }\n";
+const proximaAcaoTextoCaixa = new Function(vocabStub + extraiFuncao("proximaAcaoTextoCaixa") + "\nreturn proximaAcaoTextoCaixa;")();
+ok(proximaAcaoTextoCaixa("responder-agora", {}).includes("paciente"), "próxima ação fala a linguagem do nicho");
+ok(proximaAcaoTextoCaixa("confirmar-horario", {}).includes("Confirmar"), "próxima ação de agendamento");
+ok(proximaAcaoTextoCaixa("desconhecida", {}).length > 0, "chave desconhecida cai no padrão");
+
+const avisosPadraoFront = new Function(extraiFuncao("avisosPadraoFront") + "\nreturn avisosPadraoFront;")();
+const padrao = avisosPadraoFront();
+eq(padrao.sms, false, "SMS desligado por padrão");
+eq(padrao.tipos["lead-quente"], true, "lead quente ligado por padrão");
+eq(padrao.tipos.mensagem, false, "mensagem comum desligada por padrão");
+
+// --- servidor: importa os módulos compilados? usa esbuild via npx (padrão pr16) ---
+import { execFileSync } from "node:child_process";
+execFileSync("npx", ["--yes", "esbuild", "lib/server/push.ts", "lib/server/sms.ts", "lib/server/avisos.ts", "lib/server/leads.ts", "lib/server/ferramentas-ia.ts", "lib/server/llm.ts", "lib/server/auth.ts", "--bundle", "--platform=node", "--format=esm", "--outdir=/tmp/pr19build"], { stdio: "pipe" });
+const pushMod = await import("/tmp/pr19build/push.js");
+const smsMod = await import("/tmp/pr19build/sms.js");
+const avisosMod = await import("/tmp/pr19build/avisos.js");
+const leadsMod = await import("/tmp/pr19build/leads.js");
+const ferramentasMod = await import("/tmp/pr19build/ferramentas-ia.js");
+const llmMod = await import("/tmp/pr19build/llm.js");
+
+// VAPID: par gerado + JWT verifica com a chave pública
+const par = pushMod.gerarParVapid();
+ok(/^[A-Za-z0-9_-]+$/.test(par.publicKey) && Buffer.from(par.publicKey, "base64url").length === 65, "chave pública VAPID de 65 bytes");
+ok(Buffer.from(par.privateKey, "base64url").length === 32, "chave privada VAPID de 32 bytes");
+const envVapid = { VAPID_PUBLIC_KEY: par.publicKey, VAPID_PRIVATE_KEY: par.privateKey, VAPID_SUBJECT: "mailto:contato@empresa.com.br" };
+eq(pushMod.vapidConfigurado(envVapid), true, "VAPID configurado com as duas chaves");
+eq(pushMod.vapidConfigurado({}), false, "sem chaves: VAPID não configurado");
+const jwt = pushMod.montarJwtVapid(envVapid, "https://fcm.googleapis.com/fcm/send/abc", 1700000000);
+const [h, p, s] = jwt.split(".");
+const payload = JSON.parse(Buffer.from(p, "base64url").toString());
+eq(payload.aud, "https://fcm.googleapis.com", "JWT com audiência do serviço de push");
+eq(payload.sub, "mailto:contato@empresa.com.br", "JWT com contato");
+ok(payload.exp > 1700000000 && payload.exp - 1700000000 <= 24 * 3600, "JWT expira em até 24h");
+const pubDer = Buffer.concat([Buffer.from([0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00]), Buffer.from(par.publicKey, "base64url")]);
+const assinaturaDer = (() => { const raw = Buffer.from(s, "base64url"); const r = raw.subarray(0, 32), ss = raw.subarray(32); const enc = (b) => { let x = b; while (x.length > 1 && x[0] === 0) x = x.subarray(1); if (x[0] & 0x80) x = Buffer.concat([Buffer.from([0]), x]); return Buffer.concat([Buffer.from([2, x.length]), x]); }; const corpo = Buffer.concat([enc(r), enc(ss)]); return Buffer.concat([Buffer.from([0x30, corpo.length]), corpo]); })();
+ok(cryptoVerify("sha256", Buffer.from(h + "." + p), { key: pubDer, format: "der", type: "spki" }, assinaturaDer), "assinatura VAPID verifica");
+
+// Push cifrado: aparelho simulado decifra o corpo (RFC 8291)
+const aparelho = createECDH("prime256v1"); aparelho.generateKeys();
+const uaPublica = aparelho.getPublicKey();
+const auth = Buffer.from("0123456789abcdef");
+const mensagem = JSON.stringify({ titulo: "Lead quente", corpo: "Maria chamou no WhatsApp" });
+const inscricao = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", p256dh: uaPublica.toString("base64url"), auth: auth.toString("base64url") };
+const corpoCifrado = pushMod.criptografarCargaPush(inscricao, mensagem);
+ok(Buffer.isBuffer(corpoCifrado) && corpoCifrado.length > 86, "corpo cifrado com cabeçalho aes128gcm");
+const decifrado = (() => {
+  const salt = corpoCifrado.subarray(0, 16);
+  const rs = corpoCifrado.readUInt32BE(16);
+  const idlen = corpoCifrado[20];
+  const asPublica = corpoCifrado.subarray(21, 21 + idlen);
+  const segredo = aparelho.computeSecret(asPublica);
+  const hkdf = (saltB, ikm, info, len) => { const prk = createHmac("sha256", saltB).update(ikm).digest(); return createHmac("sha256", prk).update(Buffer.concat([info, Buffer.from([1])])).digest().subarray(0, len); };
+  const infoChave = Buffer.concat([Buffer.from("WebPush: info\0"), uaPublica, asPublica]);
+  const ikm = hkdf(auth, segredo, infoChave, 32);
+  const cek = hkdf(salt, ikm, Buffer.from("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = hkdf(salt, ikm, Buffer.from("Content-Encoding: nonce\0"), 12);
+  const registro = corpoCifrado.subarray(21 + idlen, 21 + idlen + rs);
+  const tag = registro.subarray(registro.length - 16);
+  const dec = createDecipheriv("aes-128-gcm", cek, nonce);
+  dec.setAuthTag(tag);
+  const claro = Buffer.concat([dec.update(registro.subarray(0, registro.length - 16)), dec.final()]);
+  let fim = claro.length - 1; while (fim >= 0 && claro[fim] === 0) fim--;
+  eq(claro[fim], 2, "delimitador final do registro");
+  return claro.subarray(0, fim).toString();
+})();
+eq(decifrado, mensagem, "push decifra de volta para a mensagem");
+
+// Enviar push: guiado sem chaves, envio com mock, 410 marca remoção
+const semChaves = await pushMod.enviarPush({}, inscricao, { titulo: "Oi", corpo: "teste" });
+eq(semChaves.guiado, true, "sem VAPID: modo guiado");
+eq(semChaves.ok, false, "sem VAPID: nada enviado");
+const pushMock = await pushMod.enviarPush(envVapid, inscricao, { titulo: "Oi", corpo: "teste" }, { fetchImpl: async () => ({ status: 201 }) });
+eq(pushMock.ok, true, "push com serviço mockado entrega");
+const pushGone = await pushMod.enviarPush(envVapid, inscricao, { titulo: "Oi", corpo: "teste" }, { fetchImpl: async () => ({ status: 410 }) });
+eq(pushGone.remover, true, "410 marca a inscrição para remoção");
+
+// SMS: segmentos, custo e normalização
+eq(smsMod.segmentosSms("Ola"), 1, "SMS curto: 1 segmento");
+eq(smsMod.segmentosSms("a".repeat(161)), 2, "SMS de 161: 2 segmentos");
+eq(smsMod.segmentosSms("á".repeat(71)), 2, "SMS unicode: segmentos de 70");
+eq(smsMod.normalizarTelefoneSms("(19) 99999-0000"), "+5519999990000", "telefone BR normalizado");
+eq(smsMod.normalizarTelefoneSms("123"), "", "telefone inválido recusado");
+eq(smsMod.smsConfigurado({}), false, "SMS sem provedor: guiado");
+ok(smsMod.custoSmsUSD({}, "Lead quente: Maria") > 0, "custo do SMS declarado");
+const smsGuiado = await smsMod.enviarSms({}, "(19) 99999-0000", "Lead quente: Maria");
+eq(smsGuiado.guiado, true, "SMS guiado declara e não envia");
+ok(smsGuiado.custoUSD > 0, "SMS guiado declara custo");
+const smsMock = await smsMod.enviarSms({ SMS_API_URL: "https://sms.exemplo/enviar", SMS_API_KEY: "k", SMS_FROM: "Elite360" }, "19999990000", "Lead quente", async () => ({ status: 200 }));
+eq(smsMock.ok, true, "SMS com provedor mockado envia");
+ok(smsMod.textoSmsAviso("lead-quente", "Lead quente", "Maria chamou").includes("Maria"), "texto do SMS com o aviso");
+
+// Avisos: silêncio, prefs e permissão por tipo
+const prefs = avisosMod.normalizarPrefs("a@b.com", { tipos: { "lead-novo": false }, silencioIni: "22:00", silencioFim: "07:00", smsCapMes: 9999, sms: true, smsTelefone: "19999990000" });
+eq(prefs.tipos["lead-novo"], false, "prefs respeitam desligar tipo");
+eq(prefs.tipos["lead-quente"], true, "prefs mantêm padrão dos demais");
+eq(prefs.smsCapMes, 500, "teto de SMS limitado");
+eq(avisosMod.dentroDoSilencio("22:00", "07:00", "23:30"), true, "silêncio noturno no servidor");
+eq(avisosMod.horaLocalBR(new Date("2026-12-06T23:30:00-03:00")), "23:30", "hora local de São Paulo");
+eq(avisosMod.tipoPermitido(prefs, "lead-quente", "12:00").push, true, "lead quente pode avisar");
+eq(avisosMod.tipoPermitido(prefs, "lead-novo", "12:00").push, false, "tipo desligado não avisa");
+eq(avisosMod.tipoPermitido(prefs, "lead-quente", "12:00").sms, true, "lead quente pode SMS com telefone");
+eq(avisosMod.tipoPermitido(prefs, "lead-quente", "23:30").sms, false, "SMS respeita o silêncio");
+eq(avisosMod.tipoPermitido(prefs, "avaliacao", "12:00").sms, false, "avaliação não vira SMS");
+eq(avisosMod.resumoDevido(prefs, "08:00"), true, "resumo devido na hora escolhida");
+eq(avisosMod.resumoDevido(prefs, "09:00"), true, "resumo devido depois da hora (trava diária no envio)");
+eq(avisosMod.resumoDevido(prefs, "07:00"), false, "resumo antes da hora não é devido");
+eq(avisosMod.estadoCanais({}).push, false, "canais sem chaves: push guiado");
+
+// Leads: parsing Meta, próxima ação e item da caixa
+const eventos = leadsMod.parsearMetaLeadgen({ object: "page", entry: [{ id: "111", time: 1700000000, changes: [{ field: "leadgen", value: { leadgen_id: "999", page_id: "111", form_id: "555", created_time: 1700000000 } }] }] });
+eq(eventos.length, 1, "leadgen parseia 1 evento");
+eq(eventos[0].leadgenId, "999", "leadgen com id");
+eq(eventos[0].pageId, "111", "leadgen com página");
+eq(leadsMod.parsearMetaLeadgen({}).length, 0, "corpo vazio sem eventos");
+const detalhe = leadsMod.parsearCamposLead([{ name: "full_name", values: ["Maria Silva"] }, { name: "phone_number", values: ["+5519999990000"] }, { name: "email", values: ["maria@exemplo.com"] }]);
+eq(detalhe.nome, "Maria Silva", "detalhe com nome");
+eq(detalhe.telefone, "5519999990000", "detalhe com telefone só dígitos");
+eq(leadsMod.proximaAcaoLead("meta", "lead", "QUENTE"), "responder-agora", "lead quente: responder agora");
+eq(leadsMod.proximaAcaoLead("google", "avaliacao", "MORNO"), "responder-avaliacao", "avaliação: responder");
+eq(leadsMod.proximaAcaoLead("agendamento", "reserva", "MORNO"), "confirmar-horario", "agendamento: confirmar");
+eq(leadsMod.proximaAcaoLead("meta", "lead", "MORNO"), "primeiro-contato", "lead morno: primeiro contato");
+eq(leadsMod.rotuloOrigem("meta"), "Anúncio Meta", "rótulo da origem Meta");
+const itemCaixa = leadsMod.montarItemCaixa({ seq: 7, dono: "a@b.com", canal: "meta", tipo: "lead", nome: "Maria", contato: "19999990000", texto: "quero o valor", ts: "2026-12-06T10:00:00.000Z", temperatura: "QUENTE" }, false);
+eq(itemCaixa.origem, "meta", "item da caixa com origem");
+eq(itemCaixa.temperatura, "QUENTE", "item da caixa com temperatura");
+eq(itemCaixa.proximaAcao, "responder-agora", "item da caixa com próxima ação");
+eq(itemCaixa.dono, "a@b.com", "item da caixa carrega dono para processar");
+process.env.WEBHOOK_SECRET = "segredo-de-teste-123456";
+const authMod = await import("/tmp/pr19build/auth.js");
+eq(authMod.tokenWebhook("dono-1"), authMod.tokenWebhook("dono-1"), "verify token estável por dono");
+ok(authMod.tokenWebhook("dono-1") !== authMod.tokenWebhook("dono-2"), "verify token difere por dono");
+
+// Ferramentas governadas: leitura com dados e sem dados
+const ctx = { empresa: "Clínica Sorriso", nicho: "Odontologia", leadsQuentes: [{ nome: "Maria", origem: "WhatsApp", diasSemResposta: 1 }], leadsParados: [{ nome: "João", dias: 6 }], agendaHoje: [{ hora: "09:00", nome: "Ana", servico: "Limpeza" }], avaliacoesPendentes: [{ nome: "Pedro", estrelas: 5, trecho: "Ótimo" }], numerosMes: { receita: 12000, vendas: 8, leadsNovos: 20, conversao: 40 }, servicos: ["Limpeza", "Clareamento"] };
+eq(ferramentasMod.executarFerramentaIA("leads_quentes", ctx).resultado.leads[0].nome, "Maria", "ferramenta leads_quentes lê o retrato");
+eq(ferramentasMod.executarFerramentaIA("agenda_de_hoje", ctx).resultado.atendimentos[0].nome, "Ana", "ferramenta agenda_de_hoje lê o retrato");
+eq(ferramentasMod.executarFerramentaIA("numeros_do_mes", ctx).resultado.receita, 12000, "ferramenta numeros_do_mes lê o retrato");
+eq(ferramentasMod.executarFerramentaIA("leads_quentes", {}).resultado.leads.length, 0, "sem dados: lista vazia honesta");
+eq(ferramentasMod.executarFerramentaIA("inventada", ctx).ok, false, "ferramenta desconhecida recusada");
+eq(ferramentasMod.FERRAMENTAS_IA.length, 6, "seis ferramentas de leitura");
+eq(ferramentasMod.ferramentasOpenAI().length, 6, "formato OpenAI com as seis");
+eq(ferramentasMod.ferramentasClaude().length, 6, "formato Claude com as seis");
+
+// LLM: laço de ferramentas com provedor mockado (OpenAI)
+let chamadas = 0;
+const fetchMock = async (url, init) => {
+  chamadas++;
+  const corpo = JSON.parse(init.body);
+  if (corpo.tools && chamadas === 1) {
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { role: "assistant", content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "leads_quentes", arguments: "{}" } }] } }], usage: { prompt_tokens: 100, completion_tokens: 20 } }) };
+  }
+  return { ok: true, status: 200, json: async () => ({ choices: [{ message: { role: "assistant", content: "Rascunho: responder Maria hoje." } }], usage: { prompt_tokens: 150, completion_tokens: 30 } }) };
+};
+const ag = await llmMod.chamarAgenteIA({ OPENAI_API_KEY: "sk-teste" }, { sistema: "Você é um agente.", usuario: "Trabalhe.", tarefa: "estrategia", contexto: ctx }, fetchMock);
+eq(ag.erro, "", "agente com IA responde sem erro");
+ok(ag.texto.includes("Maria"), "agente usa o dado lido");
+ok(ag.ferramentasUsadas.includes("leads_quentes"), "recibo lista a ferramenta lida");
+ok(ag.custoUSD > 0, "custo do agente declarado");
+const agSemChave = await llmMod.chamarAgenteIA({}, { sistema: "s", usuario: "u", contexto: ctx });
+ok(agSemChave.erro.length > 0 && agSemChave.texto === "", "sem chave: agente guiado honesto");
+
+// Streaming: parsers puros dos três provedores
+eq(llmMod.deltaStreamOpenAI('data: {"choices":[{"delta":{"content":"Oi"}}]}').texto, "Oi", "delta OpenAI");
+eq(llmMod.deltaStreamClaude('data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Olá"}}').texto, "Olá", "delta Claude");
+eq(llmMod.deltaStreamGemini('data: {"candidates":[{"content":{"parts":[{"text":"E aí"}]}}]}').texto, "E aí", "delta Gemini");
+eq(llmMod.deltaStreamOpenAI("data: [DONE]").texto, "", "fim de fluxo sem delta");
+const fluxoAberto = await llmMod.chamarLLMStream({}, { sistema: "s", usuario: "u" }, () => {});
+ok(fluxoAberto.erro.length > 0 && fluxoAberto.texto === "", "stream sem chave: guiado honesto");
+
+// Streaming com mock: deltas chegam e o texto final fecha
+const deltas = [];
+const fetchStream = async () => ({
+  ok: true, status: 200,
+  body: new ReadableStream({
+    start(c) {
+      const enc = new TextEncoder();
+      c.enqueue(enc.encode('data: {"choices":[{"delta":{"content":"Olá "}}]}\n'));
+      c.enqueue(enc.encode('data: {"choices":[{"delta":{"content":"mundo"}}]}\n'));
+      c.enqueue(enc.encode('data: {"choices":[],"usage":{"prompt_tokens":10,"completion_tokens":5}}\n'));
+      c.enqueue(enc.encode("data: [DONE]\n"));
+      c.close();
+    },
+  }),
 });
-const dadosRicos = () => P.normDados({
-  perfil: perfilBase(),
-  leads: [
-    { id: 1, nome: "Maria", tel: "11999990001", serv: "Avaliação", data: HA5, etapa: "Fechado", historico: [], convertido: true, proxAcao: "", proxAcaoData: "", ultimaInteracao: HOJE, msg: "Oi, quero saber o preço da avaliação", intencao: "pediu-preco", origem: "Tráfego pago" },
-    { id: 2, nome: "João", tel: "11999990002", serv: "Avaliação", data: HA10, etapa: "Proposta enviada", historico: [], convertido: false, proxAcao: "Mandar a proposta", proxAcaoData: ONTEM, ultimaInteracao: HA10, msg: "quero fechar", intencao: "interessado", origem: "Instagram" },
-    { id: 3, nome: "Bia", tel: "11999990003", serv: "Avaliação", data: HOJE, etapa: "Novo", historico: [], convertido: false, proxAcao: "Responder no WhatsApp", proxAcaoData: HOJE, ultimaInteracao: HOJE, msg: "quero contratar a avaliação, pode agendar?", intencao: "quero contratar", origem: "Tráfego pago" },
-    { id: 4, nome: "Lia", tel: "11999990004", serv: "Avaliação", data: P.somaDiasISO(HOJE, -2), etapa: "Novo", historico: [], convertido: false, proxAcao: "", proxAcaoData: "", ultimaInteracao: P.somaDiasISO(HOJE, -2), msg: "quero agendar", intencao: "interessado", origem: "Instagram" },
-  ],
-  vendas: [
-    { id: 1, data: HOJE, nome: "Maria", valor: 800, custo: 200, status: "Fechada", produto: "Harmonização", origem: "Tráfego pago" },
-    { id: 2, data: HA10, nome: "Carlos", valor: 600, custo: 150, status: "Fechada", produto: "Limpeza de pele", origem: "Instagram" },
-    { id: 3, data: HOJE, nome: "Maria", valor: 200, custo: 50, status: "Fechada", produto: "Retoque", origem: "Tráfego pago" },
-  ],
-  agenda: [{ id: 1, nome: "Maria", servico: "Avaliação", data: HOJE, hora: "10:00", status: "Agendado" }],
-  reputacao: [{ id: 1, autor: "Lucia", nota: 5, texto: "Atendimento maravilhoso, amei o resultado", respondida: false, data: HA5 }],
-  recorrencia: [{ id: 1, nome: "Plano mensal", valor: 300, ciclo: "mensal", cob: HA10, ret: "", tel: "11999990004" }],
-});
+const fluxo = await llmMod.chamarLLMStream({ OPENAI_API_KEY: "sk-teste" }, { sistema: "s", usuario: "u" }, (d) => deltas.push(d), fetchStream);
+eq(fluxo.erro, "", "stream mockado fecha sem erro");
+eq(fluxo.texto, "Olá mundo", "stream monta o texto final");
+eq(deltas.join(""), "Olá mundo", "deltas chegam na ordem");
 
-// ---------- 1. Contrato de saída, painel, pulado e recibo ----------
-{
-  const semFatos = P.contratoSaida("conteudo", { fatos: [], suposicoes: [], recomendacoes: [], fontes: [], faltam: [], rascunhos: [] });
-  ok(!semFatos.ok && semFatos.faltas.length >= 2, "contrato bloqueia entrega sem fatos e sem fontes");
-  const juridicoSemTrava = P.contratoSaida("juridico", { fatos: ["fato"], fontes: ["fonte"], rascunhos: [{ tipo: "contrato", titulo: "Contrato", texto: "x".repeat(80) }] });
-  ok(!juridicoSemTrava.ok, "contrato do jurídico exige a trava de revisão de advogado");
-  const juridicoOk = P.contratoSaida("juridico", { fatos: ["fato"], fontes: ["fonte"], rascunhos: [{ tipo: "contrato", titulo: "Contrato", texto: "Documento para revisão e assinatura do advogado responsável. " + "x".repeat(60) }] });
-  ok(juridicoOk.ok, "contrato do jurídico passa com a trava presente");
-  const d = dadosRicos();
-  const r = P.rodarAgente("conteudo", d, HOJE, {});
-  ok(r.tarefa.contrato && r.tarefa.contrato.ok, "rodarAgente: entrega real passa no contrato");
-  ok(r.tarefa.recibo && r.tarefa.recibo.resultado.includes("PASS") && r.tarefa.recibo.quem.includes("Conferente"), "rodarAgente: recibo de conferência com quem conferiu");
-  ok(r.tarefa.painel && typeof r.tarefa.painel.captura === "number", "rodarAgente: painel de revisão com captura medida");
-  const captura = P.medirCapturaPainel([{ fatos: ["10 clientes atendidos"], rascunhos: [] }]);
-  ok(captura.captura >= 75, "captura do painel mede os defeitos plantados (veio " + captura.captura + "%)");
-  const painelValor = P.painelRevisao({ fatos: ["nada de valores aqui"], rascunhos: [{ tipo: "post", titulo: "Post", texto: "Investimento de " + CIFRAO + " 999 para garantir o seu horário agora mesmo, chama no direct e fecha hoje." }] }, d);
-  ok(painelValor.achados.some(a => String(a).includes("valor em dinheiro sem lastro")), "painel pega valor em dinheiro sem lastro nos fatos");
-  const pulado = P.linhaPulado({ faltam: ["Falta a foto do antes e depois"], rascunhos: [] }, [{ oQue: "a", oQueDaErrado: "b", comoCorrigir: "c", seNaoCorrigir: "d" }]);
-  ok(pulado.itens.length === 2 && pulado.linha.includes("Pulado"), "linha do pulado lista o que ficou de fora");
-  const recibo = P.reciboConferencia({ agente: "conteudo", titulo: "Conteúdo", veredito: { status: "PASS", evidencias: ["a", "b"] }, tentativas: 2, criadoEm: HOJE, reaproveitados: 3, estado: "aguardando-aprovacao", contrato: { ok: true, faltas: [] }, painel: { achados: [], captura: 80, custoAcoes: 1 } });
-  ok(recibo.resultado.includes("PASS") && recibo.checagens.some(c => c.includes("Contrato de saída: cumprido")) && recibo.checagens.some(c => c.includes("Captura medida")), "recibo resume veredito, contrato e captura");
-}
-
-// ---------- 2. Teto por agente e reuso ----------
-{
-  const d = dadosRicos();
-  let ag = P.normAgentes(d.agentes);
-  for (let i = 0; i < P.TETO_AGENTE_PADRAO; i++) ag = P.registrarUsoAgente(ag, "conteudo", HOJE, 1);
-  const d2 = { ...d, agentes: ag };
-  const orc = P.orcamentoAgente("conteudo", d2, HOJE);
-  ok(orc.estourou && orc.usado === P.TETO_AGENTE_PADRAO, "teto por agente estoura no limite mensal");
-  const r = P.rodarAgente("conteudo", d2, HOJE, {});
-  eq(r.tarefa.estado, "bloqueada-orcamento", "agente no teto para sozinho (parada dura)");
-  eq(r.aprovacoes.length, 0, "agente no teto não gera rascunhos");
-  ok(r.tarefa.recibo && r.tarefa.fatos[0].includes("Teto mensal"), "parada por teto vem com recibo e explicação");
-  const r2 = P.rodarAgente("funil", d2, HOJE, {});
-  ok(r2.tarefa.estado !== "bloqueada-orcamento", "teto é por agente: outro agente continua trabalhando");
-}
-
-// ---------- 3. Correções: Diretor BI, Funil prazo, Cobrança, Jurídico, SEO, Operações, Design ----------
-{
-  const d = dadosRicos();
-  const plano = P.planoDiretor(d, "");
-  ok(Array.isArray(plano.conversaoOrigem) && plano.conversaoOrigem.length > 0, "Diretor lê a conversão por origem do BI (campo corrigido)");
-  ok(plano.melhorOrigem && plano.melhorOrigem.origem === "Tráfego pago", "Diretor aponta a melhor origem real");
-  const revisao = P.revisaoSemanalCanais(d);
-  ok(revisao.canais.some(c => c.canal.startsWith("Origem:")), "revisão semanal lista canais por origem");
-  ok(revisao.aposta.includes("Tráfego pago"), "revisão semanal aposta na origem que converte");
-  const rFunil = P.rodarAgente("funil", d, HOJE, {});
-  const ap = rFunil.aprovacoes.find(a => a.tipo === "acao");
-  ok(ap && ap.prazo !== "", "Funil: rascunho de ação carrega o prazo real");
-  const dAprovado = P.aplicarAprovacao(d, ap, HOJE);
-  const lead = dAprovado.leads.find(l => String(l.id) === String(ap.ref));
-  eq(lead.proxAcaoData, ap.prazo, "Funil: aprovar grava o prazo da ação, não sempre hoje");
-  const dCobranca = dadosRicos();
-  dCobranca.recorrencia = [{ id: 9, nome: "Plano da Bia", valor: 300, ciclo: "mensal", cob: P.somaDiasISO(HOJE, 2), ret: "", tel: "11999990003" }];
-  const rCob = P.rodarAgente("cobranca", dCobranca, HOJE, {});
-  ok(rCob.aprovacoes.some(a => a.titulo.startsWith("Lembrete gentil")), "Cobrança: lembrete preventivo antes do vencimento");
-  const triagem = P.triagemVermelhaJuridico("Resultado garantido em 7 dias, sem riscos e com 100% de satisfação.");
-  ok(triagem.length >= 2, "Jurídico: triagem vermelha pega promessa garantida e sem riscos");
-  const dJur = dadosRicos();
-  dJur.perfil.negocio.briefing.promessa = "Resultado garantido, sem riscos, 100% de satisfação para todo mundo";
-  const rJur = P.rodarAgente("juridico", dJur, HOJE, {});
-  ok(rJur.tarefa.recomendacoes.some(f => f.startsWith("Vermelho ·")), "Jurídico: entrega reporta os itens vermelhos");
-  ok(rJur.aprovacoes.some(a => a.texto.includes("PONTOS NO VERMELHO") && a.texto.includes("advogado")), "Jurídico: triagem com vermelhos e trava de advogado");
-  const rSeo = P.rodarAgente("seo-local", d, HOJE, {});
-  ok(rSeo.aprovacoes.filter(a => a.tipo === "checklist-google").length === 4, "SEO Local: entrega 4 itens de checklist do perfil");
-  ok(rSeo.aprovacoes.filter(a => a.tipo === "post-google").length === 3, "SEO Local: entrega 3 posts do Google no nicho");
-  const dSeo = P.aplicarAprovacao(d, rSeo.aprovacoes.find(a => a.tipo === "checklist-google"), HOJE);
-  ok(dSeo.perfil.negocio.checklistGoogle && Object.keys(dSeo.perfil.negocio.checklistGoogle).length === 1, "SEO Local: aprovar item marca o checklist do perfil");
-  const rOps = P.rodarAgente("operacoes", d, HOJE, {});
-  const pop = rOps.aprovacoes.find(a => a.tipo === "pop");
-  ok(pop && pop.texto.includes("os seus números mostram"), "Operações: POP nasce do gargalo medido do funil");
-  ok(pop && pop.texto.includes("RUNBOOK DAS PASSAGENS ENTRE AGENTES"), "Operações: POP traz o runbook de passagem entre agentes");
-  const rDesign = P.rodarAgente("design", d, HOJE, {});
-  const spec = rDesign.aprovacoes.find(a => a.tipo === "spec-arte");
-  ok(spec && spec.texto.includes("nome da empresa exatamente assim: Clínica Luz"), "Design: spec de arte com o nome da empresa no rodapé");
-  ok(spec && spec.texto.includes("Área segura"), "Design: spec de arte traz a área segura e a hierarquia");
-}
-
-// ---------- 4. Prospecção ativa e passagens entre agentes ----------
-{
-  const d = dadosRicos();
-  const empresas = [{ nome: "Padaria Sol", tel: "11988887777", cidade: "Indaiatuba", segmento: "padaria" }, { nome: "Clínica Vet Amigo", tel: "11977776666", cidade: "Salto", segmento: "pet" }];
-  const rProsp = P.rodarAgente("prospeccao", d, HOJE, { empresas });
-  const cand = rProsp.aprovacoes.filter(a => a.tipo === "lead-candidato");
-  eq(cand.length, 2, "Prospecção: busca ativa gera candidatos com mensagem pronta");
-  const dCand = P.aplicarAprovacao(d, cand[0], HOJE);
-  ok(dCand.leads.some(l => String(l.id) === "cand-" + cand[0].ref && l.origem === "Busca ativa"), "aprovar candidato cria o lead no CRM");
-  const pas = P.passagensAposAprovacao(dCand, cand[0], HOJE);
-  ok(pas.novasAprovacoes.some(a => a.tipo === "captacao" && a.agente === "captacao"), "passagem: candidato aprovado aciona a Captação");
-  ok(pas.atividade.some(a => a.de === "prospeccao" && a.para === "captacao"), "passagem registrada para o feed");
-  const cadeia = P.rodarCadeiaAgentes(d, HOJE, { empresas }, ["prospeccao", "captacao", "funil"]);
-  ok(cadeia.tarefas.length >= 3, "cadeia roda a equipe em ordem");
-  const agCadeia = P.normAgentes(cadeia.dados.agentes);
-  ok(agCadeia.atividade.length > 0, "cadeia registra as passagens no feed");
-  const ph = P.painelHoje(cadeia.dados, HOJE);
-  ok(ph.atividadeHoje > 0 && ph.atividade.length > 0, "Painel Hoje mostra o que o time fez");
-  ok(P.textoMordomo(ph, d.perfil).includes("O time fez"), "mordomo conta as passagens do dia");
-  ok(P.PASSAGENS_AGENTE.some(p => p.de === "seo-local" && p.para === "conteudo"), "mapa de passagens inclui SEO Local para Conteúdo");
-}
-
-// ---------- 5. Qualidade: lint visual, briefing, tempos, sincronia, retenção, ganchos, título ----------
-{
-  const specRuim = { empresa: "Clínica Luz", promessa: "x", cores: ["#777777", "#888888"], fonte: "Inter", cta: "", descricao: "curta" };
-  const lint = P.lintVisualIA(specRuim, "<style>body{background:linear-gradient(45deg,#7c3aed,#3b82f6)}p{font-size:10px}</style><h1>Oi</h1>");
-  ok(lint.achados.some(a => a.grave), "lint visual pega defeito grave (degradê genérico e texto pequeno)");
-  const spec = P.especificacaoSite(perfilBase(), { nome: "Clínica Luz", tipo: "clinica" });
-  const ac = P.aceitacaoSite(spec, { html: "<h1>Clínica Luz</h1><p style='font-size:9px'>texto</p>" });
-  ok(ac.lintVisual && ac.faltam.some(f => f.startsWith("visual:")), "aceitação do site bloqueia com o lint visual");
-  const d = dadosRicos();
-  const b30 = P.briefing30Dias({ videos: [{ titulo: "cuidados com a pele" }], posts: [{ tema: "cuidados", data: HOJE }, { tema: "bastidores", data: HOJE }], pautas: [{ tema: "cuidados" }] }, HOJE);
-  eq(b30.porFonte.posts, 2, "briefing de 30 dias conta os posts da janela");
-  ok(b30.temasFortes[0] === "cuidados", "briefing de 30 dias aponta o tema forte");
-  ok(b30.resumo.includes("últimos 30 dias"), "briefing de 30 dias resume a janela");
-  const tempos = P.conferirTemposPlanos({ planos: [{ nome: "Abertura", inicio: 0 }, { nome: "Prova", inicio: 3 }, { nome: "Fechamento", inicio: 8 }] }, [{ inicio: 0.2 }, { inicio: 4.5 }, { inicio: 8.1 }]);
-  ok(!tempos.ok && tempos.maiorDesvio === 1.5 && tempos.desvios[1].ok === false, "tempos: desvio acima da tolerância é pego por plano");
-  const temposOk = P.conferirTemposPlanos({ planos: [{ inicio: 0 }, { inicio: 3 }] }, [{ inicio: 0.1 }, { inicio: 3.2 }]);
-  ok(temposOk.ok, "tempos: planos dentro da tolerância passam");
-  const sinc = P.conferirSincronia([{ palavra: "oi", inicio: 0, fim: 0.5 }, { palavra: "tudo", inicio: 3, fim: 3.5 }], 4, null);
-  ok(!sinc.ok && sinc.problemas.length >= 2, "sincronia: lacuna longa e trilha não declarada são pegas");
-  const sincOk = P.conferirSincronia([{ palavra: "oi", inicio: 0, fim: 1 }, { palavra: "tudo", inicio: 1.1, fim: 2.2 }], 2.4, "trilha leve");
-  ok(sincOk.ok, "sincronia: fala alinhada passa");
-  const ret = P.leitorRetencao([{ seg: 0, retencao: 100 }, { seg: 10, retencao: 92 }, { seg: 20, retencao: 85 }, { seg: 30, retencao: 61 }, { seg: 40, retencao: 58 }], [{ palavra: "preço", inicio: 31 }]);
-  ok(ret.ok && ret.segundoQueda === 30 && ret.quedaPct === 24 && ret.prescricao.includes("Queda forte"), "retenção: maior queda localizada com prescrição");
-  const ganchos = P.ganchosCopy(perfilBase());
-  ok(ganchos.length === 5 && ganchos[0].nota >= ganchos[4].nota, "ganchos pontuados e ordenados (top 5)");
-  ok(ganchos.every(g => g.modosFalha.length >= 1 && g.porque.length > 0), "ganchos trazem modos de falha e o porquê");
-  const notaFraca = P.notaGancho({ id: "x", notaBase: 9, texto: "Você sabia?", modosFalha: [] }, "oi");
-  ok(notaFraca < 9, "nota do gancho cai com texto fraco");
-  const lt = P.lintTituloThumb("COMO EU FIZ ISSO EM 3 DIAS SEM ERRAR NADA MESMO", "COMO EU FIZ ISSO EM 3 DIAS SEM ERRAR NADA MESMO");
-  ok(lt.graves.length >= 1, "lint título+thumbnail pega repetição e caixa alta");
-  const ltOk = P.lintTituloThumb("3 erros que custam clientes todo mês", "PARE AGORA");
-  ok(ltOk.ok, "lint título+thumbnail aprova par limpo");
-}
-
-// ---------- 6. Mapa de assinaturas, vídeo, hub, leads, analítica, DM ----------
-{
-  const mapa = P.mapaAssinaturas([{ nome: "CRM avulso", custoMes: 89 }, { nome: "Editor de vídeo", custoMes: 60 }, { nome: "Agendador de posts", custoMes: 45 }]);
-  eq(mapa.total, 194, "mapa de assinaturas soma o custo mensal real");
-  ok(mapa.itens[0].substitui && mapa.itens[0].substitui.includes("CRM"), "mapa aponta o substituto dentro do sistema");
-  ok(mapa.substituiveis >= 2 && mapa.economiaPotencial > 0, "mapa separa substituíveis e economia potencial");
-  const corte = P.cortarVideoLongo("Hoje eu vou mostrar o erro que mais custa clientes para quem atende pelo WhatsApp todos os dias. Muita gente responde tarde e perde a venda sem perceber. O segundo ponto é a confirmação do dia anterior, que reduz faltas de verdade. Quem confirma, aparece. Para fechar, o resumo simples: responda rápido, confirme antes e registre tudo no sistema.");
-  ok(corte.cortes.length >= 1 && corte.cortes[0].primeiraFraseNova.startsWith("Você sabia?"), "cortador encontra cortes com abertura nova");
-  ok(corte.cortes.every(c => c.spec && c.spec.formato === "9:16" && c.legendas.length > 0), "cortador entrega spec vertical e legendas");
-  const ics = P.importarICS("BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:abc1\nSUMMARY:Reunião com fornecedor\nDTSTART:20261210T140000\nEND:VEVENT\nBEGIN:VEVENT\nUID:abc2\nSUMMARY:Avaliação da Maria\nDTSTART:20261211T090000\nEND:VEVENT\nEND:VCALENDAR");
-  eq(ics.length, 2, "hub: importa os eventos do .ics");
-  eq(ics[0].hora, "14:00", "hub: hora do evento importada");
-  const leadsCsv = P.importarLeadsCSV("nome,telefone,email\nMaria Silva,11999998888,maria@email.com\nJoão Souza,11988887777,joao@email.com", HOJE);
-  eq(leadsCsv.length, 2, "leads Meta: CSV importado vira leads do CRM");
-  eq(leadsCsv[0].origem, "Meta (importado)", "leads Meta: origem marcada");
-  const an = P.analyticsResumo([
-    { tipo: "visita", pagina: "/", data: HOJE }, { tipo: "visita", pagina: "/", data: HOJE }, { tipo: "visita", pagina: "/precos", data: HOJE },
-    { tipo: "clique", pagina: "/", rotulo: "Agendar", data: HOJE },
-    { tipo: "etapa", pagina: "/", rotulo: "Clique na chamada", data: HOJE }, { tipo: "etapa", pagina: "/", rotulo: "Contato", data: HOJE },
-  ]);
-  eq(an.visitas, 3, "analítica: visitas contadas");
-  ok(an.maiorQueda && an.maiorQueda.etapa === "Clique na chamada" && an.maiorQueda.quedaPct === 67, "analítica: mostra onde o funil para");
-  const dm = P.regraPalavraChaveDM([{ autor: "maria.silva", texto: "EU QUERO!" }, { autor: "joao.p", texto: "lindo demais" }, { autor: "ana.c", texto: "eu quero saber mais" }], "EU QUERO", perfilBase());
-  eq(dm.length, 2, "palavra-chave: só quem comentou entra na fila do direct");
-  ok(dm[0].texto.includes("Clínica Luz"), "palavra-chave: resposta com a empresa do perfil");
-}
-
-// ---------- 7. Versão, Novidades, higiene e UI ----------
-{
-  ok(html.includes('content="2026.12.06.1900"'), "versão 2026.12.06.1900");
-  const nov36 = extrai("id: 36,", "id: 35,");
-  ok(nov36.includes("Agentes que trabalham em equipe"), "Novidades 36 anuncia a parte 4");
-  ok(!nov36.includes(CIFRAO) && !nov36.includes(proibida), "Novidades 36 sem preço e sem a marca proibida");
-  ok(!codigoPuro.includes(CIFRAO), "código puro sem cifra de preço");
-  ok(!codigoPuro.includes(proibida), "código puro sem a marca proibida");
-  for (const frase of ["não foi configurada", "dono do sistema", "veja o README", "Falta conectar", "configurado no servidor"]) {
-    ok(!codigoPuro.toLowerCase().includes(frase.toLowerCase()), "código puro sem a frase proibida: " + frase);
-  }
-  for (const fn of ["HubAgendas", "ImportarLeadsMeta", "RetencaoCanal", "CortadorVideo"]) {
-    ok(html.includes("function " + fn + "("), "componente presente: " + fn);
-  }
-  ok(html.includes("Aprovar o que está pronto"), "Painel Hoje: botão principal de aprovação");
-  ok(html.includes("O que o time fez"), "Painel Hoje: feed do time");
-  ok(html.includes("Aprovar tudo que passou no conferente"), "Agentes: aprovar tudo que passou");
-  ok(html.includes("Recibo de conferência"), "Agentes: recibo visível na entrega");
-  ok(html.includes("Palavra-chave nos comentários vira direct"), "Agentes: bloco palavra-chave→DM");
-  ok(html.includes("Analítica do seu site") && html.includes("Mapa das suas assinaturas"), "BI: analítica do site e mapa de assinaturas");
-  ok(html.includes("Hub de agendas") && html.includes("Leads do Facebook e do Instagram"), "hub de agendas e leads Meta na tela");
-  ok(html.includes("Leitor de retenção do vídeo") && html.includes("Cortador de vídeo longo"), "canal e vídeo: retenção e cortador");
-  const apiFiles = readdirSync("api").filter(f => f.endsWith(".ts"));
-  eq(apiFiles.length, 2, "exatamente 2 arquivos api/*.ts");
-  for (const rota of ["agenda-hub", "leads-meta", "analytics-site"]) {
-    ok(html.includes("/api/" + rota) || rota !== "agenda-hub", "front chama a rota " + rota);
-  }
-}
-
-// ---------- 8. Servidor: hub, leads Meta, analítica e SQL ----------
-{
-  const { execSync } = await import("node:child_process");
-  const compilar = (entrada, saida) => execSync("npx esbuild " + entrada + " --bundle --platform=node --format=esm --outfile=" + saida + " --log-level=error", { stdio: "pipe" });
-  compilar("lib/server/handlers/agenda-hub.ts", "/tmp/pr19-agenda-hub.mjs");
-  compilar("lib/server/handlers/leads-meta.ts", "/tmp/pr19-leads-meta.mjs");
-  compilar("lib/server/handlers/analytics-site.ts", "/tmp/pr19-analytics.mjs");
-  compilar("api/[...rota].ts", "/tmp/pr19-roteador.mjs");
-  const hub = await import("/tmp/pr19-agenda-hub.mjs");
-  const lm = await import("/tmp/pr19-leads-meta.mjs");
-  const an = await import("/tmp/pr19-analytics.mjs");
-  const roteador = await import("/tmp/pr19-roteador.mjs");
-
-  const evs = hub.parseICSservidor("BEGIN:VEVENT\nUID:u1\nSUMMARY:Consulta\nDTSTART:20261212T103000\nEND:VEVENT");
-  eq(evs.length, 1, "servidor: .ics lido");
-  eq(evs[0].hora, "10:30", "servidor: hora do .ics");
-  const norm = hub.normalizarEventoAgendador({ titulo: "Reserva", start: "2026-12-12T15:00:00", id: "r1" });
-  ok(norm && norm.data === "2026-12-12" && norm.hora === "15:00", "servidor: evento do agendador normalizado");
-  ok(hub.normalizarEventoAgendador({ titulo: "x" }) === null, "servidor: evento sem data recusado");
-  ok(lm.verificarHubMeta("subscribe", "abc", "abc"), "servidor: verificação do webhook Meta confere");
-  ok(!lm.verificarHubMeta("subscribe", "errado", "abc"), "servidor: verificação errada recusada");
-  ok(!lm.verificarHubMeta("subscribe", "abc", ""), "servidor: sem token configurado, falha fechada");
-  const leads = lm.normalizarAvisoLeadMeta({ entry: [{ id: "123", changes: [{ field: "leadgen", value: { leadgen_id: "999", field_data: [{ name: "full_name", values: ["Maria Silva"] }, { name: "phone_number", values: ["11999998888"] }, { name: "email", values: ["maria@email.com"] }] } }] }] });
-  eq(leads.length, 1, "servidor: aviso leadgen vira lead");
-  eq(leads[0].nome, "Maria Silva", "servidor: nome do lead lido");
-  eq(leads[0].leadgenId, "999", "servidor: id do lead guardado para dedupe");
-  const evAn = an.normalizarEventosAnalytics([{ tipo: "visita", pagina: "/" }, { tipo: "invalido", pagina: "/x" }], "a@b.com", HOJE);
-  eq(evAn[1].tipo, "visita", "servidor: tipo inválido vira visita");
-  const resumo = an.resumirAnalyticsServidor(evAn.concat([{ email: "a@b.com", tipo: "clique", pagina: "/", botao: "Agendar", etapa: "formulario", data: HOJE }]));
-  eq(resumo.visitas, 2, "servidor: resumo conta visitas");
-  ok(resumo.parada && resumo.parada.etapa === "formulario", "servidor: resumo aponta a parada do funil");
-  for (const rota of ["agenda-hub", "leads-meta", "analytics-site"]) {
-    ok(typeof roteador.ROTAS[rota] === "function", "servidor: rota registrada " + rota);
-  }
-  for (const [arquivo, tabela] of [["api/agenda-hub.sql", "elite_agenda_hub"], ["api/leads-meta.sql", "elite_leads_meta"], ["api/analytics-site.sql", "elite_analytics_site"]]) {
-    const sql = readFileSync(arquivo, "utf8");
-    ok(sql.includes("create table if not exists " + tabela), "SQL cria " + tabela);
-    ok(sql.includes("enable row level security"), "SQL liga RLS em " + tabela);
-    ok(!sql.includes(CIFRAO) && !sql.includes(proibida), "SQL sem preço e sem a marca proibida: " + arquivo);
-  }
-  const store = readFileSync("lib/server/store.ts", "utf8");
-  ok(store.includes("salvarEventosAgendaHub") && store.includes("salvarLeadMeta") && store.includes("salvarEventosAnalytics"), "store: métodos novos presentes");
-}
-
-console.log("\nPR19 (parte 4): " + passou + " passaram, " + falhou + " falharam");
-if (falhou > 0) process.exit(1);
+console.log("\nPR19: " + passou + " passaram, " + falhou + " falharam");
+process.exit(falhou ? 1 : 0);

@@ -48,6 +48,10 @@ import agendamentoHandler from "../lib/server/handlers/agendamento";
 import videoHandler from "../lib/server/handlers/video";
 import pesquisaHandler from "../lib/server/handlers/pesquisa";
 import ponteHandler from "../lib/server/handlers/ponte-automacao";
+import pushHandler from "../lib/server/handlers/push";
+import leadsHandler from "../lib/server/handlers/leads";
+import metaLeadsHandler from "../lib/server/handlers/meta-leads";
+import iconeHandler from "../lib/server/handlers/icone";
 import agendaHubHandler from "../lib/server/handlers/agenda-hub";
 import leadsMetaHandler from "../lib/server/handlers/leads-meta";
 import analyticsSiteHandler from "../lib/server/handlers/analytics-site";
@@ -81,6 +85,12 @@ export const ROTAS: Record<string, (req: Req, res: Res) => Promise<unknown>> = {
   video: videoHandler,
   pesquisa: pesquisaHandler,
   "ponte-automacao": ponteHandler,
+  push: pushHandler,
+  leads: leadsHandler,
+  // meta-leads também tem entrada aqui para o mapa de rotas ficar completo;
+  // o desvio acima atende antes, com o corpo bruto para a assinatura.
+  "meta-leads": metaLeadsHandler,
+  icone: iconeHandler,
   "agenda-hub": agendaHubHandler,
   "leads-meta": leadsMetaHandler,
   "analytics-site": analyticsSiteHandler,
@@ -127,6 +137,12 @@ export default async function handler(req: Req, res: Res) {
   // valida a assinatura da Meta com os bytes exatos do corpo.
   if ((seg[0] === "webhooks" && seg[1] === "instagram") || seg[0] === "instagram") {
     return instagramHandler(req, res);
+  }
+  // Webhook de leads da Meta: o corpo bruto NÃO pode ser lido aqui — o
+  // handler valida a assinatura com os bytes exatos do corpo. As ações de
+  // configuração (com Authorization) também passam por ele.
+  if ((seg[0] === "webhooks" && seg[1] === "meta-leads") || seg[0] === "meta-leads") {
+    return metaLeadsHandler(req, res);
   }
   // Webhook do WhatsApp (Evolution/Z-API): /api/whatsapp e /api/webhooks/whatsapp.
   if (seg[0] === "whatsapp" && seg.length === 1) return whatsappHandler(req, res);
