@@ -14,7 +14,7 @@
 //    Integrações mostra endereço, token e estado honesto.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const rota = readFileSync("api/[...rota].ts", "utf8");
 const leads = readFileSync("lib/server/leads.ts", "utf8");
 const handlerLeads = readFileSync("lib/server/handlers/leads.ts", "utf8");
@@ -22,7 +22,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao 5100 e novidade 66");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao 5100 e novidade 66");
 ok(html.includes("const [atualizandoUI, setAtualizandoUI] = useState(false)"), "estado visual de atualizacao existe");
 const iAplicar = html.indexOf("const aplicarAtualizacao");
 const trechoAplicar = html.slice(iAplicar, iAplicar + 900);

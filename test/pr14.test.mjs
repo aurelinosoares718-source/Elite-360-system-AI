@@ -14,7 +14,7 @@ function ok(cond, nome) {
 }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const CIFRAO = "R" + "$";
 const proibida = "Viver de " + "IA";
 
@@ -426,7 +426,7 @@ const bloco = html.slice(inicio, fim);
 
 // ---------- versão, menu, novidades, rotas ----------
 {
-  ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
   ok(!html.includes('content="2026.12.06.1000"'), "versão antiga fora");
   const novi = html.slice(html.indexOf("const NOVIDADES"), html.indexOf("const DICAS"));
   ok(/id:\s*31/.test(novi), "Novidades id 31");

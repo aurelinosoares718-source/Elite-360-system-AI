@@ -17,7 +17,7 @@ function ok(cond, nome) {
 }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const CIFRAO = "R" + "$";
 const proibida = "Viver de " + "IA";
 
@@ -270,7 +270,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 7. Versão, Novidades, higiene e UI ----------
 {
-  ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
   const nov36 = extrai("id: 41,", "id: 40,");
   ok(nov36.includes("Agentes que trabalham em equipe"), "Novidades 41 anuncia a parte 4");
   ok(!nov36.includes(CIFRAO) && !nov36.includes(proibida), "Novidades 41 sem preço e sem a marca proibida");

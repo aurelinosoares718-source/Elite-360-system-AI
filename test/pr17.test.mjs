@@ -11,7 +11,7 @@ function ok(cond, nome) {
 }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const proibida = "Viver de " + "IA";
 
 function extraiFuncao(nome) {
@@ -44,7 +44,7 @@ ok(!html.includes("chega depois, com a chave de IA"), "sem 'chega depois, com a 
 ok(!html.includes("token centralizado do servidor"), "novidades sem token centralizado");
 ok(!html.includes("cota zero até aprovar"), "sem bastidor de aprovação do Google");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 34,"), "novidade 34 registrada");
 
 // --- calendário: data comemorativa sugere saudação sem venda ---

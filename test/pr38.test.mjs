@@ -8,7 +8,7 @@
 // resposta e o mercado do dia traz YouTube Brasil ao vivo.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 const health = readFileSync("lib/server/handlers/health.ts", "utf8");
 const outliers = readFileSync("lib/server/handlers/outliers.ts", "utf8");

@@ -4,11 +4,11 @@
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 let falhas = 0;
 const ok = (cond, nome) => { if (!cond) { falhas++; console.log("FALHOU ", nome); } else console.log("ok     ", nome); };
 
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 4000 e novidade 55");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 4000 e novidade 55");
 ok(html.includes("function auditarCaraDeIA") && html.includes("function corrigirCaraDeIA"), "auditoria anti cara de IA existe");
 ok(html.includes('add("cara-de-ia"'), "portao anti-amador usa a auditoria");
 ok(html.includes("Auditoria anti cara de IA") && html.includes("Corrigir em etapas"), "tela da auditoria existe");
@@ -25,9 +25,10 @@ ok(html.includes("sem filtro de cidade"), "tela explica a busca sem filtro de ci
 ok(!html.includes("Vi seu anúncio rodando aqui na região") && html.includes('"Vi seu anúncio rodando"'), "DM nao presume regiao");
 
 // Comportamento no front compilado.
-const mScript = html.match(/<script type="text\/babel"[^>]*>([\s\S]*?)<\/script>/);
-ok(!!mScript, "script do front encontrado");
-const src = mScript[1].replace(/ReactDOM\.createRoot[\s\S]*$/, "");
+// 5500: fonte JSX em app-fonte.jsx (sem script text/babel no index).
+const fonte37 = readFileSync("app-fonte.jsx", "utf8");
+ok(fonte37.length > 100000, "script do front encontrado");
+const src = fonte37.replace(/ReactDOM\.createRoot[\s\S]*$/, "");
 const fs = await import("node:fs");
 fs.writeFileSync("/tmp/pr37-src.js", src);
 execSync("npx esbuild --loader:.js=jsx --outfile=/tmp/pr37-front.js /tmp/pr37-src.js", { stdio: "pipe" });

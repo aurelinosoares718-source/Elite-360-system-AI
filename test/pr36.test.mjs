@@ -8,7 +8,7 @@
 // dentro do sistema e nada enviado sem aprovacao.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
@@ -17,15 +17,13 @@ ok(html.includes("function pontuarPotencialCompra(") && html.includes("function 
 ok(html.includes("Potencial de compra:") && html.includes("ordenarPorPotencial"), "potencial visivel e lista ordenada");
 ok(html.includes("function falhaFunilEspecifica("), "falha exata do funil nomeada");
 ok(html.includes("destinoDeTextoManual"), "modo manual tambem pontua (sem busca ao vivo)");
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 const iProsp = html.indexOf("function ProspeccaoAtiva");
 const trechoProsp = html.slice(iProsp, iProsp + 20000);
 ok(!/R\$\s*1[.,]500|R\$\s*3[.,]500/.test(trechoProsp), "nenhum valor de setup escrito na tela de prospeccao");
 
 // ---------- Front compilado ----------
-const i = html.indexOf('<script type="text/babel">');
-const j = html.indexOf("</script>", i);
-writeFileSync("/tmp/pr36-front.jsx", html.slice(i + '<script type="text/babel">'.length, j));
+writeFileSync("/tmp/pr36-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
 execSync("npx esbuild /tmp/pr36-front.jsx --loader:.jsx=jsx --jsx=transform --outfile=/tmp/pr36-front.js --log-level=error", { stdio: "pipe" });
 const compilado = readFileSync("/tmp/pr36-front.js", "utf8");
 const stub = `

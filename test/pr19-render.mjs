@@ -6,11 +6,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 
-const html = readFileSync("index.html", "utf8");
-const i = html.indexOf("<script type=\"text/babel\">");
-const j = html.indexOf("</script>", i);
-if (i < 0 || j < 0) { console.log("script inline não encontrado"); process.exit(1); }
-const fonte = html.slice(i + "<script type=\"text/babel\">".length, j);
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
+const fonte = readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte JSX fora do index
 writeFileSync("/tmp/pr19-front.jsx", fonte);
 execSync("npx esbuild /tmp/pr19-front.jsx --loader:.jsx=jsx --jsx=transform --outfile=/tmp/pr19-front.js --log-level=error", { stdio: "pipe" });
 console.log("JSX compilado sem erro de sintaxe");

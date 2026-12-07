@@ -9,8 +9,8 @@ let total = 0, falhas = 0;
 function ok(cond, nome) { total++; if (!cond) { falhas++; console.log("FALHOU:", nome); } }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
-const html = readFileSync("index.html", "utf8");
-ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
+ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 45,"), "Novidades id 45");
 ok(html.indexOf("{ id: 46,") < html.indexOf("{ id: 45,") && html.indexOf("{ id: 45,") < html.indexOf("{ id: 43,") && html.indexOf("{ id: 43,") < html.indexOf("{ id: 42,"), "Novidades 46 antes da 45, da 43 e da 42");
 ok(!html.includes("Viver de IA"), "sem menção proibida");

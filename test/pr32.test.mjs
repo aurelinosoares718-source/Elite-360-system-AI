@@ -3,7 +3,7 @@
 // ReferenceError no render derrubava a arvore inteira apos o cadastro.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
@@ -16,12 +16,10 @@ ok(/class LimiteErro extends React\.Component/.test(html) && /getDerivedStateFro
 ok(/<LimiteErro><RootApp \/><\/LimiteErro>/.test(html), "Root envolve o app no limite de erro");
 ok(html.includes("Algo travou nesta tela") && html.includes("Recarregar") && html.includes("Voltar para a entrada"), "tela de recuperacao em portugues com os dois caminhos");
 ok(/componentDidCatch[\s\S]{0,200}console\.error/.test(html), "limite registra o erro no console");
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 50, v: "2026.12.06.3500"'), "versao 3600 com historico da 3500");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 50, v: "2026.12.06.3500"'), "versao 3600 com historico da 3500");
 
 // Render: cadastro fresco em cada nicho/tratamento abre a tela inicial.
-const i = html.indexOf('<script type="text/babel">');
-const j = html.indexOf("</script>", i);
-writeFileSync("/tmp/pr32-front.jsx", html.slice(i + '<script type="text/babel">'.length, j));
+writeFileSync("/tmp/pr32-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
 execSync("npx esbuild /tmp/pr32-front.jsx --loader:.jsx=jsx --jsx=transform --outfile=/tmp/pr32-front.js --log-level=error", { stdio: "pipe" });
 const compilado = readFileSync("/tmp/pr32-front.js", "utf8");
 const stub = `

@@ -13,12 +13,12 @@
 //    totais e normalizacao dos dados legados antes de desenhar.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 67, v: "2026.12.06.5200"'), "versao 5200 e novidade 67");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 67, v: "2026.12.06.5200"'), "versao 5200 e novidade 67");
 ok(html.includes("function LeadsExternosCard({ d })") && html.includes("<LeadsExternosCard d={d} />"), "cartao de leads externos recebe os dados da conta");
 ok(html.includes('"/api/webhooks/" + id + "?email=" + encodeURIComponent(emailConta)'), "endereco do webhook nasce na tela com o e-mail da conta");
 ok(!html.includes('>Carregando</span>'), "nenhum selo preso em Carregando nos cartoes");
@@ -30,9 +30,7 @@ ok(html.includes("agenda: agendaBruta") && html.includes("notas: notasBrutas") &
 ok(!/[^a-zA-Z.]useEffect\(/.test(html.replace(/React\.useEffect\(/g, "")), "nenhum useEffect solto fora do React (causa raiz do trava na Agenda)");
 
 // ---------- Render ----------
-const i = html.indexOf('<script type="text/babel">');
-const j = html.indexOf("</script>", i);
-writeFileSync("/tmp/pr58-front.jsx", html.slice(i + '<script type="text/babel">'.length, j));
+writeFileSync("/tmp/pr58-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
 execSync("npx esbuild /tmp/pr58-front.jsx --loader:.jsx=jsx --jsx=transform --outfile=/tmp/pr58-front.js --log-level=error", { stdio: "pipe" });
 const compilado = readFileSync("/tmp/pr58-front.js", "utf8");
 // Reusa o stub de render ja provado no pr32 (mesmo ambiente falso).

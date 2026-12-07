@@ -11,25 +11,25 @@
 // revalidados no servidor.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const sw = readFileSync("sw.js", "utf8");
 const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao 5300 e novidade 68");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao 5300 e novidade 68");
 const iRoot = html.indexOf('<div id="root">');
 const iBoot = html.indexOf('id="elite-boot"');
-const iCdn = html.indexOf("cdn.tailwindcss.com");
-const iBabel = html.indexOf('<script type="text/babel">');
-ok(iRoot > 0 && iBoot > iRoot && iBoot < iCdn, "tela de abertura estatica dentro do #root, antes dos scripts");
-ok(iCdn > iRoot && iCdn < iBabel && !html.slice(0, html.indexOf("</head>")).includes("cdn.tailwindcss.com"), "CDN fora do <head>: primeira pintura nao espera a rede");
+// 5500: sem CDN nem transpilacao no aparelho; pacote local versionado.
+const iApp = html.indexOf('<script src="/elite-app-5500.js">');
+ok(iRoot > 0 && iBoot > iRoot && iBoot < iApp, "tela de abertura estatica dentro do #root, antes dos scripts");
+ok(!html.includes("cdn.tailwindcss.com") && !html.includes("babel-standalone") && !html.includes('<script type="text/babel">'), "5500: sem CDN de Tailwind/Babel nem script text/babel no aparelho");
 ok(html.includes("Carregando seu painel...") && html.includes("background:#050505"), "tela de abertura escura com mensagem, nunca branca");
 ok(html.includes("window.__eliteMontou") && html.includes("elite-recuperou") && html.includes("Recarregar limpando o cache"), "vigia de abertura com recuperacao visivel");
 ok(html.includes("r.unregister()") && html.includes("caches.delete(k)"), "recuperacao limpa service worker e caches");
 ok(html.includes('register("/sw.js", { updateViaCache: "none" })') && html.includes("r.update().catch"), "SW registrado sem cache HTTP e com update imediato");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-5400"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-5500"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
 const fontes = (vercel.headers || []).map((h) => h.source);
 ok(fontes.includes("/") && fontes.includes("/index.html") && fontes.includes("/sw.js"), "HTML e SW sempre revalidados (sem versao velha no celular)");
 ok(html.includes("if (window.__eliteMontou) window.__eliteMontou();"), "Root avisa o vigia ao montar");
@@ -76,9 +76,7 @@ try {
 } catch (e) { ok(false, "vigia de abertura (" + (e && e.message) + ")"); }
 
 // ---------- Render ----------
-const i = html.indexOf('<script type="text/babel">');
-const j = html.indexOf("</script>", i);
-writeFileSync("/tmp/pr59-front.jsx", html.slice(i + '<script type="text/babel">'.length, j));
+writeFileSync("/tmp/pr59-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
 execSync("npx esbuild /tmp/pr59-front.jsx --loader:.jsx=jsx --jsx=transform --outfile=/tmp/pr59-front.js --log-level=error", { stdio: "pipe" });
 const compilado = readFileSync("/tmp/pr59-front.js", "utf8");
 const pr32 = readFileSync("test/pr32.test.mjs", "utf8");
@@ -108,7 +106,7 @@ try {
   const raiz = renderizar(Root({}));
   ok(raiz.length > 50, "Root monta e desenha a entrada (sem tela vazia): " + raiz.length + " chars: " + raiz.slice(0, 120));
   const nov = NOVIDADES[0];
-  ok(nov.id === 69 && nov.v === "2026.12.06.5400", "novidade 69 e a mais recente");
+  ok(nov.id === 70 && nov.v === "2026.12.06.5500", "novidade 70 e a mais recente");
 } catch (e) { ok(false, "Root monta (" + (e && e.message) + ")"); }
 console.log(falhas === 0 ? "PR59 RENDER: tudo verde" : "PR59 RENDER: " + falhas + " falha(s)");
 process.exit(falhas === 0 ? 0 : 1);

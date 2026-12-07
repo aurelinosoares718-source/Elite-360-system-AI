@@ -8,13 +8,13 @@
 //    medido e quebrado dentro da moldura.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 60, v: "2026.12.06.4500"'), "versao 4500 e novidade 60");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 60, v: "2026.12.06.4500"'), "versao 4500 e novidade 60");
 ok(html.includes("repararEspacosColados") && llm.includes("repararEspacosColados"), "reparo de espacos no servidor e na tela");
 ok(llm.includes("registrarCooldownGemini") && llm.includes("cooldownAte"), "pausa de cota por modelo exposta no diagnostico");
 ok(html.includes("apararPalavras(m[1], 120)") && html.includes("tamTitulo >= 24") && html.includes("linhasTitulo.slice(0, 5)") && html.includes("tamSub >= 16"), "arte: gancho inteiro, titulo ate 5 linhas encolhendo");

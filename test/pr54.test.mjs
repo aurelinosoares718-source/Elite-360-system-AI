@@ -14,13 +14,13 @@
 //    recusa chamada duplicada.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const llm = readFileSync("lib/server/llm.ts", "utf8");
 let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.06.5400"') && html.includes('{ id: 63, v: "2026.12.06.4800"'), "versao 4900 com historico da 4800 e novidade 63");
+ok(html.includes('content="2026.12.06.5500"') && html.includes('{ id: 63, v: "2026.12.06.4800"'), "versao 4900 com historico da 4800 e novidade 63");
 ok(html.includes("juntarPalavrasPartidas") && llm.includes("juntarPalavrasPartidas"), "palavra partida rejuntada no servidor e na tela");
 ok(html.includes('"agente","agentes","triagem"') && llm.includes('"agente","agentes","triagem"'), "vocabulario do sistema protegido");
 ok(html.includes("deduplicarCTA") && html.includes("temCTADuplicada") && html.includes("chamada duplicada"), "chamada duplicada removida e validada");

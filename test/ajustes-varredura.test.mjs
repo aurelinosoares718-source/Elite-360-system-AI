@@ -12,11 +12,11 @@ function ok(cond, nome) {
 }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
-const html = readFileSync("index.html", "utf8");
+const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
 const proibida = "Viver de " + "IA";
 
 // --- versão e novidade ---
-ok(html.includes('content="2026.12.06.5400"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.06.5500"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 46,"), "novidade 46 registrada");
 const bloco46 = html.slice(html.indexOf("{ id: 46,"), html.indexOf("{ id: 43,"));
 ok(!/R\$\s?\d/.test(bloco46), "novidade 46 sem preço do plano");
