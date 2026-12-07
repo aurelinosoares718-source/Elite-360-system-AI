@@ -337,7 +337,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 10. Regras absolutas ----------
 {
-  ok(html.includes('content="2026.12.06.2500"'), "versão 2026.12.06.2500");
+  ok(html.includes('content="2026.12.06.2600"'), "versão 2026.12.06.2600");
   ok(html.indexOf("id: 33") > 0 && html.indexOf("id: 33") < html.indexOf("id: 32"), "Novidades id 33 antes do 32");
   const nov33 = extrai("id: 33", "id: 32");
   ok(!nov33.includes(CIFRAO) && !nov33.includes(proibida), "Novidades 33 sem preço e sem a marca proibida");
@@ -347,7 +347,7 @@ const dadosRicos = () => P.normDados({
   const rota = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = rota.slice(rota.indexOf("const ROTAS"), rota.indexOf("};", rota.indexOf("const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
-  eq(rotas.length, 32, "roteador com 32 rotas");
+  eq(rotas.length, 33, "roteador com 33 rotas");
   const emBreve = extrai("ITENS_EM_BREVE", "];");
   ok(!emBreve.includes("analista"), "Em breve sem o analista (virou Peça ao sistema)");
   ok(html.includes('tb("pedir"'), "aba Peça ao sistema no menu");
@@ -528,7 +528,7 @@ const dadosRicos = () => P.normDados({
   ok(html.includes('function PonteAutomacao('), "componente da ponte presente");
   ok(html.includes("Catálogo governado de ferramentas"), "catálogo governado na tela O que está ligado");
   ok(html.includes("Biblioteca de estilos"), "biblioteca de estilos no construtor de site");
-  ok(html.includes("Colocar no ar no seu domínio"), "fluxo guiado de domínio no construtor");
+  ok(html.includes("Domínio do seu site") && html.includes("Publicar o site agora"), "fluxo de domínio e publicação no construtor");
   ok(html.includes("Proposta comercial em slides"), "proposta em slides na oferta");
   ok(html.includes("Baixar a spec editável"), "spec editável no estúdio de vídeo");
   ok(html.includes("Tema único da marca"), "tema único no kit de marca");

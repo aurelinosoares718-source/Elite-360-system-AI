@@ -15,6 +15,7 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
   llm: boolean; gemini: boolean; claude: boolean; transcricao: boolean; fal: boolean; runway: boolean; stock: boolean; canva: boolean; voz: boolean; whatsapp: boolean;
   push: boolean; sms: boolean; metaLeads: boolean; evolution: boolean;
   googlePerformance: boolean; melhoria: boolean;
+  dominios: boolean; compraDominio: boolean; publicacao: boolean;
 } {
   return {
     supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
@@ -38,6 +39,9 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     evolution: !!((env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY) || (env.WA_API_URL && env.WA_API_KEY)),
     googlePerformance: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
     melhoria: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    dominios: true,
+    compraDominio: !!(env.HOSTINGER_API_TOKEN || env.VERCEL_TOKEN),
+    publicacao: !!env.VERCEL_TOKEN,
   };
 }
 
