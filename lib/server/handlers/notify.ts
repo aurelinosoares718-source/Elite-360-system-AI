@@ -12,6 +12,7 @@ import { cors, header, param, type Req, type Res } from "../http";
 import { usuarioDaSessao } from "../auth";
 import { getStore } from "../store";
 import { notificarGestor, verificarAtrasos } from "../notify";
+import { enviarResumosHoje, verificarAvaliacoesGoogle } from "../avisos";
 import { timingSafeEqual } from "node:crypto";
 
 const igual = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
@@ -26,7 +27,9 @@ export default async function handler(req: Req, res: Res) {
       const enviado = header(req, "x-cron-secret") || header(req, "authorization").replace(/^Bearer\s+/i, "");
       if (!cron || !enviado || !igual(enviado, cron)) return res.status(401).json({ error: "não autorizado" });
       let total = 0; for (const o of await getStore().donosConectados()) total += await verificarAtrasos(o);
-      return res.status(200).json({ ok: true, alertas: total });
+      const resumos = await enviarResumosHoje().catch(() => 0);
+      const avaliacoes = await verificarAvaliacoesGoogle().catch(() => 0);
+      return res.status(200).json({ ok: true, alertas: total, resumos, avaliacoes });
     }
     const u = await usuarioDaSessao(req);
     if (!u) return res.status(401).json({ error: "sessão inválida" });

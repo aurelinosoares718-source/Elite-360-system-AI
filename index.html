@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.06.1700">
+<meta name="app-version" content="2026.12.06.1900">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1750,7 +1751,7 @@ function painelHoje(d, hoje) {
   const ritmoDia = meta > 0 ? Math.max(0, (meta - fatMes)) / Math.max(1, diasNoMes - diaMes + 1) : 0;
   const ck = estadoChecklist(dados);
   const soltas = [];
-  if (passados) soltas.push(passados + " atendimento(s) passado(s) sem status atualizado.");
+  if (passados) soltas.push(passados + " " + vocabNicho(pf).sessoes.toLowerCase() + " passado(s) sem status atualizado.");
   if (cobrancas) soltas.push(cobrancas + " cobrança(s) atrasada(s) na recorrência.");
   const pendVencidas = pendenciasVencidas(dados, h);
   if (pendVencidas.length) soltas.push(pendVencidas.length + " pendência(s) do livro com revisão vencida: " + pendVencidas[0].titulo);
@@ -1771,7 +1772,7 @@ function textoMordomo(ph, perfil) {
     if (ph.cobrancas) partes.push(ph.cobrancas + " cobrança(s) atrasada(s)");
     t += "Hoje você tem " + partes.join(", ") + ". ";
   }
-  if (ph.agendaHoje) t += "São " + ph.agendaHoje + " atendimento(s) hoje" + (ph.proximoHorario ? ", o próximo às " + ph.proximoHorario : "") + ". ";
+  if (ph.agendaHoje) { const v = vocabNicho(perfil || {}); t += "São " + ph.agendaHoje + " " + (ph.agendaHoje === 1 ? v.sessao.toLowerCase() : v.sessoes.toLowerCase()) + " hoje" + (ph.proximoHorario ? ", o próximo às " + ph.proximoHorario : "") + ". "; }
   if (ph.meta > 0) t += ph.receitaHoje > 0 ? "Você já vendeu hoje; para manter o ritmo da meta, faltam cerca de " + Math.round(ph.ritmoDia).toLocaleString("pt-BR") + " reais por dia. " : "Para manter o ritmo da meta do mês, o alvo de hoje é cerca de " + Math.round(ph.ritmoDia).toLocaleString("pt-BR") + " reais em vendas. ";
   t += ph.aprovacoes ? "Comece aprovando os rascunhos dos agentes: é o caminho mais rápido para responder todo mundo." : "Comece pelos leads quentes: é onde a venda de hoje mora.";
   return t.slice(0, 600);
@@ -1969,11 +1970,7 @@ function captacaoTexto(perfil) {
   return "Isca: Guia rápido \"Antes de decidir sobre " + rt.servico.toLowerCase() + ": o que observar\" (PDF curto ou carrossel salvo).\n\nRoteiro de qualificação (3 perguntas):\n1. O que você procura resolver hoje? (entende a dor)\n2. Você já tentou alguma solução antes? (entende o histórico)\n3. Para quando você quer resolver? (entende a urgência)\n\nPróximo passo de cada resposta: dor clara + urgência = convite para conversa; dor clara sem urgência = enviar a isca e combinar retorno; sem dor clara = conteúdo educativo e nova pergunta em 7 dias." + (empresa ? "\n\n" + empresa : "");
 }
 // ---- Modelos prontos de Instagram (campos ligados aos dados reais) ----
-const hashtagsNicho = (perfil) => {
-  const pf = perfil || {};
-  const base = { saude: ["#estetica", "#bemestar", "#autocuidado", "#saude", "#beleza"], imob: ["#imoveis", "#casanova", "#mercadoimobiliario", "#comprarcasa", "#imobiliaria"], info: ["#cursoonline", "#aprendizado", "#carreira", "#desenvolvimentopessoal", "#estudos"], servicos: ["#servicos", "#negocios", "#empreendedorismo", "#gestao", "#consultoria"], produto: ["#loja", "#produto", "#comprasonline", "#oferta", "#qualidade"], outros: ["#negocios", "#empreendedorismo", "#dicas", "#novidade", "#qualidade"] };
-  return base[pf.nichoTipo] || base.outros;
-};
+const hashtagsNicho = (perfil) => vocabNicho(perfil || {}).hashtags;
 function raioXPerfil(entradas, perfil) {
   const e = entradas || {}, pf = perfil || {};
   const nota = (v) => Math.max(0, Math.min(10, Math.round(Number(v) || 0)));
@@ -4264,6 +4261,55 @@ const ROT = {
   produto: { seg: "local", cliente: "Cliente", clientes: "Clientes", servico: "Produto", servicos: "Produtos", sessao: "Pedido", sessoes: "Pedidos", novo: "Novo pedido" },
   outros: { seg: "local", cliente: "Cliente", clientes: "Clientes", servico: "Serviço", servicos: "Serviços", sessao: "Agendamento", sessoes: "Agendamentos", novo: "Novo agendamento" },
 };
+// ---- Vocabulário por nicho: cada nicho fala a própria língua ----
+// O nicho do onboarding (tipo + texto livre) resolve para um vocabulário:
+// cliente, serviço, sessão, agendamento, venda, avaliação, campanha,
+// ângulos de prospecção e de conteúdo. Sub-nicho (dentista, restaurante,
+// pet...) refina o tipo. Nicho novo entra como dado nesta tabela, sem
+// reescrever as telas: tudo lê de vocabNicho(perfil).
+const VOCAB_TIPO = {
+  saude: { lugar: "clínica", lugarPrep: "na clínica", profissional: "a equipe da clínica", agendamento: "avaliação", agendamentoConf: "Avaliação confirmada", agendar: "agendar sua avaliação", agendarBtn: "Agendar avaliação", venda: "fechamento do tratamento", vendaFeita: "fez o tratamento", expCtx: "o atendimento", expAdj: "bom", campanha: "campanha de captação de pacientes", ctaSite: "Agendar minha avaliação", temas: "Clínica Estética", hashtags: ["#estetica", "#bemestar", "#autocuidado", "#saude", "#beleza"], dores: ["medo de resultado artificial", "não saber qual procedimento é o certo", "preço sem entender o que está incluso"], sinonimosAgenda: ["avaliacao", "consulta", "sessao", "procedimento"], prospeccao: { alvos: ["clínicas de estética", "dentistas", "salões de beleza", "academias"], sinais: ["anúncio ativo levando direto ao WhatsApp, sem filtro", "sem agendamento online", "sem página de avaliação de entrada"], tom: "acolhedor e direto, falando de avaliação, resultado com acompanhamento e horário" }, conteudo: { angulos: ["antes e depois com autorização", "mito e verdade do procedimento", "o que observar antes de decidir"] } },
+  imob: { lugar: "imobiliária", lugarPrep: "na imobiliária", profissional: "o corretor", agendamento: "visita", agendamentoConf: "Visita confirmada", agendar: "agendar sua visita", agendarBtn: "Agendar visita", venda: "venda do imóvel", vendaFeita: "comprou o imóvel", expCtx: "a visita ao imóvel", expAdj: "boa", campanha: "campanha de captação de compradores", ctaSite: "Agendar uma visita", temas: "Imobiliária", hashtags: ["#imoveis", "#casanova", "#mercadoimobiliario", "#comprarcasa", "#imobiliaria"], dores: ["medo de errar na compra", "não entender os custos reais", "perder tempo com imóvel fora do perfil"], sinonimosAgenda: ["visita", "tour", "imovel", "corretor"], prospeccao: { alvos: ["imobiliárias", "corretores autônomos", "construtoras e incorporadoras"], sinais: ["anúncio sem página do imóvel", "sem tour ou vídeo do imóvel", "sem qualificação antes do contato"], tom: "seguro e objetivo, falando de visita, tour e custos reais da compra" }, conteudo: { angulos: ["roteiro de visita: o que olhar", "custos reais da compra", "imóvel em destaque com dados completos"] } },
+  info: { lugar: "página do curso", lugarPrep: "na página do curso", profissional: "o mentor", agendamento: "vaga", agendamentoConf: "Vaga garantida", agendar: "garantir sua vaga", agendarBtn: "Garantir minha vaga", venda: "matrícula", vendaFeita: "fez o curso", expCtx: "a aula", expAdj: "boa", campanha: "campanha de lançamento", ctaSite: "Garantir minha vaga", temas: "Infoproduto", hashtags: ["#cursoonline", "#aprendizado", "#carreira", "#desenvolvimentopessoal", "#estudos"], dores: ["começar e não terminar", "não saber por onde começar", "medo de investir e não aplicar"], sinonimosAgenda: ["aula", "turma", "matricula", "mentoria"], prospeccao: { alvos: ["produtores de curso", "mentores", "escolas online"], sinais: ["anúncio sem página que mostra o método", "sem isca de entrada", "sem prova de aluno com autorização"], tom: "direto, falando de método, aplicação prática e próximo passo" }, conteudo: { angulos: ["mini aula aberta", "erros de quem está começando", "método contra dicas soltas"] } },
+  servicos: { lugar: "empresa", lugarPrep: "na empresa", profissional: "o consultor", agendamento: "reunião de diagnóstico", agendamentoConf: "Reunião confirmada", agendar: "agendar uma conversa", agendarBtn: "Agendar uma conversa", venda: "contrato fechado", vendaFeita: "contratou o serviço", expCtx: "o atendimento", expAdj: "bom", campanha: "campanha de captação B2B", ctaSite: "Agendar uma conversa", temas: "Serviços Profissionais", hashtags: ["#negocios", "#empreendedorismo", "#gestao", "#servicos", "#b2b"], dores: ["não ter tempo para organizar", "medo de contratar errado", "não saber o custo real do problema"], sinonimosAgenda: ["reuniao", "diagnostico", "conversa", "consultoria"], prospeccao: { alvos: ["empresas que anunciam sem funil", "prestadores B2B", "escritórios e agências"], sinais: ["anúncio levando direto ao WhatsApp, sem triagem", "sem página de qualificação", "sem diagnóstico antes da reunião"], tom: "profissional e objetivo, falando de diagnóstico, escopo e retorno" }, conteudo: { angulos: ["dica rápida da especialidade", "quanto custa não organizar", "caso real com autorização"] } },
+  produto: { lugar: "loja", lugarPrep: "na loja", profissional: "a equipe da loja", agendamento: "pedido", agendamentoConf: "Pedido confirmado", agendar: "fazer seu pedido", agendarBtn: "Fazer meu pedido", venda: "pedido fechado", vendaFeita: "comprou", expCtx: "a compra", expAdj: "boa", campanha: "campanha de vendas da loja", ctaSite: "Fazer meu pedido", temas: "Negócio Local", hashtags: ["#loja", "#novidades", "#ofertas", "#comprelocal", "#promocao"], dores: ["comprar e se arrepender", "não saber qual modelo serve", "demora na entrega"], sinonimosAgenda: ["pedido", "encomenda", "retirada", "entrega"], prospeccao: { alvos: ["lojas locais", "restaurantes e delivery", "pet shops", "comércios da região"], sinais: ["anúncio sem catálogo ou cardápio", "sem pedido direto", "sem condição clara na página"], tom: "prático e rápido, falando de produto, condição e pedido direto" }, conteudo: { angulos: ["novidade da semana", "como escolher o produto certo", "cliente satisfeito com autorização"] } },
+  outros: { lugar: "empresa", lugarPrep: "na empresa", profissional: "a equipe", agendamento: "agendamento", agendamentoConf: "Agendamento confirmado", agendar: "agendar seu horário", agendarBtn: "Agendar horário", venda: "venda fechada", vendaFeita: "comprou", expCtx: "o atendimento", expAdj: "bom", campanha: "campanha de captação", ctaSite: "Falar com a gente", temas: null, hashtags: ["#negocios", "#empreendedorismo", "#dicas", "#atendimento", "#qualidade"], dores: ["não saber por onde começar", "medo de decidir errado", "falta de tempo"], sinonimosAgenda: ["horario", "compromisso"], prospeccao: { alvos: ["empresas da região que anunciam"], sinais: ["anúncio sem página de conversão", "resposta lenta no direct"], tom: "claro e direto, com próximo passo simples" }, conteudo: { angulos: ["dica rápida do mercado", "mito e verdade do segmento", "caso real com autorização"] } },
+};
+const VOCAB_SUBNICHO = [
+  { id: "automotiva", tipo: "servicos", re: /automotiv|detailing|funilaria|oficina/, lugar: "estética automotiva", lugarPrep: "na estética automotiva", profissional: "a equipe da estética", cliente: "Cliente", clientes: "Clientes", servico: "Serviço automotivo", servicos: "Serviços/Detalhes", sessao: "Agendamento do carro", sessoes: "Agendamentos do carro", novo: "Novo agendamento", agendamento: "horário do carro", agendamentoConf: "Horário confirmado", agendar: "agendar o horário do seu carro", agendarBtn: "Agendar horário", venda: "serviço fechado", vendaFeita: "fez o serviço no carro", expCtx: "o serviço no carro", expAdj: "bom", temas: "Negócio Local", hashtags: ["#esteticaautomotiva", "#detailing", "#carro", "#polimento", "#cuidadocomocarro"], prospeccao: { alvos: ["estéticas automotivas", "oficinas e funilarias"], sinais: ["anúncio sem antes e depois", "sem agendamento online"], tom: "visual e direto, falando de antes e depois e do cuidado com o carro" }, conteudo: { angulos: ["antes e depois do carro", "cuidados que mantêm o brilho", "o que observar antes de fechar"] } },
+  { id: "dentista", tipo: "saude", re: /dentist|odont|implante|ortodont|clareamento|canal|protese|pr[oó]tese/, lugar: "consultório", lugarPrep: "no consultório", profissional: "o dentista", agendamento: "avaliação", agendamentoConf: "Avaliação confirmada", agendar: "agendar sua avaliação", agendarBtn: "Agendar avaliação", expCtx: "o atendimento no consultório", expAdj: "bom", temas: "Odontologia", hashtags: ["#odontologia", "#implante", "#sorriso", "#dentista", "#saudebucal"], dores: ["medo de dor no tratamento", "não saber o valor do implante", "adiar e o problema piorar"], prospeccao: { alvos: ["clínicas odontológicas", "dentistas de implante e ortodontia"], sinais: ["anúncio sem avaliação de entrada", "sem condição clara de pagamento"], tom: "seguro e acolhedor, falando de avaliação, conforto e condição clara" }, conteudo: { angulos: ["prevenção contra correção", "mito e verdade do clareamento", "dica de higiene da semana"] } },
+  { id: "harmonizacao", tipo: "saude", re: /harmoniz|botox|preenchimento|bioestimulador/, lugar: "clínica", lugarPrep: "na clínica", profissional: "a especialista", expCtx: "o atendimento", expAdj: "bom", temas: "Clínica Estética", dores: ["medo de resultado artificial", "não saber qual procedimento é o certo", "preço sem entender o que está incluso"], prospeccao: { alvos: ["clínicas de harmonização", "especialistas em estética facial"], sinais: ["anúncio sem antes e depois autorizado", "sem avaliação de entrada"], tom: "elegante e seguro, falando de naturalidade e avaliação antes de decidir" }, conteudo: { angulos: ["antes e depois com autorização", "naturalidade: o que observar", "mito e verdade do procedimento"] } },
+  { id: "salao", tipo: "saude", re: /sal[aã]o|barbearia|depila|sobrancelha|c[ií]lio|manicure|pedicure|cabelo|beleza/, lugar: "salão", lugarPrep: "no salão", profissional: "a equipe do salão", cliente: "Cliente", clientes: "Clientes", servico: "Serviço", servicos: "Serviços/Horários", sessao: "Horário", sessoes: "Horários", novo: "Novo horário", agendamento: "horário", agendamentoConf: "Horário confirmado", agendar: "agendar seu horário", agendarBtn: "Agendar horário", venda: "horário fechado", vendaFeita: "fez o serviço", expCtx: "o atendimento no salão", expAdj: "bom", temas: "Salão de Beleza & Barbearia", hashtags: ["#salaodebeleza", "#beleza", "#cabelo", "#autocuidado", "#barbearia"], dores: ["não saber qual visual combina", "medo de estragar o cabelo", "horário difícil de conseguir"], prospeccao: { alvos: ["salões de beleza", "barbearias", "estúdios de sobrancelha e cílios"], sinais: ["anúncio sem agendamento online", "sem o trabalho à mostra no perfil"], tom: "leve e visual, falando de transformação, cuidado e horário fácil" }, conteudo: { angulos: ["inspiração de visual", "cuidados em casa", "transformação do dia com autorização"] } },
+  { id: "academia", tipo: "saude", re: /academia|pilates|crossfit|personal|muscula|treino/, lugar: "academia", lugarPrep: "na academia", profissional: "o treinador", cliente: "Aluno", clientes: "Alunos", servico: "Treino", servicos: "Treinos/Planos", sessao: "Aula", sessoes: "Aulas", novo: "Nova aula", agendamento: "aula experimental", agendamentoConf: "Aula experimental confirmada", agendar: "agendar sua aula experimental", agendarBtn: "Agendar aula experimental", venda: "matrícula", vendaFeita: "se matriculou", expCtx: "a aula", expAdj: "boa", temas: "Academia", hashtags: ["#treino", "#academia", "#saude", "#musculacao", "#bemestar"], dores: ["começar e desistir no primeiro mês", "vergonha de treinar perto dos outros", "não saber montar o treino"], prospeccao: { alvos: ["academias e estúdios de pilates", "personal trainers"], sinais: ["anúncio sem aula experimental", "sem plano e condição claros"], tom: "motivador e prático, falando de constância, plano e primeira aula" }, conteudo: { angulos: ["treino rápido da semana", "mito e verdade do treino", "aluno real com autorização"] } },
+  { id: "holistico", tipo: "saude", re: /hol[ií]stic|terapia integrativa|acupunt|quiroprax|massagem|\bspa\b|bem-estar/, lugar: "espaço", lugarPrep: "no espaço", profissional: "a terapeuta", cliente: "Cliente", clientes: "Clientes", servico: "Terapia", servicos: "Terapias/Sessões", sessao: "Sessão", sessoes: "Sessões", novo: "Nova sessão", agendamento: "sessão", agendamentoConf: "Sessão confirmada", agendar: "agendar sua sessão", agendarBtn: "Agendar sessão", venda: "pacote de sessões", vendaFeita: "fez a sessão", expCtx: "a sessão", expAdj: "boa", temas: "Espaço Holístico / Bem-estar", hashtags: ["#bemestar", "#terapiaintegrativa", "#equilibrio", "#autocuidado", "#saudeintegral"], dores: ["não saber qual prática serve para o momento", "medo de promessa exagerada", "falta de tempo para cuidar de si"], prospeccao: { alvos: ["espaços holísticos", "terapeutas integrativos"], sinais: ["anúncio sem explicação da prática", "sem sessão de entrada"], tom: "calmo e acolhedor, falando de equilíbrio e do momento de cada pessoa, sem promessa de cura" }, conteudo: { angulos: ["prática simples da semana", "mito e verdade das terapias", "como escolher a prática certa"] } },
+  { id: "advocacia", tipo: "servicos", re: /advoc|jur[ií]dic|trabalhista|previdenci|direito/, lugar: "escritório", lugarPrep: "no escritório", profissional: "o advogado", cliente: "Cliente", clientes: "Clientes", servico: "Consulta", servicos: "Consultas/Casos", sessao: "Consulta", sessoes: "Consultas", novo: "Nova consulta", agendamento: "consulta de triagem", agendamentoConf: "Consulta confirmada", agendar: "agendar sua consulta de triagem", agendarBtn: "Agendar consulta", venda: "contrato assinado", vendaFeita: "fechou o caso com o escritório", expCtx: "o atendimento do escritório", expAdj: "bom", temas: "Advocacia", hashtags: ["#advocacia", "#direito", "#juridico", "#advogado", "#seusdireitos"], dores: ["não saber se tem direito", "medo de pagar consulta sem retorno", "prazo correndo sem orientação"], prospeccao: { alvos: ["escritórios de advocacia", "advogados autônomos"], sinais: ["anúncio sem triagem do caso", "sem página da área de atuação"], tom: "sério e claro, falando de triagem do caso e de direitos, sem prometer resultado" }, conteudo: { angulos: ["direito explicado sem juridiquês", "mito e verdade do processo", "prazo que não pode perder"] } },
+  { id: "agencia", tipo: "servicos", re: /ag[eê]ncia|tr[aá]fego|marketing|social media|gest[aã]o de redes/, lugar: "agência", lugarPrep: "na agência", profissional: "a equipe da agência", agendamento: "reunião de diagnóstico", agendamentoConf: "Reunião confirmada", agendar: "agendar uma reunião de diagnóstico", agendarBtn: "Agendar diagnóstico", venda: "contrato fechado", vendaFeita: "fechou com a agência", expCtx: "o atendimento da agência", expAdj: "bom", temas: "Agência de Marketing", hashtags: ["#marketingdigital", "#trafegopago", "#redessociais", "#vendas", "#empreendedorismo"], dores: ["impulsionar post e não vender", "não saber onde o dinheiro do anúncio vai", "depender só de indicação"], prospeccao: { alvos: ["empresas que impulsionam post sem estratégia", "negócios locais com anúncio ativo"], sinais: ["anúncio levando direto ao WhatsApp, sem página", "sem rastreamento de conversão"], tom: "objetivo, falando de funil, retorno e números reais" }, conteudo: { angulos: ["estratégia antes de impulsionar", "mito e verdade do tráfego", "case real com números verdadeiros"] } },
+  { id: "consultoria", tipo: "servicos", re: /consult|mentor|assessoria|coach/, lugar: "consultoria", lugarPrep: "na consultoria", profissional: "o consultor", agendamento: "conversa de diagnóstico", agendamentoConf: "Conversa confirmada", agendar: "agendar uma conversa de diagnóstico", agendarBtn: "Agendar diagnóstico", venda: "contrato de consultoria", vendaFeita: "fechou a consultoria", expCtx: "a conversa", expAdj: "boa", temas: "Consultoria / Mentoria", hashtags: ["#consultoria", "#mentoria", "#negocios", "#gestao", "#empreendedorismo"], dores: ["errar sozinho por falta de orientação", "não saber qual o próximo passo", "medo de investir sem retorno"], prospeccao: { alvos: ["consultores e mentores", "assessorias B2B"], sinais: ["anúncio sem diagnóstico de entrada", "sem prova de cliente com autorização"], tom: "direto e experiente, falando de diagnóstico, método e próximo passo" }, conteudo: { angulos: ["erro comum que trava o cliente", "reflexão da semana", "resultado de cliente sem garantir ganhos"] } },
+  { id: "restaurante", tipo: "produto", re: /restaurante|delivery|lanchonete|pizzaria|cafeteria|padaria|confeit|hamburg/, lugar: "restaurante", lugarPrep: "no restaurante", profissional: "a equipe da cozinha", cliente: "Cliente", clientes: "Clientes", servico: "Prato", servicos: "Cardápio/Pedidos", sessao: "Pedido", sessoes: "Pedidos", novo: "Novo pedido", agendamento: "pedido", agendamentoConf: "Pedido confirmado", agendar: "fazer seu pedido", agendarBtn: "Fazer meu pedido", venda: "pedido fechado", vendaFeita: "pediu com a gente", expCtx: "a refeição", expAdj: "boa", temas: "Restaurante / Delivery", hashtags: ["#delivery", "#comida", "#restaurante", "#almoco", "#jantar"], dores: ["pedir e demorar para chegar", "não saber o que pedir", "preço sem ver o cardápio"], prospeccao: { alvos: ["restaurantes com delivery", "lanchonetes e pizzarias"], sinais: ["anúncio sem cardápio visível", "pedido só pelo direct, sem caminho direto"], tom: "apetitoso e rápido, falando de cardápio, prato do dia e pedido direto" }, conteudo: { angulos: ["prato do dia", "bastidor da cozinha", "cliente satisfeito com autorização"] } },
+  { id: "pet", tipo: "produto", re: /pet|tosa|veterin|banho e tosa/, lugar: "pet shop", lugarPrep: "no pet shop", profissional: "a equipe do pet", cliente: "Cliente", clientes: "Clientes", servico: "Banho e tosa", servicos: "Serviços do pet", sessao: "Horário do pet", sessoes: "Horários do pet", novo: "Novo horário", agendamento: "banho ou tosa", agendamentoConf: "Horário confirmado", agendar: "agendar o banho do seu pet", agendarBtn: "Agendar banho e tosa", venda: "pacote do pet", vendaFeita: "trouxe o pet", expCtx: "o cuidado com o seu pet", expAdj: "bom", temas: "Pet Shop", hashtags: ["#petshop", "#banhoetosa", "#cachorro", "#gato", "#pets"], dores: ["medo de o pet voltar estressado", "não saber o valor do banho e tosa", "horário difícil no fim de semana"], prospeccao: { alvos: ["pet shops", "clínicas veterinárias"], sinais: ["anúncio sem agendamento online", "sem serviço e valor claros"], tom: "carinhoso e prático, falando do cuidado com o pet e do horário fácil" }, conteudo: { angulos: ["pet do dia com autorização", "dica de cuidado em casa", "antes e depois da tosa"] } },
+  { id: "escola", tipo: "info", re: /escola|idioma|ingl[eê]s|espanhol|refor[cç]o escolar|aula particular/, lugar: "escola", lugarPrep: "na escola", profissional: "o professor", cliente: "Aluno", clientes: "Alunos", servico: "Curso", servicos: "Cursos/Aulas", sessao: "Aula", sessoes: "Aulas", novo: "Nova aula", agendamento: "aula experimental", agendamentoConf: "Aula experimental confirmada", agendar: "agendar sua aula experimental", agendarBtn: "Agendar aula experimental", venda: "matrícula", vendaFeita: "se matriculou", expCtx: "a aula", expAdj: "boa", temas: "Escola / Idiomas", hashtags: ["#ingles", "#idiomas", "#aprendizado", "#aulaonline", "#educacao"], dores: ["começar e travar na conversação", "medo de errar na frente dos outros", "não saber o próprio nível"], prospeccao: { alvos: ["escolas de idiomas", "professores particulares"], sinais: ["anúncio sem aula experimental", "sem método explicado na página"], tom: "encorajador e prático, falando de método, prática e primeira aula" }, conteudo: { angulos: ["frase útil da semana", "erro comum de quem aprende", "aluno real com autorização"] } },
+  { id: "moveis", tipo: "produto", re: /m[oó]veis|planejados|marcenaria/, lugar: "loja de planejados", lugarPrep: "na loja de planejados", profissional: "o projetista", cliente: "Cliente", clientes: "Clientes", servico: "Projeto", servicos: "Projetos/Ambientes", sessao: "Visita de medição", sessoes: "Visitas de medição", novo: "Nova visita", agendamento: "visita de medição", agendamentoConf: "Visita confirmada", agendar: "agendar sua visita de medição", agendarBtn: "Agendar visita de medição", venda: "projeto fechado", vendaFeita: "fechou o projeto", expCtx: "o projeto entregue", expAdj: "bom", temas: "Móveis Planejados", hashtags: ["#moveisplanejados", "#marcenaria", "#decoracao", "#casanova", "#interiores"], dores: ["medo de o móvel não caber no espaço", "prazo de entrega incerto", "não entender o que está incluso no projeto"], prospeccao: { alvos: ["lojas de móveis planejados", "marcenarias"], sinais: ["anúncio sem projeto à mostra", "sem visita de medição oferecida"], tom: "visual e seguro, falando de projeto, medida certa e prazo claro" }, conteudo: { angulos: ["projeto entregue com autorização", "o que observar antes de fechar", "ambiente da semana"] } },
+  { id: "construcao", tipo: "imob", re: /construtora|incorporadora|arquitetura|engenharia civil|reforma de/, lugar: "construtora", lugarPrep: "na construtora", profissional: "o engenheiro", cliente: "Cliente", clientes: "Clientes", servico: "Obra", servicos: "Obras/Projetos", sessao: "Visita à obra", sessoes: "Visitas à obra", novo: "Nova visita", agendamento: "visita técnica", agendamentoConf: "Visita confirmada", agendar: "agendar sua visita técnica", agendarBtn: "Agendar visita técnica", venda: "obra fechada", vendaFeita: "fechou a obra", expCtx: "a obra entregue", expAdj: "boa", temas: "Construção / Arquitetura", hashtags: ["#construcao", "#arquitetura", "#obra", "#reforma", "#engenharia"], dores: ["medo de a obra atrasar", "não saber o custo real da obra", "obra entregue diferente do projeto"], prospeccao: { alvos: ["construtoras", "escritórios de arquitetura", "incorporadoras"], sinais: ["anúncio sem obra à mostra", "sem visita técnica oferecida"], tom: "seguro e técnico, falando de projeto, prazo e custo real" }, conteudo: { angulos: ["obra da semana", "custo real explicado", "projeto entregue com autorização"] } },
+  { id: "ecommerce", tipo: "produto", re: /e-?commerce|loja virtual|venda online/, lugar: "loja virtual", lugarPrep: "na loja virtual", profissional: "a equipe da loja", agendamento: "pedido", agendamentoConf: "Pedido confirmado", agendar: "fazer seu pedido", agendarBtn: "Fazer meu pedido", venda: "pedido fechado", vendaFeita: "comprou na loja", expCtx: "a compra", expAdj: "boa", temas: "Negócio Local", hashtags: ["#lojavirtual", "#ecommerce", "#compreonline", "#ofertas", "#novidades"], prospeccao: { alvos: ["lojas virtuais", "vendedores online"], sinais: ["anúncio sem página do produto", "sem condição clara de frete e troca"], tom: "prático e rápido, falando de produto, condição e entrega" }, conteudo: { angulos: ["novidade da loja", "como escolher o produto certo", "cliente satisfeito com autorização"] } },
+];
+function vocabNicho(perfil) {
+  const pf = perfil || {};
+  const texto = String(pf.nicho || "").toLowerCase();
+  let sub = null;
+  for (const s of VOCAB_SUBNICHO) { if (s.re.test(texto)) { sub = s; break; } }
+  let tipo = String(pf.nichoTipo || "").toLowerCase();
+  if (!ROT[tipo]) tipo = (sub && sub.tipo) || tipoDeNicho(String(pf.nicho || "") + " " + tipo);
+  if (!ROT[tipo]) tipo = "outros";
+  const v = { ...(ROT[tipo] || ROT.outros), ...(VOCAB_TIPO[tipo] || VOCAB_TIPO.outros), tipo, subnicho: sub ? sub.id : "" };
+  if (sub) { const resto = { ...sub }; delete resto.re; delete resto.tipo; delete resto.id; Object.assign(v, resto); }
+  return v;
+}
+function instrucaoNicho(perfil) {
+  const pf = perfil || {};
+  if (!String(pf.nicho || "").trim() && !String(pf.nichoTipo || "").trim()) return "";
+  const v = vocabNicho(pf);
+  return "Linguagem do nicho: fale como o mercado de " + (String(pf.nicho || "").trim() || v.lugar) + " fala. Chame o cliente de " + v.cliente.toLowerCase() + ", o serviço de " + v.servico.toLowerCase() + ", o agendamento de " + v.agendamento + " e a venda de " + v.venda + ". Tom: " + v.prospeccao.tom + ". Nunca use termos de outro nicho.";
+}
 const RotCtx = React.createContext(ROT.outros);
 const IcpCtx = React.createContext("");
 const PerfilCtx = React.createContext({});
@@ -4323,7 +4369,7 @@ function BriefingDia({ perfil, vendas, leads, agHoje }) {
   const abertos = leads.filter(l => !l.convertido).length;
   let prio;
   if (quentes > 0) prio = "Faça follow-up de " + quentes + (quentes === 1 ? " lead quente" : " leads quentes") + " antes de qualquer prospecção nova.";
-  else if (agHoje > 0) prio = "Atenda " + agHoje + (agHoje === 1 ? " agendamento" : " agendamentos") + " de hoje e peça a indicação no fim de cada atendimento.";
+  else if (agHoje > 0) { const v = vocabNicho(perfil || {}); prio = "Atenda " + agHoje + " " + (agHoje === 1 ? v.sessao.toLowerCase() : v.sessoes.toLowerCase()) + " de hoje e peça a indicação no fim de cada " + v.sessao.toLowerCase() + "."; }
   else if (abertos > 0) prio = "Reative " + abertos + (abertos === 1 ? " lead em aberto" : " leads em aberto") + " com uma mensagem curta de retomada.";
   else if (meta > 0 && restante > 0) prio = "Prospecte hoje para fechar " + brl(diario) + " e manter a meta no ritmo.";
   else if (meta > 0) prio = "Meta batida. Consolide o caixa e abra o próximo mês com novos leads.";
@@ -4625,6 +4671,7 @@ function Notas({ notas, setNotas }) {
 }
 
 const NOVIDADES = [
+  { id: 36, t: "Avisos no celular, caixa de leads de todos os canais e agentes que leem seus dados", x: "O sistema agora avisa na tela do celular mesmo fechado: lead quente, lead novo, avaliação nova do Google, agendamento feito, rascunho do agente esperando aprovação e o resumo de hoje na hora que você escolher. Você permite uma vez, escolhe o que quer receber e o horário de silêncio, e pode ligar SMS para os avisos mais importantes, com teto mensal escolhido por você. Todos os canais caem numa caixa de leads só: anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento, cada um com origem, hora e próxima ação na linguagem do seu nicho, com um toque para virar lead no CRM. A escrita com IA ganhou fluxo ao vivo (o texto aparece enquanto escreve) e os agentes com IA leem os seus dados reais antes de responder, com o recibo do que leram, sempre como rascunho para aprovar. O app pode ser instalado na tela inicial. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 34, t: "Auditoria geral: mensagens claras e consulta de empresa por CNPJ", x: "O sistema passou por uma auditoria completa: mensagens de erro agora dizem o que fazer, sem bastidor; a Prospecção ganhou consulta de empresa por CNPJ e endereço por CEP com dado público; a página de agendamento mostra só a marca da sua empresa; e a tela O que está ligado ganhou os cartões de WhatsApp e de fotos e sons gratuitos." },
   { id: 33, t: "Peça ao sistema, site em um arquivo, oferta com piso de preço, pesquisa com fontes e estúdio de vídeo e canal", x: "Agora você pede em linguagem natural e o sistema declara o departamento e a habilidade antes de agir: se o pedido não couber, ele diz na hora e mostra o caminho certo, com recomendações de configuração tiradas dos seus dados reais. O cérebro ganhou vários provedores de IA com custo declarado antes de gerar, painel de custo do mês e batalha de modelos na sua tarefa de verdade: você compara resultado, tempo e custo, e o vencedor vira a rota daquela tarefa. Na aba Crescimento, o construtor de site monta a sua página em um arquivo só, com auditoria de busca, de busca por IA e de conversão, leitura do seu site atual apontando os problemas, verificador de texto com cara de automático e páginas por cidade. A oferta nasce com piso de preço calculado, teste do comprador simulado e checklist de psicologia honesta, sem urgência inventada. A pesquisa cita as fontes com endereço e data, o mapa do negócio mostra serviços, origens e etapas com números reais, e a auditoria ranqueada aponta o que corrigir primeiro. O estúdio de vídeo trabalha com portões: roteiro e fatos aprovados, prévia aprovada, imagem de partida aprovada e cena a cena, com modelos prontos como a retrospectiva do ano com os seus números reais, o sobrevoo do site, o quadro branco, o por dentro, a rota no mapa e os bonequinhos com som gerado por código. O estúdio de canal sem aparecer traz dossiê, vídeos que estouraram em relação à média do próprio canal, laboratório de thumbnail e plano de produção. E o pacote Time de Marketing liga agentes e sequências do seu nicho em um toque, com desfazer. A tela O que está ligado virou um catálogo governado: toda ferramenta começa somente leitura e a escrita só entra se você liberar, sempre com a sua aprovação em cada ação. A ponte de automação dispara os seus fluxos no n8n, Make ou Zapier quando um lead novo entra ou uma venda fecha, com teste antes de ligar e histórico de cada disparo. O site ganhou biblioteca de estilos e o caminho guiado para o seu domínio, com verificação honesta de que ele está no ar. Um tema único da sua marca alimenta site, proposta em slides, documentos e logo, e a proposta comercial em slides nasce da sua oferta. Os projetos de vídeo guardam a spec editável ao lado do vídeo final, para ajustar texto e tempo e gerar de novo. Nada é enviado, publicado, pago ou apagado sem a sua aprovação." },
   { id: 32, t: "Diretor de Marketing, agentes governados, painel Hoje, BI, automações e radar", x: "Chegou o seu time completo. No topo fica o Diretor de Marketing: ele recebe a sua meta, monta o plano por canal, distribui para os especialistas e faz a revisão semanal de canais com os seus números (continuar, corrigir ou pausar, com a próxima aposta). São 15 agentes, cada um com um cargo: respostas, funil, conteúdo, cobrança, prospecção, suporte, SEO local, social, anúncios, copy, e-mail, captação, jurídico (rascunhos sempre marcados para revisar com um advogado), operações (POPs e processos) e design (o sistema visual da sua marca). Tudo com travas visíveis: nada é enviado, publicado, pago ou apagado sem a sua aprovação, e o conferente rejeita qualquer entrega que tente passar por cima das travas, que invente número ou que prometa o que o conteúdo não entrega. Cada tarefa sobe a escada da simplicidade (usar o que já existe antes de gerar), passa pelo revisor de impacto e pela mesa de checagem factual, e o que for adiado entra no livro de pendências com data de revisão: nada é esquecido em silêncio. Antes de campanha grande, o agente faz a entrevista de abertura e todos trabalham sobre o mesmo briefing único da campanha. O painel Hoje virou o seu mordomo, com resumo falado da manhã. O BI mostra o valor de cada cliente, o custo para conquistar, o tempo até fechar e a conversão por origem. As Automações sem programação ganharam sequências prontas (boas-vindas, nutrição e reconquista) e o checkpoint Confira se funcionou. O Radar de pautas traz batalha de criativos lado a lado (o sistema aprende o seu gosto), batalha de títulos com trava de promessa, Raio X com batalha de 10 bios, calendário que respeita a sua capacidade de produção, carrossel em AIDA, Stories de 7 dias, Reels cronometrado, roteiro longo de retenção e o brief de vídeo com tabela de câmera, trava de referência e batalha de prompts antes do render. A página pública de agendamento deixa o cliente marcar sozinho, caindo na sua agenda e no CRM. O ditado por voz escreve nos campos principais. As notas de reunião viram decisões, tarefas e próxima ação. A tela O que está ligado mostra cada conexão e o interruptor de novidades por e-mail. E o Meu Clone aprende a sua voz: o humanizador reescreve no seu jeito, com segunda passada guiada. O tour foi atualizado com tudo isso e pode ser revisto em Guia & Tour. Tudo calculado dos seus registros, separado por login." },
@@ -4810,6 +4857,13 @@ const TEMAS = {
   "Serviços Profissionais": ["Dica rápida da sua especialidade", "Mitos comuns do seu mercado", "Quanto custa não ter esse serviço organizado", "Caso de cliente real, com autorização", "Enquete: qual desafio você enfrenta hoje?", "Convite: conversa de diagnóstico da semana", "Bastidores do seu trabalho"],
   "Negócio Local": ["Novidade ou destaque da semana", "Como escolher o melhor produto ou serviço", "Por que comprar perto de casa vale a pena", "Cliente satisfeito, com autorização", "Enquete: o que você quer ver aqui na loja?", "Oferta ou condição do fim de semana (só se for real)", "Bastidores do dia a dia do negócio"],
   "Espaço Holístico / Bem-estar": ["Prática simples de respiração para a semana", "Mitos sobre terapias integrativas", "Como escolher a prática certa para o seu momento", "Relato de cliente com autorização, sem promessa de cura", "Enquete: qual prática você quer conhecer?", "Convite: sessão ou vivência da semana", "Bastidores do espaço e do preparo"],
+  "Academia": ["Treino rápido para começar a semana", "Mitos e verdades sobre treino e descanso", "Por que constância vence intensidade", "Aluno real, com autorização e sem promessa de resultado", "Enquete: qual o seu maior objetivo hoje?", "Convite: aula experimental desta semana", "Bastidores do treino e da equipe"],
+  "Advocacia": ["Direito explicado sem juridiquês", "Mitos e verdades sobre o processo", "O prazo que você não pode perder", "Caso encerrado, com autorização e sem expor ninguém", "Enquete: qual a sua maior dúvida jurídica?", "Convite: consulta de triagem da semana", "Bastidores do escritório e do estudo do caso"],
+  "Restaurante / Delivery": ["Prato do dia com foto real", "Mitos e verdades sobre pedir delivery", "Como o pedido chega quente e no prazo", "Cliente satisfeito, com autorização", "Enquete: o que você quer no cardápio?", "Convite: peça o seu hoje", "Bastidores da cozinha e do preparo"],
+  "Pet Shop": ["Pet do dia, com autorização do tutor", "Dica de cuidado com o pet em casa", "Banho e tosa: o que observar antes de agendar", "Antes e depois da tosa, com autorização", "Enquete: seu pet prefere banho ou tosa?", "Convite: horários do fim de semana", "Bastidores do cuidado com cada pet"],
+  "Escola / Idiomas": ["Frase útil para usar hoje", "Erros comuns de quem está aprendendo", "Por que praticar um pouco todo dia funciona", "Aluno real, com autorização e sem promessa milagrosa", "Enquete: qual a sua maior dificuldade?", "Convite: aula experimental desta semana", "Bastidores da aula e do método"],
+  "Móveis Planejados": ["Ambiente entregue, com autorização do cliente", "Mitos e verdades sobre móveis planejados", "O que observar antes de fechar o projeto", "Projeto da semana com medidas e prazo reais", "Enquete: qual ambiente você quer renovar?", "Convite: visita de medição desta semana", "Bastidores do projeto e da montagem"],
+  "Construção / Arquitetura": ["Obra da semana com avanço real", "Mitos e verdades sobre custo de obra", "O que o projeto evita de retrabalho", "Obra entregue, com autorização do cliente", "Enquete: qual a sua maior dúvida sobre obra?", "Convite: visita técnica desta semana", "Bastidores da obra e do projeto"],
 };
 const NOMES_DIA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 function leituraCliente(c) {
@@ -4829,14 +4883,14 @@ function leituraCliente(c) {
   const pub = raw ? cortar(raw, 80).replace(/^./, x => x.toLowerCase()) : "quem acompanha o seu trabalho";
   return { tom, formato, pub, tem: !!raw };
 }
-const temasDe = (p) => { const t = p.nichoTipo; if (t === "saude") return TEMAS["Clínica Estética"]; if (t === "imob") return TEMAS["Imobiliária"]; if (t === "info") return TEMAS["Infoproduto"]; if (t === "servicos") return TEMAS["Serviços Profissionais"]; return p.nicho ? TEMAS_GENERICO : null; };
+const temasDe = (p) => { const v = vocabNicho(p || {}); if (v.temas && TEMAS[v.temas]) return TEMAS[v.temas]; return p && p.nicho ? TEMAS_GENERICO : null; };
 const GANCHOS = [
   (p) => `Para ${p}: um recado antes de começar a semana.`,
   (p) => `Para ${p}: o erro mais comum que eu vejo, e como evitar.`,
   (p) => `Para ${p}: por que decidir só pelo preço costuma sair caro.`,
   (p) => `Para ${p}: veja o que muda quando o atendimento é feito do jeito certo.`,
   (p) => `Para ${p}: me responde aqui, qual a sua maior dúvida hoje?`,
-  (p) => `Para ${p}: veja como falar comigo e agendar sem enrolação.`,
+  (p, v) => `Para ${p}: veja como falar comigo e ${(v && v.agendar) || "agendar seu horário"} sem enrolação.`,
   (p) => `Para ${p}: um pedacinho dos bastidores de hoje.`,
 ];
 function Conteudo({ perfil, onPerfil, rec }) {
@@ -4846,7 +4900,7 @@ function Conteudo({ perfil, onPerfil, rec }) {
   if (!temas) return (<section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Central de Conteúdo Diária</h2><p className="mt-3 text-sm text-gray-400">Peça a quem tem a senha de governança para escolher o nicho no perfil e liberar o plano de postagens do dia.</p>{!rec && <button onClick={onPerfil} className="mt-3 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Abrir Perfil / Configurações</button>}</section>);
   const L = leituraCliente(perfil.cliente);
   const hoje = new Date().getDay();
-  const item = (i) => ({ ...BASE_SEMANA[i], tema: temas[i], dia: NOMES_DIA[i], gancho: GANCHOS[i](L.pub) });
+  const item = (i) => ({ ...BASE_SEMANA[i], tema: temas[i], dia: NOMES_DIA[i], gancho: GANCHOS[i](L.pub, vocabNicho(perfil)) });
   const h = item(hoje);
   const texto = `${h.dia}: ${h.f} (${h.h})\nAbordagem: ${h.a}\nTema: ${h.tema}\nGancho do vídeo: ${h.gancho}\nTom de voz: ${L.tom}\nFormato: ${L.formato}`;
   const saude = perfil.nichoTipo === "saude";
@@ -5140,13 +5194,42 @@ async function mensagemErroNuvem(status, erro, prefixo) {
 // escrito de verdade (origem "ia"). Sem ela, vale o modelo guiado (origem
 // "guiado"), sempre marcado como modelo. A resposta é sempre para revisar
 // antes de usar. Nada é enviado ou publicado aqui.
-async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida }) {
+async function gerarTextoIA({ sistema, usuario, fallback, tarefa, provedor, rotaPreferida, onDelta }) {
   const fb = String(fallback || "");
   try {
     const diag = await diagnosticoServidor();
     if (diag && diag.llm === false) return { texto: fb, origem: "guiado", aviso: "A escrita com IA está a caminho: vale o modelo guiado, pronto para revisar." };
     const tok = await tokenSessao();
     if (!tok) return { texto: fb, origem: "guiado", aviso: "Entre com a sua conta da nuvem para escrever com IA." };
+    // Fluxo ao vivo: o texto aparece enquanto a IA escreve. Se o fluxo
+    // não estiver disponível, cai para a chamada completa de sempre.
+    try {
+      const rs = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "stream", sistema, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
+      if (rs.ok && rs.body && rs.body.getReader) {
+        const leitor = rs.body.getReader();
+        const dec = new TextDecoder();
+        let resto = "", acumulado = "", fim = null, erroFluxo = "";
+        const processar = (linha) => {
+          const l = linha.trim(); if (!l) return;
+          try {
+            const j = JSON.parse(l);
+            if (j.delta) { acumulado += j.delta; if (typeof onDelta === "function") onDelta(acumulado); }
+            if (j.fim) fim = j;
+            if (j.erro) erroFluxo = j.erro;
+          } catch (e) {}
+        };
+        for (;;) {
+          const { done, value } = await leitor.read();
+          if (done) break;
+          resto += dec.decode(value, { stream: true });
+          const linhas = resto.split("\n"); resto = linhas.pop() || "";
+          linhas.forEach(processar);
+        }
+        if (resto.trim()) processar(resto);
+        if (fim && fim.texto) return { texto: String(fim.texto), origem: "ia", aviso: "", provedor: fim.provedor || "", modelo: fim.modelo || "", nivel: fim.nivel || "", custoUSD: Number(fim.custoUSD) || 0, tokensEntrada: Number(fim.tokensEntrada) || 0, tokensSaida: Number(fim.tokensSaida) || 0, cota: fim.cota || null };
+        if (erroFluxo) return { texto: fb, origem: "guiado", aviso: erroFluxo, cota: null };
+      }
+    } catch (e) {}
     const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "complete", sistema, usuario, tarefa: tarefa || "escrita", provedor: provedor || "", rotaPreferida: rotaPreferida || "" }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.texto) return { texto: fb, origem: "guiado", aviso: j.error || "Não foi possível escrever com IA agora: vale o modelo guiado.", cotaEsgotada: !!j.cotaEsgotada, cota: j.cota || null };
@@ -5881,14 +5964,14 @@ function RespostasAvaliacoes({ perfil, email }) {
       </div>
       <div className="mb-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Conectar o Google (leitura e resposta ao vivo)</p>
-        <p className="mt-1 text-xs text-gray-400">Sem chave para colar: toque em Conectar Google, entre com a conta Google que administra o perfil da empresa e autorize. O e-mail identifica a conta, mas é o login no Google que autoriza. Depois toque em Procurar meus perfis e escolha o perfil da empresa. A leitura automática das avaliações chega como benefício; enquanto isso, o modo de colar a avaliação continua funcionando. Toque em Buscar para conferir as avaliações novas.</p>
+        <p className="mt-1 text-xs text-gray-400">Sem chave para colar: toque em Conectar Google, entre com a conta Google que administra o perfil da empresa e autorize. O e-mail identifica a conta, mas é o login no Google que autoriza. Depois toque em Procurar meus perfis e escolha o perfil da empresa: com o perfil escolhido, avaliação nova entra na caixa de leads e avisa no celular. Toque em Buscar para conferir as avaliações novas.</p>
         <p className="mt-3 text-xs font-semibold text-gray-200">{conn.oauth ? "Conta Google conectada" + (conn.oauthEmail ? ": " + conn.oauthEmail : "") + "." : "Conta Google não conectada."}{conn.locationTitle ? " Perfil escolhido: " + conn.locationTitle + "." : ""}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={conectarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{conn.oauth ? "Trocar conta Google" : "Conectar Google"}</button>
           <button onClick={descobrirLocais} disabled={buscando || !conn.oauth} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Procurar meus perfis</button>
           {conn.oauth ? <button onClick={desconectarGoogle} disabled={buscando} className="rounded-xl border border-[#27272a] px-4 py-2 text-sm font-bold text-gray-300 disabled:opacity-50">Desconectar</button> : null}
         </div>
-        {locais.length > 0 ? <div className="mt-3"><label className={lbl}>Perfil da empresa</label><select className={field} value={conn.locationId || ""} onChange={e => { const l = locais.find(x => x.locationId === e.target.value); guardarConn({ ...conn, accountId: l ? l.accountId : "", locationId: e.target.value, locationTitle: l ? l.titulo : "" }); }}><option value="">Escolha o perfil</option>{locais.map(l => <option key={l.accountId + "/" + l.locationId} value={l.locationId}>{l.titulo}{l.conta ? " (" + l.conta + ")" : ""}</option>)}</select></div> : null}
+        {locais.length > 0 ? <div className="mt-3"><label className={lbl}>Perfil da empresa</label><select className={field} value={conn.locationId || ""} onChange={e => { const l = locais.find(x => x.locationId === e.target.value); guardarConn({ ...conn, accountId: l ? l.accountId : "", locationId: e.target.value, locationTitle: l ? l.titulo : "" }); if (l) { tokenSessao().then(tok => { if (tok) fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "salvar-google-local", accountId: l.accountId, locationId: l.locationId, titulo: l.titulo }) }).catch(() => {}); }); } }}><option value="">Escolha o perfil</option>{locais.map(l => <option key={l.accountId + "/" + l.locationId} value={l.locationId}>{l.titulo}{l.conta ? " (" + l.conta + ")" : ""}</option>)}</select></div> : null}
         <div className="mt-3"><button onClick={buscarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar avaliações do Google"}</button></div>
         <p className="mt-3 text-[11px] text-gray-500">Passo a passo para você: 1. Toque em Conectar Google. 2. Entre com a conta Google que administra o perfil da empresa. 3. Autorize o acesso. 4. Toque em Procurar meus perfis e escolha o perfil. A conexão com o Google está a caminho: enquanto isso, cole a avaliação aqui embaixo e o sistema escreve 3 opções de resposta para você aprovar e publicar.</p>
         <div className="mt-4 border-t border-[#27272a] pt-4">
@@ -8931,6 +9014,28 @@ function EquipeAgentes({ d, setD, email, irPara }) {
     setRodando("");
   };
   const rodarEquipe = async () => { for (const id of equipe) { await rodar(id); } setMsg("Equipe do seu nicho trabalhou: confira as aprovações pendentes."); };
+  const rodarComIA = async (id) => {
+    setRodando(id); setMsg("");
+    try {
+      const ag = agentePorId(id) || {};
+      const tok = await tokenSessao();
+      if (!tok) { setMsg("Entre com a sua conta da nuvem para rodar o agente com IA."); setRodando(""); return; }
+      const sistema = "Você é o agente " + (ag.nome || id) + " do Elite 360 System AI. Trabalhe em português, na linguagem do nicho do negócio. Use as ferramentas de leitura para consultar os dados reais antes de responder e cite somente o que elas devolverem. Nunca invente preço, prazo, garantia, cliente ou resultado. Entregue um rascunho pronto para o dono aprovar, com fatos, recomendações e um único próximo passo claro. Você nunca envia, publica, agenda ou paga nada.";
+      const usuario = "Negócio: " + (d.perfil.empresa || "") + " (" + (d.perfil.nicho || "") + "). Tarefa de hoje do agente " + (ag.nome || id) + ": leia os dados do negócio com as ferramentas e entregue o rascunho mais útil agora, priorizando o que está quente ou parado.";
+      const r = await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "agente", sistema, usuario, tarefa: "estrategia", contexto: montarContextoNegocio(d) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.texto) { setMsg(j.error || "A IA com leitura de dados está a caminho: rode o agente no modo guiado, que já trabalha com os seus registros."); setRodando(""); return; }
+      const tarefaId = "t" + Date.now() + "-" + id + "-ia";
+      const recibo = (j.ferramentasUsadas && j.ferramentasUsadas.length) ? "Leu: " + j.ferramentasUsadas.join(", ") + " · " : "";
+      setD(x => {
+        const atual = normAgentes(x.agentes);
+        return { ...x, agentes: { ...atual, aprovacoes: [{ id: tarefaId + "-a0", tipo: "resposta", titulo: (ag.nome || id) + " com IA: rascunho do dia", texto: humanizarTexto(String(j.texto), voz).texto, contexto: recibo + "Gerado com IA lendo os seus registros. Revise antes de aprovar.", estado: "pendente", criadoEm: hojeISO(), agente: id, tarefaId, tel: "", ref: "" }, ...atual.aprovacoes].slice(0, 80) } };
+      });
+      registrarNotificacao("Agente com IA", "O agente " + (ag.nome || id) + " leu os seus dados e deixou um rascunho esperando a sua aprovação.");
+      setMsg("O agente " + (ag.nome || id) + " leu os seus dados (" + (j.ferramentasUsadas || []).length + " leitura(s)) e deixou um rascunho para aprovar.");
+    } catch (e) { setMsg("Não foi possível falar com o servidor agora: rode o agente no modo guiado."); }
+    setRodando("");
+  };
   const aprovar = (p) => {
     const textoFinal = (edits[p.id] !== undefined ? edits[p.id] : p.texto);
     setD(x => {
@@ -9071,6 +9176,7 @@ function EquipeAgentes({ d, setD, email, irPara }) {
                 <p className="mt-1 text-[11px] text-gray-500">Ferramentas: {a.ferramentas.map(f => (FERRAMENTAS_AGENTE.find(x => x.id === f) || {}).nome || f).join(", ")}.</p>
                 {ultima && <p className="mt-1 text-[11px] text-gray-400">Última entrega: {fmtData(ultima.criadoEm)} · {ultima.veredito.status} em {ultima.tentativas} tentativa(s){pend ? " · " + pend + " aprovação(ões) pendente(s)" : ""}</p>}
                 <button onClick={() => rodar(a.id)} disabled={!!rodando} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{rodando === a.id ? "Trabalhando..." : "Rodar agora"}</button>
+                <button onClick={() => rodarComIA(a.id)} disabled={!!rodando} className="mt-2 ml-2 rounded-lg border border-[#39FF14]/50 px-3 py-1.5 text-xs font-bold text-[#39FF14] disabled:opacity-50">Rodar com IA (lê seus dados)</button>
               </div>
             );
           })}
@@ -9568,6 +9674,254 @@ function NotasReuniao({ d, setD }) {
     </div>
   );
 }
+function AvisosPushCard({ d, setD, email, irPara }) {
+  const [perm, setPerm] = useState(typeof Notification !== "undefined" ? Notification.permission : "unsupported");
+  const [prefs, setPrefs] = useState(null);
+  const [canais, setCanais] = useState({});
+  const [aparelhos, setAparelhos] = useState(0);
+  const [smsMes, setSmsMes] = useState(0);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [instalar, setInstalar] = useState(null);
+  const suportado = typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined";
+  const recusouAntes = !!(d.avisosPush && d.avisosPush.recusouEm);
+  const carregar = async () => {
+    try {
+      const tok = await tokenSessao(); if (!tok) return;
+      const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "prefs-obter" }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.prefs) { setPrefs({ ...avisosPadraoFront(), ...j.prefs, tipos: { ...avisosPadraoFront().tipos, ...(j.prefs.tipos || {}) } }); setCanais(j.canais || {}); setAparelhos(j.aparelhos || 0); setSmsMes(j.smsMes || 0); }
+    } catch (e) {}
+  };
+  React.useEffect(() => { carregar(); const f = (e) => { e.preventDefault(); setInstalar(e); }; window.addEventListener("beforeinstallprompt", f); return () => window.removeEventListener("beforeinstallprompt", f); }, []);
+  const salvar = async (novo) => {
+    setPrefs(novo);
+    try {
+      const tok = await tokenSessao(); if (!tok) return;
+      await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "prefs-salvar", prefs: novo }) });
+    } catch (e) {}
+  };
+  const permitir = async () => {
+    setBusy(true); setMsg("");
+    try {
+      const p = await Notification.requestPermission();
+      setPerm(p);
+      if (p === "granted") {
+        const r = await registrarPushServidor();
+        setMsg(r.ok ? "Avisos ligados neste aparelho. Toque em Testar aviso para ver chegar." : "Permissão concedida. Os avisos no celular chegam como benefício assim que o servidor estiver pronto; os avisos dentro do sistema já funcionam.");
+        carregar();
+      } else {
+        setD(x => ({ ...x, avisosPush: { ...(x.avisosPush || {}), recusouEm: hojeISO() } }));
+        setMsg("Sem problema: nada foi ligado. Para mudar depois, libere as notificações nas configurações do navegador e volte aqui.");
+      }
+    } catch (e) { setMsg("Não foi possível pedir a permissão agora."); }
+    setBusy(false);
+  };
+  const testar = async () => {
+    setBusy(true); setMsg("");
+    try {
+      const tok = await tokenSessao(); if (!tok) { setMsg("Entre com a sua conta da nuvem para testar."); setBusy(false); return; }
+      const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "teste" }) });
+      const j = await r.json().catch(() => ({}));
+      setMsg(r.ok && j.pushEnviados > 0 ? "Aviso de teste enviado para " + j.pushEnviados + " aparelho(s)." : "O teste ficou registrado. Com o servidor de avisos ligado, ele chega na tela do celular.");
+    } catch (e) { setMsg("Não foi possível testar agora."); }
+    setBusy(false);
+  };
+  const testarSms = async () => {
+    setBusy(true); setMsg("");
+    try {
+      const tok = await tokenSessao(); if (!tok) { setMsg("Entre com a sua conta da nuvem para testar."); setBusy(false); return; }
+      const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "sms-teste", telefone: (prefs && prefs.smsTelefone) || "" }) });
+      const j = await r.json().catch(() => ({}));
+      setMsg(r.ok ? (j.enviado ? "SMS de teste enviado. Custo declarado: " + fmtUSD(j.custoUSD) + "." : "SMS registrado no modo guiado (custo declarado: " + fmtUSD(j.custoDeclaradoUSD || j.custoUSD) + "). Ele sai de verdade quando o provedor de SMS estiver ligado.") : (j.error || "Não foi possível testar o SMS."));
+    } catch (e) { setMsg("Não foi possível testar o SMS agora."); }
+    setBusy(false);
+  };
+  const tiposRotulo = [["lead-quente", "Lead quente"], ["lead-novo", "Lead novo"], ["avaliacao", "Avaliação nova do Google"], ["agendamento", "Agendamento feito"], ["aprovacao", "Rascunho esperando aprovação"], ["resumo-hoje", "Resumo de hoje"], ["mensagem", "Mensagem nova de cliente"]];
+  const p = prefs || avisosPadraoFront();
+  return (
+    <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm font-extrabold text-gray-100">Avisos no celular</p>
+        {perm === "granted" && canais.push ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
+        {instalar && <button onClick={async () => { try { instalar.prompt(); await instalar.userChoice; setInstalar(null); } catch (e) {} }} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Instalar o app</button>}
+      </div>
+      <p className="mt-1 text-xs text-gray-400">Lead quente, avaliação nova, agendamento e rascunho esperando aprovação chegam na tela do celular mesmo com o sistema fechado. Você permite uma vez e escolhe o que receber.</p>
+      {!suportado && <p className="mt-2 text-xs text-[#EAB308]">Neste aparelho, instale o app na tela inicial (menu do navegador, Adicionar à tela inicial) para os avisos chegarem com o sistema fechado.</p>}
+      {suportado && perm !== "granted" && (
+        <div className="mt-3">
+          <button onClick={permitir} disabled={busy} className="rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Pedindo permissão..." : "Permitir avisos no celular"}</button>
+          {perm === "denied" && <p className="mt-2 text-xs text-gray-400">As notificações estão bloqueadas neste navegador. Para ligar, libere nas configurações do site e volte aqui. Nada é pedido de novo sem você tocar.</p>}
+          {recusouAntes && perm === "default" && <p className="mt-2 text-xs text-gray-400">Você deixou para depois da última vez. Quando quiser, é um toque.</p>}
+        </div>
+      )}
+      {perm === "granted" && (
+        <div className="mt-3 grid gap-3">
+          <p className="text-xs text-gray-400">{aparelhos > 0 ? aparelhos + " aparelho(s) recebendo avisos desta conta." : "Este aparelho está autorizado. Os avisos chegam assim que o servidor de avisos estiver ligado."}</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {tiposRotulo.map(([k, rot]) => (
+              <label key={k} className="flex items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-xs text-gray-200 cursor-pointer">
+                <input type="checkbox" className="accent-[#39FF14]" checked={p.tipos[k] !== false} onChange={e => salvar({ ...p, tipos: { ...p.tipos, [k]: e.target.checked } })} />{rot}
+              </label>
+            ))}
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <div><label className={lbl}>Silêncio a partir de</label><input type="time" className={field} value={p.silencioIni} onChange={e => salvar({ ...p, silencioIni: e.target.value })} /></div>
+            <div><label className={lbl}>Silêncio até</label><input type="time" className={field} value={p.silencioFim} onChange={e => salvar({ ...p, silencioFim: e.target.value })} /></div>
+            <div><label className={lbl}>Resumo de hoje às</label><input type="time" className={field} value={p.resumoHora} onChange={e => salvar({ ...p, resumoHora: e.target.value })} /></div>
+          </div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <label className="flex items-center gap-2 text-xs font-bold text-gray-100 cursor-pointer"><input type="checkbox" className="accent-[#39FF14]" checked={!!p.sms} onChange={e => salvar({ ...p, sms: e.target.checked })} />SMS para lead quente e agendamento {canais.sms ? "" : "(chega como benefício)"}</label>
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              <div><label className={lbl}>Telefone do SMS (com DDD)</label><input className={field} placeholder="Ex.: 19999990000" value={p.smsTelefone || ""} onChange={e => setPrefs({ ...p, smsTelefone: e.target.value.replace(/\D/g, "") })} onBlur={() => salvar(p)} /></div>
+              <div><label className={lbl}>Teto de SMS no mês</label><input type="number" min="0" max="500" className={field} value={p.smsCapMes} onChange={e => setPrefs({ ...p, smsCapMes: Number(e.target.value) || 0 })} onBlur={() => salvar(p)} /></div>
+              <div className="flex items-end"><button onClick={testarSms} disabled={busy} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">Testar SMS</button></div>
+            </div>
+            <p className="mt-1 text-[11px] text-gray-500">SMS enviados neste mês: {smsMes} de {p.smsCapMes}. O custo de cada SMS é declarado antes e registrado no painel.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={testar} disabled={busy} className="rounded-lg border border-[#39FF14]/50 px-3 py-2 text-xs font-bold text-[#39FF14] disabled:opacity-50">Testar aviso</button>
+            <button onClick={() => irPara("integ")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Abrir a caixa de leads</button>
+          </div>
+        </div>
+      )}
+      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
+    </div>
+  );
+}
+function CaixaLeads({ d, setD }) {
+  const [itens, setItens] = useState(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const carregar = async () => {
+    setBusy(true);
+    try {
+      const tok = await tokenSessao(); if (!tok) { setItens([]); setBusy(false); return; }
+      const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "listar" }) });
+      const j = await r.json().catch(() => ({}));
+      setItens(r.ok && Array.isArray(j.itens) ? j.itens : []);
+      if (!r.ok) setMsg("A caixa de leads está a caminho: os contatos seguem chegando pelo WhatsApp conectado e pela caixa manual abaixo.");
+    } catch (e) { setItens([]); }
+    setBusy(false);
+  };
+  React.useEffect(() => { carregar(); }, []);
+  const processar = async (item) => {
+    try {
+      const tok = await tokenSessao(); if (!tok) return;
+      await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "processar", seq: item.seq, dono: item.dono || "" }) });
+      setItens(x => (x || []).map(i => (i.seq === item.seq && i.dono === item.dono ? { ...i, processado: true } : i)));
+    } catch (e) {}
+  };
+  const virarLead = (item) => {
+    setD(x => {
+      const r = leadDoItem(x.leads, { canal: item.origem, nome: item.nome, contato: item.contato, texto: item.texto }, Date.now());
+      return { ...x, leads: r.leads };
+    });
+    processar(item);
+    setMsg((item.nome || "Contato") + " entrou no CRM com a próxima ação pronta.");
+  };
+  const rotuloOrigemFront = (o) => ({ meta: "Anúncio Meta", instagram: "Instagram", whatsapp: "WhatsApp", google: "Avaliação do Google", agendamento: "Página de agendamento" }[o] || "Contato");
+  const pendentes = (itens || []).filter(i => !i.processado);
+  return (
+    <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm font-extrabold text-gray-100">Caixa de leads{pendentes.length > 0 && <span className="ml-2 rounded-full bg-[#D4AF37] px-2 py-0.5 text-[11px] font-extrabold text-black">{pendentes.length}</span>}</p>
+        <button onClick={carregar} disabled={busy} className="ml-auto rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{busy ? "Buscando..." : "Atualizar"}</button>
+      </div>
+      <p className="mt-1 text-xs text-gray-400">Anúncio da Meta, Instagram, WhatsApp, avaliações do Google e página de agendamento caem aqui, com origem, hora e próxima ação na linguagem do seu nicho.</p>
+      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
+      {itens === null && <p className="mt-3 text-xs text-gray-500">Buscando os contatos...</p>}
+      {itens !== null && itens.length === 0 && <p className="mt-3 text-xs text-gray-500">Nenhum contato novo por aqui ainda. Conecte os canais em O que está ligado e os próximos caem direto nesta caixa.</p>}
+      <div className="mt-3 grid gap-2">
+        {(itens || []).slice(0, 30).map((i, idx) => (
+          <div key={(i.dono || "") + "-" + i.seq + "-" + idx} className={"rounded-xl border p-3 " + (i.processado ? "border-[#27272a] opacity-70" : i.temperatura === "QUENTE" ? "border-[#39FF14]/50 bg-[#39FF14]/5" : "border-[#27272a] bg-[#09090b]")}>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-bold text-gray-100">{i.nome || i.contato || "Contato sem nome"}</p>
+              <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">{rotuloOrigemFront(i.origem)}</span>
+              {i.temperatura === "QUENTE" && <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>QUENTE</span>}
+              <span className="ml-auto text-[11px] text-gray-500">{new Date(i.ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+            </div>
+            {i.texto && <p className="mt-1 text-xs text-gray-300 break-words">{i.texto}</p>}
+            <p className="mt-1 text-[11px] font-semibold text-[#EAB308]">Próxima ação: {proximaAcaoTextoCaixa(i.proximaAcao, d.perfil)}</p>
+            {!i.processado && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button onClick={() => virarLead(i)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Criar lead no CRM</button>
+                <button onClick={() => processar(i)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Marcar como tratado</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function MetaLeadsCard() {
+  const [status, setStatus] = useState(null);
+  const [f, setF] = useState({ pageId: "", nome: "", accessToken: "" });
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const carregar = async () => {
+    try {
+      const tok = await tokenSessao(); if (!tok) return;
+      const r = await fetch("/api/meta-leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "status" }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) setStatus(j);
+    } catch (e) {}
+  };
+  React.useEffect(() => { carregar(); }, []);
+  const salvar = async () => {
+    setBusy(true); setMsg("");
+    try {
+      const tok = await tokenSessao(); if (!tok) { setMsg("Entre com a sua conta da nuvem para conectar a página."); setBusy(false); return; }
+      const r = await fetch("/api/meta-leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "salvar-pagina", pageId: f.pageId, nome: f.nome, accessToken: f.accessToken }) });
+      const j = await r.json().catch(() => ({}));
+      setMsg(r.ok ? "Página conectada. Os leads do formulário caem direto na caixa de leads." : (j.error || "Não foi possível conectar agora."));
+      if (r.ok) { setF({ pageId: "", nome: "", accessToken: "" }); carregar(); }
+    } catch (e) { setMsg("Não foi possível falar com o servidor agora."); }
+    setBusy(false);
+  };
+  const remover = async (pageId) => {
+    try {
+      const tok = await tokenSessao(); if (!tok) return;
+      await fetch("/api/meta-leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "remover-pagina", pageId }) });
+      carregar();
+    } catch (e) {}
+  };
+  return (
+    <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm font-extrabold text-gray-100">Leads de anúncios (Meta e Instagram)</p>
+        {status && status.paginas && status.paginas.length ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: NEON }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
+      </div>
+      <p className="mt-1 text-xs text-gray-400">Quem preenche o formulário do seu anúncio entra direto na caixa de leads, com aviso no celular. Conecte em três passos:</p>
+      <ol className="mt-2 grid gap-1 text-xs text-gray-300">
+        <li>1. No aplicativo da Meta da sua conta, cadastre o endereço de aviso abaixo no campo de webhook de leads (leadgen).</li>
+        <li>2. Cole o código de verificação abaixo quando a Meta pedir.</li>
+        <li>3. Conecte a página aqui embaixo com o ID dela. O token da página (opcional) traz nome, telefone e respostas completos.</li>
+      </ol>
+      {status && (
+        <div className="mt-3 grid gap-2">
+          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">{status.webhookUrl}</p><CopyBtn texto={status.webhookUrl} label="Copiar endereço" /></div>
+          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">Código de verificação: {status.verifyToken}</p><CopyBtn texto={status.verifyToken} label="Copiar código" /></div>
+          {(status.paginas || []).map(p => (
+            <div key={p.pageId} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2">
+              <p className="text-xs font-bold text-gray-100">{p.nome || "Página"} · {p.pageId}</p>
+              <span className="text-[11px] text-gray-500">{p.comToken ? "dados completos ligados" : "sem token: entra o aviso do lead"}</span>
+              <button onClick={() => remover(p.pageId)} className="ml-auto rounded-lg border border-[#27272a] px-2 py-1 text-[11px] text-gray-300">Desconectar</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <div><label className={lbl}>ID da página</label><input className={field} placeholder="Ex.: 123456789012345" value={f.pageId} onChange={e => setF({ ...f, pageId: e.target.value.replace(/\D/g, "") })} /></div>
+        <div><label className={lbl}>Nome da página</label><input className={field} placeholder="Ex.: Minha Empresa" value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} /></div>
+        <div><label className={lbl}>Token da página (opcional)</label><input className={field} placeholder="Cole o token da página" value={f.accessToken} onChange={e => setF({ ...f, accessToken: e.target.value })} /></div>
+      </div>
+      <button onClick={salvar} disabled={busy} className="mt-2 rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Conectando..." : "Conectar página"}</button>
+      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
+    </div>
+  );
+}
 function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }) {
   const [diag, setDiag] = useState(null);
   const [usoIA, setUsoIA] = useState(null);
@@ -9593,7 +9947,11 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Conta na nuvem", "Seus dados salvos e sincronizados entre aparelhos, separados por login.", !!dg.supabase)}
         {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir agentes</button>)}
         {card("Voz com IA", "Ouça o resumo da manhã e os relatórios falados.", !!dg.voz)}
-        {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp)}
+        {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Conectar o WhatsApp</button>)}
+        {card("Avisos no celular", "Lead quente, avaliação nova, agendamento e rascunho esperando aprovação na tela do celular, mesmo com o sistema fechado.", !!dg.push)}
+        {card("SMS de alerta", "Lead quente e agendamento também avisam por SMS, dentro do teto que você escolhe, com custo declarado.", !!dg.sms)}
+        {card("Caixa de leads", "Anúncio da Meta, Instagram, WhatsApp, avaliação do Google e página de agendamento num lugar só, com próxima ação pronta.", true, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir a caixa de leads</button>)}
+        {card("Leads de anúncios Meta", "Quem preenche o formulário do anúncio entra direto na caixa de leads, com aviso no celular.", !!dg.metaLeads)}
         {card("Fotos e sons gratuitos", "Banco de fotos e sons livres para artes e vídeos, sem custo por uso.", !!dg.stock)}
         {card("Transcrição de áudio", "Dite textos e transforme áudios de reunião em texto e tarefas.", !!dg.transcricao)}
         {card("Vídeos que viralizaram", "O radar busca os vídeos fora da curva do seu nicho.", !!dg.youtube)}
@@ -9605,6 +9963,8 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
         {card("Vídeo com IA (fal.ai e Runway)", "Gere vídeos a partir do roteiro aprovado, com prévia e imagem de partida aprovadas antes do final.", !!(dg.fal || dg.runway), <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o estúdio de vídeo</button>)}
         {card("Página pública de agendamento", "Um link para a bio e o WhatsApp: o cliente escolhe o horário livre e agenda sozinho.", !!(d.agendamentoPublico && d.agendamentoPublico.publicado), <button onClick={() => irPara("agenda")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Configurar na Agenda</button>)}
       </div>
+      {email && <AvisosPushCard d={d} setD={setD} email={email} irPara={irPara} />}
+      {email && <MetaLeadsCard />}
       <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={alternarNoviEmail} role="switch" aria-checked={noviEmail} aria-label="Receber novidades por e-mail" className={"relative h-8 w-14 shrink-0 rounded-full border transition " + (noviEmail ? "border-[#39FF14]/60 bg-[#39FF14]/25" : "border-[#3f3f46] bg-[#27272a]")}>
@@ -10875,7 +11235,7 @@ function LeadsTemperatura({ leads, inbox }) {
     </details>
   );
 }
-function Integracoes({ inbox, integ, leads, setD, rec, email }) {
+function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
   const [filtro, setFiltro] = useState("todos");
   const [qr, setQr] = useState(false);
   const [f, setF] = useState({ canal: "whatsapp", nome: "", contato: "", texto: "" });
@@ -10904,7 +11264,7 @@ function Integracoes({ inbox, integ, leads, setD, rec, email }) {
       {extra}
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => setI(k, on ? "" : "demo")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">{on ? "Ocultar exemplo" : "Conhecer o fluxo"}</button>
-        <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Conexão automática · Em breve</span>
+        <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Cai na caixa de leads</span>
       </div>
     </div>); };
   return (
@@ -10912,6 +11272,7 @@ function Integracoes({ inbox, integ, leads, setD, rec, email }) {
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Integrações</h2>
       <p className="text-xs text-gray-500 mb-3">Reúna as mensagens dos seus canais e envie cada contato ao CRM com a tag de origem. Nada aqui altera vendas, metas ou o controle financeiro.</p>
       <AvisoEscopo hoje={["Caixa de entrada: adicionar mensagens manualmente", "Importar mensagens por JSON (via n8n, Make ou Zapier)", "Envio de cada contato ao CRM com tag de origem", "Conhecer o fluxo completo com mensagens de exemplo"]} externo={["Conexão automática dos canais, com as mensagens caindo direto na caixa de entrada", "Enquanto isso, a caixa de entrada já organiza tudo e envia ao CRM"]} />
+      {!rec && <CaixaLeads d={{ perfil: perfil || {} }} setD={setD} />}
       <ConexaoWhatsApp email={email} />
       {!rec && <div className="grid gap-3 lg:grid-cols-3">
         {painel("whatsapp", "WhatsApp", "Registre as mensagens manualmente ou importe por JSON (webhook de automação). O QR abaixo mostra como será a conexão do seu número.",
@@ -10919,8 +11280,8 @@ function Integracoes({ inbox, integ, leads, setD, rec, email }) {
             <button onClick={() => setQr(!qr)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">{qr ? "Ocultar QR de exemplo" : "Ver QR de exemplo"}</button>
             {qr && <div className="mt-3"><QrDemo /><p className="mt-2 text-center text-[11px] text-gray-500">QR de exemplo para conhecer o fluxo de conexão.</p></div>}
           </div>)}
-        {painel("meta", "Meta (Instagram e Facebook)", "Registre as mensagens manualmente ou por JSON. A conexão automática chega como benefício, com as mensagens caindo direto na caixa de entrada.")}
-        {painel("google", "Google Meu Negócio", "Registre contatos e avaliações manualmente ou por JSON. A leitura automática chega como benefício.")}
+        {painel("meta", "Meta (Instagram e Facebook)", "Quem preenche o formulário do seu anúncio cai direto na caixa de leads acima, com aviso no celular. Conecte a página em O que está ligado. Mensagens também entram manualmente ou por JSON.")}
+        {painel("google", "Google Meu Negócio", "Avaliação nova do perfil conectado cai na caixa de leads e avisa no celular. Contatos também entram manualmente ou por JSON.")}
       </div>}
       {!rec && <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">Chega como benefício</p>
@@ -11178,6 +11539,81 @@ function registrarNotificacao(titulo, texto) {
     lista.unshift({ id: Date.now() + "-" + Math.floor(Math.random() * 1000), titulo, texto, data: new Date().toISOString(), lida: false });
     salvarNotificacoes(lista);
   } catch (e) {}
+  // Rascunho esperando aprovação também avisa no celular, com o sistema fechado.
+  try { if (/aprova/i.test(String(texto || ""))) avisarServidor("aprovacao", titulo, texto); } catch (e) {}
+}
+// ===== Avisos no celular (Web Push) e caixa de leads =====
+function urlBase64ParaUint8Array(b64) {
+  const s = String(b64 || "").replace(/-/g, "+").replace(/_/g, "/");
+  const bruto = atob(s + "=".repeat((4 - (s.length % 4)) % 4));
+  const saida = new Uint8Array(bruto.length);
+  for (let i = 0; i < bruto.length; i++) saida[i] = bruto.charCodeAt(i);
+  return saida;
+}
+function avisosPadraoFront() {
+  return { push: true, sms: false, tipos: { "lead-quente": true, "lead-novo": true, avaliacao: true, agendamento: true, aprovacao: true, "resumo-hoje": true, mensagem: false, teste: true }, silencioIni: "22:00", silencioFim: "07:00", resumoHora: "08:00", smsTelefone: "", smsCapMes: 50 };
+}
+function dentroDoSilencioFront(ini, fim, hora) {
+  const ok = (h, p) => (/^\d{2}:\d{2}$/.test(String(h || "")) ? String(h) : p);
+  const i = ok(ini, "22:00"), f = ok(fim, "07:00"), h = ok(hora, "12:00");
+  if (i === f) return false;
+  if (i < f) return h >= i && h < f;
+  return h >= i || h < f;
+}
+function proximaAcaoTextoCaixa(chave, perfil) {
+  const v = vocabNicho(perfil || {});
+  const cliente = String(v.cliente || "Cliente").toLowerCase();
+  const agendamento = String(v.agendamento || "agendamento").toLowerCase();
+  const mapa = {
+    "responder-agora": "Responder agora: " + cliente + " quente esfria rápido",
+    "primeiro-contato": "Primeiro contato: responder e oferecer " + agendamento,
+    "responder-avaliacao": "Responder a avaliação com a opção aprovada",
+    "confirmar-horario": "Confirmar o horário e mandar o lembrete",
+    responder: "Responder e registrar o próximo passo",
+  };
+  return mapa[String(chave || "")] || mapa.responder;
+}
+async function registrarPushServidor() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined" || Notification.permission !== "granted") return { ok: false };
+    const tok = await tokenSessao(); if (!tok) return { ok: false };
+    const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "chave-publica" }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.chavePublica) return { ok: false, guiado: true };
+    const reg = await navigator.serviceWorker.ready;
+    let insc = await reg.pushManager.getSubscription();
+    if (!insc) insc = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ParaUint8Array(j.chavePublica) });
+    const r2 = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "inscrever", subscription: insc.toJSON(), aparelho: navigator.userAgent.slice(0, 120) }) });
+    return { ok: r2.ok };
+  } catch (e) { return { ok: false }; }
+}
+async function avisarServidor(tipo, titulo, corpo) {
+  try {
+    const tok = await tokenSessao(); if (!tok) return;
+    await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "avisar", tipo, titulo: String(titulo || "").slice(0, 120), corpo: String(corpo || "").slice(0, 300), url: "/" }) });
+  } catch (e) {}
+}
+function montarContextoNegocio(d) {
+  const hoje = hojeISO();
+  const leads = Array.isArray(d.leads) ? d.leads : [];
+  const quentes = leads.filter(l => !l.convertido && (l.temperatura === "QUENTE" || l.quente)).slice(0, 12).map(l => ({ nome: l.nome || "", origem: l.origem || "", diasSemResposta: Math.max(0, diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10))) }));
+  const parados = leads.filter(l => !l.convertido && diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10)) >= 4).slice(0, 12).map(l => ({ nome: l.nome || "", dias: Math.max(0, diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10))) }));
+  const agendaHoje = (Array.isArray(d.agenda) ? d.agenda : []).filter(a => a.data === hoje && a.status !== "Cancelado").slice(0, 20).map(a => ({ hora: a.hora || "", nome: a.nome || "", servico: a.servico || "" }));
+  const avaliacoesPendentes = (Array.isArray(d.reputacao) ? d.reputacao : []).filter(r => !r.respondida).slice(0, 10).map(r => ({ nome: r.nome || "", estrelas: r.nota || 0, trecho: String(r.texto || "").slice(0, 160) }));
+  const mes = hoje.slice(0, 7);
+  const vendasMes = (Array.isArray(d.vendas) ? d.vendas : []).filter(v => String(v.data || "").slice(0, 7) === mes);
+  const receita = vendasMes.reduce((s, v) => s + (Number(v.valor) || 0), 0);
+  const leadsNovos = leads.filter(l => String(l.data || "").slice(0, 7) === mes).length;
+  return {
+    empresa: (d.perfil && d.perfil.empresa) || "",
+    nicho: (d.perfil && d.perfil.nicho) || "",
+    leadsQuentes: quentes,
+    leadsParados: parados,
+    agendaHoje,
+    avaliacoesPendentes,
+    numerosMes: { receita: Math.round(receita), vendas: vendasMes.length, leadsNovos, conversao: leadsNovos ? Math.round((vendasMes.length / leadsNovos) * 100) : 0 },
+    servicos: ((d.perfil && d.perfil.servicos) || []).map(s => (typeof s === "string" ? s : s.nome || "")).filter(Boolean).slice(0, 20),
+  };
 }
 function marcarNotificacoesLidas() { salvarNotificacoes(lerNotificacoes().map(n => ({ ...n, lida: true }))); }
 const CHAVE_AGENDA_CONTEUDO = "elite_planejador_conteudo";
@@ -12931,7 +13367,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "guia" && <Guia onTour={() => setTourOn(true)} />}
     {tab === "mercado" && <Mercado perfil={d.perfil} onConc={() => setConcOpen(true)} />}
     {tab === "conquistas" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Conquistas</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section> : <Conquistas vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} />}
+    {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} perfil={d.perfil} />}
     {tab === "agentes" && (rec ? <Protegida titulo="Agentes & Automações" /> : <EquipeAgentes d={d} setD={setD} email={email} irPara={irPara} />)}
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} />}
     {tab === "notas" && <><Notas notas={d.notas} setNotas={setNotas} /><NotasReuniao d={d} setD={setD} /></>}
@@ -13290,6 +13726,7 @@ function RootApp() {
   const [email, setEmail] = useState(() => { try { const e = localStorage.getItem(SESS) || sessionStorage.getItem(SESS) || ""; return e ? acharConta(lerUsers(), e) : ""; } catch (e) { return ""; } });
   React.useEffect(() => {
     try {
+      if (document.querySelector('link[rel="manifest"]')) return;
       const man = { name: "Elite 360 System AI | Motor de Governança & Neurovendas", short_name: "Elite 360", start_url: location.href.split("#")[0], display: "standalone", background_color: "#050505", theme_color: "#050505", lang: "pt-BR", icons: [{ src: ICON192, sizes: "192x192", type: "image/png", purpose: "any" }, { src: ICON512, sizes: "512x512", type: "image/png", purpose: "any" }] };
       const l = document.createElement("link"); l.rel = "manifest";
       l.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: "application/manifest+json" }));
@@ -13346,7 +13783,7 @@ function App({ email, onLogout }) {
   const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
   const abrirNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); setNotifOpen(true); };
   const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
-  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Peça ao sistema", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
+  const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Peça ao sistema", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Caixa Perdido", "calc", null, null], ["CRM de Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Pró-Labore", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
   const irParaSecao = (tabK, secId, acao) => {
     setFuncOpen(false);
     if (acao === "novi") { abrirNovi(); return; }
@@ -13373,10 +13810,14 @@ function App({ email, onLogout }) {
       if (r.waiting && navigator.serviceWorker.controller) setNovaVersao(r);
       r.addEventListener("updatefound", () => { const w = r.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) setNovaVersao(r); }); });
       t = setInterval(() => { r.update().catch(() => {}); }, 3600000);
+      // Permissão já concedida: garante a inscrição push deste aparelho.
+      try { if (typeof Notification !== "undefined" && Notification.permission === "granted") registrarPushServidor(); } catch (e) {}
     }).catch(() => {});
     const rl = () => { if (atualizando.current) window.location.reload(); };
+    const pushMudou = (e) => { if (e.data && e.data.type === "elite-push-mudou") registrarPushServidor(); };
     navigator.serviceWorker.addEventListener("controllerchange", rl);
-    return () => { clearInterval(t); navigator.serviceWorker.removeEventListener("controllerchange", rl); };
+    navigator.serviceWorker.addEventListener("message", pushMudou);
+    return () => { clearInterval(t); navigator.serviceWorker.removeEventListener("controllerchange", rl); navigator.serviceWorker.removeEventListener("message", pushMudou); };
   }, []);
   const aplicarAtualizacao = () => { atualizando.current = true; const w = novaVersao && novaVersao.waiting; if (w) w.postMessage({ type: "SKIP_WAITING" }); else window.location.reload(); };
   React.useEffect(() => {

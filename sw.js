@@ -1,9 +1,48 @@
-// Service worker do Elite 360 System AI — preparação para notificações push.
+// Service worker do Elite 360 System AI: app instalável + avisos push.
 //
-// Hoje ele só responde a eventos de push/notificação quando o navegador já tem
-// permissão. O push de verdade (aviso no celular com o painel fechado) exige
-// backend com VAPID e permissão do usuário — nada é enviado sozinho e nada
-// aqui promete que o push já funciona.
+// - Instalação: guarda o ícone e o manifesto; a página segue sempre da
+//   rede (nunca serve versão velha do painel).
+// - Push: mostra o aviso na tela do celular mesmo com o sistema fechado.
+//   O conteúdo chega cifrado do servidor (Web Push) e só aparece aqui.
+// - Toque no aviso: abre o sistema na tela certa (data.url).
+// - Se a inscrição do aparelho mudar, avisa as abas abertas para o
+//   sistema registrar de novo; sem aba aberta, o próximo acesso registra.
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open("elite360-app-v1").then((cache) =>
+      cache.addAll(["/manifest.webmanifest", "/icon.svg"]).catch(() => {})
+    )
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((chaves) =>
+      Promise.all(chaves.filter((c) => c !== "elite360-app-v1").map((c) => caches.delete(c)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET") return;
+  if (url.pathname === "/manifest.webmanifest" || url.pathname === "/icon.svg" || url.pathname.startsWith("/api/icone")) {
+    event.respondWith(
+      caches.match(event.request).then((guardado) =>
+        guardado || fetch(event.request).then((r) => {
+          const copia = r.clone();
+          caches.open("elite360-app-v1").then((cache) => cache.put(event.request, copia)).catch(() => {});
+          return r;
+        })
+      )
+    );
+  }
+});
 
 self.addEventListener("push", (event) => {
   let dados = {};
@@ -13,8 +52,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: corpo,
-      icon: "/icon.svg",
-      badge: "/icon.svg",
+      icon: "/api/icone?tamanho=192",
+      badge: "/api/icone?tamanho=192",
       tag: dados.tag || "elite-360",
       data: { url: (dados.url || "/") },
     })
@@ -29,6 +68,14 @@ self.addEventListener("notificationclick", (event) => {
       const alvo = lista && lista[0];
       if (alvo) return alvo.focus();
       return self.clients.openWindow(url);
+    })
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((lista) => {
+      lista.forEach((c) => c.postMessage({ type: "elite-push-mudou" }));
     })
   );
 });

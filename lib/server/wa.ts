@@ -4,8 +4,8 @@
  * Leitura de webhook: aceita payloads da Evolution API e da Z-API.
  * Z-API exige instâncias provisionadas por cliente, então aqui ela só entra pelo recebimento de eventos.
  */
-const base = () => (process.env.WA_API_URL || "").replace(/\/+$/, "");
-const chave = () => process.env.WA_API_KEY || "";
+const base = () => (process.env.EVOLUTION_API_URL || process.env.WA_API_URL || "").replace(/\/+$/, "");
+const chave = () => process.env.EVOLUTION_API_KEY || process.env.WA_API_KEY || "";
 
 async function evo(rota: string, metodo = "GET", corpo?: unknown): Promise<{ ok: boolean; status: number; json: any }> {
   if (!base() || !chave()) throw new Error("Canal de mensagens indisponível no momento");

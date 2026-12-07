@@ -17,6 +17,7 @@
 import { usuarioDaSessao } from "../auth";
 import { param, type Req, type Res } from "../http";
 import { getStore } from "../store";
+import { avisar } from "../avisos";
 
 const hojeISO = (): string => new Date().toISOString().slice(0, 10);
 const somaDias = (iso: string, n: number): string => {
@@ -92,6 +93,7 @@ export default async function handler(req: Req, res: Res) {
       const pendentes = (await store.listarReservasPublicas(pagina.email)).filter((r) => r.slug === slug);
       if (!reservaCabe(pagina.vitrine, pendentes, data, hora, hoje)) return res.status(409).json({ error: "esse horário acabou de ser ocupado; escolha outro" });
       await store.criarReservaPublica({ slug, nome, tel, servico: String(b.servico || "").slice(0, 80), data, hora });
+      await avisar(pagina.email, "agendamento", "Novo agendamento", nome + " agendou para " + data.split("-").reverse().join("/") + " às " + hora + " pela página pública.", "/").catch(() => {});
       return res.status(200).json({ ok: true });
     }
     const u = await usuarioDaSessao(req);
