@@ -44,7 +44,7 @@ ok(existsSync("vercel.json"), "vercel.json existe");
 const vc = JSON.parse(readFileSync("vercel.json", "utf8"));
 ok(Array.isArray(vc.crons) && vc.crons.length >= 1, "vercel.json com crons");
 eq(vc.crons[0].path, "/api/notify?action=scan_all", "cron aponta para a varredura de avisos");
-eq(vc.crons[0].schedule, "*/15 * * * *", "cron a cada 15 minutos");
+eq(vc.crons[0].schedule, "0 12 * * *", "cron diário às 09:00 de Brasília (limite do plano atual; a rota aceita cadência maior)");
 
 // --- tsconfig presente ---
 ok(existsSync("tsconfig.json"), "tsconfig.json existe");
