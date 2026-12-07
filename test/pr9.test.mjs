@@ -82,7 +82,9 @@ const tmpFront = "/tmp/pr9-extraido.mjs";
 // diagnosticoServidor usa o cache de módulo; tokenSessao é substituído por
 // um stub para os testes do gerarTextoIA (a sessão de verdade é do navegador).
 const iLimpeza = html.indexOf("function corrigirEspacosTexto");
-const blocoLimpeza = iLimpeza >= 0 ? html.slice(iLimpeza, html.indexOf("function portaoQualidade", iLimpeza)) : "";
+// 4700: limparTextoProvedor agora chama removerInstrucoesVazadas,
+// que usa semAcento: a extracao inclui semAcento antes do bloco.
+const blocoLimpeza = iLimpeza >= 0 ? extrairFonte("semAcento") + "\n" + html.slice(iLimpeza, html.indexOf("function portaoQualidade", iLimpeza)) : "";
 writeFileSync(tmpFront,
   "let cacheDiagServidor;\nasync function tokenSessao() { return \"token-teste\"; }\n"
   + blocoLimpeza + "\n"
