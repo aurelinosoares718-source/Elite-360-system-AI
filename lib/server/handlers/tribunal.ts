@@ -28,9 +28,10 @@ export function validarIdeia(ideia: unknown): { ok: boolean; erro: string } {
  * Pura, testável: monta a instrução do tribunal. Os quatro papéis e o
  * formato de saída são fixos para o julgamento sair sempre estruturado.
  */
-export function montarSistemaTribunal(nicho: string, empresa: string): string {
+export function montarSistemaTribunal(nicho: string, empresa: string, termos?: string): string {
   const n = String(nicho || "").trim();
   const e = String(empresa || "").trim();
+  const t = String(termos || "").trim().slice(0, 400);
   return "Você é um tribunal de quatro vozes que julga uma ideia ou oferta de negócio, em português. "
     + "As vozes são: o que acredita (defende o melhor da ideia), o cético (aponta os riscos e o que pode dar errado), o investidor (pensa em retorno, esforço e tempo) e o juiz (dá o veredito final). "
     + "Responda SEMPRE neste formato exato, uma linha por campo:\n"
@@ -45,6 +46,7 @@ export function montarSistemaTribunal(nicho: string, empresa: string): string {
     + "Use só os fatos informados. Nunca invente preço, prazo, garantia, cliente ou resultado. "
     + "Se a ideia não tem público, problema ou oferta claros, o veredito é CORRIGIR ou DESISTIR, nunca CONSTRUIR."
     + (n ? " Nicho do negócio: " + n + "." : "")
+    + (t ? " " + t : "")
     + (e ? " Empresa: " + e + "." : "");
 }
 
@@ -94,9 +96,10 @@ export default async function handler(req: Req, res: Res) {
     const ideia = String(req.body?.ideia || "");
     const nicho = String(req.body?.nicho || "").trim();
     const empresa = String(req.body?.empresa || "").trim();
+    const termos = String(req.body?.termos || "").trim().slice(0, 400);
     const v = validarIdeia(ideia);
     if (!v.ok) return res.status(400).json({ error: v.erro });
-    const r = await chamarLLM(process.env, { sistema: montarSistemaTribunal(nicho, empresa), usuario: "Ideia ou oferta para julgar:\n" + ideia.trim(), maxTokens: 800 });
+    const r = await chamarLLM(process.env, { sistema: montarSistemaTribunal(nicho, empresa, termos), usuario: "Ideia ou oferta para julgar:\n" + ideia.trim(), maxTokens: 800 });
     if (r.erro) return res.status(400).json({ error: r.erro, guiado: true });
     const j = parsearJulgamento(r.texto);
     if (!j.acredita && !j.cetico && !j.investidor) return res.status(200).json({ ok: true, origem: "ia", ...j, texto: r.texto });
