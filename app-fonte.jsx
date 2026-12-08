@@ -7662,7 +7662,8 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
-  { id: 95, v: "2026.12.08.8000", t: "Tour curto e limpo no celular", x: "O tour de boas-vindas ficou leve: cada passo traz uma ideia só, em poucos segundos de leitura, e a tela não sobrepõe mais o texto ao rolar. Na demonstração, o backup dos dados virou vitrine do benefício, sem botões de baixar dados de exemplo. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 96, v: "2026.12.08.8100", t: "Tudo conferido e no lugar", x: "Fizemos uma conferência completa do sistema: a tela inicial com as suas duas respostas, o tour curto e limpo e a sala do time com o custo do mês de cada assistente passaram na prova final. As mensagens do sistema ficaram ainda mais simples de entender. Nada muda nos seus dados, acessos ou vendas, e nada sai do sistema sem a sua aprovação." },
+  { id: 95, v: "2026.12.08.8000", t: "Tour curto e limpo no celular", x: "O tour de boas-vindas ficou leve: cada passo traz uma ideia só, em poucos segundos de leitura, e a tela não sobrepõe mais o texto ao rolar. Na demonstração, os dados de exemplo viraram vitrine do benefício, sem botões de baixar nada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 94, v: "2026.12.08.8000", t: "Suas duas respostas na frente", x: "A tela inicial agora abre com as duas respostas que você procura todo dia, em tamanho grande: quanto falta vender para a meta do mês, com a frase do ritmo (no ritmo de hoje, você fecha o mês em quanto, e quanto falta por dia), e quem precisa de retorno, com o tempo de espera de cada pessoa e a lista pronta para tocar. Todo número da tela inicial abre a lista por trás dele: toque no valor vendido e veja as vendas, toque em quem espera e veja as pessoas. Na Sala do time, cada assistente mostra o que preparou neste mês e quanto usou das ações dele, com o resumo do movimento de hoje. E o visual ganhou o dourado rico da sua marca sobre o preto, com moldura fina nos cartões principais. Nada muda nos seus dados, acessos ou vendas, e nada sai do sistema sem a sua aprovação." },
   { id: 93, v: "2026.12.08.7900", t: "Explorar sem conta ficou seguro e guiado", x: "Quem conhece o sistema sem conta agora entra direto numa visita guiada e leve: quanto falta vender, quem precisa de retorno e uma aprovação para testar, com dados de exemplo coerentes em todas as telas. A demonstração ficou blindada: cadastrar, salvar e exportar pedem a sua conta, e os bastidores de configuração não aparecem para visitante. Também corrigimos o botão Segurança, que travava a tela: ele abre normalmente. Nada muda nos seus dados, acessos ou vendas." },
   { id: 92, v: "2026.12.08.7800", t: "Lead quente agora é quem quer comprar", x: "Corrigimos a temperatura dos leads: quente passa a ser só quem demonstrou intenção de compra na mensagem, como perguntar preço, prazo ou querer agendar. Mensagem de cortesia, como oração diária, bom dia ou parabéns, vira contato social: recebe resposta cordial, sem oferta de venda e sem insistência. Quem ainda não deu sinal claro fica como lead novo, para você perguntar o que a pessoa procura. Cada cartão mostra o motivo da temperatura, com o trecho da mensagem que decidiu. Nada muda nos seus dados, acessos ou vendas: só a leitura do sinal ficou mais esperta." },
@@ -7873,9 +7874,21 @@ function Tour({ onFim, demo }) {
 // Arquivos de áudio do tour (7700), gerados com a voz travada do
 // sistema a partir dos textos abaixo. Se um texto do tour mudar,
 // regere com scripts/gerar-audios-tour.mjs e troque a pasta.
-const AUDIOS_TOUR = [];
+const AUDIOS_TOUR = [
+  "/audio/tour-7800/passo-1.txt",
+  "/audio/tour-7800/passo-2.txt",
+  "/audio/tour-7800/passo-3.txt",
+  "/audio/tour-7800/passo-4.txt",
+  "/audio/tour-7800/passo-5.txt",
+  "/audio/tour-7800/passo-6.txt",
+  "/audio/tour-7800/passo-7.txt",
+  "/audio/tour-7800/passo-8.txt",
+  "/audio/tour-7800/passo-9.txt",
+  "/audio/tour-7800/passo-10.txt",
+  "/audio/tour-7800/passo-11.txt",
+];
 const TOUR = [
-  { t: "Suas duas respostas no topo", x: "Ao abrir, você vê quanto falta vender para a meta e quem precisa de retorno, com o tempo de espera de cada pessoa. Toque em um número para ver a lista por trás dele." },
+  { t: "Suas duas respostas no topo", x: "Ao abrir o Elite 360 System AI, você vê quanto falta vender para a meta e quem precisa de retorno, com o tempo de espera de cada pessoa. Toque em um número para ver a lista por trás dele." },
   { t: "Seu dia em números", x: "Logo abaixo: vendas do mês, margem, ticket médio, leads novos e aprovações esperando você. O botão de ocultar valores esconde tudo na hora." },
   { t: "De onde vieram seus clientes", x: "Cada origem do mês, como Instagram, anúncio ou indicação, mostra quantos leads chegaram e quantas vendas fecharam. Um toque abre os leads daquela origem." },
   { t: "Quente, novo e frio, sem confusão", x: "Quente perguntou preço, prazo ou quer agendar: responda agora. Novo ainda não deu sinal: dê boas-vindas. Frio esfriou: retome com o roteiro de resgate. Cortesia, como oração ou bom dia, fica como contato social, sem oferta de venda." },
