@@ -7142,6 +7142,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 74, v: "2026.12.08.5900", t: "Botão Governança de volta ao topo, bem visível", x: "O acesso de governança voltou ao topo da tela com o nome de sempre: Governança. É nele que você define a senha de acesso da equipe e marca as páginas que só você pode ver, como folha de pagamento e números. O resto fica liberado para os funcionários usarem, por exemplo na recepção, e o painel volta sozinho ao modo protegido depois de um tempo sem uso. O botão Segurança, da pergunta secreta, também voltou ao topo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 73, v: "2026.12.08.5800", t: "Tela inicial mais direta e código de ligação sempre à mão", x: "A tela inicial ficou mais leve: seus números no topo, seus leads logo abaixo e o bloco Precisa da sua decisão em seguida, com os rascunhos prontos para aprovar em um toque. A conversa continua logo abaixo. Tiramos as telas repetidas e juntamos os dois sinos em um só, com as novidades do sistema e os avisos do seu negócio no mesmo lugar. E o código da sua conta, na tela de ligações, agora aparece com mais rapidez e fica guardado no aparelho para você copiar quando precisar ligar o CRM ou a automação do Instagram. Nada muda nos seus dados, acessos ou vendas." },
   { id: 72, v: "2026.12.06.5700", t: "Novidades em linguagem simples", x: "Agora os avisos do sistema falam direto com você: o que mudou e o que você ganha com isso, sem termo técnico. Revisamos os avisos anteriores também, para tudo ficar claro do mesmo jeito. Nada muda nos seus dados, acessos ou vendas." },
   { id: 71, v: "2026.12.06.5600", t: "Ligar seu CRM ficou mais fácil", x: "A conexão dos leads do seu CRM e da automação de direct ficou mais simples de configurar, do jeito que as ferramentas mais usadas pedem. Seus dados, suas vendas e sua segurança continuam do mesmo jeito." },
@@ -19065,7 +19066,7 @@ const govSet = async (email, senha) => { const u = lerUsers(); if (!u[email]) th
 const govOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && u.gov && (await hashSenha(senha, u.gov.salt)) === u.gov.hash); };
 const contaOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && (await hashSenha(senha, u.salt)) === u.hash); };
 
-const ABAS_GOV = [["leads", "Leads"], ["agenda", "Agenda"], ["pedir", "Pedidos"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Meu salário"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"]];
+const ABAS_GOV = [["leads", "Leads"], ["agenda", "Agenda"], ["agentes", "Agentes"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Meu salário"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["conexoes", "O que está ligado"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"]];
 const GOV_PADRAO = ["pf", "integ", "equipe", "conquistas"];
 const ABAS_KEY = (email) => "elite_gov_abas_" + email;
 const lerAbasBloq = (email) => { try { const a = JSON.parse(localStorage.getItem(ABAS_KEY(email)) || "null"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
@@ -19081,8 +19082,8 @@ function GovAbas({ sel, setSel }) {
   const alterna = (k) => setSel(a => a.includes(k) ? a.filter(x => x !== k) : [...a, k]);
   return (
     <div>
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Áreas protegidas pela senha</p>
-      <p className="mt-1 text-xs text-gray-400">Marque as áreas estratégicas. As desmarcadas ficam livres para a equipe operar.</p>
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Páginas protegidas pela senha</p>
+      <p className="mt-1 text-xs text-gray-400">Marque o que só você pode ver, como folha de pagamento e números. O que ficar desmarcado a equipe pode usar, por exemplo na recepção.</p>
       <div className="mt-2 grid grid-cols-2 gap-2">{ABAS_GOV.map(([k, n]) => { const on = sel.includes(k); return (
         <button key={k} type="button" aria-pressed={on} onClick={() => alterna(k)} className={"flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs " + (on ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308]" : "border-[#27272a] bg-[#09090b] text-gray-300")}>
           <span className={"flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-extrabold " + (on ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-[#52525b]")}>{on ? "✓" : ""}</span>{n}
@@ -19109,11 +19110,11 @@ function GovModal({ email, temGov, gerente, abas, onAbas, onUnlock, onLock, onDe
     <Modal onClose={onClose} wide>
       <p className="flex items-center gap-2 text-sm font-bold text-[#D4AF37]"><Icon d={I.lock} size={16} />Senha de Governança</p>
       {!temGov && <div className="mt-3 grid gap-3">
-        <p className="text-xs text-gray-400">Defina a senha de governança (diferente da senha de login) e escolha as áreas estratégicas que ficam protegidas. O restante segue livre para a equipe operar no mesmo painel.</p>
+        <p className="text-xs text-gray-400">Defina a senha de acesso da equipe (diferente da sua senha de login) e marque as páginas que só você pode ver. O resto fica liberado para os funcionários usarem no mesmo painel, por exemplo na recepção.</p>
         {pw(a, setA, "Nova senha de governança")}{pw(b, setB, "Repita a senha")}<GovAbas sel={sel} setSel={setSel} />{btn("Ativar proteção", definir)}
       </div>}
       {temGov && !gerente && modo === "main" && <div className="mt-3 grid gap-3">
-        <p className="text-xs text-gray-400">As áreas estratégicas estão protegidas. Digite a senha de governança para liberar o acesso completo.</p>
+        <p className="text-xs text-gray-400">As páginas que você protegeu estão trancadas para a equipe. Digite a senha de governança para liberar o acesso completo.</p>
         {pw(a, setA, "Senha de governança")}{btn("Liberar acesso completo", entrar)}{link("Esqueci a senha de governança", "reset")}
       </div>}
       {temGov && !gerente && modo === "reset" && <div className="mt-3 grid gap-3">
@@ -19124,8 +19125,8 @@ function GovModal({ email, temGov, gerente, abas, onAbas, onUnlock, onLock, onDe
         <p className="text-xs" style={{ color: NEON }}>Acesso completo ativo. O painel volta sozinho ao modo protegido após 10 minutos sem uso.</p>
         <button onClick={onLock} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Proteger agora</button>
         <GovAbas sel={sel} setSel={(f) => { setSalvo(false); setSel(f); }} />
-        <button onClick={() => { onAbas && onAbas(sel); setSalvo(true); }} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Salvar áreas protegidas</button>
-        {salvo && <p className="text-xs" style={{ color: NEON }}>Áreas protegidas atualizadas.</p>}
+        <button onClick={() => { onAbas && onAbas(sel); setSalvo(true); }} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Salvar páginas protegidas</button>
+        {salvo && <p className="text-xs" style={{ color: NEON }}>Páginas protegidas atualizadas.</p>}
         {link("Alterar senha de governança", "change")}
       </div>}
       {temGov && gerente && modo === "change" && <div className="mt-3 grid gap-3">
@@ -21618,7 +21619,8 @@ function App({ email, onLogout, demo }) {
             {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>📱 Instalar App</button>}
             <button onClick={abrirNovi} aria-label="Novidades e avisos" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60"><Icon d={I.bell} size={16} className={(naoLidas + naoLidasNotif) > 0 ? "text-[#39FF14] animate-pulse" : ""} />{(naoLidas + naoLidasNotif) > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidas + naoLidasNotif}</span>}</button>
             <button onClick={() => setFuncOpen(true)} aria-label="Funcionalidades" className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">Funcionalidades</button>
-            <button onClick={() => setGovOpen(true)} aria-label="Proteção da conta" className={"rounded-full border px-3 py-1 text-xs font-semibold flex items-center gap-1.5 " + (rec || !temGov ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#39FF14]/60 text-[#39FF14]")}><Icon d={I.lock} size={13} />Proteção</button>
+            <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]">Segurança</button>
+            <button onClick={() => setGovOpen(true)} aria-label="Acesso de governança" className={"rounded-full border px-3.5 py-1.5 text-xs font-extrabold flex items-center gap-1.5 shadow-[0_0_12px_rgba(212,175,55,0.25)] " + (rec || !temGov ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308] hover:bg-[#D4AF37]/25" : "border-[#39FF14]/70 bg-[#39FF14]/10 text-[#39FF14]")}><Icon d={I.lock} size={14} />{rec || !temGov ? "Governança" : "Governança ativa"}</button>
             {!rec && <button onClick={() => setPerfilOpen(true)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs text-[#D4AF37] hover:bg-[#D4AF37]/10">Perfil / Configurações</button>}
             <button onClick={onLogout} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]" title={email}>Sair</button>
           </div>

@@ -15,17 +15,17 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidades 72 ----------
-ok(index.includes('content="2026.12.08.5800"'), "versao 5800 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-5800"'), "cache do SW na versao 5800");
-ok(existsSync("elite-app-5800.js") && existsSync("elite-estilos-5800.css"), "pacote 5700 compilado existe");
+ok(index.includes('content="2026.12.08.5900"'), "versao 5800 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-5900"'), "cache do SW na versao 5800");
+ok(existsSync("elite-app-5900.js") && existsSync("elite-estilos-5900.css"), "pacote 5700 compilado existe");
 
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 ok(Array.isArray(NOVIDADES) && NOVIDADES.length >= 70, "lista de Novidades legivel (" + NOVIDADES.length + " itens)");
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 73 && maisRecente.v === "2026.12.08.5800", "novidade 73 e a mais recente, na versao 5800");
-ok(maisRecente.t === "Tela inicial mais direta e código de ligação sempre à mão", "novidade 73 anuncia a tela direta");
+ok(maisRecente.id === 74 && maisRecente.v === "2026.12.08.5900", "novidade 74 e a mais recente, na versao 5800");
+ok(NOVIDADES.find(n => n.id === 73).t === "Tela inicial mais direta e código de ligação sempre à mão", "novidade 73 anuncia a tela direta");
 
 // ---------- Novidades 71 reescrita ----------
 const n71 = NOVIDADES.find(n => n.id === 71);
