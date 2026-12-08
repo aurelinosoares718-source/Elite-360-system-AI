@@ -1,0 +1,80 @@
+// lib/server/http.ts
+var header = (req, nome) => {
+  const v = req.headers[nome.toLowerCase()];
+  return Array.isArray(v) ? v[0] || "" : v || "";
+};
+function cors(req, res) {
+  const o = process.env.ALLOWED_ORIGIN;
+  if (o && header(req, "origin") === o) {
+    res.setHeader("Access-Control-Allow-Origin", o);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  }
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return true;
+  }
+  return false;
+}
+
+// lib/server/handlers/health.ts
+function diagnosticoServidor(env) {
+  const nuvemServidor = !!(env.SUPABASE_URL && env.SUPABASE_KEY);
+  return {
+    supabase: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    nuvemServidor,
+    metaToken: !!env.META_AD_LIBRARY_TOKEN,
+    youtube: !!env.YOUTUBE_API_KEY,
+    metaAds: !!(env.META_ADS_APP_ID && env.META_ADS_APP_SECRET),
+    googleOAuth: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
+    llm: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY),
+    gemini: !!env.GEMINI_API_KEY,
+    claude: !!env.ANTHROPIC_API_KEY,
+    transcricao: !!env.DEEPGRAM_API_KEY,
+    fal: !!env.FAL_KEY,
+    runway: !!env.RUNWAY_API_KEY,
+    stock: !!(env.UNSPLASH_ACCESS_KEY || env.PIXABAY_API_KEY),
+    canva: !!(env.CANVA_CLIENT_ID && env.CANVA_CLIENT_SECRET),
+    voz: !!env.DASHSCOPE_API_KEY,
+    whatsapp: !!(env.WA_API_URL && env.WA_API_KEY || env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY),
+    push: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
+    sms: !!(env.SMS_API_URL && env.SMS_API_KEY),
+    metaLeads: !!env.META_APP_SECRET,
+    evolution: !!(env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY || env.WA_API_URL && env.WA_API_KEY),
+    googlePerformance: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
+    // melhoria: o agente roda na conta do usuário (local-first) com a nuvem do
+    // login pronta; melhoriaNuvem: as auditorias também persistem no servidor.
+    melhoria: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    melhoriaNuvem: nuvemServidor,
+    // Avisos automáticos: o agendador (cron) só dispara com o segredo presente;
+    // sem ele a rota de varredura responde 401 e nada é enviado.
+    avisosAutomaticos: !!env.CRON_SECRET,
+    dominios: true,
+    compraDominio: !!(env.HOSTINGER_API_TOKEN || env.VERCEL_TOKEN),
+    publicacao: !!env.VERCEL_TOKEN,
+    vozIA: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    estudioVoz: !!env.DEEPGRAM_API_KEY,
+    midiaProjetos: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    integracoes: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    skills: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+    photoshop: !!(env.ADOBE_CLIENT_ID && env.ADOBE_CLIENT_SECRET && env.ADOBE_ORG_ID),
+    photopea: true,
+    editoresPro: true,
+    vozNatural: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    elevenlabs: !!env.ELEVENLABS_API_KEY,
+    // Construtor de UGC: o construtor (prompt, gancho, portão) trabalha sem
+    // chave; a geração do vídeo depende das rotas de vídeo ligadas.
+    ugc: true,
+    ugcGeracao: !!(String(env.FAL_KEY || "").trim() || String(env.RUNWAY_API_KEY || "").trim())
+  };
+}
+async function handler(req, res) {
+  if (cors(req, res)) return;
+  if (req.method !== "GET") return res.status(405).json({ error: "m\xE9todo n\xE3o permitido" });
+  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env) });
+}
+export {
+  handler as default,
+  diagnosticoServidor
+};
