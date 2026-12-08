@@ -1312,6 +1312,66 @@ function alertasLeads(leads, hoje) {
   const semAcaoManual = abertos.filter(l => !l.proxAcao);
   return { quentesSemResposta, vencidas, parados, semAcaoManual, abertos: abertos.length };
 }
+// ===== Sistema visual (DESIGN.md): Leads guiado por etapa =====
+// A etapa guiada e derivada do dado real do lead (resposta, intencao,
+// prazo, pagamento, venda). O campo etapa antigo (Quente, Morno,
+// Aguardando Pix) continua valendo como temperatura manual: nada muda
+// nos dados, a trilha so mostra onde o lead esta e o que falta para
+// avancar. etapaGuiada guarda o avanco manual de um toque.
+const ETAPAS_GUIADAS_LEAD = [
+  { id: "novo", t: "Novo", falta: "registre as boas-vindas e pergunte o que a pessoa procura" },
+  { id: "conversa", t: "Em conversa", falta: "registre a intenção ou a próxima ação com prazo" },
+  { id: "proposta", t: "Proposta", falta: "envie a proposta com o valor e combine o prazo de decisão" },
+  { id: "decisao", t: "Decisão", falta: "combine a data de retorno e faça o follow-up nela" },
+  { id: "fechado", t: "Fechado", falta: "" },
+];
+function etapaGuiadaLead(l, hoje) {
+  const h = hoje || hojeISO();
+  if (!l) return ETAPAS_GUIADAS_LEAD[0];
+  if (l.convertido) return ETAPAS_GUIADAS_LEAD[4];
+  const manual = ETAPAS_GUIADAS_LEAD.find(e => e.id === l.etapaGuiada);
+  if (manual && manual.id !== "fechado") return manual;
+  const int = intencaoLead(l);
+  if (l.etapa === "Aguardando Pix" || l.pensarEm || int === "depois") return ETAPAS_GUIADAS_LEAD[3];
+  if (int === "preco" || int === "interessado" || l.etapa === "Agendado") return ETAPAS_GUIADAS_LEAD[2];
+  const dias = diasDesde(l.data || h, h);
+  const conversou = !!l.ultimaInteracao || (Array.isArray(l.historico) && l.historico.length > 0) || dias >= 1;
+  return conversou ? ETAPAS_GUIADAS_LEAD[1] : ETAPAS_GUIADAS_LEAD[0];
+}
+function tempoCurtoDesde(ms, agoraMs) {
+  const agora = Number(agoraMs) || Date.now();
+  const dif = Math.max(0, agora - (Number(ms) || 0));
+  const min = Math.floor(dif / 60000);
+  if (min < 60) return "agora";
+  const horas = Math.floor(min / 60);
+  if (horas < 24) return "há " + horas + "h";
+  const dias = Math.floor(horas / 24);
+  return dias === 1 ? "há 1 dia" : "há " + dias + " dias";
+}
+// Sinal do cartao: uma frase, nascida do dado real. Prioridade: quem
+// respondeu e espera voce, depois prazo vencido, pagamento, esfriando.
+function sinalLead(l, inbox, agoraMs) {
+  const agora = Number(agoraMs) || Date.now();
+  if (!l) return { txt: "sem registro", tom: "neutro" };
+  if (l.convertido) return { txt: "venda registrada", tom: "ok" };
+  const tempoDe = (v) => { const t = new Date(v || "").getTime(); return isNaN(t) ? 0 : t; };
+  const itens = (Array.isArray(inbox) ? inbox : []).filter(i => i && i.leadId === l.id && !i.demo);
+  const ultimaMsg = itens.reduce((m, i) => Math.max(m, tempoDe(i.quando)), 0);
+  const naoLida = itens.some(i => !i.lido);
+  if (ultimaMsg && agora - ultimaMsg <= 72 * 3600000) {
+    return { txt: "respondeu " + tempoCurtoDesde(ultimaMsg, agora), tom: naoLida ? "atencao" : "ok" };
+  }
+  const pa = proximaAcaoLead(l);
+  const ultimoContato = tempoDe(l.ultimaInteracao) || tempoDe(l.data);
+  const diasParado = ultimoContato ? Math.floor((agora - ultimoContato) / 86400000) : diasDesde(l.data);
+  if (pa && pa.vencida && (pa.manual || diasParado < 4)) return { txt: "aguardando você", tom: "alerta" };
+  if (l.etapa === "Aguardando Pix") return { txt: "aguardando pagamento", tom: "atencao" };
+  if (l.pensarEm && diasDesde(l.pensarEm) >= 3) return { txt: "aguardando você", tom: "alerta" };
+  if (diasParado >= 4) return { txt: "esfriando · " + diasParado + " dias sem contato", tom: "alerta" };
+  if (diasDesde(l.data) <= 0 && !l.ultimaInteracao) return { txt: "chegou hoje", tom: "atencao" };
+  if (ultimoContato && agora - ultimoContato <= 72 * 3600000 && l.ultimaInteracao) return { txt: "em conversa · contato " + tempoCurtoDesde(ultimoContato, agora), tom: "ok" };
+  return { txt: "em conversa", tom: "neutro" };
+}
 function indiceSaude(d, hoje) {
   const dados = d || {}, pf = dados.perfil || {}, h = hoje || hojeISO(), mes = h.slice(0, 7);
   const leads = Array.isArray(dados.leads) ? dados.leads : [], vendas = Array.isArray(dados.vendas) ? dados.vendas : [], agenda = Array.isArray(dados.agenda) ? dados.agenda : [];
@@ -5080,6 +5140,31 @@ function BlocoProximaAcao({ l, setLeads, leads }) {
     </div>
   );
 }
+// Trilha da etapa guiada: onde o lead esta, o que falta para avancar e
+// o avanco manual em um toque quando a pessoa ja fez o passo.
+function TrilhaEtapaLead({ l, setLeads, leads }) {
+  const atual = etapaGuiadaLead(l);
+  const idx = ETAPAS_GUIADAS_LEAD.findIndex(e => e.id === atual.id);
+  const proxima = ETAPAS_GUIADAS_LEAD[idx + 1];
+  const avancar = () => { if (!proxima || proxima.id === "fechado") return; setLeads(leads.map(x => x.id === l.id ? { ...x, etapaGuiada: proxima.id, ultimaInteracao: new Date().toISOString() } : x)); };
+  return (
+    <div className="mt-3 rounded-xl border border-[#26262a] bg-[#09090b] p-3">
+      <div className="trilha-etapa" aria-label={"Etapa do lead: " + atual.t}>
+        {ETAPAS_GUIADAS_LEAD.map((e, i) => (
+          <React.Fragment key={e.id}>
+            {i > 0 && <span className={"ligacao" + (i <= idx ? " feita" : "")} aria-hidden="true" />}
+            <span className={"passo" + (i < idx ? " feita" : i === idx ? " atual" : "")}>
+              <span className="ponto-etapa" aria-hidden="true" />
+              <span className="rotulo-etapa">{e.t}</span>
+            </span>
+          </React.Fragment>
+        ))}
+      </div>
+      {atual.falta ? <p className="mt-2 text-[11px] leading-4 text-gray-400">Para avançar: {atual.falta}.</p> : <p className="mt-2 text-[11px] leading-4 text-gray-400">Etapa final: venda registrada no seu histórico.</p>}
+      {proxima && proxima.id !== "fechado" && <button onClick={avancar} className="elite-btn mt-2 rounded-lg border border-[#C5AD72]/60 px-3 py-1.5 text-xs font-bold text-[#E2C97A]">Já fiz: avançar para {proxima.t}</button>}
+    </div>
+  );
+}
 function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
   const rot = useRot();
   const [, setTick] = useState(0);
@@ -5089,6 +5174,7 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
   const [ok, setOk] = useState(null);
   const [conv, setConv] = useState(null);
   const [val, setVal] = useState("");
+  const [filtroEtapa, setFiltroEtapa] = useState("todas");
   const up = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const dataEf = f.data || hojeISO();
   const add = () => {
@@ -5113,7 +5199,9 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
     setConv(null); setVal("");
   };
   const marcarContato = (id, extra) => setLeads(leads.map(x => x.id === id ? { ...x, ...(extra || {}), ultimaInteracao: new Date().toISOString() } : x));
-  const lista = [...leads].sort((a, b) => statusLead(a).ord - statusLead(b).ord || b.data.localeCompare(a.data));
+  const listaTodos = [...leads].sort((a, b) => statusLead(a).ord - statusLead(b).ord || b.data.localeCompare(a.data));
+  const lista = filtroEtapa === "todas" ? listaTodos : listaTodos.filter(l => etapaGuiadaLead(l).id === filtroEtapa);
+  const contagemEtapas = ETAPAS_GUIADAS_LEAD.map(e => ({ ...e, qtd: leads.filter(l => etapaGuiadaLead(l).id === e.id).length }));
   const quentes = leads.filter(l => !l.convertido && diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length;
   const frios = leads.filter(l => !l.convertido && diasDesde(l.data) >= 4).length;
   const cm = MOTIVOS_PERDA.map(([m, o]) => [m, o, leads.filter(l => !l.convertido && l.motivo === m).length]);
@@ -5136,6 +5224,16 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
           </div>
         </div>
       ) : null; })()}
+      <div className="elite-cartao mb-4 p-4">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#E2C97A]">Seu funil por etapa</p>
+        <p className="mt-1 text-[11px] leading-4 text-gray-500">Toque numa etapa para ver só quem está nela. Cada cartão mostra o sinal do momento e o que falta para avançar.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button onClick={() => setFiltroEtapa("todas")} aria-pressed={filtroEtapa === "todas"} className={"elite-btn rounded-full border px-3 py-1.5 text-xs font-bold " + (filtroEtapa === "todas" ? "border-[#C5AD72] bg-[#C5AD72]/15 text-[#E2C97A]" : "border-[#26262a] text-gray-400")}>Todas ({leads.length})</button>
+          {contagemEtapas.map(e => (
+            <button key={e.id} onClick={() => setFiltroEtapa(filtroEtapa === e.id ? "todas" : e.id)} aria-pressed={filtroEtapa === e.id} className={"elite-btn rounded-full border px-3 py-1.5 text-xs font-bold " + (filtroEtapa === e.id ? "border-[#C5AD72] bg-[#C5AD72]/15 text-[#E2C97A]" : "border-[#26262a] text-gray-400")}>{e.t} ({e.qtd})</button>
+          ))}
+        </div>
+      </div>
       <div className="w-full min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <p className={lbl}>Cadastrar Lead</p>
         <ImportarLeadsMeta leads={leads} setLeads={setLeads} />
@@ -5163,13 +5261,17 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox }) {
       <LeadsTemperatura leads={leads} inbox={inbox || []} />
       {topM && <div className="mt-5 rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">Gargalos de conversão · motivos registrados</p><div className="mt-2 flex flex-wrap gap-2">{cm.filter(x => x[2] > 0).map(x => <span key={x[0]} className="rounded-full border border-[#D4AF37]/40 px-2.5 py-1 text-xs text-gray-200">{x[0]}: <b className="text-[#EAB308]">{x[2]}</b></span>)}</div><p className="mt-2 text-xs text-gray-300">Mais frequente: <b className="text-[#EAB308]">{topM[0]}</b>. {topM[1]}</p></div>}
       <div className="mt-5 grid gap-3 lg:grid-cols-2">
-        {lista.length === 0 && <p className="text-sm text-gray-500">Nenhum lead cadastrado ainda.</p>}
-        {lista.map(l => { const st = statusLead(l); return (
-          <div key={l.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        {lista.length === 0 && (leads.length === 0
+          ? <EstadoVazioElite titulo="Nenhum lead ainda" texto="Cadastre o primeiro contato no formulário acima. Ele entra no funil com etapa, sinal do momento e próxima ação prontos." />
+          : <EstadoVazioElite titulo="Ninguém nesta etapa" texto="Nenhum lead está nesta etapa agora. Toque em Todas para ver o funil inteiro." />)}
+        {lista.map(l => { const st = statusLead(l); const sinal = sinalLead(l, inbox || []); return (
+          <div key={l.id} className="entrada-suave min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="font-semibold text-gray-100">{l.nome}{l.origem && <span className="ml-2 rounded-full border border-[#27272a] px-2 py-0.5 text-[10px] font-normal text-gray-400">{(CANAIS.find(c => c[0] === l.origem) || [])[1] || l.origem}</span>}</p><p className="text-xs text-gray-500">{fmtData(l.data)}{l.serv ? " · " + l.serv : ""}</p></div>
               <span className={"shrink-0 max-w-[60%] rounded-full border px-2.5 py-1 text-[11px] leading-tight text-center " + st.cls}>{st.txt}</span>
             </div>
+            <p className="mt-2"><span className="elite-sinal" data-tom={sinal.tom}>{sinal.txt}</span></p>
+            {!l.convertido && <TrilhaEtapaLead l={l} setLeads={setLeads} leads={leads} />}
             {(l.tel || l.email) && <p className="mt-2 text-xs text-gray-400">{[l.tel, l.email].filter(Boolean).join(" · ")}</p>}
             {l.msg && <p className="mt-2 text-sm text-gray-300 whitespace-pre-line">{l.msg}</p>}
             {!l.convertido && <div className="mt-2 flex flex-wrap items-center gap-2"><select className={field + " !w-auto !py-1.5 text-xs"} value={l.etapa || ""} onChange={e => marcarContato(l.id, { etapa: e.target.value })} aria-label="Etapa do lead"><option value="">Etapa automática</option><option value="Quente">Quente</option><option value="Morno">Morno</option><option value="Aguardando Pix">Aguardando Pix</option></select><button onClick={() => marcarContato(l.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Registrei contato</button>{l.ultimaInteracao && <span className="text-[11px] text-gray-500">Último contato: {fmtData(l.ultimaInteracao.slice(0, 10))}</span>}</div>}
@@ -7142,6 +7244,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 75, v: "2026.12.08.6000", t: "Ache a ferramenta pelo nome do trabalho e veja o sinal de cada lead", x: "Conteúdo e Crescimento ganharam um índice pelo nome do trabalho: você toca em Montar a proposta, Responder objeção ou Criar o site e o sistema leva você direto à ferramenta, sem caçar na tela. Dá para buscar escrevendo uma palavra do trabalho. Em Leads, cada cartão agora mostra o sinal do momento em uma frase: respondeu há 2h, aguardando você, esfriando ou aguardando pagamento, junto da etapa do lead e do que falta para avançar. O topo do funil separa os leads por etapa para você ver só quem está em cada uma. Aprovar ficou mais claro: ao tocar em Fazer, a marca de feito aparece no cartão confirmando. Tudo continua no mesmo lugar, com os números no topo, as aprovações em um toque e o botão Governança visível. Nada muda nos seus dados, acessos ou vendas." },
   { id: 74, v: "2026.12.08.5900", t: "Botão Governança de volta ao topo, bem visível", x: "O acesso de governança voltou ao topo da tela com o nome de sempre: Governança. É nele que você define a senha de acesso da equipe e marca as páginas que só você pode ver, como folha de pagamento e números. O resto fica liberado para os funcionários usarem, por exemplo na recepção, e o painel volta sozinho ao modo protegido depois de um tempo sem uso. O botão Segurança, da pergunta secreta, também voltou ao topo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 73, v: "2026.12.08.5800", t: "Tela inicial mais direta e código de ligação sempre à mão", x: "A tela inicial ficou mais leve: seus números no topo, seus leads logo abaixo e o bloco Precisa da sua decisão em seguida, com os rascunhos prontos para aprovar em um toque. A conversa continua logo abaixo. Tiramos as telas repetidas e juntamos os dois sinos em um só, com as novidades do sistema e os avisos do seu negócio no mesmo lugar. E o código da sua conta, na tela de ligações, agora aparece com mais rapidez e fica guardado no aparelho para você copiar quando precisar ligar o CRM ou a automação do Instagram. Nada muda nos seus dados, acessos ou vendas." },
   { id: 72, v: "2026.12.06.5700", t: "Novidades em linguagem simples", x: "Agora os avisos do sistema falam direto com você: o que mudou e o que você ganha com isso, sem termo técnico. Revisamos os avisos anteriores também, para tudo ficar claro do mesmo jeito. Nada muda nos seus dados, acessos ou vendas." },
@@ -7333,6 +7436,7 @@ function Tour({ onFim }) {
 
 const TOUR = [
   { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: leads novos, vendas e conversões do mês, avaliações esperando resposta, compromissos e aprovações. Logo abaixo ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
+  { t: "Ache pelo trabalho, não pela aba", x: "Em Conteúdo e Crescimento, o topo da tela pergunta o que você quer fazer: monte a proposta, responda a objeção, crie o site. Toque no trabalho e o sistema leva você direto à ferramenta. E em Leads, cada cartão mostra o sinal do momento, como respondeu há 2h, aguardando você ou esfriando, com a etapa do lead e o que falta para avançar." },
   { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde com inteligência, usando os seus números e o seu nicho: se o faturamento caiu, ele diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas. Pergunta conceitual é respondida na hora, sem te mandar para outra tela." },
   { t: "Fale, envie e ouça tudo", x: "Toque no microfone, fale e toque em Enviar: o áudio é transcrito e respondido. Todo botão Ouvir fala o texto inteiro, do começo ao fim, com a mesma voz do sistema. Pausar e continuar retoma do mesmo ponto, sem trocar a voz no meio." },
   { t: "Foto vira arte com antes e depois", x: "Anexe uma foto e peça para editar: o sistema melhora a luz e a cor e mostra o antes e depois aqui na conversa para você aprovar. Dá para abrir no editor profissional com a foto já carregada ou mandar para a Sofia, do Design, preparar a arte com a sua marca." },
@@ -11155,15 +11259,16 @@ function tempoRelativoLead(ms, agoraMs) {
 }
 function LeadsQuentesFrios({ d, irPara }) {
   const r = classificarLeadsHome(d && d.leads, d && d.inbox, Date.now());
-  const linha = (it) => (
+  const linha = (it) => { const sinal = it.tipo === "lead" && it.lead ? sinalLead(it.lead, d && d.inbox) : { txt: "respondeu " + tempoCurtoDesde(it.quando), tom: "atencao" }; return (
     <button key={it.tipo + "-" + it.id} onClick={() => irPara(it.tipo === "inbox" ? "integ" : "leads")} className="flex w-full items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-left hover:border-[#D4AF37]">
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-bold text-gray-100">{it.nome}</span>
         <span className="block truncate text-[11px] text-gray-500">{[it.origem ? nomeCanal(canalDe(it.origem)) : "", tempoRelativoLead(it.quando), it.msg].filter(Boolean).join(" · ")}</span>
+        <span className="mt-1 block"><span className="elite-sinal" data-tom={sinal.tom}>{sinal.txt}</span></span>
       </span>
       {it.etapa && <span className="shrink-0 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">{it.etapa}</span>}
     </button>
-  );
+  ); };
   const bloco = (titulo, itens, total, vazio, cor) => (
     <div className="min-w-0">
       <p className="text-xs font-extrabold uppercase tracking-wide" style={{ color: cor }}>{titulo} <span className="text-gray-500">({total})</span></p>
@@ -13855,7 +13960,7 @@ function GuiaCrescimento({ perfil, irPara }) {
   const btn = "rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]";
   const li = "text-xs text-gray-300";
   return (
-    <div className="mt-8">
+    <div id="sec-guia-crescimento" className="mt-8 scroll-mt-24">
       <p className={lbl}>Guias de Crescimento Comercial</p>
       <p className="mb-3 text-xs text-gray-500">Orientações práticas para estruturar o caminho do cliente. São guias de apoio: os resultados variam conforme o negócio e a execução.</p>
       <div className="grid gap-3">
@@ -13984,7 +14089,7 @@ function PlaybookNicho({ perfil, irPara }) {
   const btn = "rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]";
   const sec = (t, a) => (<div className="rounded-lg border border-[#27272a] bg-[#09090b] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">{t}</p><ul className="mt-1.5 grid gap-1">{a.map(x => <li key={x} className="text-xs text-gray-300">• {x}</li>)}</ul></div>);
   return (
-    <div className="mt-8">
+    <div id="sec-playbook" className="mt-8 scroll-mt-24">
       <p className={lbl}>Playbook & Rotina do seu Nicho</p>
       <p className="mb-3 text-xs text-gray-500">Orientações para {nomeN}, conforme o nicho escolhido no seu perfil. São guias de apoio: os resultados variam conforme o negócio e a execução.</p>
       <div className="grid gap-3">
@@ -14036,7 +14141,7 @@ function ChecklistsOperacao({ leads, vendas, irPara }) {
   const resumo = (n, t, msg) => <div className="mt-3 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3"><p className="text-xs font-bold text-[#EAB308]">Resumo: {n} de {t}</p><p className="mt-1 text-xs text-gray-300">{msg}</p></div>;
   const nd = cont(OPS_DIA, "d"), ns = cont(OPS_SEM, "s"), nm = cont(OPS_MES, "m"), nc = cont(OPS_CONF, "p");
   return (
-    <div className="mt-8">
+    <div id="sec-checklists" className="mt-8 scroll-mt-24">
       <p className={lbl}>Checklists de Rotina, Confiança e Atração</p>
       <p className="mb-3 text-xs text-gray-500">Bússolas de apoio: marque o que já está em dia. Nada aqui bloqueia abas ou recursos.</p>
       <div className="grid gap-3">
@@ -14797,13 +14902,153 @@ function BotaoHumanizar({ texto, voz, onAplicar }) {
   );
 }
 // ===== PR 30: aprovações claras e sala do time =====
+// ===== Sistema visual (DESIGN.md): componentes de movimento leve =====
+// Animacoes originais do projeto (SVG e CSS proprios, sem arquivo de
+// terceiro): confirmacao de aprovacao, estado vazio e carregamento.
+// Toda animacao tem reserva estatica e respeita movimento reduzido
+// (a regra mora no CSS, em index.html).
+function ConfirmacaoOk({ texto }) {
+  return (
+    <span className="confirmacao-ok" role="status">
+      <svg className="anel" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#34d399" strokeWidth="1.6" /><path className="marca" d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#34d399" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      {texto || "Feito"}
+    </span>
+  );
+}
+function CarregandoElite({ texto }) {
+  return (
+    <span className="carregando-elite" role="status" aria-label={texto || "Carregando"}>
+      <span className="ponto" aria-hidden="true" /><span className="ponto" aria-hidden="true" /><span className="ponto" aria-hidden="true" />
+      <span>{texto || "Carregando..."}</span>
+    </span>
+  );
+}
+function EstadoVazioElite({ titulo, texto, children }) {
+  return (
+    <div className="estado-vazio-elite entrada-suave">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" className="mx-auto block">
+        <g className="orbita"><circle cx="22" cy="22" r="16" fill="none" stroke="rgba(197,173,114,.35)" strokeWidth="1.2" strokeDasharray="3 5" /><circle cx="38" cy="22" r="2.4" fill="#C5AD72" /></g>
+        <circle cx="22" cy="22" r="4" fill="#C5AD72" />
+      </svg>
+      <p className="mt-2 text-sm font-extrabold text-gray-100">{titulo}</p>
+      <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-gray-400">{texto}</p>
+      {children}
+    </div>
+  );
+}
+// Rolagem ate a secao com respeito a movimento reduzido e destaque
+// breve: a pessoa ve onde chegou, sem perder o lugar.
+function rolarParaSecaoElite(id) {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  let reduzido = false;
+  try { reduzido = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+  el.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+  el.classList.add("secao-destacada");
+  setTimeout(() => { try { el.classList.remove("secao-destacada"); } catch (e) {} }, 1600);
+  return true;
+}
+// Indice de rotina: a pessoa acha a funcao pelo nome do trabalho, com
+// busca por palavra. A ferramenta continua no lugar de sempre.
+function IndiceRotina({ titulo, subtitulo, grupos }) {
+  const [busca, setBusca] = useState("");
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const q = norm(busca).trim();
+  const visiveis = (grupos || []).map(g => ({ ...g, itens: g.itens.filter(it => !q || norm(it[1] + " " + it[2] + " " + (it[3] || "")).includes(q)) })).filter(g => g.itens.length);
+  return (
+    <section className="elite-cartao entrada-suave mb-6 p-4 sm:p-5" aria-label={titulo}>
+      <h2 className="text-base font-extrabold text-[#E2C97A] sm:text-lg">{titulo}</h2>
+      <p className="mt-1 text-xs leading-5 text-gray-400">{subtitulo}</p>
+      <input className={field + " mt-3"} placeholder="O que você quer fazer? Ex.: proposta, vídeo, anúncio" value={busca} onChange={e => setBusca(e.target.value)} aria-label="Buscar pelo nome do trabalho" />
+      {visiveis.length === 0 ? (
+        <p className="mt-3 text-xs text-gray-500">Nada com esse nome aqui. Tente outra palavra do trabalho, como proposta, vídeo ou anúncio.</p>
+      ) : visiveis.map(g => (
+        <div key={g.grupo} className="mt-4">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#C5AD72]">{g.grupo}</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {g.itens.map(it => (
+              <button key={it[0]} onClick={() => rolarParaSecaoElite(it[0])} className="indice-rotina-item elite-btn flex items-center gap-3 rounded-xl border border-[#26262a] bg-[#09090b] px-3 py-2.5 text-left hover:border-[#C5AD72]/70">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-gray-100">{it[1]}</span>
+                  <span className="block text-[11px] leading-4 text-gray-500">{it[2]}</span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-[#C5AD72]">→</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+const ROTINA_CONTEUDO = [
+  { grupo: "Criar hoje", itens: [
+    ["sec-conteudo", "Post do dia", "A pauta de hoje com gancho, legenda e arte", "postar publicar instagram"],
+    ["sec-planejador", "Planejar a semana", "Calendário, legendas, hashtags e frases", "calendario semana legenda hashtag"],
+    ["sec-respostas", "Responder o cliente", "Resposta pronta para cada situação", "resposta direct mensagem preco objecao"],
+    ["sec-avaliacoes", "Responder avaliações", "Três opções de resposta para aprovar", "google avaliacao estrela reputacao"],
+  ] },
+  { grupo: "Encontrar clientes", itens: [
+    ["sec-biblioteca", "Modelar anúncio que já vende", "Ofertas validadas para adaptar ao seu nicho", "anuncio biblioteca oferta modelar"],
+    ["sec-prospeccao", "Encontrar empresas para abordar", "Lista com mensagem pronta para aprovar", "prospectar abordar cliente novo"],
+    ["sec-busca-dor", "Achar quem está pedindo ajuda", "Sinais de quem procura o que você resolve", "dor reclamacao sinal"],
+    ["sec-virais", "Ver vídeos que viralizaram", "O que estourou no seu nicho, com fonte", "video viral tendencia youtube"],
+  ] },
+  { grupo: "Vender", itens: [
+    ["sec-briefing", "Preparar a reunião", "Resumo da empresa antes da ligação", "briefing reuniao ligacao"],
+    ["sec-proposta", "Montar a proposta", "Proposta com opções, nas suas palavras", "proposta preco orcamento"],
+    ["sec-contrato", "Montar o contrato", "Contrato de prestação pronto para revisar", "contrato assinatura servico"],
+    ["sec-retomar", "Retomar negociação parada", "Uma tentativa na hora certa", "retomar esfriou follow-up"],
+    ["sec-coach", "Responder objeção", "Resposta na hora para o que o cliente disse", "objecao caro medo duvida"],
+    ["sec-funil-palavra", "Transformar comentário em lead", "Palavra-chave que entrega material e registra", "comentario palavra chave direct"],
+  ] },
+  { grupo: "Produzir", itens: [
+    ["sec-estudio-voz", "Gravar e editar vídeo", "Legenda, cortes e trilha por pedido", "video editar legenda gravar"],
+    ["sec-ugc", "Vídeo com cara de cliente", "Pessoa comum falando do seu produto", "ugc depoimento video pessoa"],
+    ["sec-voz", "Narração com voz", "Texto falado para vídeo e mascote", "voz narracao audio falar"],
+    ["sec-transcricao", "Transcrever reunião", "Áudio vira texto e tarefas", "transcrever audio reuniao"],
+    ["sec-tribunal", "Testar uma ideia", "Veredito antes de investir tempo", "ideia oferta validar tribunal"],
+    ["sec-auditoria-cara-ia", "Tirar cara de IA do texto", "Auditoria do que entrega página automática", "auditoria texto generico cara ia"],
+    ["sec-conta-anuncios", "Ler a conta de anúncios", "O que funciona, o que cansou, onde a verba está", "anuncio meta verba campanha"],
+  ] },
+  { grupo: "Organizar", itens: [
+    ["sec-guia-crescimento", "Estruturar o caminho do cliente", "Checklist do caminho até o atendimento", "guia estrutura caminho cliente"],
+    ["sec-playbook", "Rotina do seu nicho", "Ofertas e ganchos que costumam funcionar", "playbook nicho rotina"],
+    ["sec-checklists", "Checklists da rotina", "Dia, semana e mês conferidos", "checklist rotina operacao"],
+    ["sec-embreve", "O que vem a caminho", "Benefícios em preparo, sem promessa vazia", "em breve novidade futuro"],
+  ] },
+];
+const ROTINA_CRESCIMENTO = [
+  { grupo: "Presença", itens: [
+    ["sec-site", "Criar ou melhorar o site", "Página da empresa com auditoria completa", "site pagina dominio publicar"],
+    ["sec-marca", "Criar marca e logo", "Cores e kit de logo da sua empresa", "marca logo cores identidade"],
+    ["sec-canal", "Criar canal sem aparecer", "Canal com plano de produção e portões", "canal youtube sem aparecer"],
+  ] },
+  { grupo: "Oferta e clientes", itens: [
+    ["sec-oferta", "Montar a oferta", "Oferta com piso calculado e teste do comprador", "oferta preco piso financas"],
+    ["sec-leadspro", "Montar a captação", "Página de captura com qualificação e pontuação", "captacao lead pagina isca"],
+    ["sec-pesquisa", "Pesquisar o mercado", "Pesquisa com fontes e mapa do negócio", "pesquisa mercado fontes mapa"],
+  ] },
+  { grupo: "Anúncios e automação", itens: [
+    ["sec-regras-ads", "Decidir o anúncio", "Pausar, escalar ou renovar, com evidência", "anuncio pausar escalar verba"],
+    ["sec-auditor", "Automatizar tarefa repetida", "Automações pelo tempo que economizam", "automacao tarefa repetida tempo"],
+    ["sec-preset", "Ligar o time de marketing", "Agentes e sequências do seu nicho em um toque", "time agentes marketing preset"],
+    ["sec-ponte", "Ligar automações externas", "Eventos do sistema disparam seus fluxos", "ponte automacao fluxo externo"],
+  ] },
+  { grupo: "Vídeo", itens: [
+    ["sec-video", "Produzir vídeo", "Roteiro, prévia e cena a cena aprovados", "video roteiro cena producao"],
+    ["sec-editores-pro", "Editar foto e vídeo", "Editores profissionais gratuitos no navegador", "editor foto video capcut"],
+  ] },
+];
 // Cartão de aprovação em palavras simples: o que vai acontecer, a prévia
 // exata, o custo e dois botões (Fazer / Ajustar). Itens do mesmo agente
 // e tipo vêm agrupados. Trabalho interno seguro não vira cartão: anda
 // sozinho e aparece no feed de trabalho do time.
 function CartaoAprovacao({ p, perfil, textoAtual, onTexto, onFazer, onAjustar, onRejeitar, onAdiar, onMelhorar, iaBusy, extras }) {
   const [ajustando, setAjustando] = useState(false);
+  const [feito, setFeito] = useState(false);
   const c = classificarAprovacao({ ...p, texto: textoAtual }, perfil);
+  const fazer = () => { if (feito) return; setFeito(true); setTimeout(() => onFazer(p), 650); };
   return (
     <div className="rounded-xl border border-[#D4AF37]/30 bg-[#09090b] p-3">
       <div className="flex items-start gap-2.5">
@@ -14828,10 +15073,10 @@ function CartaoAprovacao({ p, perfil, textoAtual, onTexto, onFazer, onAjustar, o
           {extras}
         </div>
       )}
-      <div className="mt-2.5 flex flex-wrap gap-2">
-        <button onClick={() => onFazer(p)} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-extrabold text-black">Fazer</button>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        {feito ? <ConfirmacaoOk texto="Feito" /> : <button onClick={fazer} className="elite-btn rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-extrabold text-black">Fazer</button>}
         <button onClick={() => { setAjustando(!ajustando); if (onAjustar) onAjustar(p); }} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">{ajustando ? "Ver a prévia" : "Ajustar"}</button>
-        {onMelhorar && <button onClick={() => onMelhorar(p)} disabled={iaBusy === p.id} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{iaBusy === p.id ? "Escrevendo..." : "Melhorar com IA"}</button>}
+        {onMelhorar && <button onClick={() => onMelhorar(p)} disabled={iaBusy === p.id} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{iaBusy === p.id ? <CarregandoElite texto="Escrevendo..." /> : "Melhorar com IA"}</button>}
         <CopyBtn texto={textoAtual} label="Copiar" />
         {onAdiar && <button onClick={() => onAdiar(p)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Depois</button>}
         {onRejeitar && <button onClick={() => onRejeitar(p)} className="rounded-lg border border-red-500/40 px-3 py-2 text-xs font-bold text-red-300">Não fazer</button>}
@@ -14842,7 +15087,7 @@ function CartaoAprovacao({ p, perfil, textoAtual, onTexto, onFazer, onAjustar, o
 function AprovacoesClaras({ pendentes, perfil, edits, setEdits, onFazer, onRejeitar, onAdiar, onMelhorar, iaBusy, extrasDe, compacto }) {
   const [abertos, setAbertos] = useState({});
   const grupos = agruparAprovacoes(pendentes);
-  if (!pendentes.length) return <p className="mt-3 text-sm text-gray-500">Nada esperando a sua decisão. O trabalho interno do time anda sozinho e fica registrado no feed abaixo.</p>;
+  if (!pendentes.length) return <div className="mt-3"><EstadoVazioElite titulo="Tudo decidido" texto="Nada esperando a sua decisão. O trabalho interno do time anda sozinho e fica registrado no feed abaixo. Quando algo precisar de você, aparece aqui com a prévia pronta para aprovar em um toque." /></div>;
   return (
     <div className="mt-3 grid gap-3">
       {grupos.map(g => {
@@ -20833,8 +21078,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     if (!sec) return;
     let tentativas = 0;
     const esperar = () => {
-      const el = document.getElementById(sec);
-      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      if (rolarParaSecaoElite(sec)) return;
       tentativas++;
       if (tentativas < 40) setTimeout(esperar, 50);
     };
@@ -20983,8 +21227,8 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "conexoes" && <ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PainelIA d={d} setD={setD} /></>}
-    {tab === "crescer" && <><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
-    {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><FunilPalavraChave d={d} setD={setD} irParaSec={irParaSec} /><AuditoriaCaraIA d={d} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
+    {tab === "crescer" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CRESCIMENTO} /><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
+    {tab === "conteudo" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CONTEUDO} /><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><FunilPalavraChave d={d} setD={setD} irParaSec={irParaSec} /><AuditoriaCaraIA d={d} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && tab === "leads" && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
     {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">

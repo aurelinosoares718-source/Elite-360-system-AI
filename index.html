@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Elite 360">
 <meta name="application-name" content="Elite 360 System AI">
-<meta name="app-version" content="2026.12.08.5900">
+<meta name="app-version" content="2026.12.08.6000">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" as="style" href="/elite-estilos-5900.css">
-<link rel="preload" as="script" href="/elite-app-5900.js">
+<link rel="preload" as="style" href="/elite-estilos-6000.css">
+<link rel="preload" as="script" href="/elite-app-6000.js">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Elite 360 System AI | Motor de Governança & Neurovendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -95,6 +95,43 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(197,173,114,.1
 .espera-brilho{background:linear-gradient(100deg,rgba(255,255,255,.04) 40%,rgba(197,173,114,.12) 50%,rgba(255,255,255,.04) 60%);background-size:200% 100%;animation:brilhoEspera 1.4s linear infinite;border-radius:.75rem}
 .cartao-premium{box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(197,173,114,.12)}
 @media (prefers-reduced-motion:reduce){button,a,input,textarea,select{transition:none}.girando,.espera-brilho{animation:none}}
+/* ===== Sistema visual Elite 360 (DESIGN.md): tokens e microinteracoes originais ===== */
+:root{--elite-bg:#050505;--elite-surface:#0a0a0b;--elite-surface-2:#121212;--elite-line:#26262a;--elite-gold:#C5AD72;--elite-gold-2:#E2C97A;--elite-gold-deep:#9A8552;--elite-text:#f4f4f5;--elite-muted:#a1a1aa;--elite-ok:#34d399;--elite-warn:#f59e0b;--elite-danger:#f87171;--elite-r-sm:10px;--elite-r-md:14px;--elite-r-lg:18px;--elite-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(197,173,114,.12);--elite-ease:cubic-bezier(.22,.61,.36,1);--elite-fast:120ms;--elite-med:220ms}
+.elite-cartao{border-radius:var(--elite-r-lg);border:1px solid var(--elite-line);background:var(--elite-surface);box-shadow:var(--elite-shadow)}
+.elite-btn{min-height:44px;border-radius:var(--elite-r-sm);transition:transform var(--elite-fast) var(--elite-ease),filter var(--elite-fast) var(--elite-ease),border-color var(--elite-fast) var(--elite-ease)}
+.elite-btn:active:not(:disabled){transform:scale(.97);filter:brightness(1.15)}
+.elite-sinal{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid rgba(197,173,114,.5);background:rgba(197,173,114,.12);padding:3px 10px;font-size:11px;font-weight:800;color:var(--elite-gold-2)}
+.elite-sinal[data-tom="ok"]{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1);color:#6ee7b7}
+.elite-sinal[data-tom="atencao"]{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.12);color:#fbbf24}
+.elite-sinal[data-tom="alerta"]{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.12);color:#fca5a5}
+.elite-sinal[data-tom="neutro"]{border-color:var(--elite-line);background:rgba(255,255,255,.04);color:var(--elite-muted)}
+@keyframes eliteEntrada{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.entrada-suave{animation:eliteEntrada var(--elite-med) var(--elite-ease) both}
+@keyframes eliteCheck{to{stroke-dashoffset:0}}
+@keyframes eliteAnel{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.confirmacao-ok{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#6ee7b7}
+.confirmacao-ok .anel{animation:eliteAnel .3s var(--elite-ease) both}
+.confirmacao-ok .marca{stroke-dasharray:24;stroke-dashoffset:24;animation:eliteCheck .45s var(--elite-ease) .1s forwards}
+@keyframes elitePonto{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.carregando-elite{display:inline-flex;align-items:center;gap:6px}
+.carregando-elite .ponto{width:6px;height:6px;border-radius:999px;background:var(--elite-gold);animation:elitePonto .9s var(--elite-ease) infinite}
+.carregando-elite .ponto:nth-child(2){animation-delay:.15s}
+.carregando-elite .ponto:nth-child(3){animation-delay:.3s}
+.estado-vazio-elite{border:1px dashed rgba(197,173,114,.35);border-radius:var(--elite-r-lg);padding:22px 16px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(197,173,114,.07),transparent 60%)}
+@keyframes eliteOrbita{to{transform:rotate(360deg)}}
+.estado-vazio-elite .orbita{transform-origin:center;animation:eliteOrbita 14s linear infinite}
+.indice-rotina-item{min-height:44px}
+.secao-destacada{outline:2px solid var(--elite-gold);outline-offset:4px;border-radius:var(--elite-r-md);transition:outline-color .4s var(--elite-ease)}
+.trilha-etapa{display:flex;align-items:center;gap:0}
+.trilha-etapa .passo{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1}
+.trilha-etapa .ponto-etapa{width:10px;height:10px;border-radius:999px;border:2px solid var(--elite-line);background:var(--elite-surface-2)}
+.trilha-etapa .passo.feita .ponto-etapa{border-color:var(--elite-gold-deep);background:var(--elite-gold-deep)}
+.trilha-etapa .passo.atual .ponto-etapa{border-color:var(--elite-gold);background:var(--elite-gold);box-shadow:0 0 10px rgba(197,173,114,.55)}
+.trilha-etapa .rotulo-etapa{font-size:9px;font-weight:700;color:var(--elite-muted);text-align:center;line-height:1.2}
+.trilha-etapa .passo.atual .rotulo-etapa{color:var(--elite-gold-2)}
+.trilha-etapa .ligacao{flex:1;height:2px;background:var(--elite-line);margin:0 2px 14px}
+.trilha-etapa .ligacao.feita{background:var(--elite-gold-deep)}
+@media (prefers-reduced-motion:reduce){.entrada-suave,.confirmacao-ok .anel,.confirmacao-ok .marca,.carregando-elite .ponto,.estado-vazio-elite .orbita{animation:none}.confirmacao-ok .marca{stroke-dashoffset:0}.elite-btn{transition:none}.secao-destacada{transition:none}}
 </style>
 </head>
 <body>
@@ -147,13 +184,13 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(197,173,114,.1
   window.addEventListener("error", function () { if (!montou) setTimeout(verificar, 1500); });
 })();
 </script>
-<!-- 5900: codigo e estilos ja montados no servidor (sem transpilacao
+<!-- 6000: codigo e estilos ja montados no servidor (sem transpilacao
      nem geracao de CSS no aparelho). Arquivos versionados, cache
      longo e precache no service worker: abertura seguinte nao
      depende da rede. Fonte: app-fonte.jsx (scripts/compilar-app.mjs). -->
-<link rel="stylesheet" href="/elite-estilos-5900.css">
-<script src="/elite-react-5900.js"></script>
-<script src="/elite-react-dom-5900.js"></script>
-<script src="/elite-app-5900.js"></script>
+<link rel="stylesheet" href="/elite-estilos-6000.css">
+<script src="/elite-react-6000.js"></script>
+<script src="/elite-react-dom-6000.js"></script>
+<script src="/elite-app-6000.js"></script>
 </body>
 </html>
