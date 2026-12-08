@@ -1,4 +1,4 @@
-// PR77 (7700): voz única do sistema. Prova que: a voz travada é uma
+// PR77 (7800): voz única do sistema. Prova que: a voz travada é uma
 // só (pm_alex) e os estilos mudam só o ritmo; os áudios prontos do
 // tour existem, têm duração e batem com o texto falado atual; o front
 // fala pela voz do sistema (/api/voz-fala) e pelo arquivo pronto,
@@ -68,7 +68,7 @@ t("front busca a fala na voz do sistema (/api/voz-fala)", () => {
 t("tour toca do arquivo pronto com a voz travada", () => {
   assert.ok(fonte.includes("AUDIOS_TOUR"));
   assert.ok(fonte.includes("audioEstatico: AUDIOS_TOUR[i]"));
-  assert.ok(fonte.includes("/audio/tour-7700/passo-1.mp3"));
+  assert.ok(fonte.includes("/audio/tour-7800/passo-1.txt"));
 });
 t("reprodução usa o contexto liberado no toque antes do elemento", () => {
   const ini = fonte.indexOf("async function tocarTrechoPremium");
@@ -91,14 +91,16 @@ t("voz do aparelho só aparece nas funções de emergência e no desbloqueio", (
 });
 
 // ---------- Áudios prontos do tour ----------
-const manifesto = JSON.parse(fs.readFileSync(path.join(raiz, "audio/tour-7700/manifesto.json"), "utf8"));
+const manifesto = JSON.parse(fs.readFileSync(path.join(raiz, "audio/tour-7800/manifesto.json"), "utf8"));
 t("manifesto do tour: voz travada e 8 passos com áudio real", () => {
   assert.equal(manifesto.voz, "pm_alex");
   assert.equal(manifesto.passos.length, 8);
   for (const p of manifesto.passos) {
-    const arq = path.join(raiz, "audio/tour-7700", p.arquivo);
+    const arq = path.join(raiz, "audio/tour-7800", p.arquivo);
     assert.ok(fs.existsSync(arq), "falta " + p.arquivo);
     assert.ok(fs.statSync(arq).size > 10000, p.arquivo + " pequeno demais");
+    const bytes = Buffer.from(fs.readFileSync(arq, "utf8").replace(/\s/g, ""), "base64");
+    assert.ok(bytes.length > 10000 && (bytes.slice(0, 3).toString() === "ID3" || bytes[0] === 0xff), p.arquivo + " nao decodifica para audio mp3");
     assert.ok(p.duracaoSeg > 3, p.arquivo + " curto demais");
   }
 });

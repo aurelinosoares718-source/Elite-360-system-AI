@@ -167,7 +167,7 @@ ok(html.includes("Pesquisar o que está provando no nicho"), "conteúdo começa 
 ok(html.includes('accept="image/*,video/*') && html.includes("tirar foto ou gravar vídeo"), "câmera disponível na conversa pelo Anexar");
 const tourBloco = extrai("const TOUR = [", "];");
 ok((tourBloco.match(/\{ t:/g) || []).length === 8, "tour de primeira vez com 8 passos");
-ok(html.includes('content="2026.12.08.7800"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.7900"'), "versão 2026.12.06.4100");
 ok(html.includes("id: 47"), "novidade 47 registrada");
 ok(!/speechSynthesis/.test(html.slice(html.indexOf("function Guia("), html.indexOf("function Guia(") + 3000)), "Guia fala pelo motor único");
 

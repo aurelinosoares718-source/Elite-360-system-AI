@@ -79,6 +79,41 @@ function devUsuario(_req) {
 // lib/server/store.ts
 import fs from "node:fs";
 import path from "node:path";
+
+// lib/server/leads-externos.ts
+function chaveContatoRecebido(contato) {
+  const t = String(contato || "").trim().toLowerCase();
+  const dg = t.replace(/\D/g, "");
+  return dg.length >= 8 ? dg : t;
+}
+function mesclarLeadRecebido(leads, novo) {
+  const lista = Array.isArray(leads) ? leads : [];
+  const chaveNova = chaveContatoRecebido(novo.tel || novo.email);
+  const ex = lista.find((l) => l && (String(l.extRef || "") === novo.extRef || String(l.id || "") === novo.id || chaveNova && (chaveContatoRecebido(l.tel || "") === chaveNova || l.email && String(l.email).toLowerCase() === chaveNova)));
+  if (!ex) return { leads: [...lista, novo], criado: true, leadId: novo.id };
+  const atualizado = lista.map((l) => {
+    if (l !== ex) return l;
+    const msgNova = novo.msg && novo.msg !== String(l.msg || "") ? novo.msg : String(l.msg || "");
+    const historico = Array.isArray(l.historico) ? l.historico : [];
+    const entrada = novo.msg && novo.msg !== String(l.msg || "") ? [{ data: novo.data, texto: "Novo contato chegou pela integra\xE7\xE3o: " + novo.msg.slice(0, 200) }] : [];
+    return {
+      ...l,
+      nome: String(l.nome || "").trim() ? l.nome : novo.nome,
+      tel: String(l.tel || "").trim() ? l.tel : novo.tel,
+      email: String(l.email || "").trim() ? l.email : novo.email,
+      serv: String(l.serv || "").trim() ? l.serv : novo.serv,
+      msg: msgNova,
+      origem: String(l.origem || "").trim() ? l.origem : novo.origem,
+      ultimaInteracao: novo.ultimaInteracao > String(l.ultimaInteracao || "") ? novo.ultimaInteracao : l.ultimaInteracao || novo.ultimaInteracao,
+      chegouEm: l.chegouEm || novo.chegouEm,
+      extRef: l.extRef || novo.extRef,
+      historico: [...historico, ...entrada]
+    };
+  });
+  return { leads: atualizado, criado: false, leadId: String(ex.id || novo.id) };
+}
+
+// lib/server/store.ts
 var SB_URL = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 var SB_KEY = () => process.env.SUPABASE_KEY || "";
 var usaSupabase = () => !!(SB_URL() && SB_KEY());
@@ -93,17 +128,24 @@ async function sb(rota, init = {}) {
   const t = await r.text();
   return t ? JSON.parse(t) : null;
 }
-var COLS = "seq,canal,tipo,direcao,nome,contato,texto,ts,temperatura";
+var COLS = "seq,canal,tipo,direcao,nome,contato,texto,ts,temperatura,ext_id";
+var mapearEvento = (x) => ({ seq: x.seq, canal: x.canal, tipo: x.tipo, direcao: x.direcao, nome: x.nome, contato: x.contato, texto: x.texto, ts: x.ts, temperatura: x.temperatura || void 0, extId: x.ext_id || void 0 });
 var supabaseStore = {
   async salvarEvento(e) {
     await sb("elite_wh_events?on_conflict=owner,ext_id", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ owner: e.owner, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, ext_id: e.extId || null, temperatura: e.temperatura || null }] });
   },
-  listarEventos: (owner, since, limit) => sb(`elite_wh_events?owner=eq.${enc(owner)}&seq=gt.${Math.max(0, since | 0)}&order=seq.asc&limit=${limit}&select=${COLS}`),
+  async listarEventos(owner, since, limit) {
+    const r = await sb(`elite_wh_events?owner=eq.${enc(owner)}&seq=gt.${Math.max(0, since | 0)}&order=seq.asc&limit=${limit}&select=${COLS}`);
+    return (r || []).map(mapearEvento);
+  },
   async historico(owner, canal, contato, limit) {
     const r = await sb(`elite_wh_events?owner=eq.${enc(owner)}&canal=eq.${enc(canal)}&contato=eq.${enc(contato)}&order=ts.desc&limit=${limit}&select=${COLS}`);
-    return r.reverse();
+    return (r || []).map(mapearEvento).reverse();
   },
-  recentes: (owner, desde) => sb(`elite_wh_events?owner=eq.${enc(owner)}&ts=gte.${enc(desde)}&order=ts.asc&limit=1000&select=${COLS}`),
+  async recentes(owner, desde) {
+    const r = await sb(`elite_wh_events?owner=eq.${enc(owner)}&ts=gte.${enc(desde)}&order=ts.asc&limit=1000&select=${COLS}`);
+    return (r || []).map(mapearEvento);
+  },
   async obterInstancia(owner) {
     const r = await sb(`elite_wh_instances?owner=eq.${enc(owner)}&select=owner,instance,status,qr,updated_at`);
     return r && r[0] ? r[0] : null;
@@ -134,11 +176,23 @@ var supabaseStore = {
     return (r || []).map((x) => x.owner);
   },
   async obterAssinatura(email) {
-    const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem`);
-    return r && r[0] ? r[0] : null;
+    try {
+      const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem,valor_contratado_centavos`);
+      return r && r[0] ? r[0] : null;
+    } catch {
+      const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem`);
+      return r && r[0] ? r[0] : null;
+    }
   },
   async salvarAssinatura(a) {
-    await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: a.email.toLowerCase(), plano: a.plano, status: a.status, expira_em: a.expira_em || null, origem: a.origem || "cakto", updated_at: (/* @__PURE__ */ new Date()).toISOString() }] });
+    const base = { email: a.email.toLowerCase(), plano: a.plano, status: a.status, expira_em: a.expira_em || null, origem: a.origem || "cakto", updated_at: (/* @__PURE__ */ new Date()).toISOString() };
+    const comValor = a.valor_contratado_centavos != null ? { ...base, valor_contratado_centavos: Math.round(a.valor_contratado_centavos) } : base;
+    try {
+      await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [comValor] });
+    } catch (e) {
+      if (comValor === base) throw e;
+      await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [base] });
+    }
   },
   async obterGoogleToken(email) {
     const r = await sb(`elite_google_tokens?email=eq.${enc(email.toLowerCase())}&select=email,refresh_token,escopos,updated_at`);
@@ -285,6 +339,52 @@ var supabaseStore = {
     await sb("elite_leads_meta?on_conflict=email,leadgen_id", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ email: l.email.toLowerCase(), nome: String(l.nome || "").slice(0, 120), tel: l.tel ? String(l.tel).slice(0, 30) : null, contato_email: l.contato_email ? String(l.contato_email).slice(0, 160) : null, origem: String(l.origem || "Formul\xE1rio Meta").slice(0, 60), leadgen_id: l.leadgen_id ? String(l.leadgen_id).slice(0, 80) : null }] });
   },
   listarLeadsMeta: (email) => sb(`elite_leads_meta?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=200&select=id,email,nome,tel,contato_email,origem,leadgen_id,created_at`),
+  // 6700: o lead recebido nasce no CRM da conta na hora do aviso.
+  // O CRM da conta vive no documento sincronizado (user_data); aqui
+  // o servidor só acrescenta/atualiza o lead recebido nesse
+  // documento, sem tocar em venda, login ou outro dado. Se a conta
+  // ainda não tiver documento na nuvem, a sincronização da tela
+  // cria o mesmo lead (mesma referência, sem duplicar).
+  async criarLeadRecebido(email, lead) {
+    const em = email.toLowerCase();
+    const cab = { apikey: SB_KEY(), Authorization: "Bearer " + SB_KEY() };
+    const achaUsuario = async () => {
+      const tenta = async (url) => {
+        const r = await fetch(url, { headers: cab });
+        if (!r.ok) return [];
+        const j = await r.json().catch(() => ({}));
+        return Array.isArray(j?.users) ? j.users : [];
+      };
+      let users = await tenta(SB_URL() + "/auth/v1/admin/users?email=" + enc(em));
+      let achado = users.find((u) => String(u?.email || "").toLowerCase() === em);
+      for (let pagina = 1; !achado && pagina <= 3; pagina++) {
+        users = await tenta(SB_URL() + "/auth/v1/admin/users?page=" + pagina + "&per_page=1000");
+        achado = users.find((u) => String(u?.email || "").toLowerCase() === em);
+        if (!users.length) break;
+      }
+      return achado ? String(achado.id || "") : "";
+    };
+    const uid = await achaUsuario();
+    if (!uid) return false;
+    const linhas = await sb(`user_data?user_id=eq.${enc(uid)}&select=payload`);
+    if (!linhas || !linhas[0]) return false;
+    const payload = linhas[0].payload && typeof linhas[0].payload === "object" ? linhas[0].payload : {};
+    const atuais = Array.isArray(payload.leads) ? payload.leads : [];
+    const merged = mesclarLeadRecebido(atuais, lead);
+    await sb("user_data?on_conflict=user_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ user_id: uid, payload: { ...payload, leads: merged.leads } }] });
+    return true;
+  },
+  async listarLeadsRecebidos(email) {
+    const em = email.toLowerCase();
+    const cab = { apikey: SB_KEY(), Authorization: "Bearer " + SB_KEY() };
+    const r = await fetch(SB_URL() + "/auth/v1/admin/users?email=" + enc(em), { headers: cab });
+    const j = r.ok ? await r.json().catch(() => ({})) : {};
+    const achado = (Array.isArray(j?.users) ? j.users : []).find((u) => String(u?.email || "").toLowerCase() === em);
+    if (!achado) return [];
+    const linhas = await sb(`user_data?user_id=eq.${enc(String(achado.id))}&select=payload`);
+    const leads = linhas && linhas[0] && Array.isArray(linhas[0].payload?.leads) ? linhas[0].payload.leads : [];
+    return leads.filter((l) => l && String(l.extRef || ""));
+  },
   async salvarEventosAnalytics(email, eventos) {
     const linhas = eventos.slice(0, 500).map((e) => ({ email: email.toLowerCase(), tipo: String(e.tipo || "visita").slice(0, 30), pagina: String(e.pagina || "/").slice(0, 200), botao: e.botao ? String(e.botao).slice(0, 80) : null, etapa: e.etapa ? String(e.etapa).slice(0, 60) : null, data: String(e.data || "").slice(0, 10) }));
     if (!linhas.length) return 0;
@@ -373,7 +473,7 @@ var gravar = (d) => {
   fs.mkdirSync(path.dirname(arq()), { recursive: true });
   fs.writeFileSync(arq(), JSON.stringify(d));
 };
-var pub = (e) => ({ seq: e.seq, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura });
+var pub = (e) => ({ seq: e.seq, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura, extId: e.extId });
 var jsonStore = {
   async salvarEvento(e) {
     const d = ler();
@@ -617,6 +717,18 @@ var jsonStore = {
   },
   async listarLeadsMeta(email) {
     return (ler().leadsMeta || []).filter((x) => x.email === email.toLowerCase()).slice(0, 200);
+  },
+  async criarLeadRecebido(email, lead) {
+    const d = ler();
+    const em = email.toLowerCase();
+    d.crmRecebidos = d.crmRecebidos || {};
+    const merged = mesclarLeadRecebido(d.crmRecebidos[em] || [], lead);
+    d.crmRecebidos[em] = merged.leads;
+    gravar(d);
+    return true;
+  },
+  async listarLeadsRecebidos(email) {
+    return ((ler().crmRecebidos || {})[email.toLowerCase()] || []).filter((l) => l && String(l.extRef || ""));
   },
   async salvarEventosAnalytics(email, eventos) {
     const d = ler();

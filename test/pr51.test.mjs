@@ -14,7 +14,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 60, v: "2026.12.06.4500"'), "versao 4500 e novidade 60");
+ok(html.includes('content="2026.12.08.7900"') && html.includes('{ id: 60, v: "2026.12.06.4500"'), "versao 4500 e novidade 60");
 ok(html.includes("repararEspacosColados") && llm.includes("repararEspacosColados"), "reparo de espacos no servidor e na tela");
 ok(llm.includes("registrarCooldownGemini") && llm.includes("cooldownAte"), "pausa de cota por modelo exposta no diagnostico");
 ok(html.includes("apararPalavras(m[1], 120)") && html.includes("tamTitulo >= 24") && html.includes("linhasTitulo.slice(0, 5)") && html.includes("tamSub >= 16"), "arte: gancho inteiro, titulo ate 5 linhas encolhendo");

@@ -18,18 +18,18 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao atual e novidade 68 preservada");
+ok(html.includes('content="2026.12.08.7900"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao atual e novidade 68 preservada");
 const iRoot = html.indexOf('<div id="root">');
 const iBoot = html.indexOf('id="elite-boot"');
 // 5500: sem CDN nem transpilacao no aparelho; pacote local versionado.
-const iApp = html.indexOf('<script src="/elite-app-7700.js"');
+const iApp = html.indexOf('<script src="/elite-app-7900.js"');
 ok(iRoot > 0 && iBoot > iRoot && iBoot < iApp, "tela de abertura estatica dentro do #root, antes dos scripts");
 ok(!html.includes("cdn.tailwindcss.com") && !html.includes("babel-standalone") && !html.includes('<script type="text/babel">'), "5500: sem CDN de Tailwind/Babel nem script text/babel no aparelho");
 ok(html.includes("Carregando seu painel...") && html.includes("background:#050505"), "tela de abertura escura com mensagem, nunca branca");
 ok(html.includes("window.__eliteMontou") && html.includes("elite-recuperou") && html.includes("Recarregar limpando o cache"), "vigia de abertura com recuperacao visivel");
 ok(html.includes("r.unregister()") && html.includes("caches.delete(k)"), "recuperacao limpa service worker e caches");
 ok(html.includes('register("/sw.js", { updateViaCache: "none" })') && html.includes("r.update().catch"), "SW registrado sem cache HTTP e com update imediato");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7900"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
 const fontes = (vercel.headers || []).map((h) => h.source);
 ok(fontes.includes("/") && fontes.includes("/index.html") && fontes.includes("/sw.js"), "HTML e SW sempre revalidados (sem versao velha no celular)");
 ok(html.includes("if (window.__eliteMontou) window.__eliteMontou();"), "Root avisa o vigia ao montar");

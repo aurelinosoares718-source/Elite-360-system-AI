@@ -9,7 +9,7 @@ function ok(cond, nome) { if (cond) { passou++; } else { falhou++; console.log("
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8"); // 5500: fonte do app fora do index
-ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.7900"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 44,"), "novidade 44 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 44,"), html.indexOf("{ id: 43,"))), "novidade 44 sem preço");
 ok(html.includes('id="sec-estudio-voz"'), "seção do Estúdio existe");
@@ -64,7 +64,7 @@ eq(P.tempoLegenda(3661.5, ","), "01:01:01,500", "tempoLegenda formata hora");
 
 // Estilos de legenda e formatos
 eq(P.ESTILOS_LEGENDA.length, 4, "quatro estilos de legenda");
-eq(P.estiloLegendaPorId("palavra").destaque, "#D4AF37", "estilo palavra destaca em dourado");
+eq(P.estiloLegendaPorId("palavra").destaque, "#D6BB6C", "estilo palavra destaca em dourado");
 eq(P.estiloLegendaPorId("inexistente").id, "classica", "estilo desconhecido cai no clássico");
 eq(P.formatoExportacao("9:16").largura, 720, "9:16 tem 720 de largura");
 eq(P.formatoExportacao("1:1").altura, 1080, "1:1 tem 1080 de altura");

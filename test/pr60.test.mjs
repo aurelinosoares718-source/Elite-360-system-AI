@@ -20,8 +20,8 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7800"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7800"'), "cache do SW na versao 5400");
+ok(html.includes('content="2026.12.08.7900"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7900"'), "cache do SW na versao 5400");
 const healthTs = readFileSync("lib/server/handlers/health.ts", "utf8");
 ok(healthTs.includes("voz: true"), "health: voz do sistema sempre ligada (motor embutido, sem chave)");
 const vozTs = readFileSync("lib/server/handlers/voz-estudio.ts", "utf8");
@@ -99,7 +99,8 @@ const inbox = [
 const cls = api.classificarLeadsHome(leads, inbox, AGORA);
 const nomesQ = cls.quentes.map(x => x.nome), nomesF = cls.frios.map(x => x.nome);
 ok(nomesQ.includes("Etapa quente antiga") && nomesQ.includes("Aguardando pix") && nomesQ.includes("Chegou agora") && nomesQ.length === 3, "quentes so com intencao de compra: etapa quente, aguardando pagamento e caixa pedindo agendamento");
-ok(nomesF.includes("Respondeu ontem") && nomesF.includes("Novo de anuncio") && nomesF.includes("Sumiu faz tempo") && nomesF.includes("Morno antigo") && !nomesQ.includes("Ja virou cliente") && !nomesF.includes("Ja virou cliente"), "frios: interesse sem pedido direto, lead novo sem mensagem, esfriado e morno; convertido fora das filas");
+ok(nomesF.includes("Respondeu ontem") && nomesF.includes("Sumiu faz tempo") && nomesF.includes("Morno antigo") && !nomesQ.includes("Ja virou cliente") && !nomesF.includes("Ja virou cliente"), "frios: interesse sem pedido direto, esfriado e morno; convertido fora das filas");
+ok(!nomesF.includes("Novo de anuncio"), "lead novo sem intencao conhecida nunca aparece como frio");
 ok(!nomesQ.includes("Oracoes diarias") && !nomesF.includes("Oracoes diarias") && !nomesQ.includes("Oracao na caixa") && !nomesF.includes("Oracao na caixa"), "oracao diaria e contato social: fora das filas de venda");
 ok(cls.quentes[0].nome === "Chegou agora", "quentes ordenados por recencia");
 ok(api.tempoRelativoLead(AGORA - 3600000, AGORA) === "hoje" && api.tempoRelativoLead(AGORA - 3 * 86500000, AGORA) === "há 3 dias", "tempo relativo legivel");

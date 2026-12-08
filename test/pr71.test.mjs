@@ -108,7 +108,7 @@ function extrairFonte(nome) {
 }
 writeFileSync("/tmp/pr71-front.mjs", extrairFonte("diasRestantesTrial") + "\n" + extrairFonte("textoAssinatura") + "\nexport { textoAssinatura };\n");
 const { textoAssinatura } = await import("/tmp/pr71-front.mjs");
-ok(textoAssinatura(null, agora).titulo.includes("liberada"), "cartão: conta sem assinatura aparece liberada");
+ok(textoAssinatura(null, agora).titulo.includes("pendente"), "cartão: conta sem assinatura aparece pendente");
 ok(textoAssinatura({ plano: "vitalicio", estado: "vitalicia" }, agora).texto.includes("para sempre"), "cartão: vitalícia explicada");
 ok(textoAssinatura({ plano: "mensal", estado: "ativa", expira_em: "2027-01-07T12:00:00.000Z" }, agora).texto.includes("07/01/2027"), "cartão: ativa mostra a data");
 ok(textoAssinatura({ plano: "mensal", estado: "encerrada_com_acesso", expira_em: "2027-01-07T12:00:00.000Z" }, agora).renovar === true, "cartão: encerrada com acesso oferece renovar");
@@ -116,7 +116,7 @@ ok(textoAssinatura({ plano: "trial", estado: "teste", expira_em: new Date(agora 
 
 // ---- superfícies no front ----
 ok(fonte.includes("Sua assinatura: "), "front: cartão Sua assinatura em Conexões");
-ok(fonte.includes("Já renovei, verificar de novo"), "front: tela de renovação permite verificar de novo");
+ok(fonte.includes("Já assinei, verificar de novo"), "front: tela de renovação permite verificar de novo");
 ok(fonte.includes("Seus dados continuam guardados"), "front: tela de renovação tranquiliza sobre os dados");
 ok(fonte.includes('id: 79, v: "2026.12.08.6400"'), "front: Novidade 79 da versão 6400");
 const nov79 = fonte.slice(fonte.indexOf("id: 79"), fonte.indexOf("id: 79") + 700);

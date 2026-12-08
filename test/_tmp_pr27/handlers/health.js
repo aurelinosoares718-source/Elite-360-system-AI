@@ -25,12 +25,14 @@ function catalogoProvedores(env) {
   return [
     { id: "openai", nome: "OpenAI", modeloBarato: t(env.OPENAI_MODEL_BARATO, "gpt-4o-mini"), modeloPadrao: t(env.OPENAI_MODEL, MODELO_PADRAO), modeloForte: t(env.OPENAI_MODEL_FORTE, "gpt-4o") },
     { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-3.5-flash"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-3.5-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-3.5-flash") },
-    { id: "claude", nome: "Claude", modeloBarato: t(env.ANTHROPIC_MODEL_BARATO, "claude-3-5-haiku-latest"), modeloPadrao: t(env.ANTHROPIC_MODEL, "claude-3-5-haiku-latest"), modeloForte: t(env.ANTHROPIC_MODEL_FORTE, "claude-sonnet-4-5") }
+    { id: "claude", nome: "Claude", modeloBarato: t(env.ANTHROPIC_MODEL_BARATO, "claude-3-5-haiku-latest"), modeloPadrao: t(env.ANTHROPIC_MODEL, "claude-3-5-haiku-latest"), modeloForte: t(env.ANTHROPIC_MODEL_FORTE, "claude-sonnet-4-5") },
+    { id: "groq", nome: "Groq", modeloBarato: t(env.GROQ_MODEL_BARATO, "llama-3.1-8b-instant"), modeloPadrao: t(env.GROQ_MODEL, "llama-3.3-70b-versatile"), modeloForte: t(env.GROQ_MODEL_FORTE, "llama-3.3-70b-versatile") }
   ];
 }
 function chaveCentralizada(env, provedor) {
   if (provedor === "openai") return String(env.OPENAI_API_KEY || "").trim();
   if (provedor === "gemini") return String(env.GEMINI_API_KEY || "").trim();
+  if (provedor === "groq") return String(env.GROQ_API_KEY || "").trim();
   return String(env.ANTHROPIC_API_KEY || "").trim();
 }
 function modeloDoNivel(info, nivel) {
@@ -417,9 +419,10 @@ function diagnosticoServidor(env) {
     youtube: !!env.YOUTUBE_API_KEY,
     metaAds: !!(env.META_ADS_APP_ID && env.META_ADS_APP_SECRET),
     googleOAuth: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
-    llm: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY),
+    llm: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY || env.GROQ_API_KEY),
     gemini: !!env.GEMINI_API_KEY,
     claude: !!env.ANTHROPIC_API_KEY,
+    groq: !!env.GROQ_API_KEY,
     transcricao: !!env.DEEPGRAM_API_KEY,
     fal: !!env.FAL_KEY,
     runway: !!env.RUNWAY_API_KEY,
@@ -430,7 +433,8 @@ function diagnosticoServidor(env) {
     // falsa com a ElevenLabs ligada: o front fechava a porta da voz
     // premium e caía na voz robótica do aparelho. Voz ligada é
     // qualquer provedor premium da escada.
-    voz: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    voz: true,
+    // 7500: voz do sistema embutida (motor aberto no servidor), sem chave
     whatsapp: !!(env.WA_API_URL && env.WA_API_KEY || env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY),
     push: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
     sms: !!(env.SMS_API_URL && env.SMS_API_KEY),
@@ -447,7 +451,8 @@ function diagnosticoServidor(env) {
     dominios: true,
     compraDominio: !!(env.HOSTINGER_API_TOKEN || env.VERCEL_TOKEN),
     publicacao: !!env.VERCEL_TOKEN,
-    vozIA: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    vozIA: true,
+    // 7500: idem voz
     estudioVoz: !!env.DEEPGRAM_API_KEY,
     midiaProjetos: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
     integracoes: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
@@ -469,7 +474,7 @@ async function handler(req, res) {
   const motivo = ultimoMotivoLLM();
   const querDiag = String(req.query?.diag || "") === "ia" || String(req.url || "").includes("diag=ia");
   const diagGemini = querDiag ? await autodiagnosticoGemini(process.env).catch(() => diagnosticoGeminiCache()) : diagnosticoGeminiCache();
-  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, modelosGemini: statusModelosGemini(), llmUltimoErro: ultimoErroGemini(), geminiComboVerificado: comboGeminiVerificado(), geminiDiagnostico: diagGemini, vozOrcamento: orcamentoVozAtual() });
+  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" }, groq: { ligado: !!process.env.GROQ_API_KEY, status: (statusPorProvedorLLM().groq || {}).status || 0, motivo: (statusPorProvedorLLM().groq || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, modelosGemini: statusModelosGemini(), llmUltimoErro: ultimoErroGemini(), geminiComboVerificado: comboGeminiVerificado(), geminiDiagnostico: diagGemini, vozOrcamento: orcamentoVozAtual() });
 }
 export {
   handler as default,

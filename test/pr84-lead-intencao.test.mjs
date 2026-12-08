@@ -75,8 +75,8 @@ ok(api.analisarIntencaoMensagem("Parabens pelo trabalho!").nivel === "social", "
 ok(api.analisarIntencaoMensagem("").nivel === "", "sem texto, sem sinal");
 
 // 10. Novidade da versao, linguagem simples
-const n92 = api.NOVIDADES[0];
-ok(n92.id === 92 && n92.v === "2026.12.08.7800", "novidade 92 da 7800 no topo");
+const n92 = api.NOVIDADES.find(n => n.id === 92);
+ok(n92 && n92.v === "2026.12.08.7800", "novidade 92 da 7800 registrada");
 ok(!/\b(token|webhook|api|cache|deploy)\b/i.test(n92.t + " " + n92.x), "novidade sem jargao tecnico");
 
 // 11. Render: painel de temperatura com a cliente das oracoes

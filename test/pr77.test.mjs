@@ -9,7 +9,7 @@ import { transformSync } from "@babel/core";
 const fonte = fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8");
 const index = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-const bundle = fs.readFileSync(new URL("../elite-app-7700.js", import.meta.url), "utf8");
+const bundle = fs.readFileSync(new URL("../elite-app-7900.js", import.meta.url), "utf8");
 
 let falhas = 0;
 function ok(cond, nome) {
@@ -130,9 +130,9 @@ function renderizar(Comp, props, slots) { React.__slots = slots; React.__i = 0; 
 }
 
 // 5) Versao e regressao de identidade
-ok(index.includes('content="2026.12.08.7700"'), "versao 7000 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"'), "cache do SW na versao 7000");
-ok(index.includes("/elite-app-7700.js") && index.includes("/elite-estilos-7700.css") && index.includes("/elite-react-7700.js"), "shell aponta para o pacote 7000");
+ok(index.includes('content="2026.12.08.7900"'), "versao 7000 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7900"'), "cache do SW na versao 7000");
+ok(index.includes("/elite-app-7900.js") && index.includes("/elite-estilos-7900.css") && index.includes("/elite-react-7900.js"), "shell aponta para o pacote 7000");
 const nov84 = t.NOVIDADES.find(n => n.id === 84);
 ok(nov84 && nov84.v === "2026.12.08.7000" && nov84.t === "Escrever ficou confortável", "novidade 84 na versao 7000");
 ok(!/token|webhook|api|cache|deploy|cabeçalho/i.test(nov84.x), "novidade 84 em linguagem simples");
