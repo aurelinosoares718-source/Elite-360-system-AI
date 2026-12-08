@@ -30,7 +30,9 @@ export function proximaAcaoLead(origem: string, tipo: string, temperatura: strin
   if (origem === "google" || tipo === "avaliacao") return "responder-avaliacao";
   if (origem === "agendamento" || tipo === "reserva") return "confirmar-horario";
   if (temperatura === "QUENTE") return "responder-agora";
-  if (tipo === "lead") return "primeiro-contato";
+  if (temperatura === "SOCIAL") return "responder-cordial";
+  if (temperatura === "MORNO") return "responder-hoje";
+  if (tipo === "lead" || temperatura === "NOVO") return "primeiro-contato";
   return "responder";
 }
 

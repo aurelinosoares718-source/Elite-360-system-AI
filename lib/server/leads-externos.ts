@@ -159,10 +159,13 @@ export function canalDaCaixa(canal: string): string {
   return "";
 }
 
-/** Pura, testável: temperatura simples pelo interesse declarado. */
+/** Pura, testável: temperatura pela intenção da mensagem (mesma regra do motor de governança). */
 export function temperaturaLeadExterno(lead: LeadExterno): string {
-  const t = (lead.texto + " " + lead.interesse).toLowerCase();
-  if (/agendar|visita|comprar|quero|preço|preco|valor|detalhes/.test(t)) return "QUENTE";
+  const t = (lead.texto + " " + lead.interesse).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/\b(sem interesse|nao tenho interesse|nao quero|cancel\w*|pare de|nao me chame)\b/.test(t)) return "FRIO";
+  if (/\b(preco|precos|valor|valores|quanto (custa|fica|e|sai|cobra)|orcamento|investimento|agendar|agendamento|marcar|reservar|visita|consulta|reuniao|disponivel|disponibilidade|tem vaga|tem horario|encaixe|qual (o|e o) (preco|valor|prazo)|prazo de (entrega|execucao)|pix|cartao|parcel\w*|boleto|quero (fechar|contratar|comprar|agendar|marcar|reservar|comecar)|contratar|comprar|urgente|o quanto antes)\b/.test(t)) return "QUENTE";
+  if (/\b(como funciona|informacao|informacoes|detalhes|saber mais|me explica|duvida|duvidas|o que inclui|vou pensar|talvez|comparar)\b/.test(t)) return "MORNO";
+  if (/\b(oracao|oracoes|amem|abencoe|abencoado|abencoada|versiculo|salmo|corrente|repasse|feliz aniversario|parabens|palavra do dia|devocional|igreja|missa|culto|bom dia|boa tarde|boa noite|boa semana|otimo dia)\b/.test(t)) return "SOCIAL";
   return "";
 }
 

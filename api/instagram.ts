@@ -46,7 +46,9 @@ export default async function handler(req: Req, res: Res) {
           const hist = await st.historico(owner, "instagram", it.contato, 8);
           const a = await analisarLead({ nome: it.nome, canal: "instagram", agora: it.ts, historico: [...hist.map((h) => ({ direcao: h.direcao as "in" | "out", texto: h.texto, ts: h.ts })), { direcao: "in", texto: it.texto, ts: it.ts }] }, { openaiApiKey: process.env.OPENAI_API_KEY, modelo: process.env.OPENAI_MODEL });
           temperatura = a.temperatura;
-          if (temperatura === "QUENTE" || hist.length === 0) {
+          if (temperatura === "SOCIAL") {
+            await avisarDono(owner, "mensagem", "Mensagem recebida no Instagram", (it.nome || it.contato) + " mandou uma mensagem de cortesia. " + a.diagnostico, "/").catch(() => {});
+          } else if (temperatura === "QUENTE" || hist.length === 0) {
             await avisarDono(owner, temperatura === "QUENTE" ? "lead-quente" : "lead-novo", temperatura === "QUENTE" ? "Lead quente no Instagram" : "Lead novo no Instagram", (it.nome || it.contato) + " chamou no Instagram (" + (it.tipo === "comment" ? "comentário" : "direct") + "). " + a.diagnostico, "/").catch(() => {});
           }
           if (temperatura === "QUENTE") {

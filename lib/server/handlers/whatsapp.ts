@@ -31,7 +31,11 @@ export default async function handler(req: Req, res: Res) {
       temperatura = analise.temperatura;
       await st.salvarEvento({ owner, canal: "whatsapp", tipo: "message", direcao: "in", nome: ev.nome, contato: ev.contato, texto: ev.texto, ts: ev.ts, extId: ev.extId, temperatura });
       const primeiroContato = hist.length === 0;
-      if (temperatura === "QUENTE" || primeiroContato) {
+      if (temperatura === "SOCIAL") {
+        // Contato social (oração, saudação): aviso discreto de mensagem,
+        // nunca alerta de lead quente nem de lead novo de venda.
+        await avisarDono(owner, "mensagem", "Mensagem recebida no WhatsApp", (ev.nome || ev.contato) + " mandou uma mensagem de cortesia. " + analise.diagnostico, "/").catch(() => {});
+      } else if (temperatura === "QUENTE" || primeiroContato) {
         await avisarDono(owner, temperatura === "QUENTE" ? "lead-quente" : "lead-novo", temperatura === "QUENTE" ? "Lead quente no WhatsApp" : "Lead novo no WhatsApp", (ev.nome || ev.contato) + " chamou no WhatsApp. " + analise.diagnostico, "/").catch(() => {});
       }
       if (temperatura === "QUENTE") {
