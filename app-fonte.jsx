@@ -136,8 +136,103 @@ function gerar(nichoK, sit, tom, nome, servico, terceiro) {
 }
 
 const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const field = "w-full rounded-xl bg-[#09090b] border border-[#27272a] px-4 py-3 text-sm focus:outline-none focus:border-[#D4AF37]";
-const lbl = "block text-xs font-semibold uppercase tracking-wider text-[#D4AF37] mb-2";
+const field = "w-full rounded-xl bg-[#09090b] border border-[#27272a] px-4 py-3 text-sm leading-6 focus:outline-none focus:border-[#D4AF37]";
+const lbl = "block text-xs font-semibold uppercase tracking-wider text-[#D4AF37] mb-2 leading-snug";
+
+// ===== Escrita confortável (7000): editor ampliado + campos que crescem =====
+// Padrão validado de escrita em celular: o campo inline cresce com o
+// conteúdo para a pessoa revisar o que escreveu, e o botão Ampliar abre
+// um editor grande (popup) com contador e confirmar/cancelar claros.
+// Confirmar devolve o texto ao campo; cancelar não altera nada.
+// Rótulos e botões nunca quebram no meio da palavra (CSS no shell).
+function tituloDoEditor(props) {
+  if (props.tituloEditor) return props.tituloEditor;
+  const ph = String(props.placeholder || "").replace(/^Ex\.?:?\s*/i, "").replace(/\s+/g, " ").trim();
+  if (ph) return ph.length > 52 ? ph.slice(0, 52) + "..." : ph;
+  return "Escrever com calma";
+}
+function EditorAmpliado({ titulo, valorInicial, placeholder, maxLength, onConfirmar, onCancelar }) {
+  const [texto, setTexto] = useState(valorInicial || "");
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (el) { try { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); } catch (e) {} }
+  }, []);
+  React.useEffect(() => {
+    const aoTeclar = (e) => { if (e.key === "Escape") onCancelar(); };
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [onCancelar]);
+  const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
+  return (
+    <div className="elite-editor-fundo fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={titulo} onClick={onCancelar}>
+      <div className="elite-editor-caixa w-full max-w-2xl rounded-2xl border border-[#D4AF37]/50 bg-[#0a0a0b] p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-extrabold text-[#D4AF37]">{titulo}</p>
+            <p className="mt-0.5 text-xs text-gray-400">Escreva com calma e veja tudo. Nada muda no campo até você confirmar.</p>
+          </div>
+          <button type="button" onClick={onCancelar} aria-label="Fechar o editor" className="min-h-[44px] shrink-0 whitespace-nowrap rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">Fechar</button>
+        </div>
+        <textarea ref={ref} value={texto} onChange={e => setTexto(e.target.value)} placeholder={placeholder || "Escreva aqui"} maxLength={maxLength} rows={12} aria-label={titulo} className="mt-3 w-full rounded-xl border border-[#27272a] bg-[#09090b] px-4 py-3 text-base leading-7 text-gray-100 focus:border-[#D4AF37] focus:outline-none" style={{ minHeight: "min(52vh, 420px)", maxHeight: "62vh" }} />
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
+          <span>{texto.length} caracteres{maxLength ? " de " + maxLength : ""} · {palavras} palavra{palavras === 1 ? "" : "s"}</span>
+          {maxLength && texto.length >= maxLength && <span className="font-bold text-[#f59e0b]">Limite do campo alcançado</span>}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => onConfirmar(texto)} className="min-h-[44px] flex-1 whitespace-nowrap rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-extrabold text-black sm:flex-none sm:px-6">Usar este texto</button>
+          <button type="button" onClick={onCancelar} className="min-h-[44px] whitespace-nowrap rounded-xl border border-[#27272a] px-4 py-3 text-sm font-bold text-gray-200">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+function separarLayoutCampo(className) {
+  const tokens = String(className || "").split(/\s+/).filter(Boolean);
+  const ehLayout = (t) => /^(mt|mb|ml|mr|mx|my)-/.test(t) || /col-span/.test(t) || t === "flex-1" || t === "flex-none" || /^min-w-/.test(t) || t === "!w-auto" || t === "w-auto";
+  return { layout: tokens.filter(ehLayout).join(" "), campo: tokens.filter(t => !ehLayout(t)).join(" ") };
+}
+function CampoLongo(props) {
+  const [ampliado, setAmpliado] = useState(false);
+  const ref = React.useRef(null);
+  const valor = props.value == null ? "" : String(props.value);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const total = el.scrollHeight;
+    el.style.height = Math.min(total, 280) + "px";
+    el.style.overflowY = total > 280 ? "auto" : "hidden";
+  }, [valor]);
+  const confirmar = (novo) => { setAmpliado(false); if (props.onChange) props.onChange({ target: { value: novo } }); };
+  const partes = separarLayoutCampo(props.className || field);
+  const resto = { ...props };
+  delete resto.tituloEditor;
+  delete resto.className;
+  return (
+    <span className={"relative block w-full " + partes.layout}>
+      <textarea {...resto} ref={ref} rows={props.rows || 3} className={partes.campo + " pr-24"} style={{ ...(props.style || {}), resize: "vertical" }} />
+      <button type="button" onClick={() => setAmpliado(true)} aria-label="Ampliar para escrever" className="absolute right-2 top-2 min-h-[36px] whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-2.5 py-1.5 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
+      {ampliado && <EditorAmpliado titulo={tituloDoEditor(props)} valorInicial={valor} placeholder={props.placeholder} maxLength={props.maxLength} onConfirmar={confirmar} onCancelar={() => setAmpliado(false)} />}
+    </span>
+  );
+}
+function CampoTexto(props) {
+  const [ampliado, setAmpliado] = useState(false);
+  const valor = props.value == null ? "" : String(props.value);
+  const confirmar = (novo) => { setAmpliado(false); if (props.onChange) props.onChange({ target: { value: novo } }); };
+  const partes = separarLayoutCampo(props.className || field);
+  const resto = { ...props };
+  delete resto.tituloEditor;
+  delete resto.className;
+  return (
+    <span className={"relative block w-full " + partes.layout}>
+      <input {...resto} className={partes.campo + " pr-24"} />
+      <button type="button" onClick={() => setAmpliado(true)} aria-label="Ampliar para escrever" className="absolute right-2 top-1/2 min-h-[36px] -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-2.5 py-1.5 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
+      {ampliado && <EditorAmpliado titulo={tituloDoEditor(props)} valorInicial={valor} placeholder={props.placeholder} maxLength={props.maxLength} onConfirmar={confirmar} onCancelar={() => setAmpliado(false)} />}
+    </span>
+  );
+}
 
 function Card({ r, i }) {
   const [ok, setOk] = useState(false);
@@ -305,7 +400,7 @@ function Motor() {
         <div>
           <label className={lbl}>Método A · Entrada inteligente por texto livre</label>
           <p className="text-sm text-gray-300 mb-2">Cole aqui a mensagem exata que o seu cliente mandou no WhatsApp (ou o contexto do que ele falou):</p>
-          <textarea rows={4} className={field} placeholder="Ex: O cliente perguntou o preço, achou caro e disse que vai ver com o marido..." value={txt} onChange={e => setTxt(e.target.value)} />
+          <CampoLongo rows={4} className={field} placeholder="Ex: O cliente perguntou o preço, achou caro e disse que vai ver com o marido..." value={txt} onChange={e => setTxt(e.target.value)} />
         </div>
         <div>
           <label className={lbl}>Método B · Seleção rápida por gatilhos (opcional)</label>
@@ -917,7 +1012,7 @@ function PerguntaCampos({ sel, setSel, custom, setCustom, resp, setResp }) {
         <option value="__custom">Escrever minha própria pergunta</option>
       </select>
     </div>
-    {sel === "__custom" && <input className={field} placeholder="Digite sua pergunta" value={custom} onChange={e => setCustom(e.target.value)} />}
+    {sel === "__custom" && <CampoTexto className={field} placeholder="Digite sua pergunta" value={custom} onChange={e => setCustom(e.target.value)} />}
     <div><label className={lbl}>{pin ? "Seu PIN (4 números)" : "Sua resposta"}</label>
       <input className={field} type={pin ? "password" : "text"} autoComplete="off" inputMode={pin ? "numeric" : "text"} maxLength={pin ? 4 : 60} placeholder={pin ? "4 números" : "Resposta fácil de lembrar"} value={resp} onChange={e => setResp(pin ? limparPin(e.target.value) : e.target.value)} />
       {pin && <p className="mt-1 text-xs text-gray-500">Use só números: {resp.length} de 4 digitados. Ele fica escondido na tela.</p>}
@@ -1119,7 +1214,7 @@ function Auth({ onLogin, onDemo }) {
             <div><label className={lbl}>Seu nome</label><input className={field + (erros.nome ? " border-red-500" : "")} placeholder="Ex: Carlos Silva" value={nomeU} onChange={e => { setNomeU(e.target.value); limpaErro("nome"); }} />{erros.nome && <p className="mt-1 text-xs text-red-400">{erros.nome}</p>}</div>
             <div><label className={lbl}>Tratamento</label><select className={field} value={tratU} onChange={e => setTratU(e.target.value)}><option value="">Nenhum (apenas o nome)</option><option value="Dr.">Dr.</option><option value="Dra.">Dra.</option></select></div>
             <div><label className={lbl}>Nicho</label><NichoSelect tipo={tipoU} texto={nichoU} onChange={(t, x) => { setTipoU(t); setNichoU(x); limpaErro("nicho"); }} />{erros.nicho && <p className="mt-1 text-xs text-red-400">{erros.nicho}</p>}</div>
-            <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><textarea rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={clienteU} onChange={e => setClienteU(e.target.value)} /></div>
+            <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><CampoLongo rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={clienteU} onChange={e => setClienteU(e.target.value)} /></div>
           </>}
           {modo === "criar" && <PerguntaCampos sel={sel} setSel={setSel} custom={custom} setCustom={setCustom} resp={resp} setResp={(v) => { setResp(v); limpaErro("pergunta"); }} />}
           {erros.pergunta && <p className="text-xs text-red-400">{erros.pergunta}</p>}
@@ -5122,7 +5217,7 @@ function MsgRapidaLead({ l }) {
     <div className="mt-2">
       <button onClick={() => setOpen(o => !o)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">{open ? "Fechar mensagem" : "💬 Mensagem pronta · " + est}</button>
       {open && <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-        <textarea rows={3} className={field} value={msg} onChange={e => setTxt(e.target.value)} aria-label="Mensagem pronta" />
+        <CampoLongo rows={3} className={field} value={msg} onChange={e => setTxt(e.target.value)} aria-label="Mensagem pronta" />
         <div className="mt-2 flex flex-wrap items-center gap-2"><BotaoDitar rotulo="Ditar ajuste" onTexto={(t) => setTxt((txt === null ? msg : txt) + " " + t)} /><CopyBtn texto={msg} label="Copiar mensagem" />{zap ? <a href={zap + "?text=" + encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir WhatsApp</a> : <span className="text-[11px] text-gray-500">Sem telefone cadastrado: copie a mensagem para enviar.</span>}</div>
       </div>}
     </div>
@@ -5290,7 +5385,7 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
           <input type="email" className={field} placeholder="E-mail" value={f.email} onChange={up("email")} />
           <input className={field} placeholder={rot.servico + " de interesse"} value={f.serv} onChange={up("serv")} />
           <input type="date" className={field + " block w-full max-w-full min-w-0"} value={dataEf} onChange={up("data")} />
-          <input className={field} placeholder="Mensagem enviada" value={f.msg} onChange={up("msg")} />
+          <CampoTexto className={field} placeholder="Mensagem enviada" value={f.msg} onChange={up("msg")} />
         </div>
         <div className="mt-3"><EscolhaOrigem valor={f.origem} onEscolher={(o) => setF({ ...f, origem: o })} /></div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
@@ -5911,7 +6006,7 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
             <NichoSelect tipo={dr.tipo} texto={dr.nicho} disabled={!dr.destrava} onChange={(t, x) => setDr({ ...dr, tipo: t, nicho: x })} />
             <label className="mt-2 flex items-center gap-2 text-xs text-gray-400 cursor-pointer"><input type="checkbox" className="accent-[#D4AF37]" checked={dr.destrava} onChange={e => setDr({ ...dr, destrava: e.target.checked })} />Entendo que mudar o nicho altera os rótulos do app e a Central de Conteúdo</label>
           </div>
-          <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><textarea rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={dr.cliente} onChange={set("cliente")} /></div>
+          <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><CampoLongo rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={dr.cliente} onChange={set("cliente")} /></div>
           {erroBox}
         </div>)}
 
@@ -5980,7 +6075,7 @@ function Notas({ notas: notasBrutas, setNotas }) {
       <p className="text-xs text-gray-500 mb-4">Anotações livres. Ficam salvas na sua conta, neste aparelho.</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 grid gap-3">
         <input className={field} placeholder="Título (opcional)" value={titulo} onChange={e => setTitulo(e.target.value)} />
-        <textarea rows={3} className={field} placeholder="Escreva ou dite sua anotação..." value={texto} onChange={e => setTexto(e.target.value)} />
+        <CampoLongo rows={3} className={field} placeholder="Escreva ou dite sua anotação..." value={texto} onChange={e => setTexto(e.target.value)} />
         <div className="flex flex-wrap items-center gap-2"><button onClick={add} className="rounded-xl px-5 py-2.5 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>Adicionar Nota</button><BotaoDitar rotulo="Ditar a nota" onTexto={(t) => setTexto(x => (x ? x + " " : "") + t)} /></div>
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
@@ -5990,7 +6085,7 @@ function Notas({ notas: notasBrutas, setNotas }) {
             {edit && edit.id === n.id ? (
               <div className="grid gap-2">
                 <input className={field} value={edit.titulo} onChange={e => setEdit({ ...edit, titulo: e.target.value })} placeholder="Título" />
-                <textarea rows={4} className={field} value={edit.texto} onChange={e => setEdit({ ...edit, texto: e.target.value })} />
+                <CampoLongo rows={4} className={field} value={edit.texto} onChange={e => setEdit({ ...edit, texto: e.target.value })} />
                 <div className="flex gap-2"><button onClick={salvar} className="rounded-lg px-4 py-2 text-xs font-bold text-black" style={{ background: VERDE_OK }}>Salvar</button><button onClick={() => setEdit(null)} className="rounded-lg border border-[#27272a] px-4 py-2 text-xs text-gray-300">Cancelar</button></div>
               </div>
             ) : (<>
@@ -7357,6 +7452,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 84, v: "2026.12.08.7000", t: "Escrever ficou confortável", x: "Todo campo de texto agora cresce conforme você escreve, para você ver tudo o que digitou sem rolar dentro de caixinha apertada. Toque em Ampliar em qualquer campo e abre um editor grande, com contador de caracteres: confirme em Usar este texto ou cancele sem mudar nada. A conversa com o sistema ganhou o campo em largura cheia, com Anexar e Foto sem apertar a escrita, e os rótulos não quebram mais no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
   { id: 83, v: "2026.12.08.6900", t: "A tela de Conexões ficou mais firme", x: "Se alguma parte da tela de Conexões demorar ou falhar, só ela mostra o botão de tentar de novo e o restante continua funcionando: suas integrações, leads e números seguem no lugar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 81, v: "2026.12.08.6600", t: "Seu valor fica o seu", x: "Quem comprou o acesso vitalício continua com tudo liberado para sempre, sem nova cobrança. Quem assina por mês guarda o valor contratado: o cartão Sua assinatura, em Conexões, mostra o seu valor e o próximo vencimento, e esse valor continua o seu enquanto a assinatura estiver ativa. Se um dia o preço mudar, muda só para quem entrar depois. Nada muda nos seus dados, acessos ou vendas." },
   { id: 80, v: "2026.12.08.6500", t: "Conteúdo com a cara do seu nicho, nada genérico", x: "O sistema pesquisa o que está provando no seu mercado, aprende o padrão que prendeu atenção e escreve falando com o seu cliente ideal: a dor dele, as palavras dele e a chamada certa. Vale para post, legenda, roteiro, e-mail, resposta e proposta. Texto genérico é recusado e refeito antes de aparecer. Sem pesquisa nova do dia, ele usa os padrões do seu nicho e diz isso com honestidade. Nada muda nos seus dados, acessos ou vendas." },
@@ -9903,7 +9999,7 @@ function ProspeccaoAtiva({ perfil, email }) {
             <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Funil: </b>{notaFunil(a.link)}</p>
             {a.potencial ? <p className="mt-2 text-xs text-gray-300"><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.potencial.nota >= 65 ? "#34d39922" : a.potencial.nota >= 40 ? "#EAB30822" : "#f8717122", color: a.potencial.nota >= 65 ? "#34d399" : a.potencial.nota >= 40 ? "#EAB308" : "#f87171" }}>Potencial {a.potencial.nota}/100 · {a.potencial.faixa}{a.potencial.descoberta ? " · descoberta" : ""}</span></p> : null}
             {a.potencial ? <p className="mt-1 text-[11px] text-gray-500">{a.potencial.motivos.slice(0, 3).join(" · ")}</p> : null}
-            <textarea className={field + " mt-3"} rows={4} value={a.dm || ""} onChange={e => setAchados(achados.map((x, j) => j === i ? { ...x, dm: e.target.value } : x))} />
+            <CampoLongo className={field + " mt-3"} rows={4} value={a.dm || ""} onChange={e => setAchados(achados.map((x, j) => j === i ? { ...x, dm: e.target.value } : x))} />
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={() => adicionarAchado(a)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button>
               <button onClick={() => setAchados(achados.filter((x, j) => j !== i))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Descartar</button>
@@ -9957,7 +10053,7 @@ function ProspeccaoAtiva({ perfil, email }) {
                 <button onClick={() => abrirDM(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">{dmAberta && dmAberta.id === p.id ? "Fechar mensagem" : "Gerar mensagem"}</button>
                 <button onClick={() => remover(p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover</button>
               </div>
-              {dmAberta && dmAberta.id === p.id ? <div className="mt-3"><textarea className={field} rows={5} value={dmTexto} onChange={e => setDmTexto(e.target.value)} /><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={dmTexto} label="Copiar mensagem" onCopiar={() => { guardar(lista.map(x => x.id === p.id ? { ...x, dm: dmTexto, status: x.status === "novo" ? "contatado" : x.status } : x)); }} /></div><p className="mt-2 text-[11px] text-gray-500">Edite a mensagem antes de copiar, se quiser. Ao copiar, o status vira "Contatado". Atualize para "Respondeu" ou "Fechou" conforme a conversa andar.</p></div> : null}
+              {dmAberta && dmAberta.id === p.id ? <div className="mt-3"><CampoLongo className={field} rows={5} value={dmTexto} onChange={e => setDmTexto(e.target.value)} /><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={dmTexto} label="Copiar mensagem" onCopiar={() => { guardar(lista.map(x => x.id === p.id ? { ...x, dm: dmTexto, status: x.status === "novo" ? "contatado" : x.status } : x)); }} /></div><p className="mt-2 text-[11px] text-gray-500">Edite a mensagem antes de copiar, se quiser. Ao copiar, o status vira "Contatado". Atualize para "Respondeu" ou "Fechou" conforme a conversa andar.</p></div> : null}
             </div>
           ))}
         </div>
@@ -10270,7 +10366,7 @@ function RespostasAvaliacoes({ perfil, email }) {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Quem avaliou (opcional)</label><input className={field} placeholder="Ex.: Maria" value={nome} onChange={e => setNome(e.target.value)} /></div>
           <div><label className={lbl}>Estrelas</label><select className={field} value={estrelas} onChange={e => setEstrelas(parseInt(e.target.value, 10))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} {n === 1 ? "estrela" : "estrelas"}</option>)}</select></div>
-          <div className="sm:col-span-2"><label className={lbl}>Texto da avaliação</label><textarea className={field} rows={3} placeholder="Cole aqui o que a pessoa escreveu" value={texto} onChange={e => setTexto(e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>Texto da avaliação</label><CampoLongo className={field} rows={3} placeholder="Cole aqui o que a pessoa escreveu" value={texto} onChange={e => setTexto(e.target.value)} /></div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Escrever resposta</button><button onClick={adicionar} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37]">Adicionar à lista como pendente</button></div>
         {resposta ? <div className="mt-4"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{resposta}</p><div className="mt-3"><CopyBtn texto={resposta} label="Copiar resposta" /></div><p className="mt-2 text-[11px] text-gray-500">Avaliação negativa: a resposta agradece, lamenta e chama para resolver no direto, sem discutir em público. Avaliação positiva: agradece e convida a voltar.</p></div> : null}
@@ -10288,7 +10384,7 @@ function RespostasAvaliacoes({ perfil, email }) {
               <div className="mt-2 grid gap-2">
                 {ops.map((op, i) => <button key={i} onClick={() => { setEscolhida({ ...escolhida, [av.id]: i }); setEditada({ ...editada, [av.id]: op.texto }); }} className={"rounded-xl border p-3 text-left text-xs text-gray-200 " + (idx === i ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}><b className="text-[#D4AF37]">{op.rotulo}.</b> {op.texto}</button>)}
               </div>
-              <textarea className={field + " mt-2"} rows={3} value={textoEscolhido(av)} onChange={e => setEditada({ ...editada, [av.id]: e.target.value })} />
+              <CampoLongo className={field + " mt-2"} rows={3} value={textoEscolhido(av)} onChange={e => setEditada({ ...editada, [av.id]: e.target.value })} />
               <div className="mt-2 flex flex-wrap gap-2">
                 <button onClick={() => aprovar(av)} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Aprovar e copiar resposta</button>
                 {av.fonte === "google" && av.idGoogle && <button onClick={() => publicarGoogle(av)} disabled={buscando} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Publicar no Google</button>}
@@ -10358,7 +10454,7 @@ function TranscricaoReunioes({ perfil, email }) {
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
         <div className="mt-4 border-t border-[#27272a] pt-4">
           <p className={lbl}>Sem áudio? Cole o texto da reunião</p>
-          <textarea className={field} rows={4} placeholder="Cole aqui o texto da reunião ou do atendimento e o sistema organiza as tarefas." value={textoColado} onChange={e => setTextoColado(e.target.value)} />
+          <CampoLongo className={field} rows={4} placeholder="Cole aqui o texto da reunião ou do atendimento e o sistema organiza as tarefas." value={textoColado} onChange={e => setTextoColado(e.target.value)} />
           <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => { const t = textoColado.trim(); if (t.length < 20) { setErro("Cole um texto um pouco maior para o sistema organizar as tarefas."); return; } setErro(""); setTexto(t); setNomeArquivo("Texto colado"); setTarefas(sugerirTarefasTranscricao(t)); }} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Organizar tarefas do texto</button></div>
         </div>
         {texto && <div className="mt-4">
@@ -10771,7 +10867,7 @@ function BriefingPreReuniao({ perfil, email }) {
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Empresa</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={empresa} onChange={e => setEmpresa(e.target.value)} /></div>
           <div><label className={lbl}>Site (ou Instagram)</label><input className={field} placeholder="Ex.: clinicasorriso.com.br" value={site} onChange={e => setSite(e.target.value)} /></div>
-          <div className="sm:col-span-2"><label className={lbl}>O que a empresa faz (nas palavras dela)</label><input className={field} placeholder="Ex.: odontologia com foco em implantes" value={descricao} onChange={e => setDescricao(e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>O que a empresa faz (nas palavras dela)</label><CampoTexto className={field} placeholder="Ex.: odontologia com foco em implantes" value={descricao} onChange={e => setDescricao(e.target.value)} /></div>
           <div><label className={lbl}>Serviços (separados por vírgula)</label><input className={field} placeholder="Ex.: implante, clareamento, avaliação" value={servicos} onChange={e => setServicos(e.target.value)} /></div>
           <div><label className={lbl}>Tempo de mercado (opcional)</label><input className={field} placeholder="Ex.: 5 anos" value={anos} onChange={e => setAnos(e.target.value)} /></div>
           <div className="sm:col-span-2"><label className={lbl}>O que você observou no site (perguntar, não afirmar)</label><input className={field} placeholder="Ex.: não vi agendamento online no site" value={gap} onChange={e => setGap(e.target.value)} /></div>
@@ -11043,7 +11139,7 @@ function VozIA({ perfil }) {
       <p className="text-xs text-gray-500 mb-3">Escreva o texto e ouça a narração em português, com a voz escolhida ou a sua voz clonada. Use para o mascote falar, narrar vídeos e áudios de resposta. O link do áudio vale por 24 horas: baixe o áudio se for usar depois.</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <div className="grid gap-3">
-          <div><label className={lbl}>Texto para narrar (no máximo 600 caracteres)</label><textarea className={field} rows={3} placeholder="Ex.: Olá, tudo bem? Eu sou o sistema de governança comercial. Eu organizo a sua empresa e mostro quanto falta vender." value={texto} onChange={e => setTexto(e.target.value)} /></div>
+          <div><label className={lbl}>Texto para narrar (no máximo 600 caracteres)</label><CampoLongo className={field} rows={3} placeholder="Ex.: Olá, tudo bem? Eu sou o sistema de governança comercial. Eu organizo a sua empresa e mostro quanto falta vender." value={texto} onChange={e => setTexto(e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div><label className={lbl}>Voz</label><select className={field} value={voz} onChange={e => setVoz(e.target.value)}>{VOZES_SISTEMA.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
             <div><label className={lbl}>Voz clonada (id da voz, opcional)</label><input className={field} placeholder="Cole o id da voz criada no Model Studio" value={vozPersonalizada} onChange={e => setVozPersonalizada(e.target.value)} /></div>
@@ -11543,8 +11639,8 @@ function ContextoMarketing({ d, setD }) {
         {linha("Oferta", c.oferta)}
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Posicionamento</label><textarea value={posicionamento} onChange={e => setPosicionamento(e.target.value)} rows={2} placeholder="Ex.: implante com acompanhamento completo, sem surpresa no valor" className={inp + " mt-2"} /></div>
-        <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Prova real</label><textarea value={prova} onChange={e => setProva(e.target.value)} rows={2} placeholder="Ex.: 12 anos de clínica, 800 implantes acompanhados" className={inp + " mt-2"} /></div>
+        <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Posicionamento</label><CampoLongo value={posicionamento} onChange={e => setPosicionamento(e.target.value)} rows={2} placeholder="Ex.: implante com acompanhamento completo, sem surpresa no valor" className={inp + " mt-2"} /></div>
+        <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Prova real</label><CampoLongo value={prova} onChange={e => setProva(e.target.value)} rows={2} placeholder="Ex.: 12 anos de clínica, 800 implantes acompanhados" className={inp + " mt-2"} /></div>
       </div>
       <button onClick={salvar} className="mt-3 rounded-xl px-4 py-2 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Salvar o contexto</button>
       {msg && <p className="mt-2 text-xs font-semibold text-gray-300">{msg}</p>}
@@ -11571,7 +11667,7 @@ function AuditoriaCaraIA({ d }) {
     <section id="sec-auditoria-cara-ia" className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
       <h3 className="text-base font-extrabold text-gray-100">Auditoria anti cara de IA</h3>
       <p className="mt-1 text-sm text-gray-400">Cole o texto ou o código de uma página, arte ou tela e o sistema lista o que entrega cara de IA genérica (degradê genérico, emoji em tudo, espaçamento fora da grade, texto que serve para qualquer negócio), propõe a direção e corrige em etapas seguras. O construtor de sites já usa esta auditoria no portão anti-amador.</p>
-      <textarea value={entrada} onChange={e => setEntrada(e.target.value)} rows={6} placeholder="Cole aqui o texto ou o código para auditar" className={inp + " mt-3"} />
+      <CampoLongo value={entrada} onChange={e => setEntrada(e.target.value)} rows={6} placeholder="Cole aqui o texto ou o código para auditar" className={inp + " mt-3"} />
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={auditar} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Auditar</button>
         <button onClick={usarSite} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200">Usar o texto do meu site</button>
@@ -12600,7 +12696,7 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
           </div>
           <div className="mt-3">
             <label className="text-xs font-bold uppercase tracking-wide text-gray-400">Ou ajuste a frase do seu jeito</label>
-            <textarea value={fraseAtual} onChange={e => escolher({ frase: e.target.value })} rows={2} className={inp + " mt-2"} />
+            <CampoLongo value={fraseAtual} onChange={e => escolher({ frase: e.target.value })} rows={2} className={inp + " mt-2"} />
             <p className={"mt-1 text-xs " + (palavras > 18 ? "font-bold text-red-400" : "text-gray-500")}>{palavras} de 18 palavras · cerca de {tempoFalaUGC(fraseAtual)}s de fala{palavras > 18 ? " · encurte para caber no vídeo" : ""}</p>
           </div>
           <div className="mt-3">
@@ -12739,7 +12835,7 @@ function FunilPalavraChave({ d, setD, irParaSec }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Palavra-chave</label><input value={palavra} onChange={e => setPalavra(e.target.value)} placeholder="Ex.: UGC" className={inp + " mt-2"} /></div>
         <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Nome do material</label><input value={titulo} onChange={e => setTitulo(e.target.value)} placeholder="Ex.: prompt UGC pronto" className={inp + " mt-2"} /></div>
-        <div className="sm:col-span-2"><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Material (link ou texto que a pessoa recebe)</label><textarea value={texto} onChange={e => setTexto(e.target.value)} rows={3} placeholder="Cole o link ou o texto do material gratuito" className={inp + " mt-2"} /></div>
+        <div className="sm:col-span-2"><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Material (link ou texto que a pessoa recebe)</label><CampoLongo value={texto} onChange={e => setTexto(e.target.value)} rows={3} placeholder="Cole o link ou o texto do material gratuito" className={inp + " mt-2"} /></div>
       </div>
       <button onClick={salvar} className="mt-3 rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Salvar o funil</button>
       <div className="mt-5 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
@@ -13218,7 +13314,7 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
           <p className="mt-1 text-[11px] text-gray-500">{estiloVozFront(estiloVoz).desc}. A voz escolhida segue a sua conta.</p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <input className={field + " min-w-[220px] flex-1"} placeholder="Ou escreva: cria uma foto de..., faz um vídeo de..., quanto falta vender?" value={pedidoTexto} onChange={e => setPedidoTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { processarPedido(pedidoTexto); setPedidoTexto(""); } }} />
+          <CampoTexto className={field + " min-w-[220px] flex-1"} placeholder="Ou escreva: cria uma foto de..., faz um vídeo de..., quanto falta vender?" value={pedidoTexto} onChange={e => setPedidoTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { processarPedido(pedidoTexto); setPedidoTexto(""); } }} />
           <button onClick={() => { processarPedido(pedidoTexto); setPedidoTexto(""); }} disabled={!pedidoTexto.trim() || pensando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black disabled:opacity-50">Pedir</button>
         </div>
         {conversa.length > 0 && <div className="mt-3 grid gap-2">
@@ -13307,7 +13403,7 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
           </div>
         </div>}
         <div className="mt-3 flex flex-wrap gap-2">
-          <input className={field + " min-w-[220px] flex-1"} placeholder="Comando: legenda grande, troca a música, corta os silêncios, exporta..." value={comando} onChange={e => setComando(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executarComando(); }} />
+          <CampoTexto className={field + " min-w-[220px] flex-1"} placeholder="Comando: legenda grande, troca a música, corta os silêncios, exporta..." value={comando} onChange={e => setComando(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executarComando(); }} />
           <BotaoDitar onTexto={t => { setComando(t); const cmd = interpretarComandoEditor(t); if (cmd) aplicarComando(cmd); }} rotulo="Ditar comando" />
           <button onClick={executarComando} disabled={!comando.trim()} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Executar</button>
         </div>
@@ -13363,7 +13459,7 @@ function TribunalIdeias({ perfil }) {
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Tribunal de IAs · julgar ideia e oferta</h2>
       <p className="text-xs text-gray-500 mb-3">Cole a sua ideia ou oferta e receba o veredito de quatro vozes: o que acredita, o cético, o investidor e o juiz. O veredito é construir, corrigir ou desistir, sempre com 3 próximos passos. É só um julgamento para revisar: nada é enviado ou publicado.</p>
       <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
-        <div><label className={lbl}>Sua ideia ou oferta (público, problema e o que você entrega)</label><textarea className={field} rows={4} placeholder="Ex.: oferecer um pacote mensal de posts e anúncios para clínicas de estética de Indaiatuba que já anunciam no Instagram mas não têm página de vendas." value={ideia} onChange={e => setIdeia(e.target.value)} /></div>
+        <div><label className={lbl}>Sua ideia ou oferta (público, problema e o que você entrega)</label><CampoLongo className={field} rows={4} placeholder="Ex.: oferecer um pacote mensal de posts e anúncios para clínicas de estética de Indaiatuba que já anunciam no Instagram mas não têm página de vendas." value={ideia} onChange={e => setIdeia(e.target.value)} /></div>
         <div className="mt-3 flex flex-wrap gap-2"><button onClick={julgar} disabled={ocupado} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{ocupado ? "Julgando..." : "Julgar minha ideia"}</button></div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
         {origem && <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(origem)}</p>}
@@ -13509,7 +13605,7 @@ function ContaAnuncios({ perfil, email }) {
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <div><label className={lbl}>Serviço</label><input className={field} placeholder="Ex.: harmonização facial" value={ficha.servico} onChange={e => setFicha({ ...ficha, servico: e.target.value })} /></div>
             <div><label className={lbl}>Público</label><input className={field} placeholder="Ex.: mulheres de 30 a 50 anos" value={ficha.publico} onChange={e => setFicha({ ...ficha, publico: e.target.value })} /></div>
-            <div><label className={lbl}>Oferta (como você anuncia)</label><input className={field} placeholder="Ex.: avaliação gratuita nesta semana" value={ficha.oferta} onChange={e => setFicha({ ...ficha, oferta: e.target.value })} /></div>
+            <div><label className={lbl}>Oferta (como você anuncia)</label><CampoTexto className={field} placeholder="Ex.: avaliação gratuita nesta semana" value={ficha.oferta} onChange={e => setFicha({ ...ficha, oferta: e.target.value })} /></div>
             <div><label className={lbl}>De onde veio a ideia</label><select className={field} value={ficha.origem} onChange={e => setFicha({ ...ficha, origem: e.target.value })}><option value="padrão da concorrência">Padrão da concorrência</option><option value="brecha">Brecha (ninguém está dizendo)</option><option value="anúncio que funciona">Anúncio que funciona na minha conta</option></select></div>
             <div><label className={lbl}>Chamada</label><select className={field} value={ficha.cta} onChange={e => setFicha({ ...ficha, cta: e.target.value })}><option value="Saiba mais">Saiba mais</option><option value="Enviar mensagem">Enviar mensagem</option><option value="Agendar">Agendar</option><option value="Comprar agora">Comprar agora</option></select></div>
             <div><label className={lbl}>Destino</label><select className={field} value={ficha.destino} onChange={e => setFicha({ ...ficha, destino: e.target.value })}><option value="WhatsApp">WhatsApp</option><option value="Página">Página</option><option value="Formulário">Formulário</option><option value="Instagram">Instagram</option></select></div>
@@ -13642,7 +13738,7 @@ function BuscaPorDor({ perfil, email }) {
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <div><label className={lbl}>Nome (pessoa ou empresa)</label><input className={field} value={nome} onChange={e => setNome(e.target.value)} /></div>
             <div><label className={lbl}>Link do post original</label><input className={field} placeholder="Cole o link da fonte" value={fonte} onChange={e => setFonte(e.target.value)} /></div>
-            <div className="sm:col-span-2"><label className={lbl}>O que a pessoa disse (resuma com as palavras dela)</label><input className={field} value={contexto} onChange={e => setContexto(e.target.value)} /></div>
+            <div className="sm:col-span-2"><label className={lbl}>O que a pessoa disse (resuma com as palavras dela)</label><CampoTexto className={field} value={contexto} onChange={e => setContexto(e.target.value)} /></div>
             {[["dor", "Dor (0-100)"], ["encaixe", "Encaixe (0-100)"], ["momento", "Momento (0-100)"], ["contato", "Facilidade de contato (0-100)"], ["prova", "Qualidade da prova (0-100)"]].map(([k, t]) => <div key={k}><label className={lbl}>{t}</label><input className={field} type="number" min="0" max="100" value={notas[k]} onChange={e => mudarNota(k, e.target.value)} /></div>)}
           </div>
           <div className="mt-3 flex flex-wrap gap-2"><button onClick={verificarFonte} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Verificar fonte</button><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Pontuar e adicionar</button></div>
@@ -14243,7 +14339,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
       <RadarModelos perfil={perfil} d={d || { perfil }} setD={setD} onUsarPauta={usarPauta} onUsarTexto={usarTextoModelo} />
       <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2"><label className={lbl}>O que você quer postar? Escreva ou dite como um pedido</label><div className="flex flex-wrap items-center gap-2"><input className={field + " !w-auto flex-1"} placeholder="Ex.: promoção de limpeza de pele com 20% off nesta semana" value={prompt} onChange={e => setPrompt(e.target.value)} /><BotaoDitar rotulo="Ditar o pedido" onTexto={(t) => setPrompt(x => (x ? x + " " : "") + t)} /></div></div>
+          <div className="sm:col-span-2"><label className={lbl}>O que você quer postar? Escreva ou dite como um pedido</label><div className="flex flex-wrap items-center gap-2"><CampoTexto className={field + " !w-auto flex-1"} placeholder="Ex.: promoção de limpeza de pele com 20% off nesta semana" value={prompt} onChange={e => setPrompt(e.target.value)} /><BotaoDitar rotulo="Ditar o pedido" onTexto={(t) => setPrompt(x => (x ? x + " " : "") + t)} /></div></div>
           <div><label className={lbl}>Tema (ou deixe o pedido acima mandar)</label><select className={field} value={tema} onChange={e => setTema(e.target.value)}><option value="">Escolha um tema…</option>{temas.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
           <div><label className={lbl}>Objetivo</label><select className={field} value={objetivo} onChange={e => setObjetivo(e.target.value)}>{OBJETIVOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
           <div><label className={lbl}>Dia</label><input type="date" className={field} value={dia} onChange={e => setDia(e.target.value)} /></div>
@@ -14291,7 +14387,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
             </div>
             {camadas.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{camadas.map((c, i) => <button key={c.id} onClick={() => setCamadaSel(c.id)} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (c.id === camadaSel ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Texto {i + 1}</button>)}</div>}
             {camadaAtiva && <div className="mt-3 grid gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-              <div><label className={lbl}>Texto</label><input className={field} value={camadaAtiva.texto} onChange={e => editarCamada({ texto: e.target.value })} /></div>
+              <div><label className={lbl}>Texto</label><CampoTexto className={field} value={camadaAtiva.texto} onChange={e => editarCamada({ texto: e.target.value })} /></div>
               <div className="grid grid-cols-2 gap-2">
                 <div><label className={lbl}>Fonte</label><select className={field} value={camadaAtiva.fonte} onChange={e => editarCamada({ fonte: e.target.value })}>{FONTES_ARTE.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
                 <div><label className={lbl}>Cor</label><input type="color" className={field} value={camadaAtiva.cor} onChange={e => editarCamada({ cor: e.target.value })} /></div>
@@ -14314,7 +14410,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
           <p className={lbl}>Arte por IA, fotos e Canva</p>
           <p className="text-[11px] text-gray-500">Gere a imagem da arte por IA, busque uma foto de fundo gratuita ou crie o design no Canva. A marca da arte é sempre o nome da sua empresa, nunca a do sistema.</p>
           <div className="mt-3 grid gap-2">
-            <div><label className={lbl}>Descreva a imagem (ou deixe o texto da arte mandar)</label><input className={field} placeholder="Ex.: pote de creme facial em fundo dourado, luz suave" value={falPrompt} onChange={e => setFalPrompt(e.target.value)} /></div>
+            <div><label className={lbl}>Descreva a imagem (ou deixe o texto da arte mandar)</label><CampoTexto className={field} placeholder="Ex.: pote de creme facial em fundo dourado, luz suave" value={falPrompt} onChange={e => setFalPrompt(e.target.value)} /></div>
             <div>
               <p className={lbl}>Modelos de foto (toque para aplicar no pedido)</p>
               <div className="flex flex-wrap gap-2">{CODIGOS_FOTO.map(c => <button key={c.id} onClick={() => setFalPrompt(aplicarCodigoFoto(c.id, falPrompt))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">{c.t}</button>)}</div>
@@ -14339,7 +14435,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
           <div className="mt-4 grid gap-2 border-t border-[#27272a] pt-3">
             <p className={lbl}>Vídeo com áudio</p>
             <p className="text-[11px] text-gray-500">Descreva a cena e o diálogo e receba o clipe pronto, com som. Se tiver imagem gerada ou foto de fundo, o vídeo nasce dela; sem imagem, nasce só do texto. O vídeo demora mais que a imagem: se ainda estiver gerando, toque em Verificar vídeo em instantes, sem gerar de novo.</p>
-            <div><label className={lbl}>Descreva o vídeo e o diálogo (ou deixe o texto da arte mandar)</label><input className={field} placeholder="Ex.: dona da clínica sorrindo e dizendo: aqui você sai renovada" value={videoPrompt} onChange={e => setVideoPrompt(e.target.value)} /></div>
+            <div><label className={lbl}>Descreva o vídeo e o diálogo (ou deixe o texto da arte mandar)</label><CampoTexto className={field} placeholder="Ex.: dona da clínica sorrindo e dizendo: aqui você sai renovada" value={videoPrompt} onChange={e => setVideoPrompt(e.target.value)} /></div>
             <div className="flex flex-wrap gap-2 items-end">
               <div><label className={lbl}>Duração</label><select className={field + " !w-auto"} value={videoDuracao} onChange={e => setVideoDuracao(e.target.value)}><option value="5">5 segundos</option><option value="10">10 segundos</option></select></div>
               <button onClick={gerarVideoAudio} disabled={videoGerando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{videoGerando ? "Gerando vídeo..." : "Gerar vídeo com áudio"}</button>
@@ -14436,7 +14532,7 @@ function GuiaCrescimento({ perfil, irPara }) {
           <p className="mt-2 text-xs text-gray-400">Receber qualquer pessoa no WhatsApp, sem critério, consome o tempo da equipe com conversas que não avançam. Anunciar sem filtro traz volume, mas nem sempre o perfil certo, e a qualidade das vendas cai. Poucas perguntas no início já separam curiosidade de interesse real.</p>
           <div className="mt-3 grid gap-3">{TQ.map((t, i) => (
             <div key={t}><div className="flex items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wider text-gray-400">{i + 1}. {t}</p><CopyBtn texto={qs[i]} label="Copiar" /></div>
-              <textarea rows={2} className={field + " mt-1"} value={qs[i]} onChange={e => setQs(a => a.map((x, j) => j === i ? e.target.value : x))} /></div>))}</div>
+              <CampoLongo rows={2} className={field + " mt-1"} value={qs[i]} onChange={e => setQs(a => a.map((x, j) => j === i ? e.target.value : x))} /></div>))}</div>
           <div className="mt-3 flex flex-wrap items-center gap-2"><CopyBtn texto={qs.join("\n\n")} label="Copiar roteiro completo" /><button onClick={() => setQs(PADRAO)} className={btn}>Restaurar sugestões</button></div>
           <p className="mt-2 text-[11px] text-gray-500">Adapte as perguntas ao seu negócio e envie uma de cada vez, em tom natural.</p>
         </details>
@@ -14736,7 +14832,7 @@ function PerfilObrigatorio({ perfil, onSave }) {
         <div><label className={lbl}>Seu nome</label><input className={field} value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: Carlos Silva" /></div>
         <div><label className={lbl}>Tratamento</label><select className={field} value={trat} onChange={e => setTrat(e.target.value)}><option value="">Nenhum (apenas o nome)</option><option value="Dr.">Dr.</option><option value="Dra.">Dra.</option></select></div>
         <div><label className={lbl}>Nicho</label><NichoSelect tipo={tipo} texto={nicho} onChange={(t, x) => { setTipo(t); setNicho(x); }} /></div>
-        <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><textarea rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
+        <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><CampoLongo rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
         {err && <p className="text-xs text-red-400">{err}</p>}
         <button onClick={ok} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black">Salvar e entrar</button>
       </div>
@@ -14756,7 +14852,7 @@ function NichoModal({ perfil, onClose, onSave }) {
       <p className="mt-1 text-xs text-gray-400">Ajuste seu segmento e público-alvo quando quiser. Suas vendas, leads, metas e registros continuam intactos; muda só a linguagem do app, a Central de Conteúdo e a IA.</p>
       <div className="mt-4 grid gap-3">
         <div><label className={lbl}>Nicho</label><NichoSelect tipo={tipo} texto={nicho} onChange={(t, x) => { setTipo(t); setNicho(x); }} /></div>
-        <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><textarea rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
+        <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><CampoLongo rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
         {err && <p className="text-xs text-red-400">{err}</p>}
         <div className="grid grid-cols-2 gap-2">
           <button onClick={onClose} className="rounded-xl border border-[#27272a] py-3 text-sm text-gray-300">Cancelar</button>
@@ -15127,14 +15223,14 @@ function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
           ))}
         </div>
         {abrirPerfil && <div className="mt-3 grid gap-3">
-          <div><label className={lbl}>Posicionamento (o que você faz, para quem, e o seu diferencial)</label><textarea className={field} rows={2} placeholder="Ex.: harmonização natural para mulheres de 30 a 50 anos, com resultado discreto e acompanhamento próximo." value={ng.posicionamento} onChange={upNg("posicionamento")} /></div>
-          <div><label className={lbl}>Público ideal (quem compra, dores e desejos)</label><textarea className={field} rows={2} placeholder="Ex.: mulheres que querem parecer descansadas sem parecer outra pessoa; medo de exagero e de dor." value={ng.publico} onChange={upNg("publico")} /></div>
+          <div><label className={lbl}>Posicionamento (o que você faz, para quem, e o seu diferencial)</label><CampoLongo className={field} rows={2} placeholder="Ex.: harmonização natural para mulheres de 30 a 50 anos, com resultado discreto e acompanhamento próximo." value={ng.posicionamento} onChange={upNg("posicionamento")} /></div>
+          <div><label className={lbl}>Público ideal (quem compra, dores e desejos)</label><CampoLongo className={field} rows={2} placeholder="Ex.: mulheres que querem parecer descansadas sem parecer outra pessoa; medo de exagero e de dor." value={ng.publico} onChange={upNg("publico")} /></div>
           <div><label className={lbl}>Pilares de conteúdo (3 ou 4 temas, separados por vírgula)</label><input className={field} placeholder="Ex.: bastidores, resultados, dúvidas frequentes, cuidados" value={ng.pilares} onChange={upNg("pilares")} /></div>
-          <div><label className={lbl}>Tom de voz</label><input className={field} placeholder="Ex.: direto e acolhedor, sem promessa milagrosa" value={ng.tomVoz} onChange={upNg("tomVoz")} /></div>
-          <div><label className={lbl}>Regras de atendimento (horários, prazos, o que nunca prometer)</label><textarea className={field} rows={2} placeholder="Ex.: avaliação gratuita de segunda a sexta; nunca prometer resultado garantido; remarcação com 24h." value={ng.regras} onChange={upNg("regras")} /></div>
-          <div><label className={lbl}>Perguntas frequentes e respostas</label><textarea className={field} rows={3} placeholder={"Ex.:\nP: Precisa de avaliação antes? R: Sim, a avaliação é gratuita e sem compromisso.\nP: Dói? R: Usamos anestesia local e o desconforto é leve."} value={ng.faq} onChange={upNg("faq")} /></div>
-          <div><label className={lbl}>Exemplos aprovados (textos, posts e respostas no seu padrão)</label><textarea className={field} rows={3} placeholder={"Cole aqui exemplos que você aprovou, um por linha. Ex.:\nLegenda: Sua pele descansada, sem parecer outra pessoa. Agende sua avaliação."} value={ng.exemplos} onChange={upNg("exemplos")} /></div>
-          <div><label className={lbl}>Design (cores, estilo visual e referências)</label><textarea className={field} rows={2} placeholder="Ex.: fundo claro, dourado nos detalhes, fotos reais da clínica, fonte limpa e grande." value={ng.design} onChange={upNg("design")} /></div>
+          <div><label className={lbl}>Tom de voz</label><CampoTexto className={field} placeholder="Ex.: direto e acolhedor, sem promessa milagrosa" value={ng.tomVoz} onChange={upNg("tomVoz")} /></div>
+          <div><label className={lbl}>Regras de atendimento (horários, prazos, o que nunca prometer)</label><CampoLongo className={field} rows={2} placeholder="Ex.: avaliação gratuita de segunda a sexta; nunca prometer resultado garantido; remarcação com 24h." value={ng.regras} onChange={upNg("regras")} /></div>
+          <div><label className={lbl}>Perguntas frequentes e respostas</label><CampoLongo className={field} rows={3} placeholder={"Ex.:\nP: Precisa de avaliação antes? R: Sim, a avaliação é gratuita e sem compromisso.\nP: Dói? R: Usamos anestesia local e o desconforto é leve."} value={ng.faq} onChange={upNg("faq")} /></div>
+          <div><label className={lbl}>Exemplos aprovados (textos, posts e respostas no seu padrão)</label><CampoLongo className={field} rows={3} placeholder={"Cole aqui exemplos que você aprovou, um por linha. Ex.:\nLegenda: Sua pele descansada, sem parecer outra pessoa. Agende sua avaliação."} value={ng.exemplos} onChange={upNg("exemplos")} /></div>
+          <div><label className={lbl}>Design (cores, estilo visual e referências)</label><CampoLongo className={field} rows={2} placeholder="Ex.: fundo claro, dourado nos detalhes, fotos reais da clínica, fonte limpa e grande." value={ng.design} onChange={upNg("design")} /></div>
           <div>
             <p className={lbl}>Fonte de cada bloco (de onde veio o conhecimento)</p>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -15164,7 +15260,7 @@ function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
               {(ng.pops || []).map((p, i) => (
                 <div key={i} className="grid gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
                   <input className={field} placeholder="Título do POP (ex.: POP de atendimento)" value={p.titulo} onChange={e => setNg({ ...ng, pops: ng.pops.map((x, j) => j === i ? { ...x, titulo: e.target.value } : x) })} />
-                  <textarea className={field} rows={3} placeholder={"Passo a passo. Ex.:\n1. Responder em até 1 hora.\n2. Registrar no CRM com próxima ação.\n3. Confirmar no dia anterior."} value={p.texto} onChange={e => setNg({ ...ng, pops: ng.pops.map((x, j) => j === i ? { ...x, texto: e.target.value } : x) })} />
+                  <CampoLongo className={field} rows={3} placeholder={"Passo a passo. Ex.:\n1. Responder em até 1 hora.\n2. Registrar no CRM com próxima ação.\n3. Confirmar no dia anterior."} value={p.texto} onChange={e => setNg({ ...ng, pops: ng.pops.map((x, j) => j === i ? { ...x, texto: e.target.value } : x) })} />
                   <button onClick={() => setNg({ ...ng, pops: ng.pops.filter((x, j) => j !== i) })} className="justify-self-start rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400 hover:text-red-400">Remover POP</button>
                 </div>
               ))}
@@ -15525,7 +15621,7 @@ function CartaoAprovacao({ p, perfil, textoAtual, onTexto, onFazer, onAjustar, o
         </div>
       ) : (
         <div className="mt-2">
-          <textarea rows={4} className={field} value={textoAtual} onChange={e => onTexto(e.target.value)} aria-label="Ajustar o texto antes de fazer" />
+          <CampoLongo rows={4} className={field} value={textoAtual} onChange={e => onTexto(e.target.value)} aria-label="Ajustar o texto antes de fazer" />
           <p className="mt-1 text-[11px] text-gray-500">Ajustar ensina {c.pessoa}: a correção vira uma nova versão da skill dele(a).</p>
           {extras}
         </div>
@@ -15958,12 +16054,15 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       <div className="mt-3 flex flex-wrap gap-1.5">
         {sugestoes.map(s => <button key={s} onClick={() => enviar(s)} disabled={busy} className="rounded-full border border-[#27272a] px-3 py-1.5 text-xs text-gray-200 hover:border-[#D4AF37]/60 disabled:opacity-50">{s}</button>)}
       </div>
-      <div className="mt-3 flex items-end gap-2">
-        <label className="cursor-pointer rounded-xl border border-[#D4AF37]/50 px-3 py-2.5 text-xs font-extrabold text-[#D4AF37]" title="Anexar foto, vídeo ou arquivo">Anexar<input type="file" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
-        <label className="cursor-pointer rounded-xl border border-[#27272a] px-3 py-2.5 text-xs font-extrabold text-gray-200" title="Tirar foto com a câmera">Foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
-        <textarea rows={2} className={field + " flex-1"} placeholder="Peça qualquer coisa: cria um post, roda o time, pesquisa o nicho..." value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }} aria-label="Mensagem para o sistema" />
-        <BotaoDitar onTexto={t => { setTexto(""); enviar(t); }} rotulo="Falar e enviar" />
-        <button onClick={() => enviar()} disabled={busy || !texto.trim()} className="rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Enviar</button>
+      <div className="mt-3">
+        <CampoLongo rows={2} tituloEditor="Sua mensagem para o sistema" className={field} placeholder="Peça qualquer coisa: cria um post, roda o time, pesquisa o nicho..." value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }} aria-label="Mensagem para o sistema" />
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <label className="min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border border-[#D4AF37]/50 px-3 py-2.5 text-xs font-extrabold text-[#D4AF37]" title="Anexar foto, vídeo ou arquivo">Anexar<input type="file" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
+          <label className="min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border border-[#27272a] px-3 py-2.5 text-xs font-extrabold text-gray-200" title="Tirar foto com a câmera">Foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
+          <BotaoDitar onTexto={t => { setTexto(""); enviar(t); }} rotulo="Falar e enviar" />
+          <button onClick={() => enviar()} disabled={busy || !texto.trim()} className="ml-auto min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Enviar</button>
+        </div>
+        <p className="mt-1.5 text-[11px] text-gray-500">O campo cresce conforme você escreve. Toque em Ampliar para escrever grande, com tudo à vista. Enter envia, Shift + Enter quebra a linha.</p>
       </div>
     </section>
   );
@@ -16099,7 +16198,7 @@ function ComandosProTime({ d, setD, irPara }) {
       <p className="text-sm font-extrabold text-gray-100">Comandos pro time</p>
       <p className="mt-1 text-xs text-gray-400">Escreva ou dite um comando só. O Diretor distribui para os agentes certos, cada um devolve o recibo do que fez, e você aprova em um toque. Nada é enviado sem a sua aprovação.</p>
       <div className="mt-2 flex flex-wrap items-start gap-2">
-        <input className={field + " min-w-[220px] flex-1"} placeholder="Ex.: otimiza meu google e responde quem está esperando" value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executar(); }} />
+        <CampoTexto className={field + " min-w-[220px] flex-1"} placeholder="Ex.: otimiza meu google e responde quem está esperando" value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executar(); }} />
         <BotaoDitar onTexto={(t) => setTexto(x => (x ? x + " " : "") + t)} rotulo="Ditar comando" />
         <button onClick={executar} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-2 text-sm font-extrabold text-black">Mandar pro time</button>
       </div>
@@ -16247,7 +16346,7 @@ function PainelGoogleNumeros({ d, setD, email, irPara }) {
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           <div><label className={lbl}>Mês</label><input className={field} type="month" value={mes} onChange={e => setMes(e.target.value)} /></div>
           {METRICAS_GOOGLE_FRONT.map(m => <div key={m.id}><label className={lbl}>{m.rotulo}</label><input className={field} inputMode="numeric" placeholder="0" value={form[m.id] || ""} onChange={e => setForm({ ...form, [m.id]: e.target.value })} /><p className="mt-0.5 text-[10px] text-gray-600">{m.ajuda}</p></div>)}
-          <div className="sm:col-span-3"><label className={lbl}>Buscas que trouxeram a pessoa (uma por linha, com o número se tiver)</label><textarea className={field} rows={3} placeholder={"Ex.: dentista perto de mim: 120\nimplante dentário: 45"} value={palavrasTxt} onChange={e => setPalavrasTxt(e.target.value)} /></div>
+          <div className="sm:col-span-3"><label className={lbl}>Buscas que trouxeram a pessoa (uma por linha, com o número se tiver)</label><CampoLongo className={field} rows={3} placeholder={"Ex.: dentista perto de mim: 120\nimplante dentário: 45"} value={palavrasTxt} onChange={e => setPalavrasTxt(e.target.value)} /></div>
         </div>
         <button onClick={salvarManual} className="mt-2 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-extrabold text-black">Guardar os números do mês</button>
       </div>
@@ -16332,13 +16431,13 @@ function PainelBI({ d, rec, email, setD }) {
           {card("Onde param", analytics.maiorQueda ? analytics.maiorQueda.etapa : "—", analytics.maiorQueda ? "queda de " + analytics.maiorQueda.quedaPct + "% nessa etapa" : "funil ainda sem etapas")}
         </div>
         {analytics.funil.length > 0 && <p className="mt-2 text-[11px] text-gray-400">Funil: {analytics.funil.map(f => f.etapa + " (" + f.qtd + ")").join(" → ")}{analytics.cliques.length ? " · Botões: " + analytics.cliques.slice(0, 4).map(c => c.rotulo + " (" + c.qtd + ")").join(" · ") : ""}</p>}
-        <textarea className={field + " mt-2"} rows={2} placeholder="Cole aqui o JSON de eventos ou linhas tipo,pagina,botao,etapa,data" value={analyticsTxt} onChange={e => setAnalyticsTxt(e.target.value)} aria-label="Importar eventos do site" />
+        <CampoLongo className={field + " mt-2"} rows={2} placeholder="Cole aqui o JSON de eventos ou linhas tipo,pagina,botao,etapa,data" value={analyticsTxt} onChange={e => setAnalyticsTxt(e.target.value)} aria-label="Importar eventos do site" />
         <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importarAnalytics} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar eventos</button>{analyticsMsg && <span className="text-[11px] text-gray-300">{analyticsMsg}</span>}</div>
       </div>
       <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
         <p className="text-sm font-bold text-gray-100">Mapa das suas assinaturas</p>
         <p className="mt-1 text-xs text-gray-400">Liste as ferramentas que você paga hoje, uma por linha no formato <b>nome,valor,mes ou ano,uso ou sem uso</b>. O sistema mostra o custo real por mês e o que pode ser substituído pelo que já está aqui dentro.</p>
-        <textarea className={field + " mt-2"} rows={3} placeholder={"Ex.:\nEditor de vídeo,60,mes,uso\nAgendador de posts,45,mes,sem uso\nCRM avulso,89,mes,uso"} value={assinTxt} onChange={e => setAssinTxt(e.target.value)} aria-label="Suas assinaturas atuais" />
+        <CampoLongo className={field + " mt-2"} rows={3} placeholder={"Ex.:\nEditor de vídeo,60,mes,uso\nAgendador de posts,45,mes,sem uso\nCRM avulso,89,mes,uso"} value={assinTxt} onChange={e => setAssinTxt(e.target.value)} aria-label="Suas assinaturas atuais" />
         <button onClick={salvarAssinaturas} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Montar o mapa</button>
         {mapa.itens.length > 0 && (
           <div className="mt-3 grid gap-1.5">
@@ -16682,7 +16781,7 @@ function EquipeAgentes({ d, setD, email, irPara }) {
         <p className="mt-1 text-xs text-gray-400">Defina a palavra do post (ex.: "comente EU QUERO") e cole os comentários recebidos, um por linha no formato <b>nome: comentário</b>. Quem comentou a palavra entra na fila com a resposta pronta para você aprovar e enviar. Com a conta conectada, o sistema passa a enxergar os comentários sozinho.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr]">
           <div><label className={lbl}>Palavra-chave do post</label><input className={field} placeholder="Ex.: EU QUERO" value={dmPalavra} onChange={e => setDmPalavra(e.target.value)} /></div>
-          <div><label className={lbl}>Comentários recebidos (um por linha)</label><textarea className={field} rows={3} placeholder={"Ex.:\nmaria.silva: EU QUERO\njoao.p: lindo demais\nana.c: eu quero saber mais"} value={dmComentarios} onChange={e => setDmComentarios(e.target.value)} /></div>
+          <div><label className={lbl}>Comentários recebidos (um por linha)</label><CampoLongo className={field} rows={3} placeholder={"Ex.:\nmaria.silva: EU QUERO\njoao.p: lindo demais\nana.c: eu quero saber mais"} value={dmComentarios} onChange={e => setDmComentarios(e.target.value)} /></div>
         </div>
         <button onClick={rodarDM} className="mt-3 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Preparar respostas do direct</button>
         {dmResultado && <p className="mt-2 text-xs text-gray-300">{dmResultado.matches.length} pessoa(s) comentaram a palavra-chave de {dmResultado.total} comentário(s) lidos. As respostas estão na fila de aprovações acima.</p>}
@@ -16724,7 +16823,7 @@ function EquipeAgentes({ d, setD, email, irPara }) {
           <div><label className={lbl}>Ação</label><select className={field} value={autoF.acao} onChange={e => setAutoF({ ...autoF, acao: e.target.value })}>{ACOES_AUTOMACAO.map(a => <option key={a.id} value={a.id}>{a.nome}{a.aprovacao ? " (pede aprovação)" : ""}</option>)}</select></div>
           {autoF.acao === "responsavel" && <div><label className={lbl}>Responsável</label><select className={field} value={autoF.responsavel} onChange={e => setAutoF({ ...autoF, responsavel: e.target.value })}><option value="">Escolha...</option>{(d.time.membros || []).map(m => <option key={m.id} value={m.nome}>{m.nome}</option>)}</select></div>}
           {autoF.acao === "etapa" && <div><label className={lbl}>Etapa de destino</label><input className={field} placeholder="Ex.: Em contato" value={autoF.etapa} onChange={e => setAutoF({ ...autoF, etapa: e.target.value })} /></div>}
-          <div className="sm:col-span-2"><label className={lbl}>Texto (opcional, use {"{nome}"} para o nome da pessoa)</label><textarea rows={2} className={field} placeholder="Ex.: Oi, {nome}! Obrigado pelo contato. Me conta o que você procura?" value={autoF.texto} onChange={e => setAutoF({ ...autoF, texto: e.target.value })} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>Texto (opcional, use {"{nome}"} para o nome da pessoa)</label><CampoLongo rows={2} className={field} placeholder="Ex.: Oi, {nome}! Obrigado pelo contato. Me conta o que você procura?" value={autoF.texto} onChange={e => setAutoF({ ...autoF, texto: e.target.value })} /></div>
         </div>
         <button onClick={criarAutomacao} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Criar automação</button>
         <ConfiraFuncionou tipo="automacao" d={d} />
@@ -16764,17 +16863,17 @@ function EquipeAgentes({ d, setD, email, irPara }) {
         <p className="mt-1 text-xs text-gray-400">Cole 2 ou 3 textos reais seus (post, resposta, e-mail) e diga como você fala e o que nunca dizer. Os agentes e o humanizador passam a escrever no seu jeito, sem inventar números nem depoimentos.</p>
         {gosto.total > 0 && <p className="mt-2 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3 text-xs text-gray-200">Seu gosto até aqui: {gosto.total} escolha(s) na batalha de criativos{gosto.nomeAngulo ? " · ângulo favorito: " + gosto.nomeAngulo : ""}. As próximas versões já nascem mais perto do que você aprova.</p>}
         <div className="mt-3 grid gap-3">
-          {cloneF.textos.map((t, i) => <div key={i}><label className={lbl}>Texto real seu {i + 1}</label><textarea rows={3} className={field} placeholder="Cole um texto que você escreveu e aprovou" value={t} onChange={e => setCloneF(x => ({ ...x, textos: x.textos.map((y, j) => j === i ? e.target.value : y) }))} /></div>)}
+          {cloneF.textos.map((t, i) => <div key={i}><label className={lbl}>Texto real seu {i + 1}</label><CampoLongo rows={3} className={field} placeholder="Cole um texto que você escreveu e aprovou" value={t} onChange={e => setCloneF(x => ({ ...x, textos: x.textos.map((y, j) => j === i ? e.target.value : y) }))} /></div>)}
           <div className="grid gap-3 sm:grid-cols-2">
             <div><label className={lbl}>Como você fala (tom)</label><input className={field} placeholder="Ex.: direto, acolhedor, sem rodeio" value={cloneF.tom} onChange={e => setCloneF({ ...cloneF, tom: e.target.value })} /></div>
             <div><label className={lbl}>O que nunca dizer (separe por vírgula)</label><input className={field} placeholder="Ex.: promoção imperdível, corre que acaba" value={cloneF.nunca} onChange={e => setCloneF({ ...cloneF, nunca: e.target.value })} /></div>
           </div>
-          <div><label className={lbl}>Referências (quem você admira, exemplos que aprova)</label><input className={field} placeholder="Ex.: textos curtos, com pergunta no final" value={cloneF.referencias} onChange={e => setCloneF({ ...cloneF, referencias: e.target.value })} /></div>
+          <div><label className={lbl}>Referências (quem você admira, exemplos que aprova)</label><CampoTexto className={field} placeholder="Ex.: textos curtos, com pergunta no final" value={cloneF.referencias} onChange={e => setCloneF({ ...cloneF, referencias: e.target.value })} /></div>
         </div>
         <button onClick={salvarClone} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Salvar Meu Clone</button>
         <div className="mt-4 border-t border-[#27272a] pt-3">
           <p className={lbl}>Testar e corrigir</p>
-          <textarea rows={3} className={field} placeholder="Cole um texto para humanizar na sua voz" value={testeClone} onChange={e => setTesteClone(e.target.value)} />
+          <CampoLongo rows={3} className={field} placeholder="Cole um texto para humanizar na sua voz" value={testeClone} onChange={e => setTesteClone(e.target.value)} />
           <button onClick={testarClone} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Humanizar o teste</button>
           {resClone && (
             <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
@@ -16892,7 +16991,7 @@ function RadarModelos({ perfil, d, setD, onUsarPauta, onUsarTexto }) {
         )}
         {modelo === "carrossel" && (
           <div className="mt-3 flex flex-wrap gap-2">
-            <input className={field + " !w-auto flex-1"} placeholder="Tema do carrossel (ou deixe vazio)" value={temaCarrossel} onChange={e => setTemaCarrossel(e.target.value)} />
+            <CampoTexto className={field + " !w-auto flex-1"} placeholder="Tema do carrossel (ou deixe vazio)" value={temaCarrossel} onChange={e => setTemaCarrossel(e.target.value)} />
             <button onClick={() => gerarModelo("carrossel")} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Gerar carrossel</button>
           </div>
         )}
@@ -17148,7 +17247,7 @@ function NotasReuniao({ d, setD }) {
     <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
       <p className="text-sm font-extrabold text-gray-100">Notas de reunião viram tarefas</p>
       <p className="mt-1 text-xs text-gray-400">Cole as anotações da reunião ou dite pelo microfone. O sistema separa decisões e tarefas com responsável e prazo, e você aprova antes de salvar.</p>
-      <textarea rows={4} className={field + " mt-3"} placeholder={"Ex.:\nFicou decidido lançar a oferta na segunda.\nAna vai enviar a proposta até amanhã.\nPrecisa marcar a avaliação do cliente novo."} value={texto} onChange={e => setTexto(e.target.value)} />
+      <CampoLongo rows={4} className={field + " mt-3"} placeholder={"Ex.:\nFicou decidido lançar a oferta na segunda.\nAna vai enviar a proposta até amanhã.\nPrecisa marcar a avaliação do cliente novo."} value={texto} onChange={e => setTexto(e.target.value)} />
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <BotaoDitar rotulo="Ditar a reunião" onTexto={(t) => setTexto(x => (x ? x + "\n" : "") + t)} />
         <button onClick={analisar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Transformar em tarefas</button>
@@ -17831,7 +17930,7 @@ function HubAgendas({ d, setD }) {
       </div>
       <div className="mt-3">
         <label className={lbl}>Importar agenda (.ics): exporte da sua agenda atual e cole o conteúdo aqui</label>
-        <textarea className={field} rows={3} placeholder="Cole aqui o conteúdo do arquivo .ics (começa com BEGIN:VCALENDAR)" value={ics} onChange={e => setIcs(e.target.value)} />
+        <CampoLongo className={field} rows={3} placeholder="Cole aqui o conteúdo do arquivo .ics (começa com BEGIN:VCALENDAR)" value={ics} onChange={e => setIcs(e.target.value)} />
         <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar compromissos</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
       </div>
     </div>
@@ -17853,7 +17952,7 @@ function ImportarLeadsMeta({ leads, setLeads }) {
     <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
       <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Leads do Facebook e do Instagram</p>
       <p className="mt-1 text-xs text-gray-400">Quem preenche o formulário dos seus anúncios entra direto no CRM, sem planilha no meio. Com a conta conectada, os leads chegam sozinhos; enquanto isso, importe o arquivo exportado do formulário.</p>
-      <textarea className={field + " mt-2"} rows={3} placeholder={"Cole aqui o CSV do formulário. Ex.:\nnome,telefone,email\nMaria Silva,11999998888,maria@email.com"} value={txt} onChange={e => setTxt(e.target.value)} aria-label="CSV de leads do formulário" />
+      <CampoLongo className={field + " mt-2"} rows={3} placeholder={"Cole aqui o CSV do formulário. Ex.:\nnome,telefone,email\nMaria Silva,11999998888,maria@email.com"} value={txt} onChange={e => setTxt(e.target.value)} aria-label="CSV de leads do formulário" />
       <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar leads</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
     </div>
   );
@@ -17869,7 +17968,7 @@ function RetencaoCanal() {
     <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
       <p className="text-sm font-extrabold text-gray-100">Leitor de retenção do vídeo</p>
       <p className="mt-1 text-xs text-gray-400">Cole a curva de retenção do seu vídeo (os percentuais de quem continua assistindo, um a cada 10 segundos, separados por vírgula). O sistema aponta onde o público abandona e o que ajustar no próximo vídeo.</p>
-      <textarea className={field + " mt-2"} rows={2} placeholder="Ex.: 100, 92, 85, 61, 58, 40, 38, 35, 33, 30" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Curva de retenção" />
+      <CampoLongo className={field + " mt-2"} rows={2} placeholder="Ex.: 100, 92, 85, 61, 58, 40, 38, 35, 33, 30" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Curva de retenção" />
       <button onClick={ler} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Ler a retenção</button>
       {res && (res.ok ? (
         <div className="mt-3 grid gap-2 text-xs text-gray-300">
@@ -17898,7 +17997,7 @@ function CortadorVideo({ d, setD }) {
     <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
       <p className="text-sm font-extrabold text-gray-100">Cortador de vídeo longo</p>
       <p className="mt-1 text-xs text-gray-400">Cole a transcrição de uma live, aula ou vídeo longo. O sistema encontra os trechos com começo, meio e fim, confere os tempos de cada plano e entrega os cortes com título e legenda para você aprovar.</p>
-      <textarea className={field + " mt-2"} rows={4} placeholder="Cole aqui a transcrição do vídeo longo (pode incluir os tempos, ex.: 02:15 ...)" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Transcrição do vídeo longo" />
+      <CampoLongo className={field + " mt-2"} rows={4} placeholder="Cole aqui a transcrição do vídeo longo (pode incluir os tempos, ex.: 02:15 ...)" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Transcrição do vídeo longo" />
       <div className="mt-2 flex flex-wrap gap-2">
         <button onClick={cortar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Encontrar os cortes</button>
         {res && res.cortes.length > 0 && <button onClick={mandarParaAprovacao} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Mandar para aprovação</button>}
@@ -18507,7 +18606,7 @@ function Sugestoes({ itens, setD, email }) {
         <div className="grid gap-2 sm:grid-cols-2">
           <select className={field} value={f.tipo} onChange={e => setF({ ...f, tipo: e.target.value })}>{TIPOS_FB.map(t => <option key={t}>{t}</option>)}</select>
           {comNota && <select className={field} value={f.nota} onChange={e => setF({ ...f, nota: e.target.value })}>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} {n === 1 ? "estrela" : "estrelas"}</option>)}</select>}
-          <textarea rows={4} className={field + " sm:col-span-2"} maxLength={1500} placeholder="Escreva a sua mensagem" value={f.mensagem} onChange={e => setF({ ...f, mensagem: e.target.value })} />
+          <CampoLongo rows={4} className={field + " sm:col-span-2"} maxLength={1500} placeholder="Escreva a sua mensagem" value={f.mensagem} onChange={e => setF({ ...f, mensagem: e.target.value })} />
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={enviar} disabled={env} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black disabled:opacity-60">{env ? "Enviando..." : "Enviar para a equipe"}</button>
@@ -18683,7 +18782,7 @@ function Reputacao({ itens: itensBrutos, integ, setD }) {
           <input className={field} placeholder="Nome de quem avaliou" maxLength={80} value={f.autor} onChange={e => setF({ ...f, autor: e.target.value })} />
           <select className={field} value={f.nota} onChange={e => setF({ ...f, nota: e.target.value })}>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} {n === 1 ? "estrela" : "estrelas"}</option>)}</select>
           <input className={field} type="date" value={f.data} onChange={e => setF({ ...f, data: e.target.value })} />
-          <textarea rows={2} className={field + " sm:col-span-4"} placeholder="Texto da avaliação" maxLength={1000} value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} />
+          <CampoLongo rows={2} className={field + " sm:col-span-4"} placeholder="Texto da avaliação" maxLength={1000} value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} />
         </div>
         <button onClick={add} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar avaliação</button>
       </div>
@@ -19274,12 +19373,12 @@ function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
             <select className={field} value={f.canal} onChange={e => setF({ ...f, canal: e.target.value })}>{CANAIS.map(c => <option key={c[0]} value={c[0]}>{c[1]}</option>)}</select>
             <input className={field} placeholder="Nome" value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} />
             <input className={field} placeholder="Telefone, @perfil ou e-mail" value={f.contato} onChange={e => setF({ ...f, contato: e.target.value })} />
-            <input className={field} placeholder="Mensagem recebida" value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} />
+            <CampoTexto className={field} placeholder="Mensagem recebida" value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} />
           </div>
           <button onClick={add} className="mt-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar à caixa de entrada</button>
           <p className="mt-4 text-[11px] text-gray-500">Webhook leve: esta página não recebe chamadas externas sozinha. Use uma automação (n8n, Make ou Zapier), copie o JSON e cole abaixo. Formato:</p>
           <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2 text-[11px] text-gray-400">{EXEMPLO_JSON}</pre>
-          <textarea rows={3} className={field + " mt-2"} placeholder="Cole o JSON aqui" value={js} onChange={e => setJs(e.target.value)} />
+          <CampoLongo rows={3} className={field + " mt-2"} placeholder="Cole o JSON aqui" value={js} onChange={e => setJs(e.target.value)} />
           <button onClick={importar} className="mt-2 rounded-xl border border-[#D4AF37]/50 px-5 py-2.5 text-xs text-[#D4AF37]">Importar JSON</button>
           {!rec && <div className="mt-3 flex flex-wrap gap-2"><button onClick={demo} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Carregar mensagens de demonstração</button>{inbox.some(i => i.demo) && <button onClick={limparDemo} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-400">Remover demonstrações</button>}</div>}
         </details>
@@ -19428,7 +19527,7 @@ function Agenda({ agenda: agendaBruta, setAgenda, perfil, email }) {
             <div className="min-w-0"><label className={lbl}>Horário</label><input type="time" className={field + " text-center"} value={f.hora} onChange={up("hora")} /></div>
           </div>
           <div className="min-w-0"><label className={lbl}>Status</label><select className={field} value={f.status} onChange={up("status")}>{STATUS_AG.map(x => <option key={x}>{x}</option>)}</select></div>
-          <div className="min-w-0"><label className={lbl}>Observações</label><input className={field} placeholder="Observações" value={f.obs} onChange={up("obs")} /></div>
+          <div className="min-w-0"><label className={lbl}>Observações</label><CampoTexto className={field} placeholder="Observações" value={f.obs} onChange={up("obs")} /></div>
         </div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -20187,7 +20286,7 @@ function PecaAoSistema({ d, setD, irParaSec }) {
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Peça ao sistema</h2>
       <p className="text-xs text-gray-500 mb-4">Escreva o que você quer em linguagem natural. Antes de agir, o sistema declara o departamento e a habilidade responsáveis. Se o pedido não couber, ele diz na hora e mostra o caminho certo. Nada é enviado ou publicado sem a sua aprovação.</p>
       <label className={lbl}>O que você quer fazer?</label>
-      <textarea rows={3} className={field} placeholder="Ex.: quero um site novo para a empresa, ou preciso responder as avaliações do Google" value={pedido} onChange={e => setPedido(e.target.value)} />
+      <CampoLongo rows={3} className={field} placeholder="Ex.: quero um site novo para a empresa, ou preciso responder as avaliações do Google" value={pedido} onChange={e => setPedido(e.target.value)} />
       <div className="mt-2 flex flex-wrap gap-2">
         <button onClick={analisar} disabled={!pedido.trim()} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Analisar o pedido</button>
         <BotaoDitar onTexto={t => setPedido(p => (p ? p + " " : "") + t)} rotulo="Ditar o pedido" />
@@ -20340,7 +20439,7 @@ function PainelIA({ d, setD }) {
             </select>
           </div>
           <div><label className={lbl}>A tarefa de verdade</label>
-            <textarea rows={3} className={field} placeholder="Ex.: escreva a legenda do post de hoje sobre o nosso atendimento" value={promptBatalha} onChange={e => setPromptBatalha(e.target.value)} />
+            <CampoLongo rows={3} className={field} placeholder="Ex.: escreva a legenda do post de hoje sobre o nosso atendimento" value={promptBatalha} onChange={e => setPromptBatalha(e.target.value)} />
           </div>
         </div>
         <FaixaCustoIA tarefa={tarefaBatalha} sistema="contexto do negócio" usuario={promptBatalha} />
@@ -20514,7 +20613,7 @@ function ConstrutorSite({ d, setD }) {
       <p className="text-xs text-gray-500 mb-4">A página nasce dos dados reais do seu perfil: promessa, serviços, perguntas frequentes e cores da marca. Um arquivo só, pronto para publicar, com as auditorias na tela antes de aceitar.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <div><label className={lbl}>Cidade principal (para a busca local)</label><input className={field} placeholder="Ex.: Indaiatuba" value={cidade} onChange={e => setCidade(e.target.value)} /></div>
-        <div><label className={lbl}>Cidades atendidas (páginas locais, uma por linha)</label><textarea rows={2} className={field} placeholder={"Indaiatuba\nCampinas"} value={cidadesTxt} onChange={e => setCidadesTxt(e.target.value)} /></div>
+        <div><label className={lbl}>Cidades atendidas (páginas locais, uma por linha)</label><CampoLongo rows={2} className={field} placeholder={"Indaiatuba\nCampinas"} value={cidadesTxt} onChange={e => setCidadesTxt(e.target.value)} /></div>
       </div>
       <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
         <p className="text-sm font-extrabold text-gray-100">Modelar uma referência</p>
@@ -20619,7 +20718,7 @@ function ConstrutorSite({ d, setD }) {
       </div>
       <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <p className="text-sm font-extrabold text-gray-100">Verificador de texto com cara de automático</p>
-        <textarea rows={3} className={field + " mt-2"} placeholder="Cole um texto para verificar (vazio usa a promessa e a descrição do site)" value={antiTxt} onChange={e => setAntiTxt(e.target.value)} />
+        <CampoLongo rows={3} className={field + " mt-2"} placeholder="Cole um texto para verificar (vazio usa a promessa e a descrição do site)" value={antiTxt} onChange={e => setAntiTxt(e.target.value)} />
         <p className="mt-2 text-xs text-gray-300">Nota: {anti.nota}/10 {anti.ok ? "(passa)" : "(precisa de ajuste)"}</p>
         {anti.problemas.map((p, i) => <p key={i} className="mt-1 text-[11px] text-[#EAB308]">✗ {p}</p>)}
         {anti.ajustes.map((a, i) => <p key={"aj" + i} className="mt-1 text-[11px] text-gray-400">Ajuste: {a}</p>)}
@@ -20749,9 +20848,9 @@ function OfertaFinancas({ d, setD }) {
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <div><label className={lbl}>Nome da oferta</label><input className={field} value={of.nome} onChange={e => setOf({ ...of, nome: e.target.value })} /></div>
           <div><label className={lbl}>Preço decidido por você</label><input className={field} placeholder="Ex.: 12x no cartão ou à vista no Pix" value={of.precoTxt} onChange={e => setOf({ ...of, precoTxt: e.target.value })} /></div>
-          <div className="sm:col-span-2"><label className={lbl}>Promessa (resultado concreto)</label><input className={field} value={of.promessa} onChange={e => setOf({ ...of, promessa: e.target.value })} /></div>
-          <div><label className={lbl}>O que está incluso (um por linha)</label><textarea rows={3} className={field} value={of.inclui} onChange={e => setOf({ ...of, inclui: e.target.value })} /></div>
-          <div><label className={lbl}>Bônus reais (um por linha)</label><textarea rows={3} className={field} value={of.bonus} onChange={e => setOf({ ...of, bonus: e.target.value })} /></div>
+          <div className="sm:col-span-2"><label className={lbl}>Promessa (resultado concreto)</label><CampoTexto className={field} value={of.promessa} onChange={e => setOf({ ...of, promessa: e.target.value })} /></div>
+          <div><label className={lbl}>O que está incluso (um por linha)</label><CampoLongo rows={3} className={field} value={of.inclui} onChange={e => setOf({ ...of, inclui: e.target.value })} /></div>
+          <div><label className={lbl}>Bônus reais (um por linha)</label><CampoLongo rows={3} className={field} value={of.bonus} onChange={e => setOf({ ...of, bonus: e.target.value })} /></div>
           <div><label className={lbl}>Garantia que você cumpre</label><input className={field} value={of.garantia} onChange={e => setOf({ ...of, garantia: e.target.value })} /></div>
           <div><label className={lbl}>Prova real (depoimento, número seu, bastidor)</label><input className={field} value={of.provas} onChange={e => setOf({ ...of, provas: e.target.value })} /></div>
         </div>
@@ -20976,7 +21075,7 @@ function EstudioCanal({ d, setD }) {
         <p className="text-sm font-extrabold text-gray-100">Dossiê do canal</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <div><label className={lbl}>Nome do canal</label><input className={field} value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} /></div>
-          <div><label className={lbl}>Promessa do canal</label><input className={field} value={form.promessa} onChange={e => setForm({ ...form, promessa: e.target.value })} /></div>
+          <div><label className={lbl}>Promessa do canal</label><CampoTexto className={field} value={form.promessa} onChange={e => setForm({ ...form, promessa: e.target.value })} /></div>
           <div><label className={lbl}>Cadência</label><input className={field} placeholder="Ex.: 1 vídeo por semana" value={form.cadencia} onChange={e => setForm({ ...form, cadencia: e.target.value })} /></div>
         </div>
         <p className="mt-2 text-xs text-gray-300">Nicho: {dossie.nicho || "defina no perfil"} · Público: {dossie.publico || "defina no perfil"} · Pilares: {dossie.pilares.join(", ")} · Formato: {dossie.formato} · Cadência: {dossie.cadencia}.</p>
@@ -20993,8 +21092,8 @@ function EstudioCanal({ d, setD }) {
         <p className="text-sm font-extrabold text-gray-100">Vídeos que estouraram (em relação à média do canal)</p>
         <p className="mt-1 text-xs text-gray-400">Cole os vídeos no formato título;visualizações;canal, um por linha. A comparação é contra a mediana do próprio canal, não contra canais gigantes.</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <div><label className={lbl}>Vídeos para avaliar</label><textarea rows={4} className={field} placeholder={"Como precificar sem errar;15200;Canal Exemplo\nErros de iniciante;9800;Canal Exemplo"} value={videosTxt} onChange={e => setVideosTxt(e.target.value)} /></div>
-          <div><label className={lbl}>Visualizações típicas do canal (a média de base)</label><textarea rows={4} className={field} placeholder={"1200\n1500\n900\n2000"} value={baselineTxt} onChange={e => setBaselineTxt(e.target.value)} /></div>
+          <div><label className={lbl}>Vídeos para avaliar</label><CampoLongo rows={4} className={field} placeholder={"Como precificar sem errar;15200;Canal Exemplo\nErros de iniciante;9800;Canal Exemplo"} value={videosTxt} onChange={e => setVideosTxt(e.target.value)} /></div>
+          <div><label className={lbl}>Visualizações típicas do canal (a média de base)</label><CampoLongo rows={4} className={field} placeholder={"1200\n1500\n900\n2000"} value={baselineTxt} onChange={e => setBaselineTxt(e.target.value)} /></div>
         </div>
         {outliers.mediana > 0 && <p className="mt-2 text-[11px] text-gray-400">Mediana do canal: {outliers.mediana} visualizações.</p>}
         {outliers.avaliados.map((v, i) => <p key={i} className="mt-1 text-[11px] text-gray-300">{v.relativo ? "★ estourou" : "· normal"} {v.titulo}: {v.views} visualizações ({v.nota}x a mediana){v.canal ? " · " + v.canal : ""}</p>)}
@@ -21153,7 +21252,7 @@ function MarcaKit({ d, setD }) {
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Marca e logo</h2>
       <p className="text-xs text-gray-500 mb-4">Cole os códigos de cor e as descrições dos seus materiais: o sistema extrai a marca e monta o logo em três versões, com o nome da sua empresa.</p>
       <label className={lbl}>Materiais da marca (cores, estilo, referências)</label>
-      <textarea rows={3} className={field} placeholder="Ex.: fundo #0A0A0A, dourado #C5AD72, fonte serifada clássica" value={materiais} onChange={e => setMateriais(e.target.value)} />
+      <CampoLongo rows={3} className={field} placeholder="Ex.: fundo #0A0A0A, dourado #C5AD72, fonte serifada clássica" value={materiais} onChange={e => setMateriais(e.target.value)} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {(cores.length ? cores : ["#111111", "#D4AF37"]).map(c => <span key={c} className="flex items-center gap-1 rounded-full border border-[#27272a] px-2 py-1 text-[11px] text-gray-300"><span className="inline-block h-3 w-3 rounded-full border border-[#3f3f46]" style={{ background: c }} />{c}</span>)}
         <span className="text-[11px] text-gray-400">Fonte: {marca.fonte} · Iniciais: {marca.iniciais}</span>
@@ -21354,9 +21453,9 @@ function EditoresPro({ d, setD }) {
           <label className="text-[11px] text-zinc-300">Duração (segundos)<input value={duracao} onChange={e => setDuracao(e.target.value)} inputMode="numeric" className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" /></label>
         </div>
         <p className="mt-2 text-[11px] leading-4 text-zinc-400">{(TEMPLATES_VIDEO_PRO_FRONT.find(t => t.id === templateId) || {}).beneficio}. Efeitos polidos: {EFEITOS_VIDEO_FRONT.map(e => e.nome).join(", ")}.</p>
-        <textarea value={transcricao} onChange={e => setTranscricao(e.target.value)} rows={4} placeholder="Cole a transcrição do vídeo, uma frase por linha. Sem transcrição, o sistema usa o texto do seu roteiro." className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
+        <CampoLongo value={transcricao} onChange={e => setTranscricao(e.target.value)} rows={4} placeholder="Cole a transcrição do vídeo, uma frase por linha. Sem transcrição, o sistema usa o texto do seu roteiro." className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
         <div className="mt-2 flex flex-wrap gap-2">
-          <input value={comando} onChange={e => setComando(e.target.value)} placeholder="Comando: tira os silêncios, coloca legenda, coloca música..." className="min-w-56 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
+          <CampoTexto value={comando} onChange={e => setComando(e.target.value)} placeholder="Comando: tira os silêncios, coloca legenda, coloca música..." className="min-w-56 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
           <button onClick={ouvirComando} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Falar comando</button>
           <button onClick={executarComando} className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">Executar</button>
         </div>
@@ -21476,7 +21575,7 @@ function VideoEstudio({ d, setD }) {
         <div><label className={lbl}>Produto (por dentro)</label><input className={field} value={produto} onChange={e => setProduto(e.target.value)} /></div>
         <div><label className={lbl}>Destino (rota no mapa)</label><input className={field} value={destino} onChange={e => setDestino(e.target.value)} /></div>
         <div><label className={lbl}>Cenário (e se?)</label><input className={field} value={cenario} onChange={e => setCenario(e.target.value)} /></div>
-        <div className="sm:col-span-2"><label className={lbl}>Passos do processo (passos em órbita, um por linha)</label><textarea rows={2} className={field} value={processo} onChange={e => setProcesso(e.target.value)} /></div>
+        <div className="sm:col-span-2"><label className={lbl}>Passos do processo (passos em órbita, um por linha)</label><CampoLongo rows={2} className={field} value={processo} onChange={e => setProcesso(e.target.value)} /></div>
       </div>
       <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <p className="text-sm font-extrabold text-gray-100">{tpl.nome}</p>
@@ -21491,7 +21590,7 @@ function VideoEstudio({ d, setD }) {
             <p className="mt-1 text-[11px] text-gray-400">{c.visual}</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-[140px_1fr]">
               <div><label className={lbl}>Tempo da cena</label><input className={field} value={cenaSpec.tempo} onChange={e => editarSpec(i + 1, "tempo", e.target.value)} /></div>
-              <div><label className={lbl}>Texto na tela (editável)</label><input className={field} value={cenaSpec.textoTela} onChange={e => editarSpec(i + 1, "textoTela", e.target.value)} /></div>
+              <div><label className={lbl}>Texto na tela (editável)</label><CampoTexto className={field} value={cenaSpec.textoTela} onChange={e => editarSpec(i + 1, "textoTela", e.target.value)} /></div>
             </div>
             <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={cenaSpec.prompt} label="Copiar o prompt da cena" /><label className="flex items-center gap-2 text-[11px] text-gray-300"><input type="checkbox" checked={!!(projeto && (projeto.cenasAprovadas || []).includes(i + 1))} onChange={() => alternarCena(i + 1)} /> Cena aprovada</label></div>
           </div>
@@ -21794,7 +21893,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
         <button onClick={() => baixarArquivo("elite360-clientes.csv", leadsParaCSV(d), "text/csv;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar CSV de clientes</button>
         <button onClick={() => baixarArquivo("elite360-backup.json", JSON.stringify(d), "application/json;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar JSON completo</button>
       </div>
-      {bk && <div className="mt-3"><textarea rows={3} className={field} placeholder="Cole aqui o backup copiado" value={txt} onChange={e => setTxt(e.target.value)} /><button onClick={restaurar} className="mt-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Restaurar (substitui vendas e leads atuais)</button></div>}
+      {bk && <div className="mt-3"><CampoLongo rows={3} className={field} placeholder="Cole aqui o backup copiado" value={txt} onChange={e => setTxt(e.target.value)} /><button onClick={restaurar} className="mt-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Restaurar (substitui vendas e leads atuais)</button></div>}
       {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
     </div>}
     {vm && <VendaModal rec={rec} perfil={d.perfil} onClose={() => setVm(false)} onSave={(v, sv) => { setD(x => ({ ...x, vendas: [...x.vendas, v], perfil: sv ? { ...x.perfil, servicos: [...x.perfil.servicos, sv] } : x.perfil })); setVm(false); registrarNotificacao("Nova venda registrada", v.nome + " · " + brl(v.valor)); celebrar(som); }} />}

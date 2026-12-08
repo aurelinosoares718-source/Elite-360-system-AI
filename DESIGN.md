@@ -114,6 +114,23 @@ Regras de cor:
 - Com movimento reduzido: pontos e brilho param; o texto continua
   dizendo o que está acontecendo. Espera sem texto é proibida.
 
+### Escrita confortável
+
+- Campo de texto longo cresce com o conteúdo até 280px, para a pessoa
+  revisar tudo o que escreveu sem rolar dentro de caixinha apertada.
+- Todo campo de escrita tem o botão Ampliar, que abre um editor grande
+  com área ampla, contador de caracteres e palavras, e os botões Usar
+  este texto e Cancelar. Cancelar não altera o campo; confirmar devolve
+  o texto ao campo. Esc e toque fora cancelam.
+- A conversa com o sistema tem o campo em largura cheia; Anexar, Foto,
+  ditar e Enviar ficam na linha de ações abaixo, sem apertar a escrita.
+- Rótulo e botão nunca quebram no meio da palavra: a quebra é entre
+  palavras, e palavra longa demais só quebra se não couber de outro
+  jeito. Botão de ação em linha de escrita não encolhe (`shrink-0`).
+- No celular, campo de escrita usa 16px para o aparelho não dar zoom
+  ao tocar. O editor entra em 220ms subindo 8px; com movimento
+  reduzido, aparece no estado final.
+
 ### Índice de rotina
 
 - Toda aba longa abre com um índice pelo nome do trabalho ("Montar
