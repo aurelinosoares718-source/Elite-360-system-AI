@@ -1,6 +1,6 @@
 // Compila o front do Elite 360 (6400): app-fonte.jsx e a fonte da
-// verdade. Este script gera elite-app-6900.js (JSX pre-compilado e
-// minificado) e elite-estilos-6900.css (Tailwind estatico), para o
+// verdade. Este script gera elite-app-7100.js (JSX pre-compilado e
+// minificado) e elite-estilos-7100.css (Tailwind estatico), para o
 // celular nunca transpilar nem gerar CSS em tempo de abertura.
 // Uso: npm i -D @babel/core @babel/preset-react terser tailwindcss@3
 //      node scripts/compilar-app.mjs
@@ -14,8 +14,8 @@ const { code } = babel.transformSync(fonte, {
   comments: false, configFile: false, babelrc: false,
 });
 writeFileSync("/tmp/elite-app-compilado.js", code);
-execSync("npx terser /tmp/elite-app-compilado.js --compress --mangle keep_fnames=true -o elite-app-6900.js", { stdio: "inherit" });
+execSync("npx terser /tmp/elite-app-compilado.js --compress --mangle keep_fnames=true -o elite-app-7100.js", { stdio: "inherit" });
 writeFileSync("/tmp/elite-tw.css", "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n");
 writeFileSync("/tmp/elite-tw.config.js", "module.exports={content:['./app-fonte.jsx','./index.html'],theme:{extend:{}},plugins:[]};");
-execSync("npx tailwindcss -c /tmp/elite-tw.config.js -i /tmp/elite-tw.css -o elite-estilos-6900.css --minify", { stdio: "inherit" });
-console.log("elite-app-6900.js e elite-estilos-6900.css gerados.");
+execSync("npx tailwindcss -c /tmp/elite-tw.config.js -i /tmp/elite-tw.css -o elite-estilos-7100.css --minify", { stdio: "inherit" });
+console.log("elite-app-7100.js e elite-estilos-7100.css gerados.");
