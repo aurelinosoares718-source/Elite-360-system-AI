@@ -161,26 +161,26 @@ const perfilBase = () => ({
   eq(P.intencaoLead({ msg: "quanto custa?" }), "preco", "intenção automática da mensagem");
 
   eq(P.proximaAcaoLead({ convertido: true }, HOJE), null, "lead convertido não tem próxima ação");
-  const novo = P.proximaAcaoLead({ data: HOJE, msg: "oi" }, HOJE);
+  const novo = P.proximaAcaoLead({ data: HOJE, msg: "" }, HOJE);
   ok(/boas-vindas/i.test(novo.acao) && novo.data === HOJE && !novo.vencida, "lead de hoje: boas-vindas hoje");
-  const quente = P.proximaAcaoLead({ data: "2026-12-04", msg: "oi" }, HOJE);
-  ok(/follow-up/i.test(quente.acao) && quente.vencida, "lead de 2 dias: follow-up vencido");
+  const quente = P.proximaAcaoLead({ data: "2026-12-04", msg: "quanto custa?" }, HOJE);
+  ok(/responder agora/i.test(quente.acao) && quente.vencida, "pediu preco ha 2 dias sem resposta: responder agora, vencido");
   const preco = P.proximaAcaoLead({ data: HOJE, msg: "quanto custa?" }, HOJE);
-  ok(/proposta/i.test(preco.acao), "pediu preço: enviar proposta");
+  ok(/responder agora/i.test(preco.acao) && /intenção de compra/i.test(preco.acao), "pediu preço: responder agora, intenção de compra");
   const depois = P.proximaAcaoLead({ data: HOJE, msg: "vou pensar" }, HOJE);
   ok(depois.data > HOJE && !depois.vencida, "depois: retomada com prazo futuro");
   const nao = P.proximaAcaoLead({ data: HOJE, msg: "não quero" }, HOJE);
   ok(/encerrar/i.test(nao.acao), "não quer: encerrar com educação");
   const manual = P.proximaAcaoLead({ data: HOJE, proxAcao: "Ligar para a Maria", proxAcaoData: "2026-12-01" }, HOJE);
   ok(manual.manual && manual.vencida && manual.acao === "Ligar para a Maria", "ação manual vencida detectada");
-  const pensar = P.proximaAcaoLead({ data: "2026-12-01", pensarEm: "2026-12-02", msg: "oi" }, HOJE);
+  const pensar = P.proximaAcaoLead({ data: "2026-12-01", pensarEm: "2026-12-02", msg: "vou pensar" }, HOJE);
   ok(pensar.vencida && /follow-up/i.test(pensar.acao), "pensando há 3+ dias: follow-up devido");
-  const frio = P.proximaAcaoLead({ data: "2026-11-20", msg: "oi" }, HOJE);
+  const frio = P.proximaAcaoLead({ data: "2026-11-20", msg: "vi o anuncio de voces" }, HOJE);
   ok(/reativar/i.test(frio.acao) && frio.vencida, "lead frio: reativar");
 
   const leads = [
-    { id: 1, nome: "Quente", data: "2026-12-05", msg: "oi" },
-    { id: 2, nome: "Parado", data: "2026-11-30", msg: "oi" },
+    { id: 1, nome: "Quente", data: "2026-12-05", msg: "quanto custa?" },
+    { id: 2, nome: "Parado", data: "2026-11-30", msg: "vi o anuncio de voces" },
     { id: 3, nome: "Ok", data: HOJE, msg: "oi", ultimaInteracao: HOJE + "T10:00:00" },
     { id: 4, nome: "Conv", data: HOJE, convertido: true },
   ];
@@ -263,8 +263,8 @@ const perfilBase = () => ({
     perfil: perfilBase(),
     leads: [
       { id: 1, nome: "Novo", data: HOJE, msg: "oi", historico: [{ data: HOJE, texto: "Próxima ação feita: Dar as boas-vindas" }] },
-      { id: 2, nome: "Parado", data: "2026-11-25", msg: "oi" },
-      { id: 3, nome: "Antigo", data: "2026-11-20", msg: "oi" },
+      { id: 2, nome: "Parado", data: "2026-11-25", msg: "vi o anuncio de voces" },
+      { id: 3, nome: "Antigo", data: "2026-11-20", msg: "vi o anuncio de voces" },
     ],
     agenda: [
       { id: 1, data: HOJE, status: "Concluído" }, { id: 2, data: "2026-12-04", status: "Faltou" },
@@ -429,7 +429,7 @@ const bloco = html.slice(inicio, fim);
 
 // ---------- versão, menu, novidades, rotas ----------
 {
-  ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.08.7800"'), "versão 2026.12.06.4100");
   ok(!html.includes('content="2026.12.06.1000"'), "versão antiga fora");
   const novi = html.slice(html.indexOf("const NOVIDADES"), html.indexOf("const DICAS"));
   ok(/id:\s*31/.test(novi), "Novidades id 31");

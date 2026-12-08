@@ -17,9 +17,9 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidade 82 ----------
-ok(index.includes('content="2026.12.08.7700"'), "versao 7000 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"'), "cache do SW na versao 7000");
-ok(index.includes("/elite-app-7700.js") && index.includes("/elite-estilos-7700.css") && index.includes("/elite-react-7700.js"), "shell aponta para o pacote 7000");
+ok(index.includes('content="2026.12.08.7800"'), "versao 7000 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7800"'), "cache do SW na versao 7000");
+ok(index.includes("/elite-app-7800.js") && index.includes("/elite-estilos-7800.css") && index.includes("/elite-react-7800.js"), "shell aponta para o pacote 7000");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
@@ -34,11 +34,11 @@ execSync("npx tsc lib/server/leads-externos.ts lib/server/leads.ts lib/server/ha
 process.env.WEBHOOK_SECRET = "segredo-de-teste-pr74-com-mais-de-16-chars";
 process.env.ELITE_DEV_STORE = "/tmp/pr74-store.json";
 writeFileSync("/tmp/pr74-store.json", JSON.stringify({ seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }));
-const ext = await import("/tmp/pr74build/leads-externos.js");
-const caixa = await import("/tmp/pr74build/leads.js");
-const hmod = await import("/tmp/pr74build/handlers/leads-externo.js");
+const ext = await import("/tmp/pr74build/server/leads-externos.js");
+const caixa = await import("/tmp/pr74build/server/leads.js");
+const hmod = await import("/tmp/pr74build/server/handlers/leads-externo.js");
 const handler = (hmod.default && hmod.default.default) || hmod.default;
-const store = await import("/tmp/pr74build/store.js");
+const store = await import("/tmp/pr74build/server/store.js");
 
 const ts = "2026-12-08T17:00:00.000Z";
 const leadOpp = ext.parsearLeadExterno({ event: "opportunity.created", opportunity: { id: "opp-9001", Titulo: "Apartamento no centro", Contato: { Nome: "Teste Integracao Elite", Telefone: "+55 19 99999-9999", Email: "teste@example.com" } } });
@@ -122,6 +122,7 @@ const fimEtapa = fonte.indexOf("function sinalLead");
 const H = eval(
   "const hojeISO = () => '2026-12-08'; const diasDesde = (d, h) => Math.floor((new Date(h || '2026-12-08') - new Date(d)) / 86400000); const somaDiasISO = (d, n) => d;\n"
   + fonte.slice(iniOrig, fimOrig) + "\n"
+  + fonte.slice(fonte.indexOf("const semAcentoLead"), fonte.indexOf("function classificarIntencao")) + "\n"
   + fonte.slice(fonte.indexOf("function classificarIntencao"), fonte.indexOf("function alertasLeads")) + "\n"
   + fonte.slice(iniEtapa, fimEtapa) + "\n"
   + fonte.slice(iniSinal, fimSinal) + "\n"

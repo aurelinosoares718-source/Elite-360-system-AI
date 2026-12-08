@@ -6,6 +6,7 @@
  * Nada aqui envia mensagem: responder continua sendo aprovação do dono.
  */
 import { eventoViraLead } from "./leads-externos";
+import { classificarPorRegras } from "../governance-engine";
 
 export type OrigemLead = "meta" | "instagram" | "whatsapp" | "google" | "agendamento";
 
@@ -129,6 +130,11 @@ export async function buscarDetalhesLeadMeta(leadgenId: string, tokenPagina: str
 /** Pura, testável: monta o item da caixa a partir de um evento guardado. */
 export function montarItemCaixa(e: { seq: number; dono?: string; canal: string; tipo: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string; extId?: string }, processado: boolean): LeadCaixa {
   const origem = String(e.canal || "");
+  // Temperatura recalculada da intenção do texto (7800): evento antigo
+  // gravado com a regra velha não continua quente sem sinal de compra.
+  const temperatura = e.tipo === "avaliacao" || e.tipo === "reserva"
+    ? (e.temperatura || "")
+    : classificarPorRegras({ historico: [{ direcao: "in", texto: e.texto || "", ts: e.ts }], agora: e.ts }).temperatura;
   return {
     seq: e.seq,
     dono: String(e.dono || ""),
@@ -138,8 +144,8 @@ export function montarItemCaixa(e: { seq: number; dono?: string; canal: string; 
     contato: e.contato || "",
     texto: e.texto || "",
     ts: e.ts,
-    temperatura: e.temperatura || "",
-    proximaAcao: proximaAcaoLead(origem, e.tipo, e.temperatura || ""),
+    temperatura,
+    proximaAcao: proximaAcaoLead(origem, e.tipo, temperatura),
     processado,
     extId: String(e.extId || ""),
     // 6700: aviso externo novo vira lead no CRM sozinho; evento de

@@ -44,6 +44,7 @@ const deps = [
   extraiFuncao("perfilNegocioCompleto"),
   extrai("const PASSOS_CHECKLIST =", "function estadoChecklist"),
   extraiFuncao("estadoChecklist"),
+  extrai("const semAcentoLead", "function classificarIntencao"),
   extraiFuncao("classificarIntencao"),
   extrai("const INTENCOES_LEAD =", "function intencaoLead"),
   extraiFuncao("intencaoLead"),
@@ -100,7 +101,7 @@ const dadosRicos = () => P.normDados({
     { id: 1, nome: "Maria", tel: "11999990001", serv: "Avaliação", data: HA5, etapa: "Fechado", historico: [], convertido: true, proxAcao: "", proxAcaoData: "", ultimaInteracao: HOJE, msg: "Oi, quero saber o preço da avaliação", intencao: "pediu-preco", origem: "Tráfego pago" },
     { id: 2, nome: "João", tel: "11999990002", serv: "Avaliação", data: HA10, etapa: "Proposta enviada", historico: [], convertido: false, proxAcao: "Mandar a proposta", proxAcaoData: ONTEM, ultimaInteracao: HA10, msg: "quero fechar", intencao: "interessado", origem: "Instagram" },
     { id: 3, nome: "Bia", tel: "11999990003", serv: "Avaliação", data: HOJE, etapa: "Novo", historico: [], convertido: false, proxAcao: "Responder no WhatsApp", proxAcaoData: HOJE, ultimaInteracao: HOJE, msg: "oi", intencao: "interessado", origem: "Tráfego pago" },
-    { id: 4, nome: "Lia", tel: "11999990004", serv: "Avaliação", data: P.somaDiasISO(HOJE, -2), etapa: "Novo", historico: [], convertido: false, proxAcao: "", proxAcaoData: "", ultimaInteracao: P.somaDiasISO(HOJE, -2), msg: "quero agendar", intencao: "interessado", origem: "Instagram" },
+    { id: 4, nome: "Lia", tel: "11999990004", serv: "Avaliação", data: P.somaDiasISO(HOJE, -2), etapa: "Novo", historico: [], convertido: false, proxAcao: "", proxAcaoData: "", ultimaInteracao: P.somaDiasISO(HOJE, -2), msg: "quero agendar", intencao: "", origem: "Instagram" },
   ],
   vendas: [
     { id: 1, data: HOJE, nome: "Maria", valor: 800, status: "Fechada", servico: "Avaliação", origem: "Tráfego pago" },
@@ -405,7 +406,7 @@ const dadosRicos = () => P.normDados({
 // ---------- 10. Regras absolutas e fiação na tela ----------
 {
   ok(!html.includes(proibida), "zero Viver de IA no arquivo");
-  ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.08.7800"'), "versão 2026.12.06.4100");
   const iNov = html.indexOf("id: 32");
   ok(iNov > 0, "Novidades id 32 presente");
   const trechoNov = html.slice(iNov, html.indexOf("},", iNov));

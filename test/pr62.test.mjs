@@ -20,7 +20,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 71, v: "2026.12.06.5600"'), "versao 5600 e novidade 71");
+ok(html.includes('content="2026.12.08.7800"') && html.includes('{ id: 71, v: "2026.12.06.5600"'), "versao 5600 e novidade 71");
 ok(html.includes("Ligar seu CRM ficou mais fácil"), "novidade 71 em linguagem de cliente (5700)");
 ok(html.includes("Se a ferramenta pedir") && html.includes("API Key") && html.includes("Bearer Token") && html.includes("cole este mesmo código"), "cartao ensina: API Key ou Bearer Token, mesmo codigo");
 ok(!html.includes("Token da sua conta (cabeçalho x-elite-token)"), "rotulo antigo de um formato so saiu do cartao");
@@ -36,10 +36,10 @@ execSync("npx tsc lib/server/leads-externos.ts lib/server/leads.ts lib/server/ha
 process.env.WEBHOOK_SECRET = "segredo-de-teste-pr62-com-mais-de-16";
 process.env.ELITE_DEV_STORE = "/tmp/pr62-store.json";
 writeFileSync("/tmp/pr62-store.json", JSON.stringify({ seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }));
-const ext = await import("/tmp/pr62build/leads-externos.js");
-const hmod = await import("/tmp/pr62build/handlers/leads-externo.js");
+const ext = await import("/tmp/pr62build/server/leads-externos.js");
+const hmod = await import("/tmp/pr62build/server/handlers/leads-externo.js");
 const handler = (hmod.default && hmod.default.default) || hmod.default;
-const store = await import("/tmp/pr62build/store.js");
+const store = await import("/tmp/pr62build/server/store.js");
 
 const email = "cliente.teste@example.com";
 const segredo = ext.segredoServidor();

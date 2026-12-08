@@ -16,9 +16,9 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidade 77 ----------
-ok(index.includes('content="2026.12.08.7700"'), "versao 6300 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"'), "cache do SW na versao 6300");
-ok(index.includes("/elite-app-7700.js") && index.includes("/elite-estilos-7700.css") && index.includes("/elite-react-7700.js"), "shell aponta para o pacote 6300");
+ok(index.includes('content="2026.12.08.7800"'), "versao 6300 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7800"'), "cache do SW na versao 6300");
+ok(index.includes("/elite-app-7800.js") && index.includes("/elite-estilos-7800.css") && index.includes("/elite-react-7800.js"), "shell aponta para o pacote 6300");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
@@ -38,10 +38,10 @@ execSync("npx tsc lib/server/leads-externos.ts lib/server/leads.ts lib/server/ha
 process.env.WEBHOOK_SECRET = "segredo-de-teste-pr69-com-mais-de-16";
 process.env.ELITE_DEV_STORE = "/tmp/pr69-store.json";
 writeFileSync("/tmp/pr69-store.json", JSON.stringify({ seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }));
-const ext = await import("/tmp/pr69build/leads-externos.js");
-const hmod = await import("/tmp/pr69build/handlers/leads-externo.js");
+const ext = await import("/tmp/pr69build/server/leads-externos.js");
+const hmod = await import("/tmp/pr69build/server/handlers/leads-externo.js");
 const handler = (hmod.default && hmod.default.default) || hmod.default;
-const store = await import("/tmp/pr69build/store.js");
+const store = await import("/tmp/pr69build/server/store.js");
 
 // Formato real da Bolten: oportunidade com Contato aninhado.
 const payloadOportunidade = {

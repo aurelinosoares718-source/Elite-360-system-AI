@@ -20,8 +20,8 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"'), "cache do SW na versao 5400");
+ok(html.includes('content="2026.12.08.7800"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7800"'), "cache do SW na versao 5400");
 const healthTs = readFileSync("lib/server/handlers/health.ts", "utf8");
 ok(healthTs.includes("voz: true"), "health: voz do sistema sempre ligada (motor embutido, sem chave)");
 const vozTs = readFileSync("lib/server/handlers/voz-estudio.ts", "utf8");
@@ -56,8 +56,11 @@ function trecho(ini, fim) {
 const vozFront = trecho("const PRESETS_VOZ_FRONT", "function confirmacaoFaladaIntegracao");
 const planoChunk = trecho("function partirTrechosFala", "function escolherVozNatural");
 const leadsChunk = trecho("function classificarLeadsHome", "function LeadsQuentesFrios");
+const classificadorChunk = trecho("const semAcentoLead", "function classificarIntencao");
+const diasChunk = trecho("const diasDesde", "function statusLead");
+const hojeChunk = trecho("const hojeISO", "const fmtData");
 const numerosChunk = trecho("function numerosDoDia", "function ambienteMicAtual");
-const api = new Function(vozFront + "\n" + planoChunk + "\n" + leadsChunk + "\n" + numerosChunk + "\nreturn { planoFala, prepararTextoFaladoFront, ranquearVozesFront, classificarLeadsHome, tempoRelativoLead, numerosDoDia };")();
+const api = new Function(vozFront + "\n" + planoChunk + "\n" + hojeChunk + "\n" + diasChunk + "\n" + classificadorChunk + "\n" + leadsChunk + "\n" + numerosChunk + "\nreturn { planoFala, prepararTextoFaladoFront, ranquearVozesFront, classificarLeadsHome, tempoRelativoLead, numerosDoDia };")();
 
 // Sanitizacao e pronuncia
 const falado = api.planoFala("**Elite 360 System AI** custa R$ 19,90/mês & vale 50% ^~` 😀 #promo", "natural").trechos.join(" ");
@@ -83,18 +86,21 @@ const leads = [
   { id: 2, nome: "Novo de anuncio", data: "2026-12-07", msg: "", origem: "instagram", convertido: false },
   { id: 3, nome: "Etapa quente antiga", data: "2026-11-10", etapa: "Quente", convertido: false },
   { id: 4, nome: "Aguardando pix", data: "2026-11-20", etapa: "Aguardando Pix", convertido: false },
-  { id: 5, nome: "Sumiu faz tempo", data: "2026-11-01", msg: "oi", convertido: false },
+  { id: 5, nome: "Sumiu faz tempo", data: "2026-11-01", msg: "vi o anuncio de voces", convertido: false },
   { id: 6, nome: "Ja virou cliente", data: "2026-12-06", convertido: true },
   { id: 7, nome: "Morno antigo", data: "2026-11-15", etapa: "Morno", convertido: false },
+  { id: 8, nome: "Oracoes diarias", data: "2026-12-07", msg: "Bom dia! Que Deus abençoe o seu dia. Amém. Quero te desejar uma semana abençoada.", convertido: false },
 ];
 const inbox = [
   { id: 90, canal: "whatsapp", nome: "Chegou agora", contato: "5511999999999", texto: "quero agendar", quando: "2026-12-07T14:00:00-03:00", lido: false, leadId: null },
   { id: 91, canal: "instagram", nome: "Ja lido", contato: "x", texto: "oi", quando: "2026-12-07T14:00:00-03:00", lido: true, leadId: null },
+  { id: 92, canal: "whatsapp", nome: "Oracao na caixa", contato: "5511888888888", texto: "Que Deus abençoe o seu dia, amém!", quando: "2026-12-07T14:30:00-03:00", lido: false, leadId: null },
 ];
 const cls = api.classificarLeadsHome(leads, inbox, AGORA);
 const nomesQ = cls.quentes.map(x => x.nome), nomesF = cls.frios.map(x => x.nome);
-ok(nomesQ.includes("Respondeu ontem") && nomesQ.includes("Novo de anuncio") && nomesQ.includes("Etapa quente antiga") && nomesQ.includes("Aguardando pix") && nomesQ.includes("Chegou agora"), "quentes: interacao recente, anuncio, etapa de intencao e caixa nova");
-ok(nomesF.includes("Sumiu faz tempo") && nomesF.includes("Morno antigo") && !nomesQ.includes("Ja virou cliente") && !nomesF.includes("Ja virou cliente"), "frios: sem interacao recente; convertido fora das filas");
+ok(nomesQ.includes("Etapa quente antiga") && nomesQ.includes("Aguardando pix") && nomesQ.includes("Chegou agora") && nomesQ.length === 3, "quentes so com intencao de compra: etapa quente, aguardando pagamento e caixa pedindo agendamento");
+ok(nomesF.includes("Respondeu ontem") && nomesF.includes("Novo de anuncio") && nomesF.includes("Sumiu faz tempo") && nomesF.includes("Morno antigo") && !nomesQ.includes("Ja virou cliente") && !nomesF.includes("Ja virou cliente"), "frios: interesse sem pedido direto, lead novo sem mensagem, esfriado e morno; convertido fora das filas");
+ok(!nomesQ.includes("Oracoes diarias") && !nomesF.includes("Oracoes diarias") && !nomesQ.includes("Oracao na caixa") && !nomesF.includes("Oracao na caixa"), "oracao diaria e contato social: fora das filas de venda");
 ok(cls.quentes[0].nome === "Chegou agora", "quentes ordenados por recencia");
 ok(api.tempoRelativoLead(AGORA - 3600000, AGORA) === "hoje" && api.tempoRelativoLead(AGORA - 3 * 86500000, AGORA) === "há 3 dias", "tempo relativo legivel");
 

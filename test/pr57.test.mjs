@@ -22,7 +22,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao atual e novidade 66 preservada");
+ok(html.includes('content="2026.12.08.7800"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao atual e novidade 66 preservada");
 ok(html.includes("const [atualizandoUI, setAtualizandoUI] = useState(false)"), "estado visual de atualizacao existe");
 const iAplicar = html.indexOf("const aplicarAtualizacao");
 const trechoAplicar = html.slice(iAplicar, iAplicar + 900);
@@ -45,10 +45,10 @@ execSync("npx tsc lib/server/leads-externos.ts lib/server/leads.ts lib/server/ha
 process.env.WEBHOOK_SECRET = "segredo-de-teste-pr57-com-mais-de-16";
 process.env.ELITE_DEV_STORE = "/tmp/pr57-store.json";
 writeFileSync("/tmp/pr57-store.json", JSON.stringify({ seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }));
-const ext = await import("/tmp/pr57build/leads-externos.js");
-const hmod = await import("/tmp/pr57build/handlers/leads-externo.js");
+const ext = await import("/tmp/pr57build/server/leads-externos.js");
+const hmod = await import("/tmp/pr57build/server/handlers/leads-externo.js");
 const handler = (hmod.default && hmod.default.default) || hmod.default;
-const store = await import("/tmp/pr57build/store.js");
+const store = await import("/tmp/pr57build/server/store.js");
 
 const email = "cliente.teste@example.com";
 const segredo = ext.segredoServidor();
@@ -102,8 +102,8 @@ const externos = eventos.filter(e => String(e.tipo || "").startsWith("externo"))
 ok(externos.length === 2, "dois leads externos na caixa (CRM + Instagram)");
 
 // Caixa unificada lista os dois com rotulo e proxima acao.
-const { montarItemCaixa, rotuloOrigem } = await import("/tmp/pr57build/leads.js");
-const itemBolten = montarItemCaixa({ seq: 1, canal: "bolten", tipo: "externo-bolten", nome: "Maria", contato: "5519", texto: "oi", ts: new Date().toISOString(), temperatura: "QUENTE" }, false);
+const { montarItemCaixa, rotuloOrigem } = await import("/tmp/pr57build/server/leads.js");
+const itemBolten = montarItemCaixa({ seq: 1, canal: "bolten", tipo: "externo-bolten", nome: "Maria", contato: "5519", texto: "quero agendar uma visita", ts: new Date().toISOString(), temperatura: "QUENTE" }, false);
 ok(itemBolten.proximaAcao === "responder-agora" && rotuloOrigem("bolten") === "CRM (WhatsApp)", "item do CRM na caixa com rotulo e proxima acao");
 ok(rotuloOrigem("instagram") === "Instagram", "item do Instagram rotulado");
 

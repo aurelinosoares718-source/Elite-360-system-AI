@@ -51,6 +51,7 @@ const deps = [
   extraiFuncao("perfilNegocioCompleto"),
   extrai("const PASSOS_CHECKLIST =", "function estadoChecklist"),
   extraiFuncao("estadoChecklist"),
+  extrai("const semAcentoLead", "function classificarIntencao"),
   extraiFuncao("classificarIntencao"),
   extrai("const INTENCOES_LEAD =", "function intencaoLead"),
   extraiFuncao("intencaoLead"),
@@ -290,7 +291,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 7. Versão, Novidades, higiene e UI ----------
 {
-  ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.08.7800"'), "versão 2026.12.06.4100");
   const nov36 = extrai("id: 41,", "id: 40,");
   ok(nov36.includes("Agentes que trabalham em equipe"), "Novidades 41 anuncia a parte 4");
   ok(!nov36.includes(CIFRAO) && !nov36.includes(proibida), "Novidades 41 sem preço e sem a marca proibida");

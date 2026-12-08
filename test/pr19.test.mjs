@@ -35,7 +35,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.7800"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 36,"), "novidade 36 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 36,"), html.indexOf("{ id: 34,"))), "novidade 36 sem preço");
 ok(html.includes('rel="manifest" href="/manifest.webmanifest"'), "manifesto estático ligado");
@@ -196,7 +196,9 @@ eq(detalhe.telefone, "5519999990000", "detalhe com telefone só dígitos");
 eq(leadsMod.proximaAcaoLead("meta", "lead", "QUENTE"), "responder-agora", "lead quente: responder agora");
 eq(leadsMod.proximaAcaoLead("google", "avaliacao", "MORNO"), "responder-avaliacao", "avaliação: responder");
 eq(leadsMod.proximaAcaoLead("agendamento", "reserva", "MORNO"), "confirmar-horario", "agendamento: confirmar");
-eq(leadsMod.proximaAcaoLead("meta", "lead", "MORNO"), "primeiro-contato", "lead morno: primeiro contato");
+eq(leadsMod.proximaAcaoLead("meta", "lead", "MORNO"), "responder-hoje", "lead morno: responder hoje e tirar a duvida");
+eq(leadsMod.proximaAcaoLead("meta", "lead", "NOVO"), "primeiro-contato", "lead novo: primeiro contato");
+eq(leadsMod.proximaAcaoLead("whatsapp", "mensagem", "SOCIAL"), "responder-cordial", "contato social: resposta cordial, sem oferta");
 eq(leadsMod.rotuloOrigem("meta"), "Anúncio Meta", "rótulo da origem Meta");
 const itemCaixa = leadsMod.montarItemCaixa({ seq: 7, dono: "a@b.com", canal: "meta", tipo: "lead", nome: "Maria", contato: "19999990000", texto: "quero o valor", ts: "2026-12-06T10:00:00.000Z", temperatura: "QUENTE" }, false);
 eq(itemCaixa.origem, "meta", "item da caixa com origem");

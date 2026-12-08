@@ -44,7 +44,7 @@ function chamar(nome, props) {
   const arvore = fn(props);
   return renderizar(arvore, 0);
 }
-const dTeste = normDados({ perfil: { empresa: "Clínica Luz", nicho: "Estética / Beleza", meta: 10000, servicos: [{ nome: "Avaliação" }], negocio: { posicionamento: "Harmonização natural", publico: "Mulheres 30-50" } }, leads: [{ id: 1, nome: "Maria", data: hojeISO(), msg: "quanto custa?" }, { id: 2, nome: "João", data: "2026-11-28", msg: "oi" }], vendas: [{ id: 1, data: hojeISO(), valor: 500, status: "Fechada" }], agenda: [{ id: 1, data: hojeISO(), status: "Concluído" }] });
+const dTeste = normDados({ perfil: { empresa: "Clínica Luz", nicho: "Estética / Beleza", meta: 10000, servicos: [{ nome: "Avaliação" }], negocio: { posicionamento: "Harmonização natural", publico: "Mulheres 30-50" } }, leads: [{ id: 1, nome: "Maria", data: hojeISO(), msg: "quanto custa?" }, { id: 2, nome: "João", data: "2026-11-28", msg: "vi o anuncio de voces" }], vendas: [{ id: 1, data: hojeISO(), valor: 500, status: "Fechada" }], agenda: [{ id: 1, data: hojeISO(), status: "Concluído" }] });
 let falhas = 0;
 function confere(nome, texto, esperado) {
   if (texto.includes(esperado)) console.log("  ok  " + nome + " contém '" + esperado + "'");
@@ -81,7 +81,7 @@ confere("Biblioteca de contexto", tBib, "Última revisão");
 confere("Biblioteca de contexto", tBib, "Fonte:");
 const tAcao = chamar("BlocoProximaAcao", { l: dTeste.leads[0], leads: dTeste.leads, setLeads: () => {} });
 confere("BlocoProximaAcao", tAcao, "Próxima ação");
-confere("BlocoProximaAcao", tAcao, "proposta");
+confere("BlocoProximaAcao", tAcao, "Responder agora");
 confere("BlocoProximaAcao", tAcao, "Pediu preço");
 const tAcao2 = chamar("BlocoProximaAcao", { l: dTeste.leads[1], leads: dTeste.leads, setLeads: () => {} });
 confere("BlocoProximaAcao frio", tAcao2, "Reativar");
