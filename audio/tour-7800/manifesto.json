@@ -1,62 +1,83 @@
 {
   "voz": "pm_alex",
-  "geradoEm": "2026-12-08T18:08:26.930Z",
+  "geradoEm": "2026-12-08T19:30:33.101Z",
   "passos": [
     {
       "passo": 1,
-      "titulo": "Seus números na porta",
-      "arquivo": "passo-1.txt",
-      "duracaoSeg": 56.3,
-      "hashTextoFalado": "6768d17030eb75d500abb560b186792743639a6afff0ae4c43c73fc01248786b"
+      "titulo": "Suas duas respostas no topo",
+      "arquivo": "passo-1.mp3",
+      "duracaoSeg": 14.3,
+      "hashTextoFalado": "bc37239e1c2e46568d1cb93be80cbb187112ec4c29a32901c553ec58df426610"
     },
     {
       "passo": 2,
-      "titulo": "Ache pelo trabalho, não pela aba",
-      "arquivo": "passo-2.txt",
-      "duracaoSeg": 21.8,
-      "hashTextoFalado": "105dddf96c4793329221fe6da7ede57ccf9e681e7437660b394509e96165ae29"
+      "titulo": "Seu dia em números",
+      "arquivo": "passo-2.mp3",
+      "duracaoSeg": 9.8,
+      "hashTextoFalado": "85f7a21ba39c3f190c8a953bc6bda7476069a07cee4a76b589fd5a7b9c03b023"
     },
     {
       "passo": 3,
-      "titulo": "Converse com inteligência de verdade",
-      "arquivo": "passo-3.txt",
-      "duracaoSeg": 22.7,
-      "hashTextoFalado": "7fc4432ad0c5852b0c161b30d63fd2889ebcd328ffa449ce8548df0cda766418"
+      "titulo": "De onde vieram seus clientes",
+      "arquivo": "passo-3.mp3",
+      "duracaoSeg": 11.5,
+      "hashTextoFalado": "3992f2a6b062275ec4b49e3707ca6b4da325adbea4ceae359d47af5a146d4975"
     },
     {
       "passo": 4,
-      "titulo": "Conteúdo do seu nicho, nada genérico",
-      "arquivo": "passo-4.txt",
-      "duracaoSeg": 18.6,
-      "hashTextoFalado": "6f23c120e726a87e8ba7819af9cd4cbe593e14ccc1525662b076a2afcea804fb"
+      "titulo": "Quente, novo e frio, sem confusão",
+      "arquivo": "passo-4.mp3",
+      "duracaoSeg": 16,
+      "hashTextoFalado": "41ebe4e2ac2dfd6cd1c3ede431ee1c0ca4e221328f98aae1dbd392d85f08352d"
     },
     {
       "passo": 5,
-      "titulo": "Fale, envie e ouça tudo",
-      "arquivo": "passo-5.txt",
-      "duracaoSeg": 15.2,
-      "hashTextoFalado": "383e4ff9bc7bb33a7b35070841a56113a33452ac7ca0b5cbce9e4882f2836e6a"
+      "titulo": "Ache pelo trabalho, não pela aba",
+      "arquivo": "passo-5.mp3",
+      "duracaoSeg": 12.1,
+      "hashTextoFalado": "4c52961170cafa39ff4a799b57a7163909135a541f65bf93c5da8755f8164a44"
     },
     {
       "passo": 6,
-      "titulo": "Foto vira arte com antes e depois",
-      "arquivo": "passo-6.txt",
-      "duracaoSeg": 17.5,
-      "hashTextoFalado": "db27915002254dd2f04cbf4540f958a9675a3b940e633babe87d455620a8eb11"
+      "titulo": "Converse com inteligência de verdade",
+      "arquivo": "passo-6.mp3",
+      "duracaoSeg": 13.2,
+      "hashTextoFalado": "20c87b947ad2347be63b952a251e183c46dd857ac43b86eddacee0cc0dde67a8"
     },
     {
       "passo": 7,
-      "titulo": "Conheça seu time pelo nome",
-      "arquivo": "passo-7.txt",
-      "duracaoSeg": 32.8,
-      "hashTextoFalado": "0e1ca85f6b3b476c276f6e7ea75782561a3f47ae0ff0fc79a0795baace51e3f9"
+      "titulo": "Conteúdo do seu nicho, nada genérico",
+      "arquivo": "passo-7.mp3",
+      "duracaoSeg": 11.9,
+      "hashTextoFalado": "1b3a57f35f102b87cfa5bd5b961023e7508bf0cc54688baefa580ac3405df8b2"
     },
     {
       "passo": 8,
+      "titulo": "Fale, envie e ouça tudo",
+      "arquivo": "passo-8.mp3",
+      "duracaoSeg": 10.9,
+      "hashTextoFalado": "97a2233c923a0b705fd06530a90f39c4ca4019776f2f843a8506dc5c4db565dd"
+    },
+    {
+      "passo": 9,
+      "titulo": "Foto vira arte com antes e depois",
+      "arquivo": "passo-9.mp3",
+      "duracaoSeg": 10.2,
+      "hashTextoFalado": "de79691c243db7c491d9a4ac931e37afd169e1b7af70df002787d311ccbc40b9"
+    },
+    {
+      "passo": 10,
+      "titulo": "Conheça seu time pelo nome",
+      "arquivo": "passo-10.mp3",
+      "duracaoSeg": 15.7,
+      "hashTextoFalado": "88e575624fec654f1215fc6d18db524583329136d0371516bd558d6308b814b4"
+    },
+    {
+      "passo": 11,
       "titulo": "Conecte e explore sem medo",
-      "arquivo": "passo-8.txt",
-      "duracaoSeg": 18.3,
-      "hashTextoFalado": "9c68b58ca28fdab11e0e1c271c47ed962312fbd5e302748f28984582e418501c"
+      "arquivo": "passo-11.mp3",
+      "duracaoSeg": 12.2,
+      "hashTextoFalado": "54eb4fb8c3d32216ae40e463a97855274f8a0f81a991ec7a2152d6806a6b68a5"
     }
   ]
 }
