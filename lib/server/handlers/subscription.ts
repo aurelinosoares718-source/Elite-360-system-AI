@@ -3,7 +3,7 @@
  * Responde { bloqueado, plano, status, expira_em, dias_restantes, leitura_ok }.
  *
  * REGRAS DE ACESSO (Neto, 2026-12-08):
- * - Dono do sistema: acesso total sempre, sem tela de ativação.
+ * - Conta principal: acesso total sempre, sem tela de ativação.
  * - Comprador vitalício (Lote Pioneiro, pagamento único): entra para sempre,
  *   nunca é travado nem cobrado de novo, em qualquer formato de registro.
  * - Conta antiga (criada antes da trava de cadastro público) sem registro
@@ -19,7 +19,7 @@ import { usuarioDaSessao } from "../auth";
 import { getStore } from "../store";
 import type { Req, Res } from "../http";
 
-// Dono do sistema: acesso total sempre (conta do Neto).
+// Conta principal: acesso total sempre (conta do Neto).
 export const EMAIL_DONO = "aurelinosoares718@gmail.com";
 // Corte da trava de cadastro público (blindagem da demonstração, 7900):
 // contas criadas antes deste instante são da casa e nunca travam por

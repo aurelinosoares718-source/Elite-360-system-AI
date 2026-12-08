@@ -60,7 +60,7 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
 // ============ 1. Contagem de funções: 12 ou menos, com margem ============
 {
   const funcoes = readdirSync(path.join(raiz, "api")).filter((f) => f.endsWith(".ts"));
-  // 8100: voz-fala.ts é função dedicada de propósito (o motor de voz
+  // 8300: voz-fala.ts é função dedicada de propósito (o motor de voz
   // pesa e não pode entrar no pacote do roteador).
   eq(funcoes, ["[...rota].ts", "instagram.ts", "voz-fala.ts"], "funções: roteador, webhook do Instagram e voz do sistema em api/");
   ok(funcoes.length <= 10, "funções: " + funcoes.length + " arquivos .ts em api/ (limite 12, meta 10)");

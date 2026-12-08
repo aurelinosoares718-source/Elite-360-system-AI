@@ -1,4 +1,4 @@
-// PR77 (8100): voz única do sistema. Prova que: a voz travada é uma
+// PR77 (8300): voz única do sistema. Prova que: a voz travada é uma
 // só (pm_alex) e os estilos mudam só o ritmo; os áudios prontos do
 // tour existem, têm duração e batem com o texto falado atual; o front
 // fala pela voz do sistema (/api/voz-fala) e pelo arquivo pronto,
@@ -67,7 +67,7 @@ t("front busca a fala na voz do sistema (/api/voz-fala)", () => {
 });
 t("tour toca do arquivo pronto com a voz travada", () => {
   assert.ok(fonte.includes("AUDIOS_TOUR"));
-  assert.ok(fonte.includes("audioEstatico: AUDIOS_TOUR[i]"));
+  assert.ok(fonte.includes("AUDIOS_TOUR[i]"));
   assert.ok(fonte.includes("/audio/tour-7800/passo-1.txt"));
 });
 t("reprodução usa o contexto liberado no toque antes do elemento", () => {

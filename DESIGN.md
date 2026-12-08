@@ -246,3 +246,7 @@ Não faça:
 - Regra permanente de publicação: toda atualização do sistema atualiza também a demonstração (dados de exemplo coerentes com as telas novas, visita guiada revisada e prova clicando como visitante), para o visitante ver o sistema atual, igual ao que o assinante recebe. Nenhuma publicação fecha sem a prova de visitante.
 
 <!-- 8200 -->
+
+
+## Logo oficial (8300)
+Marca oficial: E dourado dentro de anel aberto dourado com o ponto da meta no topo, sobre preto puro. Símbolo quadrado para favicon, ícone do app, cabeçalho, nova senha e relatórios; versão horizontal (símbolo + ELITE 360 / SYSTEM AI) para login e abertura. Fontes: ~/workspace/elite-ai-vendas/logo-oficial-assets/. A mesma marca vale para sistema, página de vendas e Instagram.

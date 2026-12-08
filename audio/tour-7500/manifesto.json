@@ -1,0 +1,62 @@
+{
+  "voz": "pm_alex",
+  "geradoEm": "2026-12-08T18:08:26.930Z",
+  "passos": [
+    {
+      "passo": 1,
+      "titulo": "Seus números na porta",
+      "arquivo": "passo-1.mp3",
+      "duracaoSeg": 56.3,
+      "hashTextoFalado": "6768d17030eb75d500abb560b186792743639a6afff0ae4c43c73fc01248786b"
+    },
+    {
+      "passo": 2,
+      "titulo": "Ache pelo trabalho, não pela aba",
+      "arquivo": "passo-2.mp3",
+      "duracaoSeg": 21.8,
+      "hashTextoFalado": "105dddf96c4793329221fe6da7ede57ccf9e681e7437660b394509e96165ae29"
+    },
+    {
+      "passo": 3,
+      "titulo": "Converse com inteligência de verdade",
+      "arquivo": "passo-3.mp3",
+      "duracaoSeg": 22.7,
+      "hashTextoFalado": "7fc4432ad0c5852b0c161b30d63fd2889ebcd328ffa449ce8548df0cda766418"
+    },
+    {
+      "passo": 4,
+      "titulo": "Conteúdo do seu nicho, nada genérico",
+      "arquivo": "passo-4.mp3",
+      "duracaoSeg": 18.6,
+      "hashTextoFalado": "6f23c120e726a87e8ba7819af9cd4cbe593e14ccc1525662b076a2afcea804fb"
+    },
+    {
+      "passo": 5,
+      "titulo": "Fale, envie e ouça tudo",
+      "arquivo": "passo-5.mp3",
+      "duracaoSeg": 15.2,
+      "hashTextoFalado": "383e4ff9bc7bb33a7b35070841a56113a33452ac7ca0b5cbce9e4882f2836e6a"
+    },
+    {
+      "passo": 6,
+      "titulo": "Foto vira arte com antes e depois",
+      "arquivo": "passo-6.mp3",
+      "duracaoSeg": 17.5,
+      "hashTextoFalado": "db27915002254dd2f04cbf4540f958a9675a3b940e633babe87d455620a8eb11"
+    },
+    {
+      "passo": 7,
+      "titulo": "Conheça seu time pelo nome",
+      "arquivo": "passo-7.mp3",
+      "duracaoSeg": 32.8,
+      "hashTextoFalado": "0e1ca85f6b3b476c276f6e7ea75782561a3f47ae0ff0fc79a0795baace51e3f9"
+    },
+    {
+      "passo": 8,
+      "titulo": "Conecte e explore sem medo",
+      "arquivo": "passo-8.mp3",
+      "duracaoSeg": 18.3,
+      "hashTextoFalado": "9c68b58ca28fdab11e0e1c271c47ed962312fbd5e302748f28984582e418501c"
+    }
+  ]
+}

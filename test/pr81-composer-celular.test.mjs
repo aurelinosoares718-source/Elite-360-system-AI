@@ -10,7 +10,7 @@ import fs from "node:fs";
 const fonte = fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8");
 const index = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-const bundle = fs.readFileSync(new URL("../elite-app-8200.js", import.meta.url), "utf8");
+const bundle = fs.readFileSync(new URL("../elite-app-8300.js", import.meta.url), "utf8");
 
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
@@ -44,10 +44,10 @@ ok(fonte.includes("ml-auto flex flex-wrap items-center justify-end gap-2"), "bot
 ok(fonte.includes("shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5"), "botões do cabeçalho sem quebra de palavra");
 
 // 5) Versão 7400 coerente: shell, SW, pacote e Novidade 88 simples.
-ok(index.includes('content="2026.12.08.8200"'), "shell na 7400");
-ok(index.includes("/elite-app-8200.js"), "shell carrega o pacote 7400");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8200"'), "cache do SW na 7400");
-ok(sw.includes("/elite-app-8200.js"), "precache do pacote 7400");
+ok(index.includes('content="2026.12.08.8300"'), "shell na 7400");
+ok(index.includes("/elite-app-8300.js"), "shell carrega o pacote 7400");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8300"'), "cache do SW na 7400");
+ok(sw.includes("/elite-app-8300.js"), "precache do pacote 7400");
 ok(bundle.includes("Conversa confortável no celular"), "pacote 7400 com a Novidade 88");
 ok(bundle.includes("image/*,video/*"), "pacote 7400 com o Anexar único");
 const nov = fonte.slice(fonte.indexOf("id: 88"), fonte.indexOf("id: 87"));

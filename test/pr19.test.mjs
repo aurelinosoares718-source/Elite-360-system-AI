@@ -35,7 +35,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.08.8100"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.8300"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 36,"), "novidade 36 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 36,"), html.indexOf("{ id: 34,"))), "novidade 36 sem preço");
 ok(html.includes('rel="manifest" href="/manifest.webmanifest"'), "manifesto estático ligado");

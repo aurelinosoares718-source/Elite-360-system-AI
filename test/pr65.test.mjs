@@ -17,16 +17,16 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidades 73 ----------
-ok(index.includes('content="2026.12.08.8100"'), "versao 5800 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versao 5800");
-ok(existsSync("elite-app-8100.js") && existsSync("elite-estilos-8100.css"), "pacote 5800 compilado existe");
-ok(index.includes("/elite-app-8100.js") && index.includes("/elite-estilos-8100.css"), "shell aponta para o pacote 5800");
+ok(index.includes('content="2026.12.08.8300"'), "versao 5800 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8300"'), "cache do SW na versao 5800");
+ok(existsSync("elite-app-8300.js") && existsSync("elite-estilos-8300.css"), "pacote 5800 compilado existe");
+ok(index.includes("/elite-app-8300.js") && index.includes("/elite-estilos-8300.css"), "shell aponta para o pacote 5800");
 
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 96 && maisRecente.v === "2026.12.08.8100", "novidade 93 e a mais recente, na versao 8100");
+ok(maisRecente.id === 99 && maisRecente.v === "2026.12.08.8300", "novidade 93 e a mais recente, na versao 8300");
 const nov74 = NOVIDADES.find((n) => n.id === 74);
 ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov74.x), "novidade 74 em linguagem simples, sem jargao");
 
@@ -56,7 +56,7 @@ ok(blocosMais <= 6, "Mais do seu dia enxuto (" + blocosMais + " blocos)");
 ok(!fonte.includes("Core de IA Ativo"), "selo de bastidor fora do cabecalho");
 ok(fonte.includes("Sistema ativo"), "selo em linguagem de cliente");
 ok(!fonte.includes(">Motor de Governança & Neurovendas<"), "subtitulo de bastidor fora das telas");
-ok((fonte.match(/aria-label="Novidades e avisos"/g) || []).length === 1, "um sino so para novidades e avisos");
+ok((fonte.match(/aria-label=\{demo \? "Avisos" : "Novidades e avisos"\}/g) || []).length === 1, "um sino so para novidades e avisos");
 ok(!fonte.includes('aria-label="Notificações"'), "segundo sino removido");
 ok(fonte.includes("Avisos do seu negócio"), "avisos do negocio dentro do sino unico");
 

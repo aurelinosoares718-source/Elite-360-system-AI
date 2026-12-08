@@ -16,16 +16,16 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidade 74 ----------
-ok(index.includes('content="2026.12.08.8100"'), "versao 5900 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versao 5900");
-ok(existsSync("elite-app-8100.js") && existsSync("elite-estilos-8100.css"), "pacote 5900 compilado existe");
-ok(index.includes("/elite-app-8100.js") && index.includes("/elite-estilos-8100.css"), "shell aponta para o pacote 5900");
+ok(index.includes('content="2026.12.08.8300"'), "versao 5900 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8300"'), "cache do SW na versao 5900");
+ok(existsSync("elite-app-8300.js") && existsSync("elite-estilos-8300.css"), "pacote 5900 compilado existe");
+ok(index.includes("/elite-app-8300.js") && index.includes("/elite-estilos-8300.css"), "shell aponta para o pacote 5900");
 
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 96 && maisRecente.v === "2026.12.08.8100", "novidade 93 e a mais recente, na versao 8100");
+ok(maisRecente.id === 99 && maisRecente.v === "2026.12.08.8300", "novidade 93 e a mais recente, na versao 8300");
 const nov74 = NOVIDADES.find((n) => n.id === 74);
 ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov74.x), "novidade 74 em linguagem simples, sem jargao");
 ok(nov74.x.includes("Governança"), "novidade 74 anuncia o botao Governanca");
@@ -75,7 +75,7 @@ ok(fonte.includes("Use o botão Governança"), "aviso da area protegida aponta p
 
 // ---------- Nada da 5800 desfeito ----------
 ok(fonte.includes("Precisa da sua decisão"), "home podada da 5800 mantida");
-ok((fonte.match(/aria-label="Novidades e avisos"/g) || []).length === 1, "sino unico mantido");
+ok((fonte.match(/aria-label=\{demo \? "Avisos" : "Novidades e avisos"\}/g) || []).length === 1, "sino unico mantido");
 ok(fonte.includes("elite_cfg_leads_"), "codigo do cartao de integracao mantido");
 
 console.log(falhas === 0 ? "\nPR66: TODOS OS TESTES PASSARAM" : "\nPR66: " + falhas + " FALHA(S)");
