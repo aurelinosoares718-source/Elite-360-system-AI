@@ -15,17 +15,18 @@ function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 // ---------- Versao e Novidade 76 ----------
-ok(index.includes('content="2026.12.08.6100"'), "versao 6100 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-6100"'), "cache do SW na versao 6100");
-ok(index.includes("/elite-app-6100.js") && index.includes("/elite-estilos-6100.css") && index.includes("/elite-react-6100.js"), "shell aponta para o pacote 6100");
-ok(existsSync("elite-app-6100.js") && existsSync("elite-estilos-6100.css"), "pacote 6100 compilado existe");
+ok(index.includes('content="2026.12.08.6200"'), "versao 6100 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-6200"'), "cache do SW na versao 6100");
+ok(index.includes("/elite-app-6200.js") && index.includes("/elite-estilos-6200.css") && index.includes("/elite-react-6200.js"), "shell aponta para o pacote 6100");
+ok(existsSync("elite-app-6200.js") && existsSync("elite-estilos-6200.css"), "pacote 6100 compilado existe");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 76 && maisRecente.v === "2026.12.08.6100", "novidade 76 e a mais recente, na versao 6100");
-ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(maisRecente.x), "novidade 76 em linguagem simples, sem jargao");
-ok(maisRecente.x.includes("valor vendido") && maisRecente.x.includes("Ocultar valores") && maisRecente.x.includes("Valores de vendas"), "novidade 76 anuncia valor, olho e governanca dos valores");
+ok(maisRecente.id === 77 && maisRecente.v === "2026.12.08.6200", "novidade 77 e a mais recente, na versao 6200");
+const nov76 = NOVIDADES.find((n) => n.id === 76);
+ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov76.x), "novidade 76 em linguagem simples, sem jargao");
+ok(nov76.x.includes("valor vendido") && nov76.x.includes("Ocultar valores") && nov76.x.includes("Valores de vendas"), "novidade 76 anuncia valor, olho e governanca dos valores");
 
 // ---------- Faixa de vendas e olho ----------
 ok(fonte.includes("Vendas do mês em números"), "faixa de vendas do mes na tela inicial");

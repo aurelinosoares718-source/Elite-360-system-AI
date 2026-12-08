@@ -82,28 +82,67 @@ export interface LeadExterno {
 }
 
 const txt = (v: any, max: number): string => String(v == null ? "" : v).trim().slice(0, max);
-const pega = (o: any, chaves: string[], max: number): string => {
-  for (const c of chaves) { const v = txt(o && o[c], max); if (v) return v; }
+const ehObj = (v: any): boolean => !!v && typeof v === "object" && !Array.isArray(v);
+/** Pura, testável: mapa de chaves em minúsculas de um objeto. */
+const mapa = (o: any): Record<string, any> => {
+  const m: Record<string, any> = {};
+  if (ehObj(o)) for (const k of Object.keys(o)) m[k.toLowerCase()] = o[k];
+  return m;
+};
+/** Pura, testável: primeiro valor de texto entre objetos e chaves (sem diferenciar maiúsculas). */
+const buscar = (objetos: any[], chaves: string[], max: number): string => {
+  for (const o of objetos) {
+    const m = mapa(o);
+    for (const c of chaves) { const v = txt(m[c.toLowerCase()], max); if (v) return v; }
+  }
   return "";
+};
+/** Pura, testável: primeiro objeto aninhado entre chaves (sem diferenciar maiúsculas). */
+const objetoEm = (o: any, chaves: string[]): any => {
+  const m = mapa(o);
+  for (const c of chaves) { const v = m[c.toLowerCase()]; if (ehObj(v)) return v; }
+  return null;
 };
 
 /**
  * Pura, testável: lê o lead de um payload externo realista.
  * Aceita os formatos comuns: campos soltos (nome/telefone/mensagem),
- * aninhados em lead/contato/data, e os nomes em inglês das
- * ferramentas de automação (name/phone/message/username).
+ * aninhados em lead/contato/data, os nomes em inglês das
+ * ferramentas de automação (name/phone/message/username) e o
+ * formato real da Bolten (6200): o contato vem dentro da
+ * oportunidade ("opportunity.Contato.Nome/Telefone") ou no evento
+ * de contato criado, com maiúsculas e em português. Sem nome e
+ * telefone o evento não vira lead na caixa, por isso a busca é
+ * profunda e sem diferenciar maiúsculas.
  */
 export function parsearLeadExterno(corpo: any): LeadExterno {
-  const raiz = corpo && typeof corpo === "object" ? corpo : {};
-  const dentro = (raiz.lead && typeof raiz.lead === "object" && raiz.lead) || (raiz.contato && typeof raiz.contato === "object" && raiz.contato) || (raiz.data && typeof raiz.data === "object" && raiz.data) || (raiz.contact && typeof raiz.contact === "object" && raiz.contact) || {};
-  const o: any = { ...raiz, ...dentro };
-  const nome = pega(o, ["nome", "name", "nome_completo", "full_name", "cliente", "username", "instagram", "usuario"], 80);
-  const fone = pega(o, ["telefone", "phone", "celular", "whatsapp", "phone_number", "numero", "contato_telefone"], 30).replace(/[^\d+]/g, "");
-  const emailLead = pega(o, ["email_lead", "emailLead", "email_cliente", "lead_email"], 120);
-  const mensagem = pega(o, ["mensagem", "message", "texto", "text", "ultima_mensagem", "last_message", "resposta"], 800);
-  const interesse = pega(o, ["interesse", "etiqueta", "tag", "tags", "assunto", "subject", "produto", "imovel", "property"], 120);
-  const origemDetalhe = pega(o, ["origem", "source", "canal_origem", "campanha", "campaign", "post", "anuncio"], 120);
-  const extId = pega(o, ["id", "lead_id", "contact_id", "conversa_id", "conversation_id", "evento_id", "event_id"], 80);
+  const raiz = ehObj(corpo) ? corpo : {};
+  const oportunidade = objetoEm(raiz, ["opportunity", "oportunidade", "deal", "negocio", "negócio"]);
+  const dados = objetoEm(raiz, ["data", "dados", "payload", "evento", "event"]);
+  const contatoRaiz = objetoEm(raiz, ["contato", "contact", "lead", "cliente", "customer", "person", "pessoa"]);
+  const contatoOportunidade = oportunidade ? objetoEm(oportunidade, ["contato", "contact", "lead", "cliente", "customer", "person", "pessoa"]) : null;
+  const contatoDados = dados ? objetoEm(dados, ["contato", "contact", "lead", "cliente", "customer", "person", "pessoa"]) : null;
+  const oportunidadeDados = dados ? objetoEm(dados, ["opportunity", "oportunidade", "deal", "negocio", "negócio"]) : null;
+  const contatoOportunidadeDados = oportunidadeDados ? objetoEm(oportunidadeDados, ["contato", "contact", "lead", "cliente", "customer", "person", "pessoa"]) : null;
+  // Ordem: contato mais específico primeiro; raiz por último (na
+  // raiz, "email" é a conta dona e "name" pode ser o evento).
+  const contatos = [contatoOportunidade, contatoOportunidadeDados, contatoRaiz, contatoDados].filter(Boolean);
+  const contextos = [...contatos, oportunidade, oportunidadeDados, dados, raiz].filter(Boolean);
+  // Nome só do contato (ou solto na raiz): o "nome" da oportunidade
+  // é o título do negócio e vai para o interesse, não para a pessoa.
+  const nome = buscar([...contatos, dados, raiz].filter(Boolean), ["nome", "name", "nome_completo", "full_name", "fullname", "nome_contato", "contact_name", "cliente", "username", "instagram", "usuario"], 80);
+  let fone = buscar(contextos, ["telefone", "phone", "celular", "whatsapp", "phone_number", "phonenumber", "numero", "contato_telefone", "telefone_contato", "mobile", "cellphone", "fone"], 30).replace(/[^\d+]/g, "");
+  if (!fone) {
+    // "contato" solto como texto com cara de telefone.
+    const solto = buscar(contextos, ["contato", "contact"], 30).replace(/[^\d+]/g, "");
+    if (solto.replace(/\D/g, "").length >= 8) fone = solto;
+  }
+  // E-mail do lead só dentro do contato (na raiz, email = conta).
+  const emailLead = buscar(contatos, ["email", "e-mail", "mail"], 120) || buscar(contextos, ["email_lead", "emaillead", "email_cliente", "lead_email"], 120);
+  const mensagem = buscar(contextos, ["mensagem", "message", "texto", "text", "ultima_mensagem", "last_message", "resposta", "descricao", "description", "observacao", "observação", "obs", "notas", "notes", "note"], 800);
+  const interesse = buscar([oportunidade, oportunidadeDados].filter(Boolean), ["titulo", "title", "nome", "name", "nome_oportunidade", "opportunity_name"], 120) || buscar(contextos, ["interesse", "etiqueta", "tag", "tags", "assunto", "subject", "produto", "imovel", "property", "etapa", "stage", "funil", "pipeline"], 120);
+  const origemDetalhe = buscar(contextos, ["origem", "source", "canal_origem", "campanha", "campaign", "post", "anuncio"], 120);
+  const extId = buscar(contextos, ["id", "lead_id", "contact_id", "id_contato", "opportunity_id", "id_oportunidade", "conversa_id", "conversation_id", "evento_id", "event_id"], 80);
   const partes: string[] = [];
   if (mensagem) partes.push(mensagem);
   if (interesse) partes.push("Interesse: " + interesse);
