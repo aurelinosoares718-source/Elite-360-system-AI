@@ -63,7 +63,7 @@ ok(F.NAV_GRUPOS_FRONT.map(g => g.nome).join(",") === "Hoje,Conteúdo,Vendas,Clie
 ok(F.grupoDaAba("leads") === "vendas" && F.grupoDaAba("agentes") === "time" && F.grupoDaAba("conexoes") === "conexoes" && F.grupoDaAba("hoje") === "hoje", "abas mapeadas aos grupos");
 ok(F.abasDoGrupo("vendas", "produto").some(a => a[0] === "estoque") && F.abasDoGrupo("vendas", "saude").some(a => a[0] === "recorrencia"), "vendas adapta estoque/recorrência ao nicho");
 const todasAbas = F.NAV_GRUPOS_FRONT.flatMap(g => g.abas.map(a => a[0]));
-ok(["motor", "pedir", "crescer", "calc", "leads", "agentes", "agenda", "criativos", "notas", "pf", "conteudo", "integ", "conexoes", "mercado", "conquistas", "reputacao", "equipe", "feedback", "guia", "hoje"].every(t => todasAbas.includes(t)), "nenhuma aba antiga sumiu da navegação");
+ok(["crescer", "calc", "leads", "agentes", "agenda", "criativos", "notas", "pf", "conteudo", "integ", "conexoes", "mercado", "conquistas", "reputacao", "equipe", "feedback", "guia", "hoje"].every(t => todasAbas.includes(t)), "abas vigentes presentes na navegação (5800 podou motor e pedir)");
 
 // ---- prova de trabalho ----
 const r1 = F.rodarCadeiaAgentes(d0, hoje);
@@ -147,7 +147,7 @@ ok(html.includes("Pesquisar o que está provando no nicho"), "conteúdo começa 
 ok(html.includes("capture=\"environment\""), "câmera disponível na conversa");
 const tourBloco = extrai("const TOUR = [", "];");
 ok((tourBloco.match(/\{ t:/g) || []).length === 6, "tour de primeira vez com 6 passos");
-ok(html.includes('content="2026.12.06.5700"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
 ok(html.includes("id: 47"), "novidade 47 registrada");
 ok(!/speechSynthesis/.test(html.slice(html.indexOf("function Guia("), html.indexOf("function Guia(") + 3000)), "Guia fala pelo motor único");
 
