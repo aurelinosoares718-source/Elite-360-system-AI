@@ -1017,22 +1017,31 @@ const EMAIL_DEMO = "demo@elite360.demo";
 const ehDemo = (email) => String(email || "").toLowerCase() === EMAIL_DEMO;
 function dadosDemo(hoje) {
   const h = hoje || new Date().toISOString().slice(0, 10);
+  const ontem = h.slice(8, 10) === "01" ? h : somaDiasISO(h, -1);
+  const quando = (dia, hora) => dia + "T" + hora + ":00.000Z";
   return {
-    perfil: { empresa: "Clínica Exemplo", nome: "Visitante", nicho: "estética", nichoTipo: "estetica", cliente: "Mulheres de 30 a 50 anos que buscam procedimentos faciais premium" },
+    perfil: { empresa: "Clínica Exemplo", nome: "Visitante", nicho: "estética", nichoTipo: "estetica", cliente: "Mulheres de 30 a 50 anos que buscam procedimentos faciais premium", meta: 8000, despesas: 2400 },
     leads: [
       { id: "demo-l1", nome: "Mariana (exemplo)", tel: "", servico: "Avaliação facial", data: h, origem: "Demonstração" },
-      { id: "demo-l2", nome: "Carlos (exemplo)", tel: "", servico: "Limpeza de pele", data: somaDiasISO(h, -1), origem: "Demonstração" },
-      { id: "demo-l3", nome: "Fernanda (exemplo)", tel: "", servico: "Botox", data: somaDiasISO(h, -2), origem: "Demonstração" },
+      { id: "demo-l2", nome: "Carlos (exemplo)", tel: "", servico: "Limpeza de pele", data: ontem, origem: "Demonstração" },
+      { id: "demo-l3", nome: "Fernanda (exemplo)", tel: "", servico: "Botox", data: ontem, origem: "Demonstração" },
+    ],
+    inbox: [
+      { id: "demo-m1", leadId: "demo-l1", canal: "whatsapp", nome: "Mariana (exemplo)", contato: "", texto: "Oi! Vi o anúncio da avaliação facial. Quanto custa e tem horário ainda hoje?", quando: quando(h, "09:12"), lido: false },
+      { id: "demo-m2", leadId: "demo-l2", canal: "whatsapp", nome: "Carlos (exemplo)", contato: "", texto: "Olá, queria saber mais sobre a limpeza de pele. Vocês atendem no sábado?", quando: quando(ontem, "16:40"), lido: true },
     ],
     vendas: [
-      { id: "demo-v1", cliente: "Mariana (exemplo)", servico: "Avaliação facial", valor: 350, data: h },
-      { id: "demo-v2", cliente: "Carlos (exemplo)", servico: "Limpeza de pele", valor: 220, data: somaDiasISO(h, -3) },
+      { id: "demo-v1", cliente: "Mariana (exemplo)", servico: "Avaliação facial", valor: 350, custo: 90, data: h, status: "Fechada", origem: "Demonstração" },
+      { id: "demo-v2", cliente: "Carlos (exemplo)", servico: "Limpeza de pele", valor: 220, custo: 60, data: ontem, status: "Fechada", origem: "Demonstração" },
     ],
     agenda: [{ id: "demo-a1", cliente: "Mariana (exemplo)", servico: "Avaliação facial", data: h, hora: "14:00", status: "Agendado" }],
     reputacao: [{ id: "demo-av1", autor: "Cliente (exemplo)", nota: 5, texto: "Atendimento excelente do começo ao fim.", data: h, respondida: false }],
+    agentes: { aprovacoes: [
+      { id: "demo-ap1", tipo: "resposta", titulo: "Resposta para a Mariana", texto: "Oi, Mariana! A avaliação facial sai por R$ 350 e hoje ainda tenho 14h ou 16h30. Qual fica melhor para você?", contexto: "Ela perguntou o preço e se tem horário hoje.", estado: "pendente", criadoEm: h, agente: "Lia" },
+      { id: "demo-ap2", tipo: "conteudo", titulo: "Post de hoje: avaliação facial", texto: "Sua pele conta a sua história. A avaliação facial mostra o que a sua pele precisa hoje, sem chute e sem pacote empurrado. Chama no WhatsApp e garante o seu horário.", contexto: "Conteúdo do nicho de estética, pronto para aprovar.", estado: "pendente", criadoEm: h, agente: "Marina" },
+    ] },
   };
-}
-function PerguntaCampos({ sel, setSel, custom, setCustom, resp, setResp }) {
+}function PerguntaCampos({ sel, setSel, custom, setCustom, resp, setResp }) {
   const pin = sel === PERGUNTAS[0];
   return (<>
     <div><label className={lbl}>Pergunta secreta</label>
@@ -1080,7 +1089,8 @@ function Auth({ onLogin, onDemo }) {
   const [nichoU, setNichoU] = useState(rasc.nichoU || "");
   const [tipoU, setTipoU] = useState(rasc.tipoU || "");
   const [clienteU, setClienteU] = useState(rasc.clienteU || "");
-  const [trialQ, setTrialQ] = useState(rasc.trialQ !== false);
+  const conviteTrial = (() => { try { return new URLSearchParams(location.search).get("trial") === "convite"; } catch (e) { return false; } })();
+  const [trialQ, setTrialQ] = useState(conviteTrial);
   const [erros, setErros] = useState({});
   const limpaErro = (k) => setErros(e => (e[k] ? { ...e, [k]: "" } : e));
   React.useEffect(() => { try { sessionStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({ email, nomeU, tratU, nichoU, tipoU, clienteU, sel, custom, trialQ })); } catch (e) {} }, [email, nomeU, tratU, nichoU, tipoU, clienteU, sel, custom, trialQ]);
@@ -1248,7 +1258,8 @@ function Auth({ onLogin, onDemo }) {
           {modo === "criar" && <PerguntaCampos sel={sel} setSel={setSel} custom={custom} setCustom={setCustom} resp={resp} setResp={(v) => { setResp(v); limpaErro("pergunta"); }} />}
           {erros.pergunta && <p className="text-xs text-red-400">{erros.pergunta}</p>}
           {modo === "criar" && <p className="text-xs text-gray-500">Se você esquecer a senha, é só responder essa pergunta para criar outra, sem perder seus dados.</p>}
-          {modo === "criar" && <label className="flex items-start gap-2 cursor-pointer text-sm text-gray-200"><input type="checkbox" checked={trialQ} onChange={e => setTrialQ(e.target.checked)} className="accent-[#D4AF37] w-4 h-4 mt-0.5" /><span><b>Quero testar 30 dias grátis</b><br /><span className="text-xs text-gray-500">Acesso completo por 30 dias. Quando vencer, o sistema trava e mostra como renovar. Sem cartão, sem cobrança automática.</span></span></label>}
+          {modo === "criar" && conviteTrial && <label className="flex items-start gap-2 cursor-pointer text-sm text-gray-200"><input type="checkbox" checked={trialQ} onChange={e => setTrialQ(e.target.checked)} className="accent-[#D4AF37] w-4 h-4 mt-0.5" /><span><b>Você foi convidado: 30 dias de acesso completo</b><br /><span className="text-xs text-gray-500">Convite pessoal da agência. Quando vencer, o sistema mostra como continuar. Sem cartão, sem cobrança automática.</span></span></label>}
+          {modo === "criar" && !conviteTrial && <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">A conta entra na <b>assinatura mensal com garantia de 7 dias</b>: se não servir para você, cancele dentro do prazo. Cancele quando quiser, sem multa. O valor e o pagamento ficam na <a className="text-[#D4AF37] underline" href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer">página de vendas</a>.</p>}
           {!rec && <div className="grid gap-2 text-sm text-gray-300">
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrarEmail} onChange={e => setLembrarEmail(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Lembrar e-mail</label>
             <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrar} onChange={e => setLembrar(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Manter sessão 100% conectada neste aparelho</label>
@@ -1273,9 +1284,11 @@ function Auth({ onLogin, onDemo }) {
 const diasDesde = (iso, ref) => { const [y, m, d] = String(iso || "").split("-").map(Number); const a = new Date(y, m - 1, d); const r = ref ? String(ref).split("-").map(Number) : null; const h = r ? new Date(r[0], r[1] - 1, r[2]) : new Date(); return Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - a) / 86400000); };
 function statusLead(l) {
   if (l.convertido) return { txt: "✅ Convertido", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", ord: 3 };
-  const d = diasDesde(l.data);
-  if (d <= 0) return { txt: "⏳ Aguardando prazo", cls: "bg-[#27272a] text-gray-300 border-[#27272a]", ord: 1 };
-  if (d <= 3) return { txt: "🔥 Lead Quente - Enviar Follow-up hoje", cls: "bg-[#D4AF37]/15 text-[#EAB308] border-[#D4AF37]/50", ord: 0 };
+  const t = temperaturaDoLead(l, []);
+  if (t.temp === "Quente") return { txt: "🔥 Lead Quente - Responder agora", cls: "bg-[#D4AF37]/15 text-[#EAB308] border-[#D4AF37]/50", ord: 0 };
+  if (t.temp === "Morno") return { txt: "🟡 Lead Morno - Responder hoje", cls: "bg-amber-400/10 text-amber-300 border-amber-400/40", ord: 1 };
+  if (t.temp === "Novo") return { txt: "🆕 Lead Novo - Dar boas-vindas", cls: "bg-[#27272a] text-gray-300 border-[#27272a]", ord: 1 };
+  if (t.temp === "Social") return { txt: "💬 Contato social - Sem oferta de venda", cls: "bg-[#27272a] text-gray-400 border-[#27272a]", ord: 3 };
   return { txt: "❄️ Lead Frio - Reativar com roteiro de resgate", cls: "bg-red-500/10 text-red-300 border-red-500/30", ord: 2 };
 }
 
@@ -1409,13 +1422,112 @@ function revisarBlocos(perfilAntigo, perfilNovo, hoje) {
   });
   return saida;
 }
+// ===== Temperatura pela intenção da mensagem (7800) =====
+// Lead quente é quem demonstrou intenção de compra na mensagem:
+// perguntou preço, prazo, disponibilidade ou quer agendar/contratar.
+// Mensagem social (oração, corrente, saudação, parabéns) é contato
+// social: recebe resposta cordial, nunca oferta de venda. Sem
+// mensagem analisável, o lead é novo. A data só esfria o que já
+// tinha sinal; recência sozinha nunca esquenta ninguém.
+const semAcentoLead = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const SINAIS_COMPRA_LEAD = [
+  ["preco", /\b(preco|precos|valor|valores|quanto (custa|fica|e|sai|cobra)|orcamento|investimento|tabela de precos|qual (o|e o) (preco|valor))\b/, "perguntou o preço"],
+  ["prazo", /\b(qual (o|e o) prazo|prazo de (entrega|execucao)|disponivel|disponibilidade|tem vaga|tem horario|horario livre|encaixe|pronta entrega|em estoque)\b/, "perguntou prazo ou disponibilidade"],
+  ["agendamento", /\b(agendar|agendamento|marcar|marcacao|reservar|reserva|visita|consulta|reuniao)\b/, "falou em agendar"],
+  ["pagamento", /\b(pix|cartao|parcel\w*|boleto|forma(s)? de pagamento|a vista|financi\w*)\b/, "perguntou sobre pagamento"],
+  ["decisao", /\b(quero (fechar|contratar|comprar|agendar|marcar|reservar|comecar)|vou querer|fechado|combinado|contratar|comprar|topo|pode (agendar|marcar|reservar))\b/, "sinalizou que quer contratar"],
+  ["urgencia", /\b(urgente|urgencia|o quanto antes|ainda hoje|para hoje|pra hoje|hoje mesmo|preciso (pra|para|ate)|nao pode esperar)\b/, "demonstrou urgência"],
+];
+const SINAIS_INTERESSE_LEAD = [
+  ["info", /\b(como funciona|informacao|informacoes|detalhes|saber mais|me explica|pode explicar|duvida|duvidas|o que inclui|inclui|voces (atendem|fazem|trabalham|tem)|atende (no|aos|de|em))\b/, "pediu informações do serviço"],
+  ["hesitacao", /\b(vou pensar|preciso pensar|depois|talvez|mais tarde|semana que vem|mes que vem|agora nao|vou ver|comparar|caro)\b/, "demonstrou hesitação"],
+];
+const RE_SOCIAL_LEAD = /\b(oracao|oracoes|amem|abencoe|abencoado|abencoada|versiculo|salmo|corrente|repasse|compartilhe com|feliz aniversario|parabens|palavra do dia|devocional|igreja|missa|culto|fe em deus|gratidao a deus|bom dia|boa tarde|boa noite|boa semana|otimo dia|excelente dia|semana abencoada|dia abencoado)\b/;
+const RE_DESINTERESSE_LEAD = /\b(sem interesse|nao tenho interesse|nao quero|nao me chama|cancel\w*|pare de|para de (me )?(chamar|mandar)|desist\w*)\b/;
+const RE_SAUDACAO_LEAD = /^(oi+|ola+|opa|e ai|bom dia|boa tarde|boa noite|tudo bem|tudo bom)[\s!.,?]*$/;
+function analisarIntencaoMensagem(texto) {
+  const bruto = String(texto || "").trim();
+  const t = semAcentoLead(bruto);
+  if (!t) return { nivel: "", sinal: "", rotulo: "", trecho: "" };
+  const trechoDe = (re) => { const m = t.match(re); if (!m) return ""; const ini = Math.max(0, m.index - 14); return (ini > 0 ? "…" : "") + bruto.slice(ini, m.index + m[0].length + 20).trim(); };
+  if (RE_DESINTERESSE_LEAD.test(t)) return { nivel: "desinteresse", sinal: "desinteresse", rotulo: "indicou pouco interesse", trecho: trechoDe(RE_DESINTERESSE_LEAD) };
+  for (const [id, re, rotulo] of SINAIS_COMPRA_LEAD) if (re.test(t)) return { nivel: "compra", sinal: id, rotulo, trecho: trechoDe(re) };
+  for (const [id, re, rotulo] of SINAIS_INTERESSE_LEAD) if (re.test(t)) return { nivel: "interesse", sinal: id, rotulo, trecho: trechoDe(re) };
+  if (RE_SOCIAL_LEAD.test(t) || RE_SAUDACAO_LEAD.test(t)) return { nivel: "social", sinal: "social", rotulo: "mensagem social, sem pedido de compra", trecho: trechoDe(RE_SOCIAL_LEAD) || bruto.slice(0, 40) };
+  return { nivel: "", sinal: "", rotulo: "", trecho: "" };
+}
+function msgQuenteLead(sinal, n, sv) {
+  if (sinal === "preco") return "Oi, " + n + "! Obrigado por perguntar" + sv + ". Para te passar a condição certa, me conta rapidinho o que você procura e eu já te envio as opções ainda hoje.";
+  if (sinal === "agendamento" || sinal === "prazo") return "Oi, " + n + "! Vamos encontrar o melhor horário para você" + sv + ". Consigo te oferecer duas opções: hoje mais tarde ou amanhã cedo. Qual fica melhor?";
+  if (sinal === "pagamento") return "Oi, " + n + "! Sobre o pagamento, podemos conversar sobre as formas disponíveis para ficar confortável para você. Quer que eu te explique as opções e já deixe tudo encaminhado?";
+  if (sinal === "urgencia") return "Oi, " + n + "! Entendi que é para logo. Vou priorizar o seu atendimento agora: me confirma rapidinho o que você precisa e eu já respondo com o próximo passo.";
+  return "Oi, " + n + "! Que bom. Vamos seguir" + sv + ": posso te passar agora os próximos passos para deixar tudo combinado?";
+}
+function msgMornoLead(sinal, n, sv) {
+  if (sinal === "hesitacao") return "Oi, " + n + "! Sem pressa. Se ajudar, posso te explicar como funciona" + sv + " e tirar qualquer dúvida para você decidir com segurança.";
+  return "Oi, " + n + "! Claro, vou te explicar" + sv + " de forma objetiva. Qual é a sua principal dúvida hoje? Assim eu respondo exatamente o que importa para você.";
+}
+function msgNovoLead(n, sv) { return "Oi, " + n + "! Tudo bem? Recebi o seu contato" + sv + " e queria entender melhor o que você procura. Pode me contar um pouco?"; }
+function msgResgateLead(n, sv) { return "Oi, " + n + "! Faz alguns dias que conversamos" + sv + ". Ainda faz sentido para você? Se preferir, me conta o que mudou e eu te ajudo com a melhor opção."; }
+function msgDesinteresseLead(n) { return "Oi, " + n + "! Sem problema, obrigado pelo retorno. Se algo mudar, fico à disposição por aqui."; }
+function textosDoLead(l, inbox) {
+  const itens = (Array.isArray(inbox) ? inbox : []).filter(i => i && i.leadId === (l && l.id) && !i.demo).sort((a, b) => String(a.quando).localeCompare(String(b.quando)));
+  const textos = itens.map(i => ({ texto: String(i.texto || ""), quando: i.quando || "" }));
+  if (!textos.length && String((l && l.msg) || "").trim()) textos.push({ texto: String(l.msg), quando: (l && (l.ultimaInteracao || l.chegouEm)) || (l && l.data ? l.data + "T12:00:00" : "") });
+  return textos;
+}
+function temperaturaDoLead(l, inbox, hoje) {
+  const h = hoje || hojeISO();
+  const lead = l || {};
+  const textos = textosDoLead(lead, inbox);
+  const ult = textos[textos.length - 1] || { texto: "", quando: "" };
+  const refIso = ult.quando || lead.ultimaInteracao || lead.chegouEm || "";
+  const dias = refIso ? Math.max(0, diasDesde(String(refIso).slice(0, 10), h)) : Math.max(0, diasDesde(lead.data || h, h));
+  const horas = refIso && !isNaN(new Date(refIso).getTime()) ? Math.max(0, Math.floor((Date.now() - new Date(refIso).getTime()) / 36e5)) : dias * 24;
+  const n = String(lead.nome || "").trim().split(" ")[0] || "tudo bem";
+  const sv = lead.serv ? " sobre " + lead.serv : "";
+  const fim = (temp, motivo, trecho, msg, prazo) => ({ temp, motivo, trecho: trecho || "", msg, prazo, texto: ult.texto || "", dias, horas, venda: temp === "Quente" || temp === "Morno" });
+  if (lead.convertido) return fim("Frio", "venda registrada", "", "", "");
+  if (lead.etapa === "Aguardando Pix") return fim("Quente", "aguardando pagamento", "", "Oi, " + n + "! Estou passando para confirmar se você conseguiu finalizar o pagamento. Se precisar de ajuda, é só me falar.", "Confirmar o pagamento hoje");
+  if (lead.etapa === "Quente") return fim("Quente", "você marcou este lead como quente", "", msgQuenteLead("decisao", n, sv), "Responder em até 1 hora");
+  if (lead.etapa === "Morno") return fim("Morno", "você marcou este lead como morno", "", msgMornoLead("info", n, sv), "Responder hoje");
+  if (lead.intencao === "nao") return fim("Frio", "você registrou que a pessoa não quer", "", msgDesinteresseLead(n), "Encerrar com educação, sem insistir");
+  if (lead.intencao === "preco") return fim("Quente", "você registrou que a pessoa pediu preço", "", msgQuenteLead("preco", n, sv), "Responder em até 1 hora");
+  if (lead.intencao === "interessado") return fim("Morno", "você registrou interesse da pessoa", "", msgMornoLead("info", n, sv), "Responder hoje");
+  if (lead.intencao === "depois") return fim("Morno", "a pessoa pediu para retomar depois", "", msgMornoLead("hesitacao", n, sv), "Retomar na data combinada");
+  const aUlt = analisarIntencaoMensagem(ult.texto);
+  if (aUlt.nivel === "desinteresse") return fim("Frio", aUlt.rotulo, aUlt.trecho, msgDesinteresseLead(n), "Retomar em cerca de 15 dias, sem insistir");
+  if (aUlt.nivel === "compra") {
+    if (dias > 7) return fim("Frio", aUlt.rotulo + ", mas esfriou sem resposta", aUlt.trecho, msgResgateLead(n, sv), "Resgate nesta semana, com mensagem leve");
+    if (dias > 3) return fim("Morno", aUlt.rotulo + ", mas esfriou sem resposta", aUlt.trecho, msgMornoLead("hesitacao", n, sv), "Retomar hoje, com mensagem leve");
+    return fim("Quente", aUlt.rotulo, aUlt.trecho, msgQuenteLead(aUlt.sinal, n, sv), aUlt.sinal === "urgencia" ? "Responder em até 15 minutos" : "Responder em até 1 hora");
+  }
+  const anteriores = textos.slice(0, -1).map(x => analisarIntencaoMensagem(x.texto));
+  const compraAntiga = anteriores.find(a => a.nivel === "compra");
+  const interesseAntigo = anteriores.find(a => a.nivel === "interesse");
+  if (aUlt.nivel === "social") {
+    if (compraAntiga && dias <= 3) return fim("Quente", compraAntiga.rotulo + " na conversa", compraAntiga.trecho, msgQuenteLead(compraAntiga.sinal, n, sv), "Responder em até 1 hora");
+    if (compraAntiga || interesseAntigo) return fim("Morno", "já demonstrou interesse antes; a última mensagem foi social, sem pedido novo", aUlt.trecho, msgMornoLead("info", n, sv), "Responder hoje, com leveza");
+    return fim("Social", aUlt.rotulo, aUlt.trecho, "Oi, " + n + "! Obrigado pela mensagem. Que o seu dia seja ótimo também!", "Sem pressa e sem oferta: responda com cordialidade quando puder");
+  }
+  if (aUlt.nivel === "interesse") {
+    if (dias > 7) return fim("Frio", aUlt.rotulo + ", mas esfriou sem resposta", aUlt.trecho, msgResgateLead(n, sv), "Resgate nesta semana, com mensagem leve");
+    return fim("Morno", aUlt.rotulo, aUlt.trecho, msgMornoLead(aUlt.sinal, n, sv), "Responder hoje");
+  }
+  if (compraAntiga && dias <= 3) return fim("Quente", compraAntiga.rotulo + " na conversa", compraAntiga.trecho, msgQuenteLead(compraAntiga.sinal, n, sv), "Responder em até 1 hora");
+  if (!String(ult.texto || "").trim()) {
+    if (dias > 7) return fim("Frio", "sem mensagem registrada há dias", "", msgResgateLead(n, sv), "Resgate nesta semana, com mensagem leve");
+    return fim("Novo", "sem mensagem registrada ainda", "", msgNovoLead(n, sv), "Dar boas-vindas e perguntar o que a pessoa procura");
+  }
+  if (dias > 7) return fim("Frio", "sem resposta há dias", "", msgResgateLead(n, sv), "Resgate nesta semana, com mensagem leve");
+  return fim("Novo", "ainda não dá para saber a intenção: pergunte o que a pessoa procura", "", msgNovoLead(n, sv), "Dar boas-vindas e perguntar o que a pessoa procura");
+}
 function classificarIntencao(texto) {
-  const t = String(texto || "").toLowerCase();
-  if (!t.trim()) return "";
-  if (/n[aã]o quero|sem interesse|n[aã]o tenho interesse|n[aã]o me chama|para de (me )?(chamar|mandar)|desist/.test(t)) return "nao";
-  if (/pre[cç]o|valor|quanto|or[cç]amento|custa|investimento|desconto|parcel/.test(t)) return "preco";
-  if (/vou pensar|preciso pensar|depois|semana que vem|m[eê]s que vem|agora n[aã]o|mais tarde/.test(t)) return "depois";
-  if (/quero|pode marcar|agend|fechar|comprar|vamos|pode ser|combinado|fechado/.test(t)) return "interessado";
+  const a = analisarIntencaoMensagem(texto);
+  if (a.nivel === "desinteresse") return "nao";
+  if (a.nivel === "compra") return a.sinal === "preco" ? "preco" : "interessado";
+  if (a.nivel === "interesse") return a.sinal === "hesitacao" ? "depois" : "info";
+  if (a.nivel === "social") return "social";
   return "";
 }
 const INTENCOES_LEAD = [["interessado", "Interessado"], ["preco", "Pediu preço"], ["depois", "Depois / pensando"], ["nao", "Não quer"]];
@@ -1429,22 +1541,23 @@ function proximaAcaoLead(l, hoje) {
   const h = hoje || hojeISO();
   if (!l || l.convertido) return null;
   if (l.proxAcao && String(l.proxAcao).trim()) return { acao: String(l.proxAcao).trim(), data: l.proxAcaoData || h, manual: true, vencida: (l.proxAcaoData || h) < h };
-  const dias = diasDesde(l.data || h, h), int = intencaoLead(l);
-  if (l.pensarEm && diasDesde(l.pensarEm, h) >= 3) return { acao: "Fazer o follow-up: perguntar se ficou alguma dúvida", data: h, manual: false, vencida: true };
-  if (int === "nao") return { acao: "Encerrar com educação e registrar o motivo", data: h, manual: false, vencida: false };
-  if (int === "preco") return { acao: "Enviar a proposta com o valor e combinar um prazo para decidir", data: h, manual: false, vencida: dias >= 1 };
-  if (int === "depois") return { acao: "Retomar na data combinada com uma pergunta simples", data: somaDiasISO(h, 3), manual: false, vencida: false };
-  if (dias <= 0) return { acao: "Dar as boas-vindas e perguntar o que a pessoa procura", data: h, manual: false, vencida: false };
-  if (dias <= 3) return { acao: "Follow-up de hoje, enquanto o interesse está vivo", data: h, manual: false, vencida: dias >= 2 };
+  const t = temperaturaDoLead(l, [], h);
+  const semResp = !l.ultimaInteracao || diasDesde(String(l.ultimaInteracao).slice(0, 10), h) >= 1;
+  if (l.pensarEm && diasDesde(l.pensarEm, h) >= 3 && t.temp !== "Social") return { acao: "Fazer o follow-up: perguntar se ficou alguma dúvida", data: h, manual: false, vencida: true };
+  if (t.temp === "Social") return { acao: "Responder com cordialidade, sem oferta de venda", data: h, manual: false, vencida: false };
+  if (t.temp === "Quente") return { acao: "Responder agora: a pessoa demonstrou intenção de compra", data: h, manual: false, vencida: semResp && t.dias >= 1 };
+  if (t.temp === "Morno") { const depois = intencaoLead(l) === "depois"; return { acao: depois ? "Retomar na data combinada com uma pergunta simples" : "Responder hoje e tirar a dúvida da pessoa", data: depois ? somaDiasISO(h, 3) : h, manual: false, vencida: semResp && t.dias >= 2 }; }
+  if (t.temp === "Novo") return { acao: "Dar as boas-vindas e perguntar o que a pessoa procura", data: h, manual: false, vencida: t.dias >= 2 };
+  if (intencaoLead(l) === "nao") return { acao: "Encerrar com educação e registrar o motivo", data: h, manual: false, vencida: false };
   return { acao: "Reativar com o roteiro de resgate", data: h, manual: false, vencida: true };
 }
 function alertasLeads(leads, hoje) {
   const h = hoje || hojeISO();
   const abertos = (Array.isArray(leads) ? leads : []).filter(l => l && !l.convertido);
   const semRespostaHoje = (l) => !l.ultimaInteracao || diasDesde(String(l.ultimaInteracao).slice(0, 10), h) >= 1;
-  const quentesSemResposta = abertos.filter(l => { const dd = diasDesde(l.data || h, h); return dd >= 1 && dd <= 3 && semRespostaHoje(l); });
+  const quentesSemResposta = abertos.filter(l => temperaturaDoLead(l, [], h).temp === "Quente" && semRespostaHoje(l));
   const vencidas = abertos.filter(l => { const pa = proximaAcaoLead(l, h); return pa && pa.vencida; });
-  const parados = abertos.filter(l => diasDesde(l.data || h, h) >= 4 && semRespostaHoje(l));
+  const parados = abertos.filter(l => temperaturaDoLead(l, [], h).temp !== "Social" && diasDesde(l.data || h, h) >= 4 && semRespostaHoje(l));
   const semAcaoManual = abertos.filter(l => !l.proxAcao);
   return { quentesSemResposta, vencidas, parados, semAcaoManual, abertos: abertos.length };
 }
@@ -1468,6 +1581,7 @@ function etapaGuiadaLead(l, hoje) {
   const manual = ETAPAS_GUIADAS_LEAD.find(e => e.id === l.etapaGuiada);
   if (manual && manual.id !== "fechado") return manual;
   const int = intencaoLead(l);
+  if (int === "social") return ETAPAS_GUIADAS_LEAD[0];
   if (l.etapa === "Aguardando Pix" || l.pensarEm || int === "depois") return ETAPAS_GUIADAS_LEAD[3];
   if (int === "preco" || int === "interessado" || l.etapa === "Agendado") return ETAPAS_GUIADAS_LEAD[2];
   const dias = diasDesde(l.data || h, h);
@@ -1490,6 +1604,10 @@ function sinalLead(l, inbox, agoraMs) {
   const agora = Number(agoraMs) || Date.now();
   if (!l) return { txt: "sem registro", tom: "neutro" };
   if (l.convertido) return { txt: "venda registrada", tom: "ok" };
+  const tempSinal = temperaturaDoLead(l, inbox);
+  if (l.etapa === "Aguardando Pix") return { txt: "aguardando pagamento", tom: "atencao" };
+  if (tempSinal.temp === "Social") return { txt: "contato social · sem oferta de venda", tom: "neutro" };
+  if (tempSinal.temp === "Quente") return { txt: "quente · " + tempSinal.motivo, tom: "atencao" };
   const tempoDe = (v) => { const t = new Date(v || "").getTime(); return isNaN(t) ? 0 : t; };
   const itens = (Array.isArray(inbox) ? inbox : []).filter(i => i && i.leadId === l.id && !i.demo);
   const ultimaMsg = itens.reduce((m, i) => Math.max(m, tempoDe(i.quando)), 0);
@@ -5233,14 +5351,16 @@ const MOTIVOS_PERDA = [["Preço", "Reforce o valor e o que está incluso antes d
 function MsgRapidaLead({ l }) {
   const [open, setOpen] = useState(false);
   const n = (l.nome || "").trim().split(" ")[0] || "tudo bem", sv = l.serv ? " sobre " + l.serv : "";
-  const dias = diasDesde(l.data);
-  const est = l.etapa === "Aguardando Pix" ? "Aguardando pagamento" : l.pensarEm && diasDesde(l.pensarEm) >= 3 ? "Follow-up" : dias <= 0 ? "Novo" : dias <= 3 ? "Quente" : "Frio";
+  const t = temperaturaDoLead(l, []);
+  const est = l.etapa === "Aguardando Pix" ? "Aguardando pagamento" : l.pensarEm && diasDesde(l.pensarEm) >= 3 && t.temp !== "Social" ? "Follow-up" : t.temp;
   const MSG = {
     "Aguardando pagamento": "Oi, " + n + "! Estou passando para confirmar se você conseguiu finalizar o pagamento. Se precisar de ajuda, é só me falar.",
     "Follow-up": "Oi, " + n + "! Você tinha comentado que ia pensar" + sv + ". Ficou alguma dúvida que eu possa esclarecer para te ajudar a decidir?",
-    "Novo": "Oi, " + n + "! Tudo bem? Recebi o seu contato" + sv + " e queria entender melhor o que você procura. Pode me contar um pouco?",
-    "Quente": "Oi, " + n + "! Passando para continuar a nossa conversa" + sv + ". Posso te ajudar a dar o próximo passo ainda hoje?",
-    "Frio": "Oi, " + n + "! Faz alguns dias que conversamos" + sv + ". Ainda faz sentido para você? Se preferir, me conta o que mudou e eu te ajudo com a melhor opção."
+    "Novo": t.msg,
+    "Quente": t.msg,
+    "Morno": t.msg,
+    "Social": t.msg,
+    "Frio": t.msg
   };
   const [txt, setTxt] = useState(null);
   const msg = txt === null ? MSG[est] : txt, zap = zapDe(l.tel);
@@ -5352,15 +5472,16 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
   const add = () => {
     if (!f.nome.trim()) { setErr("Informe o nome do cliente."); return; }
     setErr("");
-    setLeads([...leads, { id: Date.now(), nome: f.nome.trim(), tel: f.tel.trim(), email: f.email.trim(), serv: f.serv.trim(), msg: f.msg.trim(), data: dataEf, convertido: false, origem: f.origem || "" }]);
+    const novoLead = { id: Date.now(), nome: f.nome.trim(), tel: f.tel.trim(), email: f.email.trim(), serv: f.serv.trim(), msg: f.msg.trim(), data: dataEf, convertido: false, origem: f.origem || "" };
+    setLeads([...leads, novoLead]);
     setF({ nome: "", tel: "", email: "", serv: "", msg: "", data: "", origem: f.origem });
-    const tx = (f.serv + " " + f.msg).toLowerCase(), st0 = statusLead({ data: dataEf, convertido: false });
-    const dica = /pre[cç]o|valor|quanto|or[cç]amento|custa|investimento/.test(tx) ? "Pediu valor: envie a proposta com o valor e combine um prazo para decidir."
-      : /agend|hor[aá]rio|marcar|visita|consulta|reuni[aã]o|dispon|encaixe/.test(tx) ? "Quer agendar: ofereça 2 horários e registre o combinado na Agenda."
-      : diasDesde(dataEf) <= 0 ? "Contato de hoje: envie uma mensagem de boas-vindas e pergunte o que a pessoa procura."
-      : diasDesde(dataEf) <= 3 ? "Contato recente: faça o follow-up hoje, com uma pergunta simples."
-      : "Contato antigo: reative com o roteiro de resgate.";
-    setOk({ nome: f.nome.trim(), temp: st0.txt.split(" - ")[0], dica }); setTimeout(() => setOk(null), 9000);
+    const t0 = temperaturaDoLead(novoLead, []);
+    const dica = t0.temp === "Quente" ? "Intenção de compra: responda agora e combine o próximo passo."
+      : t0.temp === "Social" ? "Mensagem social: responda com cordialidade, sem oferta de venda."
+      : t0.temp === "Morno" ? "Interesse sem pedido direto: responda hoje e tire a dúvida da pessoa."
+      : t0.temp === "Frio" ? "Contato antigo ou sem interesse: reative com leveza ou encerre com educação."
+      : "Dê boas-vindas e pergunte o que a pessoa procura.";
+    setOk({ nome: f.nome.trim(), temp: t0.temp + " · " + t0.motivo, dica }); setTimeout(() => setOk(null), 9000);
   };
   const confirmar = () => {
     const v = parseValor(val);
@@ -5375,17 +5496,17 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
   const listaEtapa = filtroEtapa === "todas" ? listaTodos : listaTodos.filter(l => etapaGuiadaLead(l).id === filtroEtapa);
   const lista = origemFiltro ? listaEtapa.filter(l => (origemDoRegistro(l.origem) || SEM_ORIGEM) === origemFiltro) : listaEtapa;
   const contagemEtapas = ETAPAS_GUIADAS_LEAD.map(e => ({ ...e, qtd: leads.filter(l => etapaGuiadaLead(l).id === e.id).length }));
-  const quentes = leads.filter(l => !l.convertido && diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length;
-  const frios = leads.filter(l => !l.convertido && diasDesde(l.data) >= 4).length;
+  const quentes = leads.filter(l => !l.convertido && temperaturaDoLead(l, inbox || []).temp === "Quente").length;
+  const frios = leads.filter(l => !l.convertido && temperaturaDoLead(l, inbox || []).temp === "Frio").length;
   const cm = MOTIVOS_PERDA.map(([m, o]) => [m, o, leads.filter(l => !l.convertido && l.motivo === m).length]);
   const totM = cm.reduce((a, x) => a + x[2], 0), topM = totM > 0 ? cm.slice().sort((a, b) => b[2] - a[2])[0] : null;
   return (
     <section id="sec-leads">
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">CRM de Leads</h2>
-      <p className="text-xs text-gray-500 mb-3">A temperatura do lead é calculada pela data do contato que você registra aqui. Cada lead tem um lugar no funil: novo, em contato, com proposta, aguardando decisão, fechado ou perdido. O que sai do funil vira follow-up nos lembretes, e o histórico do contato fica no cartão do lead.</p>
+      <p className="text-xs text-gray-500 mb-3">A temperatura do lead vem da intenção da mensagem: quente é quem perguntou preço, prazo ou quer agendar; mensagem social, como oração ou bom dia, fica como contato social e não recebe oferta de venda. Cada lead tem um lugar no funil: novo, em contato, com proposta, aguardando decisão, fechado ou perdido. O que sai do funil vira follow-up nos lembretes, e o histórico do contato fica no cartão do lead.</p>
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-[#D4AF37]/60 bg-[#D4AF37]/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Lead Quente · 1 a 3 dias</p><p className="mt-1 text-xs text-gray-300">O que fazer: envie o follow-up hoje, enquanto o interesse está vivo.</p></div>
-        <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-red-300">❄️ {frios}</p><p className="mt-1 text-sm font-bold text-red-300">Lead Frio · 4 dias ou mais</p><p className="mt-1 text-xs text-gray-300">O que fazer: reative com o roteiro de resgate e uma pergunta simples.</p></div>
+        <div className="rounded-2xl border border-[#D4AF37]/60 bg-[#D4AF37]/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Lead Quente · intenção de compra</p><p className="mt-1 text-xs text-gray-300">O que fazer: responda agora, enquanto o interesse está vivo.</p></div>
+        <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-red-300">❄️ {frios}</p><p className="mt-1 text-sm font-bold text-red-300">Lead Frio · esfriou ou sem interesse</p><p className="mt-1 text-xs text-gray-300">O que fazer: reative com o roteiro de resgate e uma pergunta simples.</p></div>
       </div>
       {(() => { const al = alertasLeads(leads); return (al.quentesSemResposta.length + al.vencidas.length + al.parados.length) > 0 ? (
         <div className="mb-4 rounded-2xl border border-red-500/40 bg-red-500/5 p-4">
@@ -5421,7 +5542,7 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
         <div className="mt-3"><EscolhaOrigem valor={f.origem} onEscolher={(o) => setF({ ...f, origem: o })} /></div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
         <button onClick={add} className="mt-4 w-full sm:w-auto rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Cadastrar Lead</button>
-        {ok && <div role="status" className="mt-3 rounded-xl border border-[#34d399]/40 bg-[#34d399]/5 p-3"><p className="text-sm font-bold" style={{ color: VERDE_OK }}>✓ Lead registrado: {ok.nome}</p><p className="mt-1 text-xs text-gray-200">Temperatura inicial: <b className="text-[#EAB308]">{ok.temp}</b></p><p className="mt-1 text-xs text-gray-200">Próxima ação: {ok.dica}</p><p className="mt-1 text-[11px] text-gray-500">Sugestão baseada na data e no texto que você digitou. O painel não lê conversas do WhatsApp.</p></div>}
+        {ok && <div role="status" className="mt-3 rounded-xl border border-[#34d399]/40 bg-[#34d399]/5 p-3"><p className="text-sm font-bold" style={{ color: VERDE_OK }}>✓ Lead registrado: {ok.nome}</p><p className="mt-1 text-xs text-gray-200">Temperatura inicial: <b className="text-[#EAB308]">{ok.temp}</b></p><p className="mt-1 text-xs text-gray-200">Próxima ação: {ok.dica}</p><p className="mt-1 text-[11px] text-gray-500">Temperatura pela intenção da mensagem que você digitou. O painel não lê conversas do WhatsApp.</p></div>}
         <details className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
           <summary className="cursor-pointer text-xs font-semibold text-[#D4AF37]">Tem uma lista de leads? Suba em 3 passos</summary>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs text-gray-300">
@@ -5446,6 +5567,7 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
               <span className={"shrink-0 max-w-[60%] rounded-full border px-2.5 py-1 text-[11px] leading-tight text-center " + st.cls}>{st.txt}</span>
             </div>
             <p className="mt-2"><span className="elite-sinal" data-tom={sinal.tom}>{sinal.txt}</span></p>
+            {!l.convertido && (() => { const tt = temperaturaDoLead(l, inbox || []); return <p className="mt-1.5 text-[11px] text-gray-500">Temperatura: <b className="text-gray-300">{tt.temp}</b> · {tt.motivo}{tt.trecho ? " (“" + tt.trecho + "”)" : ""}</p>; })()}
             <ClassificarOrigemLead l={l} leads={leads} setLeads={setLeads} />
             {!l.convertido && <TrilhaEtapaLead l={l} setLeads={setLeads} leads={leads} />}
             {(l.tel || l.email) && <p className="mt-2 text-xs text-gray-400">{[l.tel, l.email].filter(Boolean).join(" · ")}</p>}
@@ -5829,7 +5951,7 @@ function BriefingDia({ perfil, vendas, leads, agHoje }) {
   const be = custos > 0 && margemPct > 0 ? custos / (margemPct / 100) : 0;
   const faltaBe = Math.max(0, be - fat);
   const proj = fat / diaHoje * diasMes;
-  const quentes = leads.filter(l => !l.convertido && diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length;
+  const quentes = leads.filter(l => !l.convertido && temperaturaDoLead(l, []).temp === "Quente").length;
   const abertos = leads.filter(l => !l.convertido).length;
   let prio;
   if (quentes > 0) prio = "Faça follow-up de " + quentes + (quentes === 1 ? " lead quente" : " leads quentes") + " antes de qualquer prospecção nova.";
@@ -5876,7 +5998,7 @@ function Cockpit({ perfil, vendas, leads, agHoje, onVenda, onPerfil, onNicho, on
   const meta = perfil.meta || 0;
   const pct = meta > 0 ? Math.min(100, (fat / meta) * 100) : 0;
   const pg = PAGTOS.map(p => [p, soma(fm.filter(v => v.pagamento === p))]).filter(x => x[1] > 0);
-  const quentes = leads.filter(l => !l.convertido && diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length;
+  const quentes = leads.filter(l => !l.convertido && temperaturaDoLead(l, []).temp === "Quente").length;
   const exp = dentroExpediente(perfil);
   const nome = [perfil.trat, perfil.nome].filter(Boolean).join(" ");
   const card = (t, v, c) => (<div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="mt-1 text-lg sm:text-xl font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>);
@@ -6203,7 +6325,7 @@ function auditoriaMelhoria(d, hoje, extras) {
   const al = alertasLeads(leads, h);
   const achados = [], semDados = [];
   const add = (id, area, titulo, evidencia, impacto, agente, tipo, tab, sec) => achados.push({ id, area, titulo, evidencia, impacto, agente, tipo, tab, sec });
-  if (al.quentesSemResposta.length) add("leads-quentes", "Leads", al.quentesSemResposta.length + " lead(s) quente(s) sem resposta", "Leads de 1 a 3 dias sem interação registrada: " + al.quentesSemResposta.slice(0, 3).map(l => l.nome || "lead").join(", ") + ".", 90, "respostas", "rascunho", "leads", "sec-leads");
+  if (al.quentesSemResposta.length) add("leads-quentes", "Leads", al.quentesSemResposta.length + " lead(s) quente(s) sem resposta", "Leads quentes esperando resposta: " + al.quentesSemResposta.slice(0, 3).map(l => l.nome || "lead").join(", ") + ".", 90, "respostas", "rascunho", "leads", "sec-leads");
   if (al.parados.length) add("leads-parados", "Leads", al.parados.length + " lead(s) parado(s) há 4 dias ou mais", "Parados sem interação: " + al.parados.slice(0, 3).map(l => (l.nome || "lead") + " (" + diasDesde(l.data) + " dia(s))").join(", ") + ".", 85, "prospeccao", "rascunho", "leads", "sec-leads");
   if (al.vencidas.length) add("leads-vencidas", "Funil", al.vencidas.length + " próxima(s) ação(ões) vencida(s)", "O funil tem ações com prazo vencido esperando alguém fazer.", 80, "funil", "rascunho", "leads", "sec-leads");
   const repPend = rep.filter(r => r && !r.respondida);
@@ -6777,7 +6899,7 @@ function legendaSrtFront(trechos) {
 }
 function pacoteHandoffFront(trechos) {
   return {
-    arquivos: ["video-original.mp4", "legendas.srt", "roteiro-de-cortes.txt", "trilha-sugerida.mp3"],
+    arquivos: ["video-original.mp4", "legendas.srt", "roteiro-de-cortes.txt", "trilha-sugerida.txt"],
     legendaSrt: legendaSrtFront(trechos),
     links: [{ nome: "Abrir o CapCut na web", url: "https://www.capcut.com/editor" }, { nome: "Abrir o Edits (Instagram)", url: "https://www.instagram.com" }],
     passos: ["Baixe o pacote: vídeo, legendas prontas, roteiro de cortes e trilha sugerida", "Abra o CapCut ou o Edits e importe o vídeo e o arquivo de legendas", "Aplique os cortes do roteiro (os tempos já vêm marcados) e a trilha", "Exporte e traga o vídeo final de volta aqui: o sistema confere legenda, formato e marca antes de você postar"],
@@ -7533,14 +7655,15 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
-  { id: 90, v: "2026.12.08.7700", t: "Conteúdo que viraliza, pronto para aprovar", x: "Chegou uma forma nova de criar conteúdo: em Conteúdo, ligue Receber conteúdos prontos do meu nicho e o sistema busca o que está provando no seu mercado, monta opções de post com legenda e pedido de imagem na língua do seu cliente ideal, e você só aprova, edita ou descarta. Cada legenda escrita com IA e cada imagem gerada contam uma ação da sua cota do mês, com o contador visível na tela: bateu o limite, a geração pausa e o restante do sistema continua. Aprovou, o pacote sai pronto para postar, com lembrete de horário. Nada é publicado sozinho. E o cérebro ganhou uma reserva gratuita e rápida: se um caminho de inteligência limitar, outro assume sem a conversa ficar muda. Nada muda nos seus dados, acessos ou vendas." },
-  { id: 88, v: "2026.12.08.7700", t: "Conversa confortável no celular", x: "A área de escrever da conversa foi refeita para o celular: o campo de mensagem fica aberto em largura cheia e cresce conforme você escreve, para você ver tudo o que digitou. O botão Anexar virou um só e abre as opções do aparelho: foto da galeria, tirar foto ou gravar vídeo e arquivo. O botão Enviar aparece inteiro, sem corte, e nenhum nome quebra no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 92, v: "2026.12.08.7800", t: "Lead quente agora é quem quer comprar", x: "Corrigimos a temperatura dos leads: quente passa a ser só quem demonstrou intenção de compra na mensagem, como perguntar preço, prazo ou querer agendar. Mensagem de cortesia, como oração diária, bom dia ou parabéns, vira contato social: recebe resposta cordial, sem oferta de venda e sem insistência. Quem ainda não deu sinal claro fica como lead novo, para você perguntar o que a pessoa procura. Cada cartão mostra o motivo da temperatura, com o trecho da mensagem que decidiu. Nada muda nos seus dados, acessos ou vendas: só a leitura do sinal ficou mais esperta." },
+  { id: 90, v: "2026.12.08.7800", t: "Conteúdo que viraliza, pronto para aprovar", x: "Chegou uma forma nova de criar conteúdo: em Conteúdo, ligue Receber conteúdos prontos do meu nicho e o sistema busca o que está provando no seu mercado, monta opções de post com legenda e pedido de imagem na língua do seu cliente ideal, e você só aprova, edita ou descarta. Cada legenda escrita com IA e cada imagem gerada contam uma ação da sua cota do mês, com o contador visível na tela: bateu o limite, a geração pausa e o restante do sistema continua. Aprovou, o pacote sai pronto para postar, com lembrete de horário. Nada é publicado sozinho. E o cérebro ganhou uma reserva gratuita e rápida: se um caminho de inteligência limitar, outro assume sem a conversa ficar muda. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 88, v: "2026.12.08.7800", t: "Conversa confortável no celular", x: "A área de escrever da conversa foi refeita para o celular: o campo de mensagem fica aberto em largura cheia e cresce conforme você escreve, para você ver tudo o que digitou. O botão Anexar virou um só e abre as opções do aparelho: foto da galeria, tirar foto ou gravar vídeo e arquivo. O botão Enviar aparece inteiro, sem corte, e nenhum nome quebra no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
   { id: 87, v: "2026.12.08.7300", t: "Ampliar abre no primeiro toque", x: "O botão Ampliar dos campos de texto agora abre o editor grande já no primeiro toque, sem precisar tocar no campo antes. O botão também ficou maior, mais fácil de acertar com o dedo. Confirmar e cancelar continuam do mesmo jeito, e nada muda nos seus dados, acessos ou vendas." },
   { id: 86, v: "2026.12.08.7200", t: "Atualizar ficou seguro", x: "Corrigimos a abertura depois de atualizar: o sistema agora espera o download terminar com calma, guarda a versão nova completa antes de trocar e só mostra recuperação se algo quebrar de verdade. Se a rede estiver lenta, a tela avisa que está baixando e continua sozinha, sem você precisar tocar em nada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 85, v: "2026.12.08.7100", t: "A tela de Conexões abre sem travar", x: "Corrigimos a falha que derrubava a tela de Conexões ao abrir: agora ela carrega inteira, com o cartão Sua assinatura, suas integrações e o uso de IA do mês. Se alguma parte demorar, só ela pede para tentar de novo e o restante continua funcionando. Nada muda nos seus dados, acessos ou vendas." },
   { id: 84, v: "2026.12.08.7000", t: "Escrever ficou confortável", x: "Todo campo de texto agora cresce conforme você escreve, para você ver tudo o que digitou sem rolar dentro de caixinha apertada. Toque em Ampliar em qualquer campo e abre um editor grande, com contador de caracteres: confirme em Usar este texto ou cancele sem mudar nada. A conversa com o sistema ganhou o campo em largura cheia, com Anexar e Foto sem apertar a escrita, e os rótulos não quebram mais no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
-  { id: 91, v: "2026.12.08.7700", t: "Conheça seu time pelo nome", x: "Seus assistentes ganharam nome e rosto no sistema inteiro: Rafael coordena o time, Lia cuida das respostas aos seus leads, Kai vigia seu funil, Marina organiza seu conteúdo, Aline responde suas avaliações, Otto cuida das cobranças e Atlas audita sua conta, entre os 16 do time, cada um com avatar próprio e o estado dele na tela: trabalhando, aguardando a sua aprovação ou pausado. Na Sala do time e no painel Hoje você vê cada um com o que ele cuida, o que ele vigia e entrega. Cada rascunho chega assinado por quem preparou, para você saber exatamente quem fez o quê antes de aprovar. Nada muda nos seus dados, acessos ou vendas." },
-  { id: 89, v: "2026.12.08.7700", t: "Uma só voz, humana, em tudo que o sistema fala", x: "O sistema agora fala com uma única voz brasileira, natural e sem som de robô: é a mesma voz no tour de boas-vindas, nas leituras e nas respostas faladas, do começo ao fim, sem trocar no meio. Ouvir não gasta o seu limite de uso do mês. E a fala ficou firme no iPhone: com o Responde falando ligado, a resposta toca mesmo chegando depois do seu toque. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 91, v: "2026.12.08.7800", t: "Conheça seu time pelo nome", x: "Seus assistentes ganharam nome e rosto no sistema inteiro: Rafael coordena o time, Lia cuida das respostas aos seus leads, Kai vigia seu funil, Marina organiza seu conteúdo, Aline responde suas avaliações, Otto cuida das cobranças e Atlas audita sua conta, entre os 16 do time, cada um com avatar próprio e o estado dele na tela: trabalhando, aguardando a sua aprovação ou pausado. Na Sala do time e no painel Hoje você vê cada um com o que ele cuida, o que ele vigia e entrega. Cada rascunho chega assinado por quem preparou, para você saber exatamente quem fez o quê antes de aprovar. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 89, v: "2026.12.08.7800", t: "Uma só voz, humana, em tudo que o sistema fala", x: "O sistema agora fala com uma única voz brasileira, natural e sem som de robô: é a mesma voz no tour de boas-vindas, nas leituras e nas respostas faladas, do começo ao fim, sem trocar no meio. Ouvir não gasta o seu limite de uso do mês. E a fala ficou firme no iPhone: com o Responde falando ligado, a resposta toca mesmo chegando depois do seu toque. Nada muda nos seus dados, acessos ou vendas." },
   { id: 83, v: "2026.12.08.6900", t: "A tela de Conexões ficou mais firme", x: "Se alguma parte da tela de Conexões demorar ou falhar, só ela mostra o botão de tentar de novo e o restante continua funcionando: suas integrações, leads e números seguem no lugar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 81, v: "2026.12.08.6600", t: "Seu valor fica o seu", x: "Quem comprou o acesso vitalício continua com tudo liberado para sempre, sem nova cobrança. Quem assina por mês guarda o valor contratado: o cartão Sua assinatura, em Conexões, mostra o seu valor e o próximo vencimento, e esse valor continua o seu enquanto a assinatura estiver ativa. Se um dia o preço mudar, muda só para quem entrar depois. Nada muda nos seus dados, acessos ou vendas." },
   { id: 80, v: "2026.12.08.6500", t: "Conteúdo com a cara do seu nicho, nada genérico", x: "O sistema pesquisa o que está provando no seu mercado, aprende o padrão que prendeu atenção e escreve falando com o seu cliente ideal: a dor dele, as palavras dele e a chamada certa. Vale para post, legenda, roteiro, e-mail, resposta e proposta. Texto genérico é recusado e refeito antes de aparecer. Sem pesquisa nova do dia, ele usa os padrões do seu nicho e diz isso com honestidade. Nada muda nos seus dados, acessos ou vendas." },
@@ -7739,17 +7862,17 @@ function Tour({ onFim }) {
 // sistema a partir dos textos abaixo. Se um texto do tour mudar,
 // regere com scripts/gerar-audios-tour.mjs e troque a pasta.
 const AUDIOS_TOUR = [
-  "/audio/tour-7700/passo-1.mp3",
-  "/audio/tour-7700/passo-2.mp3",
-  "/audio/tour-7700/passo-3.mp3",
-  "/audio/tour-7700/passo-4.mp3",
-  "/audio/tour-7700/passo-5.mp3",
-  "/audio/tour-7700/passo-6.mp3",
-  "/audio/tour-7700/passo-7.mp3",
-  "/audio/tour-7700/passo-8.mp3",
+  "/audio/tour-7800/passo-1.txt",
+  "/audio/tour-7800/passo-2.txt",
+  "/audio/tour-7800/passo-3.txt",
+  "/audio/tour-7800/passo-4.txt",
+  "/audio/tour-7800/passo-5.txt",
+  "/audio/tour-7800/passo-6.txt",
+  "/audio/tour-7800/passo-7.txt",
+  "/audio/tour-7800/passo-8.txt",
 ];
 const TOUR = [
-  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: as vendas do mês com o valor vendido, a margem e o ticket médio lado a lado, e logo abaixo leads novos, conversões, avaliações esperando resposta, compromissos e aprovações. O botão Ocultar valores esconde os valores na hora, e no modo protegido da Governança eles já nascem ocultos para a equipe. Logo abaixo fica o painel De onde vieram: cada origem do mês, como Instagram, anúncio no Google, indicação ou WhatsApp, mostra quantos leads chegaram, quantas vendas fecharam e a conversão, e um toque abre os leads daquela origem. Depois ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
+  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: as vendas do mês com o valor vendido, a margem e o ticket médio lado a lado, e logo abaixo leads novos, conversões, avaliações esperando resposta, compromissos e aprovações. O botão Ocultar valores esconde os valores na hora, e no modo protegido da Governança eles já nascem ocultos para a equipe. Logo abaixo fica o painel De onde vieram: cada origem do mês, como Instagram, anúncio no Google, indicação ou WhatsApp, mostra quantos leads chegaram, quantas vendas fecharam e a conversão, e um toque abre os leads daquela origem. Depois ficam os seus leads separados: quentes, quem perguntou preço, prazo ou quer agendar e pede atendimento agora, e frios, quem esfriou e pede um retorno. Mensagem de cortesia, como oração ou bom dia, fica como contato social e não recebe oferta de venda. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
   { t: "Ache pelo trabalho, não pela aba", x: "Em Conteúdo e Crescimento, o topo da tela pergunta o que você quer fazer: monte a proposta, responda a objeção, crie o site. Toque no trabalho e o sistema leva você direto à ferramenta. E em Leads, cada cartão mostra o sinal do momento, como respondeu há 2h, aguardando você ou esfriando, com a etapa do lead e o que falta para avançar." },
   { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde com inteligência, usando os seus números e o seu nicho: se o faturamento caiu, ele diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas. Pergunta conceitual é respondida na hora, sem te mandar para outra tela." },
   { t: "Conteúdo do seu nicho, nada genérico", x: "Em Conteúdo, o radar mostra o padrão que está provando no seu mercado e o porquê de cada gancho. Toque em Usar esta pauta e o post nasce falando com o seu cliente ideal, com a dor dele e a chamada certa. Vale também para legenda, e-mail, resposta e proposta. Texto genérico não passa." },
@@ -9606,17 +9729,7 @@ function sugerirTarefasTranscricao(texto) {
   });
   return achadas.slice(0, 10);
 }
-function BibliotecaAnuncios({ perfil, email }) {
-  const [q, setQ] = useState("");
-  const [pais, setPais] = useState("BR");
-  // A busca usa só a chave centralizada do servidor: o usuário nunca vê
-  // campo de chave nem cola nada.
-  const [buscando, setBuscando] = useState(false);
-  const [erro, setErro] = useState("");
-  const [codigoErro, setCodigoErro] = useState("");
-  const [resultados, setResultados] = useState(null);
-  const [salvos, setSalvos] = useState(() => lerLSJsonComMigracao(chaveBibliotecaSalvos(email), "elite_biblioteca_salvos", []));
-function SegModal({ email, onClose }) {
+function SegModal({ email, onClose, demo }) {
   const [senha, setSenha] = useState("");
   const [sel, setSel] = useState(PERGUNTAS[0]);
   const [custom, setCustom] = useState("");
@@ -9634,6 +9747,14 @@ function SegModal({ email, onClose }) {
       localStorage.setItem(USERS, JSON.stringify(users)); setOk(true);
     } catch (e) { setMsg("Não foi possível salvar neste navegador."); }
   };
+  if (demo) return (
+    <Modal onClose={onClose}>
+      <p className="text-sm font-bold text-[#D4AF37]">Segurança da sua conta</p>
+      <p className="mt-3 text-sm text-gray-300">Na sua conta, você protege o acesso com uma pergunta secreta ou um PIN de 4 números e redefine a senha em segundos, sem perder seus registros. Na demonstração não há conta para proteger.</p>
+      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-2.5 text-center text-sm font-extrabold text-black">Criar minha conta</a>
+      <button onClick={onClose} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
+    </Modal>
+  );
   return (
     <Modal onClose={onClose}>
       <p className="text-sm font-bold text-[#D4AF37]">Segurança: pergunta secreta</p>
@@ -9647,6 +9768,17 @@ function SegModal({ email, onClose }) {
     </Modal>
   );
 }
+
+function BibliotecaAnuncios({ perfil, email }) {
+  const [q, setQ] = useState("");
+  const [pais, setPais] = useState("BR");
+  // A busca usa só a chave centralizada do servidor: o usuário nunca vê
+  // campo de chave nem cola nada.
+  const [buscando, setBuscando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [codigoErro, setCodigoErro] = useState("");
+  const [resultados, setResultados] = useState(null);
+  const [salvos, setSalvos] = useState(() => lerLSJsonComMigracao(chaveBibliotecaSalvos(email), "elite_biblioteca_salvos", []));
 
 
   const [manAnunciante, setManAnunciante] = useState("");
@@ -10248,6 +10380,7 @@ function leadsParaCSV(d) {
   return L.join("\n");
 }
 function baixarArquivo(nome, texto, tipo) {
+  try { if (window.__eliteDemo) { document.dispatchEvent(new CustomEvent("elite-convite")); return; } } catch (e) {}
   try {
     const blob = new Blob([texto], { type: tipo || "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -11892,23 +12025,24 @@ function OrigensDoMes({ d, irPara, valoresProtegidos, aoAbrirOrigem }) {
 // já são resultado, não fila de atendimento. Só dados reais da conta.
 function classificarLeadsHome(leads, inbox, agoraMs) {
   const agora = Number(agoraMs) || Date.now();
-  const H72 = 72 * 3600000, D2 = 48 * 3600000;
   const tempoDe = (v) => { const t = new Date(v || "").getTime(); return isNaN(t) ? 0 : t; };
   const itensInbox = Array.isArray(inbox) ? inbox : [];
   const quentes = [], frios = [];
   (Array.isArray(leads) ? leads : []).forEach(l => {
     if (!l || l.convertido === true || l.status === "Fechado" || l.status === "Perdido") return;
+    const t = temperaturaDoLead(l, itensInbox);
+    if (t.temp === "Social") return;
     const ultima = tempoDe(l.ultimaInteracao) || tempoDe(l.data);
     const etapa = String(l.etapa || "");
-    const origemIntencao = /whats|insta|face|meta|anuncio|anúncio|google|crm|bolten|site/i.test(String(l.origem || ""));
-    const inboxRecente = itensInbox.some(i => i && i.leadId === l.id && !i.lido && agora - tempoDe(i.quando) <= H72);
-    const quente = etapa === "Quente" || etapa === "Aguardando Pix" || inboxRecente || (ultima && agora - ultima <= H72 && !!l.ultimaInteracao) || (tempoDe(l.data) && agora - tempoDe(l.data) <= D2 && (String(l.msg || "").trim() !== "" || origemIntencao));
     const item = { tipo: "lead", id: l.id, nome: l.nome || "Contato sem nome", origem: l.origem || "", etapa, msg: String(l.msg || "").slice(0, 90), quando: ultima || tempoDe(l.data), lead: l };
-    (quente ? quentes : frios).push(item);
+    (t.temp === "Quente" ? quentes : frios).push(item);
   });
   itensInbox.forEach(i => {
     if (!i || i.leadId || i.lido || i.demo) return;
-    quentes.push({ tipo: "inbox", id: "inbox-" + i.id, nome: i.nome || i.contato || "Contato novo", origem: i.canal || "", etapa: "", msg: String(i.texto || "").slice(0, 90), quando: tempoDe(i.quando), inbox: i });
+    const a = analisarIntencaoMensagem(i.texto);
+    if (a.nivel === "social" || a.nivel === "desinteresse") return;
+    const item = { tipo: "inbox", id: "inbox-" + i.id, nome: i.nome || i.contato || "Contato novo", origem: i.canal || "", etapa: "", msg: String(i.texto || "").slice(0, 90), quando: tempoDe(i.quando), inbox: i };
+    (a.nivel === "compra" ? quentes : frios).push(item);
   });
   const porRecencia = (a, b) => (b.quando || 0) - (a.quando || 0);
   quentes.sort(porRecencia); frios.sort(porRecencia);
@@ -11950,7 +12084,7 @@ function LeadsQuentesFrios({ d, irPara }) {
         <span className="text-[11px] text-gray-500">quente pede atendimento agora · frio pede retorno</span>
       </div>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
-        {bloco("Leads quentes", r.quentes, r.totalQuentes, "Nenhum lead quente agora. Quando alguém responder ou chegar de anúncio, aparece aqui.", "#f59e0b")}
+        {bloco("Leads quentes", r.quentes, r.totalQuentes, "Nenhum lead quente agora. Quente é quem perguntou preço, prazo ou quer agendar.", "#f59e0b")}
         {bloco("Leads frios", r.frios, r.totalFrios, "Nenhum lead frio esperando. Sua base está em dia.", "#60a5fa")}
       </div>
     </section>
@@ -12460,6 +12594,13 @@ async function arrayBufferDoSrc(src) {
   }
   const r = await fetch(src);
   if (!r.ok) throw new Error("audio indisponivel");
+  if (String(src).endsWith(".txt")) {
+    const b64 = (await r.text()).replace(/\s/g, "");
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
   return await r.arrayBuffer();
 }
 const cacheBufferEstatico = new Map();
@@ -12522,6 +12663,10 @@ async function tocarTrechoPremium(src, estado) {
       const fim = (ok) => { if (!resolvido) { resolvido = true; resolve(ok); } };
       el.onended = () => fim(true);
       el.onerror = () => fim(false);
+      if (String(src).endsWith(".txt")) {
+        arrayBufferDoSrc(src).then((ab) => { el.src = URL.createObjectURL(new Blob([ab], { type: "audio/mpeg" })); const p2 = el.play(); if (p2 && p2.then) p2.then(() => {}).catch(() => fim(false)); }).catch(() => fim(false));
+        return;
+      }
       el.src = src;
       const p = el.play();
       if (p && p.then) p.then(() => {}).catch(() => fim(false));
@@ -15198,7 +15343,7 @@ function NichoModal({ perfil, onClose, onSave }) {
 // ===== Monitor de leads sem resposta e resgate com IA =====
 const LIMITE_H = { "Quente": 24, "Morno": 72, "Aguardando Pix": 12 };
 const horasSem = (l) => (Date.now() - new Date(l.ultimaInteracao || (l.data + "T00:00:00")).getTime()) / 36e5;
-const etapaDe = (l) => l.etapa || ((diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3) ? "Quente" : "");
+const etapaDe = (l) => { if (l.etapa === "Aguardando Pix") return "Aguardando Pix"; const t = temperaturaDoLead(l, []); return t.temp === "Quente" ? "Quente" : t.temp === "Morno" ? "Morno" : ""; };
 const leadsParados = (leads) => leads.filter(l => !l.convertido).map(l => { const e = etapaDe(l); return { l, etapa: e, h: horasSem(l), lim: LIMITE_H[e] }; }).filter(x => x.lim && x.h >= x.lim).sort((a, b) => (b.h / b.lim) - (a.h / a.lim));
 const fmtTempo = (h) => h < 48 ? Math.max(1, Math.round(h)) + " h" : Math.floor(h / 24) + " dias";
 function gerarResgate(l, etapa, perfil, tom) {
@@ -15441,8 +15586,8 @@ function RadarExecucao({ d, rec, irPara, onPerfil }) {
   React.useEffect(() => { const f = () => setT(x => x + 1); const t = setInterval(f, 60000); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, []);
   const hoje = hojeISO(), mes = hoje.slice(0, 7);
   const abertos = d.leads.filter(l => !l.convertido);
-  const quentes = abertos.filter(l => diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length;
-  const frios = abertos.filter(l => diasDesde(l.data) >= 4).length;
+  const quentes = abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Quente").length;
+  const frios = abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Frio").length;
   const agHoje = d.agenda.filter(a => a.data === hoje && a.status === "Agendado").length;
   const meta = d.perfil.meta || 0;
   const fat = d.vendas.filter(v => v.status === "Fechada" && v.data.slice(0, 7) === mes).reduce((x, v) => x + (v.valor || 0), 0);
@@ -15457,7 +15602,7 @@ function RadarExecucao({ d, rec, irPara, onPerfil }) {
       <p className="text-sm font-extrabold text-[#D4AF37]">Foco de Hoje · Radar de Execução</p>
       <p className="mt-0.5 text-xs text-gray-500">O que merece a sua atenção agora, com base nos dados registrados no painel.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <button onClick={go("leads")} className={box + " border-[#D4AF37]/60 bg-[#D4AF37]/10"}><p className="text-3xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Leads quentes para abordar hoje</p><p className="mt-1 text-xs text-gray-300">1 a 3 dias de contato.</p><p className="mt-2 text-[11px] text-gray-400">Abrir CRM de Leads →</p></button>
+        <button onClick={go("leads")} className={box + " border-[#D4AF37]/60 bg-[#D4AF37]/10"}><p className="text-3xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Leads quentes para abordar hoje</p><p className="mt-1 text-xs text-gray-300">Perguntaram preço, prazo ou querem agendar.</p><p className="mt-2 text-[11px] text-gray-400">Abrir CRM de Leads →</p></button>
         <button onClick={go("leads")} className={box + " border-red-500/40 bg-red-500/10"}><p className="text-3xl font-extrabold text-red-300">❄️ {frios}</p><p className="mt-1 text-sm font-bold text-red-300">Leads frios para resgatar</p><p className="mt-1 text-xs text-gray-300">4 dias ou mais sem conversão.</p><p className="mt-2 text-[11px] text-gray-400">Abrir CRM de Leads →</p></button>
         <button onClick={go("agenda")} className={box + " border-[#D4AF37]/50 bg-[#D4AF37]/5"}><p className="text-3xl font-extrabold text-[#f4f4f5]">📅 {agHoje}</p><p className="mt-1 text-sm font-bold text-[#E2C97A]">{agHoje === 1 ? "Atendimento na agenda hoje" : "Atendimentos na agenda hoje"}</p><p className="mt-1 text-xs text-gray-300">{meta > 0 ? (falta > 0 ? "Meta: faltam " + brl(falta) + " (" + pct + "% atingido)." : "Meta do mês batida. 🎯") : "Meta do mês ainda não definida."}</p><p className="mt-2 text-[11px] text-gray-400">Abrir Agenda →</p></button>
       </div>
@@ -18072,6 +18217,7 @@ function CaixaLeads({ d, setD }) {
               <p className="text-sm font-bold text-gray-100">{i.nome || i.contato || "Contato sem nome"}</p>
               <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">{rotuloOrigemFront(i.origem, i.texto)}</span>
               {i.temperatura === "QUENTE" && <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>QUENTE</span>}
+              {i.temperatura === "SOCIAL" && <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-bold text-gray-400">SOCIAL · SEM OFERTA</span>}
               <span className="ml-auto text-[11px] text-gray-500">{new Date(i.ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
             </div>
             {i.texto && <p className="mt-1 text-xs text-gray-300 break-words">{i.texto}</p>}
@@ -18156,7 +18302,25 @@ function MetaLeadsCard() {
     </div>
   );
 }
-function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, assinInfo }) {
+function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, assinInfo, demo }) {
+  if (demo) {
+    const ben = (t, x) => (<div key={t} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">{t}</p><p className="mt-1 text-xs text-gray-400">{x}</p></div>);
+    return (
+      <section id="sec-conexoes" className="scroll-mt-24">
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">O que você liga na sua conta</h2>
+        <p className="text-xs text-gray-500 mb-4">Na demonstração, as conexões ficam só na vitrine: você vê o benefício de cada uma, sem configurar nada. Na sua conta, cada conexão liga em poucos toques, autorizando na página oficial de cada serviço.</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {ben("WhatsApp e Instagram", "As mensagens dos seus clientes caem direto na caixa de leads, com a resposta pronta para você aprovar.")}
+          {ben("Google da sua empresa", "Avaliações novas chegam aqui e o sistema prepara a resposta no seu tom, para você só aprovar.")}
+          {ben("Anúncios que trazem lead", "Quem preenche o formulário do anúncio entra direto na caixa de leads, com aviso na hora.")}
+          {ben("Avisos no celular", "Lead quente, avaliação nova e rascunho esperando aprovação avisam você mesmo com o sistema fechado.")}
+          {ben("Seus dados guardados", "Tudo salvo e acompanhando você entre aparelhos, separado por login, com backup quando quiser.")}
+          {ben("Time de agentes", "16 agentes preparam respostas, cobranças, conteúdo e retomadas. Nada sai sem a sua aprovação.")}
+        </div>
+        <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-center text-sm font-extrabold text-black">Criar minha conta e ligar tudo</a>
+      </section>
+    );
+  }
   const [diag, setDiag] = useState(null);
   const [usoIA, setUsoIA] = useState(null);
   React.useEffect(() => { let vivo = true; diagnosticoServidor().then(x => { if (vivo) setDiag(x || {}); }); chamarApiElite("/api/llm", { action: "uso" }).then(r => { if (vivo && r.ok) setUsoIA(r.j); }); return () => { vivo = false; }; }, []);
@@ -18705,7 +18869,7 @@ function FilaAcaoDia({ d, rec, irPara }) {
   const hoje = hojeISO(), nw = new Date(), agora = String(nw.getHours()).padStart(2, "0") + ":" + String(nw.getMinutes()).padStart(2, "0");
   const abertos = d.leads.filter(l => !l.convertido);
   const fup = abertos.filter(l => l.pensarEm && diasDesde(l.pensarEm) >= 3), resto = abertos.filter(l => !fup.includes(l));
-  const novos = resto.filter(l => diasDesde(l.data) <= 0), quentes = resto.filter(l => diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3), frios = resto.filter(l => diasDesde(l.data) >= 4);
+  const novos = resto.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Novo"), quentes = resto.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Quente"), mornos = resto.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Morno"), frios = resto.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Frio");
   const agH = d.agenda.filter(a => a.data === hoje && a.status === "Agendado").sort((a, b) => (a.hora || "").localeCompare(b.hora || ""));
   const proximos = agH.filter(a => (a.hora || "") >= agora), passados = agH.filter(a => (a.hora || "") < agora);
   const meta = d.perfil.meta || 0, mes = hoje.slice(0, 7);
@@ -18718,8 +18882,9 @@ function FilaAcaoDia({ d, rec, irPara }) {
     passados.length > 0 && ["Atendimentos que já passaram do horário: atualize o status", passados.length, nomesDe(passados), "agenda"],
     proximos.length > 0 && ["Atendimentos de hoje ainda por vir", proximos.length, "Próximo às " + proximos[0].hora + " · " + nomesDe([proximos[0]]), "agenda"],
     fup.length > 0 && ["Follow-ups devidos: pediram para pensar", fup.length, nomesDe(fup), "leads"],
-    novos.length > 0 && ["Leads novos de hoje: dê as boas-vindas", novos.length, nomesDe(novos), "leads"],
+    novos.length > 0 && ["Leads novos: dê as boas-vindas e pergunte o que procuram", novos.length, nomesDe(novos), "leads"],
     quentes.length > 0 && ["Leads quentes: aborde hoje", quentes.length, nomesDe(quentes), "leads"],
+    mornos.length > 0 && ["Leads mornos: responda hoje e tire a dúvida", mornos.length, nomesDe(mornos), "leads"],
     frios.length > 0 && ["Leads frios: resgate com o roteiro", frios.length, nomesDe(frios), "leads"],
     !rec && meta > 0 && falta > 0 && ["Meta do mês: ritmo diário necessário", brl(isFinite(ritmo) ? ritmo : 0), "Converta leads em vendas e registre cada fechamento", "leads"]
   ].filter(Boolean);
@@ -18746,7 +18911,7 @@ function FechamentoDia({ d, rec, irPara }) {
   const atH = d.agenda.filter(a => a.data === hoje), conc = atH.filter(a => a.status === "Concluído").length, pend = atH.filter(a => a.status === "Agendado").length;
   const vend = d.vendas.filter(v => v.status === "Fechada" && v.data === hoje), totV = vend.reduce((x, v) => x + (v.valor || 0), 0);
   const abertos = d.leads.filter(l => !l.convertido), fup = abertos.filter(l => l.pensarEm && diasDesde(l.pensarEm) >= 3).length;
-  const quentes = abertos.filter(l => !(l.pensarEm && diasDesde(l.pensarEm) >= 3) && diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length, frios = abertos.filter(l => diasDesde(l.data) >= 4).length;
+  const quentes = abertos.filter(l => !(l.pensarEm && diasDesde(l.pensarEm) >= 3) && temperaturaDoLead(l, d.inbox || []).temp === "Quente").length, frios = abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Frio").length;
   const agProx = d.agenda.filter(a => a.data === prox && a.status === "Agendado").length;
   const prio = fup > 0 ? "Fazer os follow-ups devidos" : pend > 0 ? "Atualizar o status dos atendimentos de hoje" : quentes > 0 ? "Abordar os leads quentes" : agProx > 0 ? "Preparar os atendimentos do próximo dia útil" : frios > 0 ? "Resgatar leads frios" : "Cadastrar novos contatos e manter a rotina";
   const avancou = ["Leads cadastrados hoje: " + leadsHoje, "Contatos registrados hoje: " + contatos, "Atendimentos concluídos: " + conc + " de " + atH.length, "Vendas fechadas: " + vend.length + (!rec && vend.length ? " (" + brl(totV) + ")" : "")];
@@ -18770,7 +18935,7 @@ function GargaloPrincipal({ d, rec, irPara }) {
   const hoje = hojeISO(), nw = new Date(), mes = hoje.slice(0, 7);
   const total = d.leads.length, conv = d.leads.filter(l => l.convertido).length, abertos = d.leads.filter(l => !l.convertido);
   const fup = abertos.filter(l => l.pensarEm && diasDesde(l.pensarEm) >= 3).length;
-  const frios = abertos.filter(l => !(l.pensarEm && diasDesde(l.pensarEm) >= 3) && diasDesde(l.data) >= 4).length;
+  const frios = abertos.filter(l => !(l.pensarEm && diasDesde(l.pensarEm) >= 3) && temperaturaDoLead(l, d.inbox || []).temp === "Frio").length;
   const cm = MOTIVOS_PERDA.map(([m, o]) => [m, o, abertos.filter(l => l.motivo === m).length]).sort((a, b) => b[2] - a[2]), topM = cm[0] && cm[0][2] >= 2 ? cm[0] : null;
   const ini30 = isoDe(new Date(nw.getFullYear(), nw.getMonth(), nw.getDate() - 30));
   const ag30 = d.agenda.filter(a => a.data >= ini30 && a.data <= hoje && (a.status === "Concluído" || a.status === "Faltou")), faltas = ag30.filter(a => a.status === "Faltou").length;
@@ -18779,7 +18944,7 @@ function GargaloPrincipal({ d, rec, irPara }) {
   const diasMes = new Date(nw.getFullYear(), nw.getMonth() + 1, 0).getDate(), proj = nw.getDate() > 0 ? fat / nw.getDate() * diasMes : 0;
   let r;
   if (total < 3) r = ["Entrada de contatos", "Há poucos leads registrados (" + total + "), então ainda não dá para enxergar gargalos de conversão.", "Cadastre cada novo contato, com data e serviço de interesse, e registre a origem das vendas.", "leads", "Abrir CRM de Leads"];
-  else if (frios >= 3 && frios / Math.max(1, abertos.length) >= 0.5) r = ["Follow-up e resgate", frios + " de " + abertos.length + " leads abertos estão frios (4 dias ou mais).", "Reative os mais recentes com a mensagem pronta e registre o contato feito.", "leads", "Abrir CRM de Leads"];
+  else if (frios >= 3 && frios / Math.max(1, abertos.length) >= 0.5) r = ["Follow-up e resgate", frios + " de " + abertos.length + " leads abertos estão frios (esfriaram ou sem interesse).", "Reative os mais recentes com a mensagem pronta e registre o contato feito.", "leads", "Abrir CRM de Leads"];
   else if (fup >= 2) r = ["Follow-ups pendentes", fup + " leads pediram para pensar há 3 dias ou mais.", "Faça o follow-up hoje, perguntando se ficou alguma dúvida.", "leads", "Abrir CRM de Leads"];
   else if (topM) r = ["Objeção recorrente: " + topM[0], topM[2] + " leads abertos registraram esse motivo.", topM[1], "leads", "Abrir CRM de Leads"];
   else if (ag30.length >= 4 && faltas / ag30.length >= 0.3) r = ["Faltas na agenda", faltas + " faltas em " + ag30.length + " atendimentos nos últimos 30 dias.", "Confirme o atendimento no dia anterior e reforce o combinado na mensagem.", "agenda", "Abrir Agenda"];
@@ -18839,11 +19004,13 @@ function PainelMetricas({ d, rec }) {
   // Funil: etapa que mais retém contatos
   const abertos = d.leads.filter(l => !l.convertido);
   const etapas = [
-    ["Novos (hoje)", abertos.filter(l => diasDesde(l.data) <= 0).length],
-    ["Em conversa (1 a 3 dias)", abertos.filter(l => !(l.pensarEm && diasDesde(l.pensarEm) >= 3) && l.etapa !== "Aguardando Pix" && diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length],
+    ["Novos", abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Novo").length],
+    ["Quentes (intenção de compra)", abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Quente").length],
+    ["Mornos (interesse)", abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Morno").length],
     ["Follow-up pendente", abertos.filter(l => l.pensarEm && diasDesde(l.pensarEm) >= 3).length],
     ["Aguardando pagamento", abertos.filter(l => l.etapa === "Aguardando Pix").length],
-    ["Frios (4 dias ou mais)", abertos.filter(l => !(l.pensarEm && diasDesde(l.pensarEm) >= 3) && l.etapa !== "Aguardando Pix" && diasDesde(l.data) >= 4).length]
+    ["Frios", abertos.filter(l => !(l.pensarEm && diasDesde(l.pensarEm) >= 3) && l.etapa !== "Aguardando Pix" && temperaturaDoLead(l, d.inbox || []).temp === "Frio").length],
+    ["Sociais (sem oferta)", abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Social").length]
   ];
   const totEt = etapas.reduce((a, x) => a + x[1], 0), maxEt = Math.max(1, ...etapas.map(x => x[1])), gar = totEt >= 5 ? etapas.slice().sort((a, b) => b[1] - a[1])[0] : null;
   // Meta e previsão
@@ -19619,49 +19786,36 @@ function useEventosWebhook(email, setD) {
   }, [email]);
 }
 function classificarLead(l, inbox) {
-  const ms = inbox.filter(i => i.leadId === l.id && !i.demo).sort((a, b) => String(b.quando).localeCompare(String(a.quando))), ult = ms[0];
-  const texto = String((ult && ult.texto) || l.msg || ""), tx = texto.toLowerCase(), iso = (ult && ult.quando) || l.ultimaInteracao || "";
-  const dias = Math.max(0, iso ? diasDesde(dlocal(iso)) : diasDesde(l.data)), horas = iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 36e5)) : dias * 24;
-  const sinal = /sem interesse|n[aã]o quero|n[aã]o tenho interesse|cancel|parar de/.test(tx) ? "desiste" : /agend|marcar|hor[aá]rio|fechar|fechado|quero|pix|pagamento|contratar|comprar|reservar|encaixe|dispon/.test(tx) ? "forte" : /pre[cç]o|valor|quanto|or[cç]amento|custa|investimento|informa|como funciona|detalhes|saber mais/.test(tx) ? "valor" : /pensar|depois|talvez|mais tarde|vou ver|caro|comparar/.test(tx) ? "hesita" : "";
-  const ptsT = sinal === "desiste" ? -2 : sinal === "forte" ? 2 : sinal === "valor" ? 1 : sinal === "hesita" ? -1 : 0;
-  const ptsH = horas <= 24 ? 2 : dias <= 3 ? 1 : dias <= 7 ? 0 : -2, total = ptsT + ptsH;
-  const temp = total >= 3 ? "Quente" : total >= 1 ? "Morno" : "Frio";
-  const quando = horas < 1 ? "agora há pouco" : horas < 48 ? "há " + horas + " h" : "há " + dias + " dias";
-  const dsc = { desiste: "indicou pouco interesse", forte: "demonstrou intenção de avançar", valor: "pediu valor ou informações", hesita: "demonstrou hesitação" }[sinal] || (texto ? "enviou mensagem" : "sem mensagem registrada");
-  const diag = "Último contato " + quando + ": " + dsc + ".";
-  const prazo = sinal === "desiste" ? "Retomar em cerca de 15 dias, sem insistir" : temp === "Quente" ? "Responder em até 1 hora" : temp === "Morno" ? "Responder hoje, ainda neste expediente" : "Fazer o resgate nesta semana, com mensagem leve";
-  const n = (l.nome || "").trim().split(" ")[0] || "tudo bem", sv = l.serv ? " sobre " + l.serv : "";
-  const msg = sinal === "desiste" ? "Oi, " + n + "! Entendi, obrigado pelo retorno. Se algo mudar, fico à disposição por aqui."
-    : sinal === "forte" ? "Oi, " + n + "! Ótimo! Vamos seguir" + sv + ": posso te passar os horários disponíveis e os próximos passos agora?"
-    : sinal === "valor" ? "Oi, " + n + "! Obrigado pelo interesse" + sv + ". Para te orientar melhor, me conta rapidamente o que você procura e eu te envio as condições ainda hoje."
-    : sinal === "hesita" ? "Oi, " + n + "! Ficou alguma dúvida que eu possa esclarecer" + sv + "? Posso te explicar como funciona para te ajudar a decidir."
-    : temp === "Quente" ? "Oi, " + n + "! Vi a sua mensagem e quero te ajudar. Qual é a melhor forma de seguirmos?"
-    : temp === "Morno" ? "Oi, " + n + "! Passando para dar sequência à nossa conversa" + sv + ". Como posso te ajudar?"
-    : "Oi, " + n + "! Faz alguns dias que conversamos" + sv + ". Ainda faz sentido para você? Se preferir, me conta o que mudou.";
-  return { l, temp, diag, prazo, msg, texto, horas, canal: l.origem || "manual" };
+  const t = temperaturaDoLead(l, inbox);
+  const quando = t.horas < 1 ? "agora há pouco" : t.horas < 48 ? "há " + t.horas + " h" : "há " + t.dias + " dias";
+  const diag = (t.temp === "Social" ? "Contato social" : "Lead " + t.temp.toLowerCase()) + ": " + t.motivo + (t.trecho ? " (“" + t.trecho + "”)" : "") + ". Último contato " + quando + ".";
+  return { l, temp: t.temp, diag, prazo: t.prazo, msg: t.msg, texto: t.texto, horas: t.horas, canal: l.origem || "manual", motivo: t.motivo, trecho: t.trecho, venda: t.venda };
 }
 function LeadsTemperatura({ leads, inbox }) {
   const [ft, setFt] = useState("todos"), [fc, setFc] = useState("todos");
-  const todos = leads.filter(l => !l.convertido).map(l => classificarLead(l, inbox)).sort((a, b) => ["Quente", "Morno", "Frio"].indexOf(a.temp) - ["Quente", "Morno", "Frio"].indexOf(b.temp) || a.horas - b.horas);
+  const todos = leads.filter(l => !l.convertido).map(l => classificarLead(l, inbox)).sort((a, b) => ["Quente", "Morno", "Novo", "Frio", "Social"].indexOf(a.temp) - ["Quente", "Morno", "Novo", "Frio", "Social"].indexOf(b.temp) || a.horas - b.horas);
   const cont = (t) => todos.filter(x => x.temp === t).length;
   const canais = ["todos", ...Array.from(new Set(todos.map(x => x.canal)))];
   const nomeC = (c) => c === "todos" ? "Todos os canais" : c === "manual" ? "Manual" : (CANAIS.find(x => x[0] === c) || [0, c])[1];
   const lista = todos.filter(x => (ft === "todos" || x.temp === ft) && (fc === "todos" || x.canal === fc)).slice(0, 20);
   const chip = (on) => "rounded-full border px-3 py-1 text-xs " + (on ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308]" : "border-[#27272a] text-gray-400");
-  const corT = { Quente: "text-[#EAB308] border-[#D4AF37]/60", Morno: "text-amber-300 border-amber-400/50", Frio: "text-red-300 border-red-400/40" };
+  const corT = { Quente: "text-[#EAB308] border-[#D4AF37]/60", Morno: "text-amber-300 border-amber-400/50", Novo: "text-gray-300 border-[#3f3f46]", Frio: "text-red-300 border-red-400/40", Social: "text-gray-400 border-[#3f3f46]" };
   return (
     <details className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">🌡️ Temperatura dos Leads · Quentes {cont("Quente")} · Mornos {cont("Morno")} · Frios {cont("Frio")}</summary>
-      <p className="mt-2 text-xs text-gray-400">Classificação automática pelo conteúdo da última mensagem registrada e pelo tempo desde o último contato. É uma leitura orientativa.</p>
-      <div className="mt-3 flex flex-wrap gap-2">{["todos", "Quente", "Morno", "Frio"].map(t => <button key={t} onClick={() => setFt(t)} className={chip(ft === t)}>{t === "todos" ? "Todas as temperaturas" : t + " (" + cont(t) + ")"}</button>)}</div>
+      <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">🌡️ Temperatura dos Leads · Quentes {cont("Quente")} · Mornos {cont("Morno")} · Novos {cont("Novo")} · Frios {cont("Frio")} · Sociais {cont("Social")}</summary>
+      <p className="mt-2 text-xs text-gray-400">Classificação automática pela intenção da última mensagem: quente é quem perguntou preço, prazo ou quer agendar. Mensagem social, como oração ou bom dia, fica como contato social e não recebe oferta de venda. Cada cartão mostra o motivo da temperatura.</p>
+      <div className="mt-3 flex flex-wrap gap-2">{["todos", "Quente", "Morno", "Novo", "Frio", "Social"].map(t => <button key={t} onClick={() => setFt(t)} className={chip(ft === t)}>{t === "todos" ? "Todas as temperaturas" : t + " (" + cont(t) + ")"}</button>)}</div>
       <div className="mt-2 flex flex-wrap gap-2">{canais.map(c => <button key={c} onClick={() => setFc(c)} className={chip(fc === c)}>{nomeC(c)}</button>)}</div>
       {lista.length === 0 ? <p className="mt-3 text-xs text-gray-500">Nenhum lead aberto neste filtro.</p> : <div className="mt-3 grid gap-3">{lista.map(x => { const zap = zapDe(x.l.tel); return (
         <div key={x.l.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
           <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-gray-100">{x.l.nome}</p><span className={"rounded-full border px-2 py-0.5 text-[11px] font-bold " + corT[x.temp]}>{x.temp}</span><span className="rounded-full border border-[#27272a] px-2 py-0.5 text-[11px] text-gray-400">{nomeC(x.canal)}</span></div>
           <p className="mt-1.5 text-xs text-gray-300">{x.diag}</p>
           {x.texto && <p className="mt-1 text-xs text-gray-500">Última mensagem: “{x.texto.length > 120 ? x.texto.slice(0, 120) + "…" : x.texto}”</p>}
-          <p className="mt-1 text-xs text-gray-300"><b className="text-[#EAB308]">Prazo ideal: </b>{x.prazo}</p>
-          <p className="mt-2 rounded-lg border border-[#27272a] p-2 text-xs text-gray-200">{x.msg}</p>
+          {x.temp === "Social"
+            ? <p className="mt-1 text-xs text-gray-300"><b className="text-gray-200">Contato social:</b> responda com cordialidade, sem oferta de venda e sem insistência.</p>
+            : <p className="mt-1 text-xs text-gray-300"><b className="text-[#EAB308]">Prazo ideal: </b>{x.prazo}</p>}
+          <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-gray-500">{x.temp === "Social" ? "Resposta cordial (sem oferta)" : "Mensagem sugerida"}</p>
+          <p className="mt-1 rounded-lg border border-[#27272a] p-2 text-xs text-gray-200">{x.msg}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2"><CopyBtn texto={x.msg} label="Copiar mensagem" />{zap && <a href={zap + "?text=" + encodeURIComponent(x.msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir WhatsApp</a>}</div>
         </div>); })}</div>}
     </details>
@@ -20004,6 +20158,8 @@ function proximaAcaoTextoCaixa(chave, perfil) {
   const agendamento = String(v.agendamento || "agendamento").toLowerCase();
   const mapa = {
     "responder-agora": "Responder agora: " + cliente + " quente esfria rápido",
+    "responder-cordial": "Responder com cordialidade, sem oferta de venda",
+    "responder-hoje": "Responder hoje e tirar a dúvida",
     "primeiro-contato": "Primeiro contato: responder e oferecer " + agendamento,
     "responder-avaliacao": "Responder a avaliação com a opção aprovada",
     "confirmar-horario": "Confirmar o horário e mandar o lembrete",
@@ -20034,7 +20190,7 @@ async function avisarServidor(tipo, titulo, corpo) {
 function montarContextoNegocio(d) {
   const hoje = hojeISO();
   const leads = Array.isArray(d.leads) ? d.leads : [];
-  const quentes = leads.filter(l => !l.convertido && (l.temperatura === "QUENTE" || l.quente)).slice(0, 12).map(l => ({ nome: l.nome || "", origem: l.origem || "", diasSemResposta: Math.max(0, diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10))) }));
+  const quentes = leads.filter(l => !l.convertido && temperaturaDoLead(l, d.inbox || []).temp === "Quente").slice(0, 12).map(l => ({ nome: l.nome || "", origem: l.origem || "", diasSemResposta: Math.max(0, diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10))) }));
   const parados = leads.filter(l => !l.convertido && diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10)) >= 4).slice(0, 12).map(l => ({ nome: l.nome || "", dias: Math.max(0, diasDesde(String(l.ultimaInteracao || l.data || hoje).slice(0, 10))) }));
   const agendaHoje = (Array.isArray(d.agenda) ? d.agenda : []).filter(a => a.data === hoje && a.status !== "Cancelado").slice(0, 20).map(a => ({ hora: a.hora || "", nome: a.nome || "", servico: a.servico || "" }));
   const avaliacoesPendentes = (Array.isArray(d.reputacao) ? d.reputacao : []).filter(r => !r.respondida).slice(0, 10).map(r => ({ nome: r.nome || "", estrelas: r.nota || 0, trecho: String(r.texto || "").slice(0, 160) }));
@@ -20459,9 +20615,9 @@ function relatorioAuditoria(d) {
   const ticket = fech.length ? fat / fech.length : 0, dec = fech.length + perd.length, conv = taxaConversao(fech.length, dec);
   const margemPct = fat > 0 ? margemV / fat * 100 : 0;
   const abertos = d.leads.filter(l => !l.convertido);
-  const quentes = abertos.filter(l => diasDesde(l.data) >= 1 && diasDesde(l.data) <= 3).length;
-  const frios = abertos.filter(l => diasDesde(l.data) >= 4).length;
-  const aguard = abertos.filter(l => diasDesde(l.data) <= 0).length;
+  const quentes = abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Quente").length;
+  const frios = abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Frio").length;
+  const aguard = abertos.filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Novo").length;
   const agrupa = (campo) => { const m = {}; fech.forEach(v => { const k = v[campo] || "Não informado"; m[k] = (m[k] || 0) + (v.valor || 0); }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 6); };
   const bloco = (t, a) => a.length ? [t, ...a.map(([k, v]) => "• " + k + ": " + brl(v)), ""] : [];
   const alertas = [];
@@ -22100,7 +22256,21 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     };
     setTimeout(esperar, 30);
   };
-  const [d, setD] = useState(() => lerDados(email));
+  const [d, setDBruto] = useState(() => lerDados(email));
+  const [conviteOpen, setConviteOpen] = useState(false);
+  // Demonstração blindada: só aprovações de exemplo, leitura da caixa,
+  // conversa e tour mudam na tela (e nada persiste). Qualquer escrita de
+  // verdade pede conta com convite claro.
+  const setD = (fn) => {
+    if (!demo) { setDBruto(fn); return; }
+    const prox = typeof fn === "function" ? fn(d) : fn;
+    if (!prox || typeof prox !== "object") return;
+    const livres = ["agentes", "inbox", "timeAuto", "chatElite", "iaUso", "tour"];
+    const mudaram = Object.keys(prox).filter(k => prox[k] !== d[k]);
+    if (mudaram.length && mudaram.every(k => livres.includes(k))) { setDBruto(prox); return; }
+    if (mudaram.length) setConviteOpen(true);
+  };
+  React.useEffect(() => { if (!demo) return; const h = () => setConviteOpen(true); document.addEventListener("elite-convite", h); return () => document.removeEventListener("elite-convite", h); }, [demo]);
   const [origemFiltro, setOrigemFiltro] = useState("");
   const nuvem = useNuvem(email, d, setD);
   useEventosWebhook(email, setD);
@@ -22120,6 +22290,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   const skip = React.useRef(true);
   const bkSeg = React.useRef(false);
   React.useEffect(() => {
+    if (demo) return;
     if (skip.current) { skip.current = false; return; }
     if (!bkSeg.current) { bkSeg.current = true; try { const raw = localStorage.getItem(chaveDados(email)); if (raw) localStorage.setItem(chaveDados(email) + "_bak", raw); } catch (e) {} }
     try { localStorage.setItem(chaveDados(email), JSON.stringify(d)); setAviso(""); }
@@ -22127,6 +22298,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   }, [d, email]);
   const timeAutoRodou = React.useRef(false);
   React.useEffect(() => {
+    if (demo) return;
     if (timeAutoRodou.current) return; timeAutoRodou.current = true;
     try {
       const hojeA = hojeISO();
@@ -22198,6 +22370,12 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   return (<RotCtx.Provider value={rot}><IcpCtx.Provider value={d.perfil.cliente || ""}><PerfilCtx.Provider value={d.perfil}>
     <AlertaResgate leads={d.leads} perfil={d.perfil} setLeads={setLeads} />
     {DIAG && <NuvemChip st={nuvem.st} onClick={() => setNuvemOpen(true)} />}
+    {demo && conviteOpen && <Modal onClose={() => setConviteOpen(false)}>
+      <p className="text-sm font-bold text-[#D4AF37]">Crie sua conta para salvar e usar de verdade</p>
+      <p className="mt-3 text-sm text-gray-300">Você está explorando com dados de exemplo. Para cadastrar seus leads, salvar suas configurações e exportar seus dados, crie a sua conta: assinatura mensal com garantia de 7 dias, cancele quando quiser.</p>
+      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-center text-sm font-extrabold text-black">Ver a oferta e criar minha conta</a>
+      <button onClick={() => setConviteOpen(false)} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Continuar explorando</button>
+    </Modal>}
     {modalLivre && !demo && nuvem.st.fase === "deslogado" && reaut && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
     {DIAG && nuvemOpen && <NuvemModal email={email} d={d} setD={setD} nuvem={nuvem} onClose={() => setNuvemOpen(false)} />}
     {tab === "hoje" && <>
@@ -22244,7 +22422,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} origemFiltro={origemFiltro} aoLimparOrigem={() => setOrigemFiltro("")} />}
     {tab === "notas" && <><Notas notas={d.notas} setNotas={setNotas} /><NotasReuniao d={d} setD={setD} /></>}
     {tab === "agenda" && <><HubAgendas d={d} setD={setD} /><AgendamentoPublicoCard d={d} setD={setD} /><Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} /></>}
-    {tab === "conexoes" && <LimiteSecao titulo="O que está ligado"><ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} assinInfo={assinInfo} /></LimiteSecao>}
+    {tab === "conexoes" && <LimiteSecao titulo="O que está ligado"><ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} assinInfo={assinInfo} demo={demo} /></LimiteSecao>}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CRESCIMENTO} /><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
@@ -22645,8 +22823,10 @@ function RootApp() {
     } catch (e) {}
   }, []);
   const [demo, setDemo] = useState(false);
+  const querExplorar = (() => { try { return new URLSearchParams(location.search).get("explorar") === "1"; } catch (e) { return false; } })();
+  React.useEffect(() => { if (querExplorar) entrarDemo(); }, []);
   const logout = async () => { try { if (window.__eliteFlush) await Promise.race([window.__eliteFlush(), new Promise(r => setTimeout(r, 3500))]); } catch (e) {} try { if (SB) await SB.auth.signOut(); } catch (e) {} try { localStorage.removeItem(SESS); sessionStorage.removeItem(SESS); localStorage.removeItem("elite_email_lembrado"); sessionStorage.removeItem(CHAVE_RASCUNHO); } catch (e) {} setDemo(false); try { window.__eliteDemo = false; } catch (e) {} setEmail(""); };
-  const entrarDemo = () => { try { const atual = lerDados(EMAIL_DEMO); if (!atual.perfil || !atual.perfil.empresa) { const dd = dadosDemo(new Date().toISOString().slice(0, 10)); localStorage.setItem(chaveDados(EMAIL_DEMO), JSON.stringify({ ...atual, ...dd, perfil: { ...(atual.perfil || {}), ...dd.perfil } })); } } catch (e) {} try { window.__eliteDemo = true; } catch (e) {} setDemo(true); setEmail(EMAIL_DEMO); };
+  const entrarDemo = () => { try { const dd = dadosDemo(new Date().toISOString().slice(0, 10)); localStorage.setItem(chaveDados(EMAIL_DEMO), JSON.stringify(normDados(dd))); } catch (e) {} try { window.__eliteDemo = true; } catch (e) {} setDemo(true); setEmail(EMAIL_DEMO); };
   const login = (em, lembrar) => { try { (lembrar ? localStorage : sessionStorage).setItem(SESS, em); } catch (e) {} setEmail(em); };
   const [recup, setRecup] = useState(RECUPERACAO);
   if (recup) return <RedefinirSenha onFim={() => setRecup(false)} />;
@@ -22669,7 +22849,7 @@ function App({ email, onLogout, demo }) {
   const [noviDestaque, setNoviDestaque] = useState(null);
   const [funcOpen, setFuncOpen] = useState(false);
   const [visto, setVisto] = useState(() => { try { return +localStorage.getItem("elite_novi_visto") || 0; } catch (e) { return 0; } });
-  const naoLidas = NOVIDADES.filter(n => n.id > visto).length;
+  const naoLidas = demo ? 0 : NOVIDADES.filter(n => n.id > visto).length;
   // Preferências da conta: o que foi visto/lido em outro aparelho vale aqui.
   React.useEffect(() => {
     let vivo = true;
@@ -22914,12 +23094,13 @@ function App({ email, onLogout, demo }) {
       </div>}
       {govOpen && <GovModal email={email} temGov={temGov} gerente={gerente} abas={abasBloq} onAbas={setAbasBloq} onClose={() => setGovOpen(false)} onUnlock={() => { setGerente(true); setGovOpen(false); }} onLock={() => { setGerente(false); setGovOpen(false); }} onDefined={() => { setTemGov(true); setGerente(true); setGovOpen(false); }} />}
       {modalTopo === "inst" && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
-      {modalTopo === "seg" && <SegModal email={email} onClose={() => setSegOpen(false)} />}
+      {modalTopo === "seg" && <SegModal email={email} demo={demo} onClose={() => setSegOpen(false)} />}
       {modalTopo === "novi" && (
         <Modal onClose={() => fecharNovi()}>
           <p className="text-sm font-bold text-[#D4AF37]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
-          <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {Math.max(...NOVIDADES.map(n => n.id))} atualizações registradas · a mais recente é a nº {Math.max(...NOVIDADES.map(n => n.id))}</p>
-          <div className="mt-3 grid gap-3">{(noviDestaque || NOVIDADES).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
+          {!demo && <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {Math.max(...NOVIDADES.map(n => n.id))} atualizações registradas · a mais recente é a nº {Math.max(...NOVIDADES.map(n => n.id))}</p>}
+          {demo && <p className="mt-1 text-[11px] text-gray-500">Uma seleção do que o sistema já faz por você. Na sua conta, cada novidade chega com o benefício explicado.</p>}
+          <div className="mt-3 grid gap-3">{(demo ? NOVIDADES.slice(0, 5) : (noviDestaque || NOVIDADES)).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
           <p className="mt-4 text-sm font-bold text-[#D4AF37]">Avisos do seu negócio</p>
           <p className="mt-1 text-[11px] text-gray-500">Vendas registradas, lembretes e alertas do painel, guardados na sua conta.</p>
           {notifs.length === 0 ? <p className="mt-2 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-2 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
