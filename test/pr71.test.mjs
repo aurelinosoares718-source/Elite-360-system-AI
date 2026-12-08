@@ -67,7 +67,7 @@ function chamar(corpo, segredo) {
   });
 }
 const emailTeste = "teste-trava-" + Date.now() + "@exemplo.com";
-const compra = { secret: "segredo-de-teste", event: "purchase_approved", data: { customer: { email: emailTeste }, paid_at: "2026-12-08T12:00:00.000Z" } };
+const compra = { secret: "segredo-de-teste", event: "purchase_approved", data: { customer: { email: emailTeste }, subscription: { id: "sub-teste", price: 19.9 }, paid_at: "2026-12-08T12:00:00.000Z" } };
 
 let r = await chamar(compra, null);
 eq(r.statusCode, 200, "compra aprovada com a senha no corpo: aceita");
@@ -84,7 +84,7 @@ eq(r.corpo.expira_em, expira1, "cancelamento mantém o fim do mês já pago");
 eq(avaliarAssinatura({ plano: "mensal", status: "cancelada", expira_em: expira1 }, agora).bloqueado, false, "depois do cancelamento, dentro do mês pago: entra");
 eq(avaliarAssinatura({ plano: "mensal", status: "cancelada", expira_em: expira1 }, Date.parse(expira1) + DIA).bloqueado, true, "depois do fim do mês pago: trava");
 
-r = await chamar({ secret: "segredo-de-teste", event: "purchase_approved", data: { customer: { email: emailTeste }, paid_at: "2027-01-10T12:00:00.000Z" } }, null);
+r = await chamar({ secret: "segredo-de-teste", event: "purchase_approved", data: { customer: { email: emailTeste }, subscription: { id: "sub-teste-2", price: 19.9 }, paid_at: "2027-01-10T12:00:00.000Z" } }, null);
 eq(r.corpo.evento, "ativa", "nova compra: assinatura ativa de novo");
 eq(avaliarAssinatura({ plano: "mensal", status: "ativa", expira_em: r.corpo.expira_em }, Date.parse("2027-01-15T00:00:00Z")).bloqueado, false, "nova compra: acesso volta sozinho");
 

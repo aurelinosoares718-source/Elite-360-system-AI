@@ -369,7 +369,7 @@ const CIFRAO = "R" + "$";
 {
   eq(outliers.resolverChaveYouTube("chave").origem, "centralizada", "outliers: chave centralizada resolve");
   eq(outliers.resolverChaveYouTube("").origem, "nenhuma", "outliers: sem chave, nenhuma");
-  const quatroDiasAtras = new Date(Date.now() - 4 * 86400000).toISOString();
+  const quatroDiasAtras = new Date(Date.now() - 4 * 86500000).toISOString();
   const v = outliers.normalizarVideoOutliers({ id: "abc123", snippet: { title: "Como vender mais", channelTitle: "Canal X", publishedAt: quatroDiasAtras, channelId: "UC1" }, statistics: { viewCount: "120000" } }, 10000);
   eq(v.url, "https://www.youtube.com/watch?v=abc123", "outliers: URL do vídeo");
   eq(v.views, 120000, "outliers: views normalizadas");

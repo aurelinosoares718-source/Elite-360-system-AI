@@ -20,8 +20,8 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.5800"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-5800"'), "cache do SW na versao 5400");
+ok(html.includes('content="2026.12.08.6500"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-6500"'), "cache do SW na versao 5400");
 const healthTs = readFileSync("lib/server/handlers/health.ts", "utf8");
 ok(healthTs.includes("voz: !!(env.ELEVENLABS_API_KEY") && !healthTs.includes("voz: !!env.DASHSCOPE_API_KEY,"), "health: voz premium ligada com qualquer provedor da escada");
 const vozTs = readFileSync("lib/server/handlers/voz-estudio.ts", "utf8");
@@ -94,7 +94,7 @@ const nomesQ = cls.quentes.map(x => x.nome), nomesF = cls.frios.map(x => x.nome)
 ok(nomesQ.includes("Respondeu ontem") && nomesQ.includes("Novo de anuncio") && nomesQ.includes("Etapa quente antiga") && nomesQ.includes("Aguardando pix") && nomesQ.includes("Chegou agora"), "quentes: interacao recente, anuncio, etapa de intencao e caixa nova");
 ok(nomesF.includes("Sumiu faz tempo") && nomesF.includes("Morno antigo") && !nomesQ.includes("Ja virou cliente") && !nomesF.includes("Ja virou cliente"), "frios: sem interacao recente; convertido fora das filas");
 ok(cls.quentes[0].nome === "Chegou agora", "quentes ordenados por recencia");
-ok(api.tempoRelativoLead(AGORA - 3600000, AGORA) === "hoje" && api.tempoRelativoLead(AGORA - 3 * 86400000, AGORA) === "há 3 dias", "tempo relativo legivel");
+ok(api.tempoRelativoLead(AGORA - 3600000, AGORA) === "hoje" && api.tempoRelativoLead(AGORA - 3 * 86500000, AGORA) === "há 3 dias", "tempo relativo legivel");
 
 // Numeros com conversoes
 const n = api.numerosDoDia({ leads: [

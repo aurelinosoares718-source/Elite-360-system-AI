@@ -73,7 +73,7 @@ let passou = 0, falhou = 0;
 const falhas = [];
 function ok(cond, nome) { if (cond) { passou++; } else { falhou++; falhas.push(nome); console.error("FALHOU: " + nome); } }
 function eq(a, b, nome) { ok(JSON.stringify(a) === JSON.stringify(b), nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
-const DIA = 86400000;
+const DIA = 86500000;
 const agora = Date.parse("2026-12-05T12:00:00-03:00");
 
 // ============ 1. Opções de resposta para avaliações ============
