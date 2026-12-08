@@ -1,7 +1,7 @@
 // Gera os áudios prontos do tour (7400) com a voz travada do sistema.
 // Lê os textos do TOUR em app-fonte.jsx, aplica o mesmo preparo de fala
 // do front e do servidor, gera com o motor da voz única e grava MP3 em
-// audio/tour-7500/. Rode de novo se qualquer texto do tour mudar:
+// audio/tour-7800/. Rode de novo se qualquer texto do tour mudar:
 //   node scripts/gerar-audios-tour.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -37,7 +37,7 @@ fs.writeFileSync(path.join(dirTmp, "voz-kokoro.mjs"), transpilar("lib/server/voz
 const { gerarFalaSistema, VOZ_SISTEMA } = await import(path.join(dirTmp, "voz-kokoro.mjs"));
 
 // 3) Gera um MP3 por passo fixo do tour.
-const dirSaida = path.join(raiz, "audio", "tour-7500");
+const dirSaida = path.join(raiz, "audio", "tour-7800");
 fs.mkdirSync(dirSaida, { recursive: true });
 const manifesto = { voz: VOZ_SISTEMA.id, geradoEm: new Date().toISOString(), passos: [] };
 for (let i = 0; i < TOUR.length; i++) {
@@ -63,4 +63,4 @@ for (let i = 0; i < TOUR.length; i++) {
 }
 fs.writeFileSync(path.join(dirSaida, "manifesto.json"), JSON.stringify(manifesto, null, 2) + "\n");
 fs.rmSync(dirTmp, { recursive: true, force: true });
-console.log("Áudios do tour gerados em audio/tour-7500/");
+console.log("Áudios do tour gerados em audio/tour-7800/");
