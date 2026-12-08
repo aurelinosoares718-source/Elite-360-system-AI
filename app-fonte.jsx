@@ -154,6 +154,12 @@ function tituloDoEditor(props) {
 function EditorAmpliado({ titulo, valorInicial, placeholder, maxLength, onConfirmar, onCancelar }) {
   const [texto, setTexto] = useState(valorInicial || "");
   const ref = React.useRef(null);
+  // O toque que abre o editor nao pode fecha-lo: cliques no fundo nos
+  // primeiros 350ms apos abrir sao ignorados (o clique final do mesmo
+  // toque as vezes cai no fundo recem-montado). Fechar, Cancelar e Esc
+  // continuam valendo na hora.
+  const abertoEm = React.useRef(Date.now());
+  const fecharPeloFundo = () => { if (Date.now() - abertoEm.current >= 350) onCancelar(); };
   React.useEffect(() => {
     const el = ref.current;
     if (el) { try { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); } catch (e) {} }
@@ -165,7 +171,7 @@ function EditorAmpliado({ titulo, valorInicial, placeholder, maxLength, onConfir
   }, [onCancelar]);
   const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
   return (
-    <div className="elite-editor-fundo fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={titulo} onClick={onCancelar}>
+    <div className="elite-editor-fundo fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={titulo} onClick={fecharPeloFundo}>
       <div className="elite-editor-caixa w-full max-w-2xl rounded-2xl border border-[#D4AF37]/50 bg-[#0a0a0b] p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
@@ -192,6 +198,22 @@ function separarLayoutCampo(className) {
   const ehLayout = (t) => /^(mt|mb|ml|mr|mx|my)-/.test(t) || /col-span/.test(t) || t === "flex-1" || t === "flex-none" || /^min-w-/.test(t) || t === "!w-auto" || t === "w-auto";
   return { layout: tokens.filter(ehLayout).join(" "), campo: tokens.filter(t => !ehLayout(t)).join(" ") };
 }
+// O Ampliar abre no encostar do dedo (pointerdown), sem exigir foco
+// previo no campo: o preventDefault impede que o primeiro toque seja
+// gasto focando o campo ou ativando um rotulo em volta, e o clique
+// continua abrindo para quem usa teclado. Abrir duas vezes nao faz
+// nada alem de manter o editor aberto.
+function propsBotaoAmpliar(abrir) {
+  return {
+    onPointerDown: (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      abrir();
+    },
+    onClick: (e) => { e.preventDefault(); e.stopPropagation(); abrir(); },
+  };
+}
 function CampoLongo(props) {
   const [ampliado, setAmpliado] = useState(false);
   const ref = React.useRef(null);
@@ -212,7 +234,7 @@ function CampoLongo(props) {
   return (
     <span className={"relative block w-full " + partes.layout}>
       <textarea {...resto} ref={ref} rows={props.rows || 3} className={partes.campo + " pr-24"} style={{ ...(props.style || {}), resize: "vertical" }} />
-      <button type="button" onClick={() => setAmpliado(true)} aria-label="Ampliar para escrever" className="absolute right-2 top-2 min-h-[36px] whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-2.5 py-1.5 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
+      <button type="button" {...propsBotaoAmpliar(() => setAmpliado(true))} aria-label="Ampliar para escrever" className="absolute right-2 top-2 z-10 min-h-[44px] whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-3 py-2 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
       {ampliado && <EditorAmpliado titulo={tituloDoEditor(props)} valorInicial={valor} placeholder={props.placeholder} maxLength={props.maxLength} onConfirmar={confirmar} onCancelar={() => setAmpliado(false)} />}
     </span>
   );
@@ -228,7 +250,7 @@ function CampoTexto(props) {
   return (
     <span className={"relative block w-full " + partes.layout}>
       <input {...resto} className={partes.campo + " pr-24"} />
-      <button type="button" onClick={() => setAmpliado(true)} aria-label="Ampliar para escrever" className="absolute right-2 top-1/2 min-h-[36px] -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-2.5 py-1.5 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
+      <button type="button" {...propsBotaoAmpliar(() => setAmpliado(true))} aria-label="Ampliar para escrever" className="absolute right-2 top-1/2 z-10 min-h-[44px] -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-3 py-2 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
       {ampliado && <EditorAmpliado titulo={tituloDoEditor(props)} valorInicial={valor} placeholder={props.placeholder} maxLength={props.maxLength} onConfirmar={confirmar} onCancelar={() => setAmpliado(false)} />}
     </span>
   );
@@ -7452,6 +7474,8 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 87, v: "2026.12.08.7200", t: "Ampliar abre no primeiro toque", x: "O botão Ampliar dos campos de texto agora abre o editor grande já no primeiro toque, sem precisar tocar no campo antes. O botão também ficou maior, mais fácil de acertar com o dedo. Confirmar e cancelar continuam do mesmo jeito, e nada muda nos seus dados, acessos ou vendas." },
+  { id: 86, v: "2026.12.08.7200", t: "Atualizar ficou seguro", x: "Corrigimos a abertura depois de atualizar: o sistema agora espera o download terminar com calma, guarda a versão nova completa antes de trocar e só mostra recuperação se algo quebrar de verdade. Se a rede estiver lenta, a tela avisa que está baixando e continua sozinha, sem você precisar tocar em nada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 85, v: "2026.12.08.7100", t: "A tela de Conexões abre sem travar", x: "Corrigimos a falha que derrubava a tela de Conexões ao abrir: agora ela carrega inteira, com o cartão Sua assinatura, suas integrações e o uso de IA do mês. Se alguma parte demorar, só ela pede para tentar de novo e o restante continua funcionando. Nada muda nos seus dados, acessos ou vendas." },
   { id: 84, v: "2026.12.08.7000", t: "Escrever ficou confortável", x: "Todo campo de texto agora cresce conforme você escreve, para você ver tudo o que digitou sem rolar dentro de caixinha apertada. Toque em Ampliar em qualquer campo e abre um editor grande, com contador de caracteres: confirme em Usar este texto ou cancele sem mudar nada. A conversa com o sistema ganhou o campo em largura cheia, com Anexar e Foto sem apertar a escrita, e os rótulos não quebram mais no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
   { id: 83, v: "2026.12.08.6900", t: "A tela de Conexões ficou mais firme", x: "Se alguma parte da tela de Conexões demorar ou falhar, só ela mostra o botão de tentar de novo e o restante continua funcionando: suas integrações, leads e números seguem no lugar. Nada muda nos seus dados, acessos ou vendas." },

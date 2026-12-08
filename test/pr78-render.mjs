@@ -130,10 +130,10 @@ function propsDados(assinInfo) {
 {
   const index = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(index.includes('content="2026.12.08.7100"'), "versão 7100 no shell");
-  assert.ok(sw.includes('const CACHE_ATUAL = "elite360-app-7100"'), "cache do SW na versão 7100");
-  assert.ok(index.includes("/elite-app-7100.js") && index.includes("/elite-estilos-7100.css"), "shell aponta para o pacote 7100");
-  const bundle = fs.readFileSync(new URL("../elite-app-7100.js", import.meta.url), "utf8");
+  assert.ok(index.includes('content="2026.12.08.7200"'), "versão 7100 no shell");
+  assert.ok(sw.includes('const CACHE_ATUAL = "elite360-app-7200"'), "cache do SW na versão 7100");
+  assert.ok(index.includes("/elite-app-7200.js") && index.includes("/elite-estilos-7200.css"), "shell aponta para o pacote 7100");
+  const bundle = fs.readFileSync(new URL("../elite-app-7200.js", import.meta.url), "utf8");
   assert.ok(bundle.includes("assinInfo") && bundle.includes("A tela de Conexões abre sem travar"), "pacote 7100 com a correção e a novidade 85");
   const ini = fonte.indexOf("const NOVIDADES = [");
   const fim = fonte.indexOf("];", ini);
