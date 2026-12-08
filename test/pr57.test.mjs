@@ -22,7 +22,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7900"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao atual e novidade 66 preservada");
+ok(html.includes('content="2026.12.08.8000"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao atual e novidade 66 preservada");
 ok(html.includes("const [atualizandoUI, setAtualizandoUI] = useState(false)"), "estado visual de atualizacao existe");
 const iAplicar = html.indexOf("const aplicarAtualizacao");
 const trechoAplicar = html.slice(iAplicar, iAplicar + 900);
@@ -30,7 +30,7 @@ ok(trechoAplicar.includes("setAtualizandoUI(true)") && trechoAplicar.includes("i
 ok(trechoAplicar.includes('postMessage({ type: "SKIP_WAITING" })') && trechoAplicar.includes("2500"), "SKIP_WAITING com reserva de recarregamento em 2,5s");
 ok(html.includes('disabled={atualizandoUI}') && html.includes("Atualizando...") && html.includes('className="girando"'), "botao mostra spinner e Atualizando, desabilitado");
 ok(html.includes("b.textContent = \"Verificando...\""), "verificar atualizacao no login tambem responde na hora");
-ok(html.includes("--ouro:#C5AD72") && html.includes("button:active:not(:disabled){transform:scale(.97)"), "camada premium: dourado da marca e toque visivel em todo botao");
+ok(html.includes("--ouro:#D6BB6C") && html.includes("button:active:not(:disabled){transform:scale(.97)"), "camada premium: dourado da marca e toque visivel em todo botao");
 ok(html.includes(".estado-vazio") && html.includes("Sua caixa está em dia") && html.includes("espera-brilho"), "estado vazio elegante e espera com brilho na caixa");
 ok(!html.includes('border-[#39FF14]/40 bg-[#39FF14]/5 px-4 py-2 text-xs text-gray-200'), "faixa de atualizacao sem verde neon");
 ok(html.includes("function LeadsExternosCard({ d })") && html.includes("Leads do CRM no Elite 360") && html.includes("Leads do Instagram, duas vias"), "cartoes de integracao de leads na Central");

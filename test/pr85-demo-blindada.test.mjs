@@ -23,7 +23,7 @@ const React = {
   __slots: [], __i: 0,
 };
 new Function("window", "document", "localStorage", "sessionStorage", "navigator", "location", "React", "ReactDOM", corpo + `
-  window.__t = { dadosDemo, normDados, temperaturaDoLead, calculadoraGovernancaFinanceira, SegModal, DemoGuia, NOVIDADES, hojeISO, normAgentes, classificarLeadsHome, textoAssinatura };
+  window.__t = { dadosDemo, normDados, temperaturaDoLead, calculadoraGovernancaFinanceira, SegModal, DemoGuia, NOVIDADES, hojeISO, normAgentes, classificarLeadsHome, textoAssinatura, TOUR };
 `)(g.window, g.document, g.localStorage, g.sessionStorage, g.navigator, g.location, React, { createRoot: () => ({ render() {} }) });
 const t = g.__t;
 const H = t.hojeISO();
@@ -61,7 +61,14 @@ ok(fonte.includes("O que você liga na sua conta"), "Conexões da demonstração
 ok(fonte.includes("demo ? NOVIDADES.slice(0, 5)"), "Novidades da demonstração em seleção curta");
 ok(fonte.includes('useState(demo ? "explorar" : "hoje")'), "demonstração abre na visita guiada");
 ok(!fonte.includes("19,90"), "nenhum preço dentro das telas do sistema");
-eq(t.NOVIDADES[0].id, 93, "Novidade 93 registrada");
+eq(t.NOVIDADES[0].id, 95, "Novidade 95 registrada");
+ok(fonte.includes("Instalar o app: ir para o checkout"), "na demonstração, Instalar o app vai ao checkout");
+ok(fonte.includes("Já sou assinante, entrar"), "caminho discreto para quem já assinou");
+ok(fonte.includes("elite_instalacao_vista_"), "passo a passo de instalação no primeiro acesso do assinante");
+ok(fonte.includes("Ver o passo a passo completo"), "passo a passo permanente no Guia");
+ok(fonte.includes("Visita rápida, só leitura"), "tour da demonstração sem voz, só texto curto");
+ok(t.TOUR.every(p => p.x.length <= 320), "cada passo do tour cabe em poucos segundos de leitura");
+ok(fonte.includes("Assinar e guardar meus dados"), "backup na demonstração vira vitrine, sem baixar dados de exemplo");
 
 // ---- lead novo nunca é frio na home ----
 const home = t.classificarLeadsHome(dd.leads, dd.inbox, Date.now());

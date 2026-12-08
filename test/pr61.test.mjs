@@ -4,8 +4,8 @@
 // ~3 MB) e o Tailwind Play gerando CSS em tempo de execucao com
 // MutationObserver. No iPhone isso estoura tempo e memoria da aba:
 // abertura lenta, travamento e tela preta. Correcao: JSX
-// pre-compilado e minificado no servidor (elite-app-7900.js),
-// Tailwind estatico (elite-estilos-7900.css), React servido do
+// pre-compilado e minificado no servidor (elite-app-8000.js),
+// Tailwind estatico (elite-estilos-8000.css), React servido do
 // proprio dominio, tudo versionado com cache imutavel e precache
 // no service worker. Splash e vigia do 5300 intactos.
 import { readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
@@ -20,40 +20,40 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico: boot sem transpilacao no aparelho ----------
-ok(index.includes('content="2026.12.08.7900"') && fonte.includes('{ id: 71, v: "2026.12.06.5600"') && fonte.includes('{ id: 70, v: "2026.12.06.5500"'), "versao 5600, novidade 71 e historico da 5500");
+ok(index.includes('content="2026.12.08.8000"') && fonte.includes('{ id: 71, v: "2026.12.06.5600"') && fonte.includes('{ id: 70, v: "2026.12.06.5500"'), "versao 5600, novidade 71 e historico da 5500");
 ok(!index.includes("babel-standalone") && !index.includes("text/babel") && !index.includes("cdn.tailwindcss.com") && !index.includes("jsdelivr") && !index.includes("cdnjs"), "sem Babel/Tailwind/React de CDN: nada transpila nem gera CSS no celular");
-ok(index.includes('src="/elite-app-7900.js"') && index.includes('href="/elite-estilos-7900.css"') && index.includes('src="/elite-react-7900.js"') && index.includes('src="/elite-react-dom-7900.js"'), "pacote local versionado ligado no shell");
+ok(index.includes('src="/elite-app-8000.js"') && index.includes('href="/elite-estilos-8000.css"') && index.includes('src="/elite-react-8000.js"') && index.includes('src="/elite-react-dom-8000.js"'), "pacote local versionado ligado no shell");
 const iRoot = index.indexOf('<div id="root">');
 const iBoot = index.indexOf('id="elite-boot"');
-const iApp = index.indexOf('<script src="/elite-app-7900.js"');
+const iApp = index.indexOf('<script src="/elite-app-8000.js"');
 ok(iRoot > 0 && iBoot > iRoot && iBoot < iApp, "splash estatico dentro do #root antes do app (5300 intacto)");
 ok(index.includes("window.__eliteMontou") && index.includes("Recarregar limpando o cache") && index.includes("elite-recuperou"), "vigia de abertura com recuperacao visivel intacto");
 ok(fonte.includes("class LimiteErro") || fonte.includes("LimiteErro"), "limite de erro por area presente na fonte");
-ok(existsSync("elite-app-7900.js") && existsSync("elite-estilos-7900.css") && existsSync("elite-react-7900.js") && existsSync("elite-react-dom-7900.js"), "arquivos do pacote 5500 existem");
+ok(existsSync("elite-app-8000.js") && existsSync("elite-estilos-8000.css") && existsSync("elite-react-8000.js") && existsSync("elite-react-dom-8000.js"), "arquivos do pacote 5500 existem");
 ok(existsSync("scripts/compilar-app.mjs"), "script de compilacao versionado (fonte app-fonte.jsx)");
 
 // ---------- Peso: antes 2,22 MB de HTML (669 KB gzip) + CDN ----------
 const gz = (p) => gzipSync(readFileSync(p)).length;
 const indexGz = gz("index.html");
-const totalGz = indexGz + gz("elite-app-7900.js") + gz("elite-estilos-7900.css") + gz("elite-react-7900.js") + gz("elite-react-dom-7900.js");
+const totalGz = indexGz + gz("elite-app-8000.js") + gz("elite-estilos-8000.css") + gz("elite-react-8000.js") + gz("elite-react-dom-8000.js");
 console.log("  peso: index " + indexGz + " B gzip; primeira abertura total " + totalGz + " B gzip");
 ok(indexGz < 60000, "index.html leve: " + indexGz + " B gzip (antes 668667)");
 ok(totalGz < 700000, "primeira abertura completa abaixo de 700 KB gzip, sem os ~3 MB do Babel");
-ok(statSync("elite-estilos-7900.css").size < 60000, "CSS estatico enxuto");
-const css = readFileSync("elite-estilos-7900.css", "utf8");
+ok(statSync("elite-estilos-8000.css").size < 60000, "CSS estatico enxuto");
+const css = readFileSync("elite-estilos-8000.css", "utf8");
 ok(css.includes(".flex") && css.includes(".grid") && css.includes("bg-\\[\\#050505\\]") || css.includes(".bg-\\[\\#050505\\]"), "CSS estatico com utilitarios e valores arbitrarios do app");
 
 // ---------- Service worker e cache ----------
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7900"') && sw.includes("PRECACHE_7900") && sw.includes('"/elite-app-7900.js"'), "SW precacheia o pacote 5500");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8000"') && sw.includes("PRECACHE_8000") && sw.includes('"/elite-app-8000.js"'), "SW precacheia o pacote 5500");
 ok(sw.includes('event.request.mode === "navigate"') && sw.includes('caches.match("/")'), "navegacao: rede primeiro, copia guardada de reserva");
-ok(sw.includes("VERSIONADOS_7900"), "arquivos versionados servidos do aparelho primeiro");
+ok(sw.includes("VERSIONADOS_8000"), "arquivos versionados servidos do aparelho primeiro");
 const fontes = (vercel.headers || []);
-ok(fontes.some((h) => h.source === "/elite-app-7900.js" && JSON.stringify(h).includes("immutable")), "cache imutavel para o app versionado");
+ok(fontes.some((h) => h.source === "/elite-app-8000.js" && JSON.stringify(h).includes("immutable")), "cache imutavel para o app versionado");
 ok(fontes.some((h) => h.source === "/index.html" && JSON.stringify(h).includes("must-revalidate")), "HTML segue revalidado: versao nova aparece");
 
 // ---------- Comportamento: app compilado executa ate montar ----------
-execSync("node --check elite-app-7900.js", { stdio: "pipe" });
-ok(true, "elite-app-7900.js sintaticamente valido");
+execSync("node --check elite-app-8000.js", { stdio: "pipe" });
+ok(true, "elite-app-8000.js sintaticamente valido");
 const stub = `
 const React = { createElement:(t,p,...f)=>({tipo:typeof t==="function"?(t.name||"fn"):t,props:p||{},filhos:f.flat(9)}), Fragment:"Fragment", useState:(v)=>[typeof v==="function"?v():v,()=>{}], useEffect:()=>{}, useRef:(v)=>({current:v}), useMemo:(f)=>f(), useCallback:(f)=>f, createContext:(v)=>({Provider:"Provider",Consumer:"Consumer",_valor:v}), useContext:(c)=>(c&&c._valor)||null, Component:class{constructor(p){this.props=p||{};}setState(s){this.state={...(this.state||{}),...s};}} };
 const ReactDOM = { createRoot:()=>({ render:()=>{} }) };
@@ -68,7 +68,7 @@ class Image{constructor(){this.naturalWidth=800;this.naturalHeight=600;}set src(
 class FileReader{readAsDataURL(){this.result="data:image/png;base64,QUJD";if(this.onload)this.onload();}}
 class SpeechSynthesisUtterance{constructor(t){this.text=t;}}
 `;
-const app = readFileSync("elite-app-7900.js", "utf8");
+const app = readFileSync("elite-app-8000.js", "utf8");
 writeFileSync("/tmp/pr61-run.mjs", stub + "\n" + app + "\nconsole.log('APP 5600 EXECUTOU ATE A MONTAGEM');\n");
 try {
   const saida = execSync("node /tmp/pr61-run.mjs", { stdio: "pipe", timeout: 60000 }).toString();

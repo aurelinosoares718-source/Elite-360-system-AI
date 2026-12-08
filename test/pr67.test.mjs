@@ -16,14 +16,14 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidade 75 ----------
-ok(index.includes('content="2026.12.08.7900"'), "versao 6000 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7900"'), "cache do SW na versao 6000");
-ok(index.includes("/elite-app-7900.js") && index.includes("/elite-estilos-7900.css") && index.includes("/elite-react-7900.js"), "shell aponta para o pacote 6000");
+ok(index.includes('content="2026.12.08.8000"'), "versao 6000 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8000"'), "cache do SW na versao 6000");
+ok(index.includes("/elite-app-8000.js") && index.includes("/elite-estilos-8000.css") && index.includes("/elite-react-8000.js"), "shell aponta para o pacote 6000");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 93 && maisRecente.v === "2026.12.08.7900", "novidade 93 e a mais recente, na versao 7900");
+ok(maisRecente.id === 94 && maisRecente.v === "2026.12.08.8000", "novidade 93 e a mais recente, na versao 8000");
 const nov75 = NOVIDADES.find((n) => n.id === 75);
 ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov75.x), "novidade 75 em linguagem simples, sem jargao");
 ok(nov75.x.includes("nome do trabalho") && nov75.x.includes("respondeu há 2h"), "novidade 75 anuncia indice de rotina e sinal do lead");
@@ -31,7 +31,7 @@ ok(nov75.x.includes("nome do trabalho") && nov75.x.includes("respondeu há 2h"),
 // ---------- DESIGN.md ----------
 ok(existsSync("DESIGN.md"), "DESIGN.md existe no repo");
 const design = readFileSync("DESIGN.md", "utf8");
-ok(design.includes("#C5AD72") && design.includes("--elite-bg") && design.includes("--elite-gold"), "DESIGN.md com tokens preto e dourado");
+ok(design.includes("#D6BB6C") && design.includes("--elite-bg") && design.includes("--elite-gold"), "DESIGN.md com tokens preto e dourado");
 ok(design.includes("prefers-reduced-motion") && design.includes("movimento reduzido"), "DESIGN.md com regra de movimento reduzido");
 ok(design.includes("Estado vazio") && design.includes("Confirmação") && design.includes("Carregamento"), "DESIGN.md com estados vazio, confirmacao e carregamento");
 ok(design.includes("Índice de rotina") && design.includes("Trilha de etapa"), "DESIGN.md com indice de rotina e trilha de etapa");
@@ -39,7 +39,7 @@ ok(design.includes("Não faça") && design.includes("Governança fica visível n
 ok(design.includes("44px"), "DESIGN.md com toque minimo de 44px");
 
 // ---------- CSS do sistema visual ----------
-ok(index.includes("--elite-gold:#C5AD72") && index.includes(".elite-sinal") && index.includes(".confirmacao-ok"), "CSS com tokens e sinal do cartao");
+ok(index.includes("--elite-gold:#D6BB6C") && index.includes(".elite-sinal") && index.includes(".confirmacao-ok"), "CSS com tokens e sinal do cartao");
 ok(index.includes("@keyframes eliteCheck") && index.includes("@keyframes elitePonto") && index.includes("@keyframes eliteOrbita"), "microinteracoes originais em CSS");
 ok(index.includes(".confirmacao-ok .marca{stroke-dashoffset:0}") && index.includes("prefers-reduced-motion:reduce"), "reserva estatica com movimento reduzido");
 ok(index.includes(".secao-destacada") && index.includes(".trilha-etapa"), "destaque de secao e trilha de etapa no CSS");

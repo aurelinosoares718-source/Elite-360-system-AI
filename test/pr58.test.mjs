@@ -18,7 +18,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7900"') && html.includes('{ id: 67, v: "2026.12.06.5200"'), "versao 5200 e novidade 67");
+ok(html.includes('content="2026.12.08.8000"') && html.includes('{ id: 67, v: "2026.12.06.5200"'), "versao 5200 e novidade 67");
 ok(html.includes("function LeadsExternosCard({ d })") && html.includes("<LeadsExternosCard d={d} />"), "cartao de leads externos recebe os dados da conta");
 ok(html.includes('"/api/webhooks/" + id + "?email=" + encodeURIComponent(emailConta)'), "endereco do webhook nasce na tela com o e-mail da conta");
 ok(!html.includes('>Carregando</span>'), "nenhum selo preso em Carregando nos cartoes");

@@ -21,7 +21,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.7900"') && html.includes('{ id: 61, v: "2026.12.06.4600"'), "versao 4700 com historico da 4600 e novidade 61");
+ok(html.includes('content="2026.12.08.8000"') && html.includes('{ id: 61, v: "2026.12.06.4600"'), "versao 4700 com historico da 4600 e novidade 61");
 ok(html.includes("VALIDAS_COLADAS") && llm.includes("VALIDAS_COLADAS") && llm.includes("juntarContinuacao"), "palavra valida protegida no servidor e na tela");
 ok(html.includes("fotoUtilizavelNaArte(lerFotoPendente())") && html.includes("arteGerada: true") && html.includes("espacoTitulo"), "arte: gerada nunca vira foto e titulo mede altura");
 ok(html.includes("normalizarHashtags") && html.includes("hashtags com espaco"), "hashtags normalizadas e validadas");

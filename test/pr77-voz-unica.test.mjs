@@ -1,4 +1,4 @@
-// PR77 (7800): voz única do sistema. Prova que: a voz travada é uma
+// PR77 (8000): voz única do sistema. Prova que: a voz travada é uma
 // só (pm_alex) e os estilos mudam só o ritmo; os áudios prontos do
 // tour existem, têm duração e batem com o texto falado atual; o front
 // fala pela voz do sistema (/api/voz-fala) e pelo arquivo pronto,
@@ -92,9 +92,9 @@ t("voz do aparelho só aparece nas funções de emergência e no desbloqueio", (
 
 // ---------- Áudios prontos do tour ----------
 const manifesto = JSON.parse(fs.readFileSync(path.join(raiz, "audio/tour-7800/manifesto.json"), "utf8"));
-t("manifesto do tour: voz travada e 8 passos com áudio real", () => {
+t("manifesto do tour: voz travada e 11 passos com áudio real", () => {
   assert.equal(manifesto.voz, "pm_alex");
-  assert.equal(manifesto.passos.length, 8);
+  assert.equal(manifesto.passos.length, 11);
   for (const p of manifesto.passos) {
     const arq = path.join(raiz, "audio/tour-7800", p.arquivo);
     assert.ok(fs.existsSync(arq), "falta " + p.arquivo);
