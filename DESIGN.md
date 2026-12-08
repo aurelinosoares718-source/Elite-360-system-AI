@@ -244,3 +244,5 @@ Não faça:
 - A demonstração é uma peça avulsa, separada da inteligência do sistema: ela nunca pode quebrar o sistema real, e o sistema real nunca depende dela. Estado isolado, dados de exemplo canônicos a cada entrada, escrita e exportação pedem conta.
 - Faixa visível em todas as telas da demonstração: "Você está conhecendo o sistema. Na demonstração, você navega e testa com dados de exemplo. O sistema completo, com a sua conta e os seus dados, libera ao assinar."
 - Regra permanente de publicação: toda atualização do sistema atualiza também a demonstração (dados de exemplo coerentes com as telas novas, visita guiada revisada e prova clicando como visitante), para o visitante ver o sistema atual, igual ao que o assinante recebe. Nenhuma publicação fecha sem a prova de visitante.
+
+<!-- 8200 -->
