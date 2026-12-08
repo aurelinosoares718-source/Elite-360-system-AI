@@ -102,7 +102,7 @@ export interface ChamadaFerramenta {
 /** Pura, testável: extrai as chamadas de ferramenta da resposta de cada provedor. */
 export function extrairChamadasFerramenta(provedor: string, j: any): ChamadaFerramenta[] {
   const saida: ChamadaFerramenta[] = [];
-  if (provedor === "openai") {
+  if (provedor === "openai" || provedor === "groq") {
     for (const tc of j?.choices?.[0]?.message?.tool_calls || []) {
       let args: Record<string, unknown> = {};
       try { args = JSON.parse(String(tc?.function?.arguments || "{}")); } catch {}

@@ -18,11 +18,12 @@
 import { executarFerramentaIA, extrairChamadasFerramenta, ferramentasClaude, ferramentasGemini, ferramentasOpenAI, normalizarContexto, type ContextoNegocio } from "./ferramentas-ia";
 
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
 const CLAUDE_URL = "https://api.anthropic.com/v1/messages";
 const MODELO_PADRAO = "gpt-4o-mini";
 
-export type ProvedorIA = "openai" | "gemini" | "claude";
+export type ProvedorIA = "openai" | "gemini" | "claude" | "groq";
 export type NivelIA = "barata" | "padrao" | "forte";
 
 export interface ProvedorInfo {
@@ -40,6 +41,7 @@ export function catalogoProvedores(env: Record<string, string | undefined>): Pro
     { id: "openai", nome: "OpenAI", modeloBarato: t(env.OPENAI_MODEL_BARATO, "gpt-4o-mini"), modeloPadrao: t(env.OPENAI_MODEL, MODELO_PADRAO), modeloForte: t(env.OPENAI_MODEL_FORTE, "gpt-4o") },
     { id: "gemini", nome: "Gemini", modeloBarato: t(env.GEMINI_MODEL_BARATO, "gemini-3.5-flash"), modeloPadrao: t(env.GEMINI_MODEL, "gemini-3.5-flash"), modeloForte: t(env.GEMINI_MODEL_FORTE, "gemini-3.5-flash") },
     { id: "claude", nome: "Claude", modeloBarato: t(env.ANTHROPIC_MODEL_BARATO, "claude-3-5-haiku-latest"), modeloPadrao: t(env.ANTHROPIC_MODEL, "claude-3-5-haiku-latest"), modeloForte: t(env.ANTHROPIC_MODEL_FORTE, "claude-sonnet-4-5") },
+    { id: "groq", nome: "Groq", modeloBarato: t(env.GROQ_MODEL_BARATO, "llama-3.1-8b-instant"), modeloPadrao: t(env.GROQ_MODEL, "llama-3.3-70b-versatile"), modeloForte: t(env.GROQ_MODEL_FORTE, "llama-3.3-70b-versatile") },
   ];
 }
 
@@ -47,6 +49,7 @@ export function catalogoProvedores(env: Record<string, string | undefined>): Pro
 export function chaveCentralizada(env: Record<string, string | undefined>, provedor: ProvedorIA): string {
   if (provedor === "openai") return String(env.OPENAI_API_KEY || "").trim();
   if (provedor === "gemini") return String(env.GEMINI_API_KEY || "").trim();
+  if (provedor === "groq") return String(env.GROQ_API_KEY || "").trim();
   return String(env.ANTHROPIC_API_KEY || "").trim();
 }
 
@@ -119,12 +122,12 @@ export function escolherProvedor(env: Record<string, string | undefined>, pedido
  */
 /**
  * Cadeia de cérebros do sistema: Gemini primeiro (nível gratuito),
- * depois OpenAI e Claude quando as chaves existirem no servidor.
- * Provedor sem chave simplesmente não entra na cadeia, e o modo
- * guiado continua respondendo: nenhum cérebro fora do ar deixa a
- * conversa muda.
+ * Groq como reserva gratuita e rápida, depois OpenAI e Claude
+ * quando as chaves existirem no servidor. Provedor sem chave
+ * simplesmente não entra na cadeia, e o modo guiado continua
+ * respondendo: nenhum cérebro fora do ar deixa a conversa muda.
  */
-export const CADEIA_PROVEDORES: ProvedorIA[] = ["gemini", "openai", "claude"];
+export const CADEIA_PROVEDORES: ProvedorIA[] = ["gemini", "groq", "openai", "claude"];
 
 export function ordemProvedoresLLM(env: Record<string, string | undefined>, pedido: { provedor?: unknown; rotaPreferida?: unknown; chavePropriaProvedor?: unknown }): ProvedorInfo[] {
   const disponiveis = provedoresDisponiveis(env);
@@ -782,6 +785,10 @@ export const CUSTOS_IA: Record<string, { entrada: number; saida: number }> = {
   "gemini-2.5-pro": { entrada: 1.25, saida: 10 },
   "claude-3-5-haiku-latest": { entrada: 0.8, saida: 4 },
   "claude-sonnet-4-5": { entrada: 3, saida: 15 },
+  // Groq: tabela pública do nível pago como referência conservadora;
+  // no nível gratuito o custo real é zero dentro da cota do provedor.
+  "llama-3.1-8b-instant": { entrada: 0.05, saida: 0.08 },
+  "llama-3.3-70b-versatile": { entrada: 0.59, saida: 0.79 },
 };
 const CUSTO_PADRAO = { entrada: 0.5, saida: 2 };
 
@@ -887,7 +894,8 @@ async function chamarProvedorIA(info: ProvedorInfo, chave: string, pedido: { sis
         body: JSON.stringify(montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, pedido.maxTokens)),
       });
     } else {
-      r = await comTempo(OPENAI_URL, {
+      // Groq fala o mesmo formato da OpenAI (chat/completions).
+      r = await comTempo(info.id === "groq" ? GROQ_URL : OPENAI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave },
         body: JSON.stringify(montarCorpoLLM(pedido.sistema, pedido.usuario, modelo, pedido.maxTokens)),
@@ -1014,7 +1022,7 @@ async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: {
       } else if (info.id === "claude") {
         r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model: modelo, max_tokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), system: sistema, messages: mensagensClaude, tools: ferramentasClaude() }) });
       } else {
-        r = await f(OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ model: modelo, messages: mensagensOpenAI, tools: ferramentasOpenAI(), max_tokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), temperature: 0.7 }) });
+        r = await f(info.id === "groq" ? GROQ_URL : OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ model: modelo, messages: mensagensOpenAI, tools: ferramentasOpenAI(), max_tokens: Math.max(100, Math.min(4096, pedido.maxTokens | 0 || 800)), temperature: 0.7 }) });
       }
       if (j === null) j = await r.json().catch(() => ({}));
       if (!r.ok) return { ...base, ms: Date.now() - inicio, erro: String(j?.error?.message || j?.error || "o provedor de IA não respondeu agora: o modelo guiado segue pronto para revisar.").slice(0, 200) };
@@ -1034,7 +1042,7 @@ async function chamarComFerramentas(info: ProvedorInfo, chave: string, pedido: {
         base.ferramentasUsadas.push(c.nome);
         return { chamada: c, saida: executarFerramentaIA(c.nome, contexto) };
       });
-      if (info.id === "openai") {
+      if (info.id === "openai" || info.id === "groq") {
         mensagensOpenAI.push(j.choices[0].message);
         for (const { chamada, saida } of resultados) mensagensOpenAI.push({ role: "tool", tool_call_id: chamada.id, content: JSON.stringify(saida.resultado) });
       } else if (info.id === "claude") {
@@ -1139,7 +1147,7 @@ export async function chamarLLMStream(env: Record<string, string | undefined>, p
     } else if (info.id === "claude") {
       r = await f(CLAUDE_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...montarCorpoClaude(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true }) });
     } else {
-      r = await f(OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ ...montarCorpoLLM(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true, stream_options: { include_usage: true } }) });
+      r = await f(info.id === "groq" ? GROQ_URL : OPENAI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + chave }, body: JSON.stringify({ ...montarCorpoLLM(pedido.sistema, pedido.usuario, modelo, maxTokens), stream: true, stream_options: { include_usage: true } }) });
     }
     if (!r.ok || !r.body) {
       const j: any = r.json ? await r.json().catch(() => ({})) : {};

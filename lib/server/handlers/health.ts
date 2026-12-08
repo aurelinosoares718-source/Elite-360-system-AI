@@ -14,7 +14,7 @@ import { orcamentoVozAtual } from "../tts";
 /** Pura, testável: só booleans a partir das variáveis de ambiente. */
 export function diagnosticoServidor(env: Record<string, string | undefined>): {
   supabase: boolean; nuvemServidor: boolean; metaToken: boolean; youtube: boolean; metaAds: boolean; googleOAuth: boolean;
-  llm: boolean; gemini: boolean; claude: boolean; transcricao: boolean; fal: boolean; runway: boolean; stock: boolean; canva: boolean; voz: boolean; whatsapp: boolean;
+  llm: boolean; gemini: boolean; claude: boolean; groq: boolean; transcricao: boolean; fal: boolean; runway: boolean; stock: boolean; canva: boolean; voz: boolean; whatsapp: boolean;
   push: boolean; sms: boolean; metaLeads: boolean; evolution: boolean;
   googlePerformance: boolean; melhoria: boolean; melhoriaNuvem: boolean; avisosAutomaticos: boolean;
   dominios: boolean; compraDominio: boolean; publicacao: boolean;
@@ -35,9 +35,10 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     youtube: !!env.YOUTUBE_API_KEY,
     metaAds: !!(env.META_ADS_APP_ID && env.META_ADS_APP_SECRET),
     googleOAuth: !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET),
-    llm: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY),
+    llm: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY || env.GROQ_API_KEY),
     gemini: !!env.GEMINI_API_KEY,
     claude: !!env.ANTHROPIC_API_KEY,
+    groq: !!env.GROQ_API_KEY,
     transcricao: !!env.DEEPGRAM_API_KEY,
     fal: !!env.FAL_KEY,
     runway: !!env.RUNWAY_API_KEY,
@@ -48,7 +49,7 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     // falsa com a ElevenLabs ligada: o front fechava a porta da voz
     // premium e caía na voz robótica do aparelho. Voz ligada é
     // qualquer provedor premium da escada.
-    voz: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    voz: true, // 7500: voz do sistema embutida (motor aberto no servidor), sem chave
     whatsapp: !!((env.WA_API_URL && env.WA_API_KEY) || (env.EVOLUTION_API_URL && env.EVOLUTION_API_KEY)),
     push: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
     sms: !!(env.SMS_API_URL && env.SMS_API_KEY),
@@ -65,7 +66,7 @@ export function diagnosticoServidor(env: Record<string, string | undefined>): {
     dominios: true,
     compraDominio: !!(env.HOSTINGER_API_TOKEN || env.VERCEL_TOKEN),
     publicacao: !!env.VERCEL_TOKEN,
-    vozIA: !!(env.ELEVENLABS_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.DASHSCOPE_API_KEY),
+    vozIA: true, // 7500: idem voz
     estudioVoz: !!env.DEEPGRAM_API_KEY,
     midiaProjetos: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
     integracoes: !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
@@ -93,5 +94,5 @@ export default async function handler(req: Req, res: Res) {
   const motivo = ultimoMotivoLLM();
   const querDiag = String((req.query as any)?.diag || "") === "ia" || String((req as any).url || "").includes("diag=ia");
   const diagGemini = querDiag ? await autodiagnosticoGemini(process.env).catch(() => diagnosticoGeminiCache()) : diagnosticoGeminiCache();
-  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, modelosGemini: statusModelosGemini(), llmUltimoErro: ultimoErroGemini(), geminiComboVerificado: comboGeminiVerificado(), geminiDiagnostico: diagGemini, vozOrcamento: orcamentoVozAtual() });
+  return res.status(200).json({ ok: true, ...diagnosticoServidor(process.env), transcricaoReserva: !!process.env.GEMINI_API_KEY, llmMotivo: motivo.motivo, llmStatus: ultimoMotivoLLM().status, provedoresIA: { gemini: { ligado: !!process.env.GEMINI_API_KEY, status: (statusPorProvedorLLM().gemini || {}).status || 0, motivo: (statusPorProvedorLLM().gemini || {}).motivo || "" }, openai: { ligado: !!process.env.OPENAI_API_KEY, status: (statusPorProvedorLLM().openai || {}).status || 0, motivo: (statusPorProvedorLLM().openai || {}).motivo || "" }, claude: { ligado: !!process.env.ANTHROPIC_API_KEY, status: (statusPorProvedorLLM().claude || {}).status || 0, motivo: (statusPorProvedorLLM().claude || {}).motivo || "" }, groq: { ligado: !!process.env.GROQ_API_KEY, status: (statusPorProvedorLLM().groq || {}).status || 0, motivo: (statusPorProvedorLLM().groq || {}).motivo || "" } }, llmMotivoQuando: motivo.quando, modelosGemini: statusModelosGemini(), llmUltimoErro: ultimoErroGemini(), geminiComboVerificado: comboGeminiVerificado(), geminiDiagnostico: diagGemini, vozOrcamento: orcamentoVozAtual() });
 }

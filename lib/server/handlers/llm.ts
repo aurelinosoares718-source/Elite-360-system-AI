@@ -27,7 +27,7 @@ async function chavePropriaDoCliente(email: string): Promise<{ provedor: Provedo
     const c = await getStore().obterChaveIA(email);
     if (!c || !c.chave) return null;
     const p = String(c.provedor || "").trim().toLowerCase();
-    if (p !== "openai" && p !== "gemini" && p !== "claude") return null;
+    if (p !== "openai" && p !== "gemini" && p !== "claude" && p !== "groq") return null;
     return { provedor: p as ProvedorIA, chave: c.chave };
   } catch {
     return null;

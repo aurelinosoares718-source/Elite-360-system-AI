@@ -102,7 +102,7 @@ export function resumoUsoIA(registros: RegistroUsoIA[], mes: string): ResumoUsoI
 export function validarChavePropria(provedor: unknown, chave: unknown): { ok: boolean; erro: string } {
   const p = String(provedor || "").trim().toLowerCase();
   const c = String(chave || "").trim();
-  if (!["openai", "gemini", "claude"].includes(p)) return { ok: false, erro: "escolha o provedor da sua chave" };
+  if (!["openai", "gemini", "claude", "groq"].includes(p)) return { ok: false, erro: "escolha o provedor da sua chave" };
   if (c.length < 12) return { ok: false, erro: "a chave parece incompleta: confira e cole de novo" };
   if (c.length > 300) return { ok: false, erro: "a chave parece grande demais: confira o que foi colado" };
   if (/\s/.test(c)) return { ok: false, erro: "a chave não pode ter espaços: cole só a chave" };

@@ -1,15 +1,13 @@
 /**
- * POST /api/voz-estudio — voz do Estúdio de Voz e Vídeo.
- * Ações:
- *  - "estilos": catálogo de estilos + qual provedor está ligado (só booleans).
- *  - "estimar": custo declarado antes de gerar (sem gerar nada).
- *  - "falar": gera a fala no primeiro provedor ligado da escada
- *    (ElevenLabs -> OpenAI -> Gemini -> Qwen3-TTS) e devolve o áudio em
- *    base64. Sem nenhuma chave, devolve { navegador: true } e o front fala
- *    com a voz do navegador no mesmo estilo (tom e ritmo do catálogo).
- * O uso entra na cota de IA do plano (mesma contagem das outras gerações),
- * com custo declarado antes e realizado registrado depois.
- * Chaves só no servidor; nenhuma aparece na resposta.
+ * POST /api/voz-estudio — catálogo da voz do sistema (7400).
+ * A fala em si mora em /api/voz-fala (voz única brasileira, gratuita e
+ * sem limite, sem cota de IA). Aqui ficam só as consultas leves:
+ *  - "ping": a voz do sistema está ligada.
+ *  - "estilos": catálogo de estilos (mudam só o ritmo, nunca a voz).
+ *  - "estimar": custo declarado antes de gerar (a voz do sistema é
+ *    gratuita: custo zero, dito com honestidade).
+ *  - "falar"/"previa" (legado): devolve { navegador: true } e o front
+ *    atual busca a fala em /api/voz-fala.
  */
 import { usuarioDaSessao, usuarioDaSessaoLocal } from "../auth";
 import { cors, type Req, type Res } from "../http";
@@ -146,22 +144,23 @@ export default async function handler(req: Req, res: Res) {
     // jogando o tour para a voz robótica do aparelho.
     const u = usuarioDaSessaoLocal(req) || (await usuarioDaSessao(req));
     if (!u) return res.status(401).json({ error: "sessão inválida" });
-    const email = String((u as any).email || "").toLowerCase();
     const action = String(req.body?.action || "");
-    const provedor = provedorVozAtivo(process.env);
 
     if (action === "ping") {
-      return res.status(200).json({ ok: true, premium: provedor.id !== "navegador", provedor: provedor.id, nomeProvedor: provedor.nome });
+      return res.status(200).json({ ok: true, premium: true, provedor: "sistema", nomeProvedor: "Voz do sistema" });
     }
 
     if (action === "estilos") {
       return res.status(200).json({
         ok: true,
         estilos: ESTILOS_VOZ.map((e) => ({ id: e.id, nome: e.nome, desc: e.desc, tom: e.tom, ritmo: e.ritmo })),
-        provedorAtivo: provedor.id,
-        nomeProvedor: provedor.nome,
-        premium: provedor.id !== "navegador",
-        escada: escadaVoz(process.env).map((p) => ({ id: p.id, nome: p.nome, ligado: p.ligado })),
+        provedorAtivo: "sistema",
+        nomeProvedor: "Voz do sistema",
+        premium: true,
+        escada: [
+          { id: "sistema", nome: "Voz do sistema", ligado: true },
+          { id: "navegador", nome: "Voz do aparelho (emergência)", ligado: true },
+        ],
       });
     }
 
@@ -171,67 +170,14 @@ export default async function handler(req: Req, res: Res) {
     const texto = limparTextoFaladoServidor(previa ? frasePreviaVoz(estilo, String(req.body?.empresa || "")) : String(req.body?.texto || ""));
     const v = validarPedidoFala(texto, estilo.id);
     if (!v.ok) return res.status(400).json({ error: v.erro });
-    const est = custoEstimadoVoz(texto, provedor);
 
     if (action === "estimar") {
-      return res.status(200).json({ ok: true, provedor: provedor.id, nomeProvedor: provedor.nome, premium: provedor.id !== "navegador", custoEstimadoUSD: est.custoUSD, caracteres: est.caracteres, detalhe: est.detalhe });
+      return res.status(200).json({ ok: true, provedor: "sistema", nomeProvedor: "Voz do sistema", premium: true, custoEstimadoUSD: 0, caracteres: texto.length, detalhe: "voz do sistema, sem custo de geração e sem gastar seu limite de uso" });
     }
 
-    if (provedor.id === "navegador") {
-      return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, aviso: "A voz premium com IA está a caminho: por enquanto quem fala é a voz do seu navegador, no estilo escolhido." });
-    }
-
-    const mes = mesUsoIA(new Date().toISOString());
-    let plano = "sem_registro";
-    let registros: Awaited<ReturnType<ReturnType<typeof getStore>["listarUsoIA"]>> = [];
-    try { const a = await getStore().obterAssinatura(email); if (a) plano = a.plano; } catch {}
-    try { registros = await getStore().listarUsoIA(email, mes); } catch {}
-    // A contagem de uso nunca silencia a voz: se a medição falhar, a fala
-    // continua (o registro local do aparelho segue contando).
-    let permitido = true;
-    try { permitido = avaliarCotaIA(plano, usoQueContaCota(registros), false).permitido; } catch { permitido = true; }
-    if (!permitido) {
-      return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, cotaEsgotada: true, aviso: "Você já usou as ações de IA deste mês do seu plano. A voz do navegador continua falando no estilo escolhido." });
-    }
-
-    const chaveCache = chaveCacheAudio(texto, estilo.id);
-    const emCache = cacheAudioVoz.get(chaveCache);
-    const resultado = emCache && Date.now() - emCache.quando < 6 * 60 * 60 * 1000
-      ? { ok: true as const, audio: emCache.audio, provedor: emCache.provedor }
-      : await gerarFala(texto, estilo);
-    if (resultado.ok && !emCache) {
-      cacheAudioVoz.set(chaveCache, { audio: resultado.audio, provedor: resultado.provedor, quando: Date.now() });
-      if (cacheAudioVoz.size > 120) cacheAudioVoz.delete(cacheAudioVoz.keys().next().value as string);
-    }
-    if (resultado.ok === false) {
-      const falha = resultado;
-      return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, classeErro: falha.classe, aviso: falha.aviso });
-    }
-    const audio = resultado.audio;
-    const provedorUsado = resultado.provedor;
-    // Cache: repetir o mesmo Ouvir não gasta crédito nem cota de novo.
-    // O registro de uso só entra em geração nova: registrar também o
-    // cache fazia cada trecho repetido queimar uma ação da cota.
-    const custoReal = emCache ? { custoUSD: 0, caracteres: 0, detalhe: "cache" } : custoEstimadoVoz(texto, provedorUsado);
-
-    if (!emCache) {
-      try {
-        await getStore().registrarUsoIA({ email, mes, provedor: provedorUsado.id, modelo: "tts-" + provedorUsado.id, tarefa: previa ? "voz-previa" : "voz-estudio", tokensEntrada: custoReal.caracteres, tokensSaida: 0, custoUSD: custoReal.custoUSD, chavePropria: false });
-      } catch {}
-    }
-
-    return res.status(200).json({
-      ok: true,
-      navegador: false,
-      provedor: provedorUsado.id,
-      nomeProvedor: provedorUsado.nome,
-      estilo: estilo.id,
-      audioBase64: audio.audioBase64 || "",
-      audioUrl: audio.audioUrl || "",
-      mime: audio.mime || "audio/mpeg",
-      custoUSD: custoReal.custoUSD,
-      caracteres: custoReal.caracteres,
-    });
+    // Legado (7400): a fala mora em /api/voz-fala. Front antigo recebe
+    // navegador:true e fala com a voz do aparelho até atualizar.
+    return res.status(200).json({ ok: true, navegador: true, provedor: "navegador", estilo: estilo.id, tom: estilo.tom, ritmo: estilo.ritmo, custoUSD: 0, aviso: "" });
   } catch {
     return res.status(500).json({ error: "falha ao gerar a fala" });
   }

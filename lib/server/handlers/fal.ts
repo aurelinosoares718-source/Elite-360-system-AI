@@ -19,7 +19,27 @@
  * (gerar de novo cobra outra vez).
  */
 import { usuarioDaSessao } from "../auth";
+import { getStore } from "../store";
+import { avaliarCotaIA, mesUsoIA, usoQueContaCota } from "../uso-ia";
 import { cors, type Req, type Res } from "../http";
+
+/**
+ * Cota mensal por plano também na mídia: cada geração (imagem ou
+ * vídeo) conta 1 ação da cota centralizada, igual à escrita com IA.
+ * Bateu o limite, a geração pausa e o resto do sistema segue.
+ */
+async function cotaMidia(email: string) {
+  const mes = mesUsoIA(new Date().toISOString());
+  let plano = "sem_registro";
+  let registros: Awaited<ReturnType<ReturnType<typeof getStore>["listarUsoIA"]>> = [];
+  try { const a = await getStore().obterAssinatura(email); if (a) plano = a.plano; } catch {}
+  try { registros = await getStore().listarUsoIA(email, mes); } catch {}
+  return { mes, cota: avaliarCotaIA(plano, usoQueContaCota(registros), false) };
+}
+
+async function registrarGeracaoMidia(email: string, mes: string, tarefa: string, modelo: string, custoUSD: number) {
+  try { await getStore().registrarUsoIA({ email, mes, provedor: "fal", modelo, tarefa, tokensEntrada: 0, tokensSaida: 0, custoUSD, chavePropria: false }); } catch {}
+}
 
 const FAL_SUBMIT = "https://queue.fal.run/fal-ai/flux/schnell";
 // PR 13: vídeo com áudio (MiniMax H3, via fal.ai). O H3 gera o vídeo e o
@@ -179,6 +199,11 @@ export default async function handler(req: Req, res: Res) {
     if (action !== "generate" && action !== "video" && action !== "video-status") return res.status(400).json({ error: "ação inválida" });
     const r0 = resolverChaveFal(process.env.FAL_KEY);
     if (!r0.chave) return res.status(400).json({ error: "a geração por IA está a caminho: enquanto isso, a arte em canvas já entrega o post pronto para baixar." });
+    const email = String(u.email || "").toLowerCase();
+    const { mes, cota } = await cotaMidia(email);
+    if (action !== "video-status" && !cota.permitido) {
+      return res.status(400).json({ error: "Você já usou as ações de IA deste mês do seu plano. A geração de imagem e vídeo volta no mês que vem, e o restante do sistema continua funcionando.", motivo: "cota", cotaEsgotada: true, cota });
+    }
     if (action === "video-status") {
       const statusUrl = String(req.body?.statusUrl || "").trim();
       if (!statusUrl.startsWith("https://queue.fal.run/")) return res.status(400).json({ error: "link de consulta inválido" });
@@ -206,8 +231,9 @@ export default async function handler(req: Req, res: Res) {
       if (!r1.ok) return res.status(400).json({ error: (j1?.detail || j1?.error) || "o gerador de vídeo não respondeu agora: tente de novo em instantes." });
       const statusUrl = extrairStatusUrlFal(j1);
       if (!statusUrl) return res.status(400).json({ error: "o fal.ai não devolveu o vídeo" });
-      const r2 = await esperarVideoFal(statusUrl, r0.chave, LIMITE_ESPERA_VIDEO_MS);
       const custoV = custoEstimadoMidia("video", req.body?.duracao);
+      await registrarGeracaoMidia(email, mes, "video", "MiniMax H3 (fal.ai)", custoV.custoUSD);
+      const r2 = await esperarVideoFal(statusUrl, r0.chave, LIMITE_ESPERA_VIDEO_MS);
       if (r2.pendente) return res.status(200).json({ ok: true, pendente: true, statusUrl, modelo: "MiniMax H3 (fal.ai)", custoEstimadoUSD: custoV.custoUSD, aviso: "O vídeo ainda está sendo gerado. Toque em Verificar vídeo em instantes, sem gerar de novo." });
       if (!r2.url) return res.status(400).json({ error: "o vídeo não ficou pronto a tempo. Tente de novo." });
       return res.status(200).json({ ok: true, pendente: false, url: r2.url, modelo: "MiniMax H3 (fal.ai)", formato, custoEstimadoUSD: custoV.custoUSD });
@@ -229,7 +255,9 @@ export default async function handler(req: Req, res: Res) {
     if (!responseUrl) return res.status(400).json({ error: "o fal.ai não devolveu a imagem" });
     const url = await esperarImagemFal(responseUrl, r0.chave);
     if (!url) return res.status(400).json({ error: "a imagem não ficou pronta a tempo. Tente de novo." });
-    return res.status(200).json({ ok: true, url, modelo: "FLUX schnell (fal.ai)", formato, custoEstimadoUSD: custoEstimadoMidia("imagem").custoUSD });
+    await registrarGeracaoMidia(email, mes, "imagem", "FLUX schnell (fal.ai)", custoEstimadoMidia("imagem").custoUSD);
+    const depois = await cotaMidia(email);
+    return res.status(200).json({ ok: true, url, modelo: "FLUX schnell (fal.ai)", formato, custoEstimadoUSD: custoEstimadoMidia("imagem").custoUSD, cota: depois.cota });
   } catch {
     return res.status(500).json({ error: "falha ao gerar a imagem" });
   }
