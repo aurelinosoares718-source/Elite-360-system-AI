@@ -7244,6 +7244,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 76, v: "2026.12.08.6100", t: "Valor vendido, margem e ticket na tela inicial", x: "A tela inicial agora mostra o dinheiro do mês, não só a quantidade: vendas do mês, valor vendido, margem do mês e ticket médio, lado a lado no topo, calculados das vendas que você registrou. A margem nasce do que cada venda já guarda: com custo registrado, é o valor menos o custo; com a margem do serviço, é o lucro gravado na venda. Quando só parte das vendas tem margem registrada, o cartão diz em quantas vendas ela foi calculada, sem inventar número. O valor vendido compara com o mês anterior quando há venda dos dois lados. E você decide quem vê: o botão Ocultar valores esconde os valores na hora e guarda a sua escolha, e no modo protegido da Governança os valores ficam ocultos automaticamente para a equipe, com a quantidade de vendas visível. Na tela de Governança, Valores de vendas entra na lista do que só você pode ver, e desmarcar libera para a equipe. Nada muda nos seus dados, acessos ou vendas." },
   { id: 75, v: "2026.12.08.6000", t: "Ache a ferramenta pelo nome do trabalho e veja o sinal de cada lead", x: "Conteúdo e Crescimento ganharam um índice pelo nome do trabalho: você toca em Montar a proposta, Responder objeção ou Criar o site e o sistema leva você direto à ferramenta, sem caçar na tela. Dá para buscar escrevendo uma palavra do trabalho. Em Leads, cada cartão agora mostra o sinal do momento em uma frase: respondeu há 2h, aguardando você, esfriando ou aguardando pagamento, junto da etapa do lead e do que falta para avançar. O topo do funil separa os leads por etapa para você ver só quem está em cada uma. Aprovar ficou mais claro: ao tocar em Fazer, a marca de feito aparece no cartão confirmando. Tudo continua no mesmo lugar, com os números no topo, as aprovações em um toque e o botão Governança visível. Nada muda nos seus dados, acessos ou vendas." },
   { id: 74, v: "2026.12.08.5900", t: "Botão Governança de volta ao topo, bem visível", x: "O acesso de governança voltou ao topo da tela com o nome de sempre: Governança. É nele que você define a senha de acesso da equipe e marca as páginas que só você pode ver, como folha de pagamento e números. O resto fica liberado para os funcionários usarem, por exemplo na recepção, e o painel volta sozinho ao modo protegido depois de um tempo sem uso. O botão Segurança, da pergunta secreta, também voltou ao topo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 73, v: "2026.12.08.5800", t: "Tela inicial mais direta e código de ligação sempre à mão", x: "A tela inicial ficou mais leve: seus números no topo, seus leads logo abaixo e o bloco Precisa da sua decisão em seguida, com os rascunhos prontos para aprovar em um toque. A conversa continua logo abaixo. Tiramos as telas repetidas e juntamos os dois sinos em um só, com as novidades do sistema e os avisos do seu negócio no mesmo lugar. E o código da sua conta, na tela de ligações, agora aparece com mais rapidez e fica guardado no aparelho para você copiar quando precisar ligar o CRM ou a automação do Instagram. Nada muda nos seus dados, acessos ou vendas." },
@@ -7435,7 +7436,7 @@ function Tour({ onFim }) {
 }
 
 const TOUR = [
-  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: leads novos, vendas e conversões do mês, avaliações esperando resposta, compromissos e aprovações. Logo abaixo ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
+  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: as vendas do mês com o valor vendido, a margem e o ticket médio lado a lado, e logo abaixo leads novos, conversões, avaliações esperando resposta, compromissos e aprovações. O botão Ocultar valores esconde os valores na hora, e no modo protegido da Governança eles já nascem ocultos para a equipe. Depois ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
   { t: "Ache pelo trabalho, não pela aba", x: "Em Conteúdo e Crescimento, o topo da tela pergunta o que você quer fazer: monte a proposta, responda a objeção, crie o site. Toque no trabalho e o sistema leva você direto à ferramenta. E em Leads, cada cartão mostra o sinal do momento, como respondeu há 2h, aguardando você ou esfriando, com a etapa do lead e o que falta para avançar." },
   { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde com inteligência, usando os seus números e o seu nicho: se o faturamento caiu, ele diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas. Pergunta conceitual é respondida na hora, sem te mandar para outra tela." },
   { t: "Fale, envie e ouça tudo", x: "Toque no microfone, fale e toque em Enviar: o áudio é transcrito e respondido. Todo botão Ouvir fala o texto inteiro, do começo ao fim, com a mesma voz do sistema. Pausar e continuar retoma do mesmo ponto, sem trocar a voz no meio." },
@@ -10798,9 +10799,43 @@ function numerosDoDia(d, hoje) {
   const vendas = Array.isArray(dd.vendas) ? dd.vendas : [];
   const mes = String(hoje || "").slice(0, 7);
   const leadsNovosHoje = leads.filter(l => l && l.data === hoje).length;
-  const fechadasMes = vendas.filter(v => v && String(v.data || "").slice(0, 7) === mes);
+  // Venda que conta no numero do mes: fechada. Registro antigo sem
+  // status conta como fechada (era assim que o painel sempre leu);
+  // Perdida e Em Follow-up ficam fora do valor, da margem e do ticket.
+  const vendaFechada = (v) => !!v && (v.status === "Fechada" || !v.status);
+  const fechadasMes = vendas.filter(v => vendaFechada(v) && String(v.data || "").slice(0, 7) === mes);
   const vendasMes = fechadasMes.length;
   const receitaMes = fechadasMes.reduce((s, v) => s + (Number(v.valor) || 0), 0);
+  // Margem do mes (6100): nasce do que a venda ja guarda. Com custo
+  // registrado, margem e valor menos custo. Com lucro gravado na
+  // venda (margem do servico aplicada ao registrar), margem e esse
+  // lucro. Sem custo nem lucro, a venda fica fora da margem e o
+  // cartao diz em quantas vendas a margem foi calculada, sem inventar.
+  let margemMes = 0, baseMargem = 0, margemConhecidas = 0;
+  fechadasMes.forEach(v => {
+    const valor = Number(v.valor) || 0;
+    if (v.custo !== undefined && v.custo !== null && v.custo !== "") {
+      margemMes += valor - Math.max(0, Number(String(v.custo).replace(",", ".")) || 0);
+      baseMargem += valor; margemConhecidas++;
+    } else if (typeof v.lucro === "number" && v.lucro > 0) {
+      margemMes += v.lucro; baseMargem += valor; margemConhecidas++;
+    }
+  });
+  margemMes = Math.round(margemMes * 100) / 100;
+  const margemPct = baseMargem > 0 ? Math.round((margemMes / baseMargem) * 1000) / 10 : null;
+  const ticketMedio = vendasMes ? Math.round((receitaMes / vendasMes) * 100) / 100 : 0;
+  // Comparacao simples com o mes anterior, so quando ha dado dos dois
+  // lados. Sem mes anterior com venda, nao ha comparacao inventada.
+  const nomesMesNum = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const anoMes = Number(mes.slice(0, 4)) || 0, mesNum = Number(mes.slice(5, 7)) || 1;
+  const dataAnt = new Date(anoMes, mesNum - 2, 1);
+  const mesAnt = dataAnt.getFullYear() + "-" + String(dataAnt.getMonth() + 1).padStart(2, "0");
+  const valorMesAnt = vendas.filter(v => vendaFechada(v) && String(v.data || "").slice(0, 7) === mesAnt).reduce((s, v) => s + (Number(v.valor) || 0), 0);
+  let comparacaoValor = null;
+  if (valorMesAnt > 0) {
+    const pctAnt = Math.round(((receitaMes - valorMesAnt) / valorMesAnt) * 100);
+    comparacaoValor = pctAnt > 0 ? "mais " + pctAnt + "% que " + nomesMesNum[dataAnt.getMonth()] : pctAnt < 0 ? "menos " + Math.abs(pctAnt) + "% que " + nomesMesNum[dataAnt.getMonth()] : "igual a " + nomesMesNum[dataAnt.getMonth()];
+  }
   const avaliacoesSemResposta = (Array.isArray(dd.reputacao) ? dd.reputacao : []).filter(r => r && !r.respondida).length;
   const agendaHoje = (Array.isArray(dd.agenda) ? dd.agenda : []).filter(a => a && a.data === hoje && a.status === "Agendado").length;
   const followHoje = leads.filter(l => l && l.proxAcaoData === hoje && l.status !== "Fechado" && l.status !== "Perdido").length;
@@ -10813,6 +10848,8 @@ function numerosDoDia(d, hoje) {
   const taxaConversaoMes = leadsMes.length ? Math.round((conversoesMes / leadsMes.length) * 100) : 0;
   return {
     leadsNovosHoje, vendasMes, receitaMes, avaliacoesSemResposta, tarefasHoje, aprovacoes, conversoesMes, taxaConversaoMes,
+    valorMes: receitaMes, margemMes, margemPct, margemConhecidas, ticketMedio, comparacaoValor,
+    vendas: { qtd: vendasMes, valor: receitaMes, margem: margemMes, margemPct, margemConhecidas, ticket: ticketMedio, comparacao: comparacaoValor },
     cartoes: [
       { id: "leads", rotulo: "Leads novos hoje", valor: leadsNovosHoje, detalhe: leadsNovosHoje === 1 ? "1 contato novo para atender" : leadsNovosHoje + " contatos novos para atender", tab: "leads" },
       { id: "vendas", rotulo: "Vendas do mês", valor: vendasMes, detalhe: "vendas fechadas neste mês", tab: "motor", receita: receitaMes },
@@ -11197,21 +11234,55 @@ function AuditoriaCaraIA({ d }) {
     </section>
   );
 }
-function NumerosDoDia({ d, rec, irPara }) {
+function NumerosDoDia({ d, rec, irPara, setD, valoresProtegidos }) {
   const n = numerosDoDia(d, hojeISO());
+  const v = n.vendas || { qtd: 0, valor: 0, margem: 0, margemPct: null, margemConhecidas: 0, ticket: 0, comparacao: null };
+  // Olho de ocultar (6100): esconde os valores na hora e guarda a
+  // escolha na conta. No modo protegido da Governanca, os valores
+  // ficam ocultos automaticamente e o olho sai de cena: quem libera
+  // e o dono, na tela de Governanca.
+  const protegido = !!valoresProtegidos;
+  const ocultar = protegido || !!(d && d.ocultarValores);
+  const alternarOlho = () => { if (setD) setD(x => ({ ...x, ocultarValores: !x.ocultarValores })); };
+  const moeda = (x) => ocultar ? "R$ ••••" : brl(x);
+  const pctTxt = (p) => String(p).replace(".", ",") + "%";
+  const detalheMargem = v.margemPct === null
+    ? "registre a margem do serviço para ver"
+    : v.margemConhecidas < v.qtd
+      ? pctTxt(v.margemPct) + " em " + v.margemConhecidas + " de " + v.qtd + " vendas"
+      : pctTxt(v.margemPct) + " das vendas do mês";
+  const cartaoVenda = (rotulo, valor, detalhe) => (
+    <button onClick={() => irPara("motor")} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]">
+      <p className="text-xl font-extrabold text-gray-50 sm:text-2xl">{valor}</p>
+      <p className="mt-0.5 text-[11px] font-bold text-[#D4AF37]">{rotulo}</p>
+      <p className="mt-0.5 text-[10px] text-gray-500">{detalhe}</p>
+    </button>
+  );
   return (
     <section id="sec-numeros-dia" className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-      <div className="flex flex-wrap items-baseline gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Seu dia em números</h2>
         <span className="text-[11px] text-gray-500">direto dos seus registros · toque num número para abrir</span>
+        <span className="ml-auto">
+          {protegido
+            ? <span className="inline-flex items-center gap-1.5 rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] font-bold text-gray-400"><Icon d={I.eyeoff} size={14} />Valores protegidos pela Governança</span>
+            : setD && <button onClick={alternarOlho} aria-label={ocultar ? "Mostrar valores" : "Ocultar valores"} aria-pressed={ocultar} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] font-bold text-gray-300 hover:border-[#D4AF37]"><Icon d={ocultar ? I.eyeoff : I.eye} size={14} />{ocultar ? "Mostrar valores" : "Ocultar valores"}</button>}
+        </span>
       </div>
       {n.leadsNovosHoje + n.vendasMes + n.avaliacoesSemResposta + n.tarefasHoje + n.aprovacoes === 0 && <p className="mt-2 text-xs text-gray-400">Comece pela conversa aqui embaixo: anexe uma foto para editar, peça uma arte ou toque em uma sugestão. Os números nascem dos seus registros.</p>}
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {n.cartoes.map(c => (
+      <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Vendas do mês em números">
+        {cartaoVenda("Vendas do mês", v.qtd, v.qtd ? "vendas fechadas neste mês" : "nenhuma venda fechada ainda")}
+        {cartaoVenda("Valor vendido", moeda(v.valor), ocultar ? "valores ocultos" : v.comparacao || (v.qtd ? "soma das vendas fechadas" : "registre a primeira venda do mês"))}
+        {cartaoVenda("Margem do mês", ocultar ? "R$ ••••" : v.margemPct === null ? "—" : brl(v.margem), ocultar ? "valores ocultos" : detalheMargem)}
+        {cartaoVenda("Ticket médio", ocultar ? "R$ ••••" : v.qtd ? brl(v.ticket) : "—", ocultar ? "valores ocultos" : "valor médio por venda")}
+      </div>
+      {v.qtd === 0 && <p className="mt-2 text-xs text-gray-400">Registre a primeira venda do mês para o valor, a margem e o ticket nascerem aqui. A margem aparece quando o serviço da venda tem margem registrada ou a venda tem custo.</p>}
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        {n.cartoes.filter(c => c.id !== "vendas").map(c => (
           <button key={c.id} onClick={() => irPara(c.tab)} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]">
             <p className="text-2xl font-extrabold text-gray-50">{c.valor}</p>
             <p className="mt-0.5 text-[11px] font-bold text-[#D4AF37]">{c.rotulo}</p>
-            <p className="mt-0.5 text-[10px] text-gray-500">{c.id === "vendas" && !rec && c.receita ? brl(c.receita) + " no mês" : c.detalhe}</p>
+            <p className="mt-0.5 text-[10px] text-gray-500">{c.detalhe}</p>
           </button>
         ))}
       </div>
@@ -19311,9 +19382,15 @@ const govSet = async (email, senha) => { const u = lerUsers(); if (!u[email]) th
 const govOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && u.gov && (await hashSenha(senha, u.gov.salt)) === u.gov.hash); };
 const contaOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && (await hashSenha(senha, u.salt)) === u.hash); };
 
-const ABAS_GOV = [["leads", "Leads"], ["agenda", "Agenda"], ["agentes", "Agentes"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Meu salário"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["conexoes", "O que está ligado"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"]];
-const GOV_PADRAO = ["pf", "integ", "equipe", "conquistas"];
+const ABAS_GOV = [["leads", "Leads"], ["agenda", "Agenda"], ["agentes", "Agentes"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Meu salário"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["conexoes", "O que está ligado"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"], ["valores", "Valores de vendas"]];
+const GOV_PADRAO = ["pf", "integ", "equipe", "conquistas", "valores"];
 const ABAS_KEY = (email) => "elite_gov_abas_" + email;
+// Valores de vendas (6100): protegidos por padrao no modo protegido.
+// O dono libera para a equipe desmarcando "Valores de vendas" e
+// salvando; a escolha fica gravada para nao voltar sozinha.
+const VALORES_KEY = (email) => "elite_gov_valores_" + email;
+const valoresLiberado = (email) => { try { return localStorage.getItem(VALORES_KEY(email)) === "liberado"; } catch (e) { return false; } };
+const gravarValoresGov = (email, protegido) => { try { localStorage.setItem(VALORES_KEY(email), protegido ? "protegido" : "liberado"); } catch (e) {} };
 const lerAbasBloq = (email) => { try { const a = JSON.parse(localStorage.getItem(ABAS_KEY(email)) || "null"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
 function AbaBloqueada({ titulo, onGov }) {
   return (
@@ -19338,13 +19415,18 @@ function GovAbas({ sel, setSel }) {
 }
 function GovModal({ email, temGov, gerente, abas, onAbas, onUnlock, onLock, onDefined, onClose }) {
   const [modo, setModo] = useState("main");
-  const [sel, setSel] = useState(() => (temGov ? (abas || []) : GOV_PADRAO));
+  const [sel, setSel] = useState(() => {
+    const base = temGov ? (abas || []) : GOV_PADRAO;
+    // Conta antiga sem a escolha gravada: valores de vendas entram
+    // protegidos, ate o dono desmarcar e salvar.
+    return temGov && !valoresLiberado(email) && !base.includes("valores") ? [...base, "valores"] : base;
+  });
   const [salvo, setSalvo] = useState(false);
   const [a, setA] = useState(""); const [b, setB] = useState(""); const [c, setC] = useState("");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [falhas, setFalhas] = useState(0);
   const run = async (fn) => { setBusy(true); setMsg(""); try { await fn(); } catch (e) { setMsg("Não foi possível concluir neste navegador."); } setBusy(false); };
   const novaOk = () => { if (a.length < 4) { setMsg("Use pelo menos 4 caracteres."); return false; } if (a !== b) { setMsg("As duas senhas não conferem."); return false; } return true; };
-  const definir = () => run(async () => { if (!novaOk()) return; await govSet(email, a); onAbas && onAbas(sel); onDefined(); });
+  const definir = () => run(async () => { if (!novaOk()) return; await govSet(email, a); gravarValoresGov(email, sel.includes("valores")); onAbas && onAbas(sel); onDefined(); });
   const entrar = () => run(async () => { if (falhas >= 5) { setMsg("Muitas tentativas. Feche e tente de novo mais tarde."); return; } if (await govOk(email, a)) onUnlock(); else { setFalhas(falhas + 1); setMsg("Senha de governança incorreta."); } });
   const redefinir = () => run(async () => { if (!(await contaOk(email, c))) { setMsg("Senha da conta incorreta."); return; } if (!novaOk()) return; await govSet(email, a); onDefined(); });
   const alterar = () => run(async () => { if (!(await govOk(email, c))) { setMsg("Senha de governança atual incorreta."); return; } if (!novaOk()) return; await govSet(email, a); onDefined(); });
@@ -19370,7 +19452,7 @@ function GovModal({ email, temGov, gerente, abas, onAbas, onUnlock, onLock, onDe
         <p className="text-xs" style={{ color: NEON }}>Acesso completo ativo. O painel volta sozinho ao modo protegido após 10 minutos sem uso.</p>
         <button onClick={onLock} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Proteger agora</button>
         <GovAbas sel={sel} setSel={(f) => { setSalvo(false); setSel(f); }} />
-        <button onClick={() => { onAbas && onAbas(sel); setSalvo(true); }} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Salvar páginas protegidas</button>
+        <button onClick={() => { gravarValoresGov(email, sel.includes("valores")); onAbas && onAbas(sel); setSalvo(true); }} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Salvar páginas protegidas</button>
         {salvo && <p className="text-xs" style={{ color: NEON }}>Páginas protegidas atualizadas.</p>}
         {link("Alterar senha de governança", "change")}
       </div>}
@@ -21066,6 +21148,11 @@ function PonteAutomacao({ d, setD }) {
 }
 function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPerfilOpen, rec, abasBloq, onGov, noviEmail, alternarNoviEmail, modalLivre, demo }) {
   const bloqSel = (t) => (abasBloq || []).includes(t) || ((t === "estoque" || t === "recorrencia") && (abasBloq || []).includes("estoque"));
+  // Valores de vendas (6100): no modo protegido, o valor vendido, a
+  // margem e o ticket ficam ocultos automaticamente. O dono libera
+  // para a equipe desmarcando "Valores de vendas" na Governanca; a
+  // quantidade de vendas continua visivel.
+  const valoresProtegidos = rec && ((abasBloq || []).includes("valores") || !valoresLiberado(email));
   const bloqAba = rec && bloqSel(tabReal);
   const tab = bloqAba ? "__bloq" : tabReal;
   const irPara = (t) => {
@@ -21183,7 +21270,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {modalLivre && !demo && nuvem.st.fase === "deslogado" && reaut && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
     {DIAG && nuvemOpen && <NuvemModal email={email} d={d} setD={setD} nuvem={nuvem} onClose={() => setNuvemOpen(false)} />}
     {tab === "hoje" && <>
-      <NumerosDoDia d={d} rec={rec} irPara={irPara} />
+      <NumerosDoDia d={d} rec={rec} irPara={irPara} setD={setD} valoresProtegidos={valoresProtegidos} />
       <LeadsQuentesFrios d={d} irPara={irPara} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
       <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
@@ -21202,7 +21289,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
       <FechamentoDia d={d} rec={rec} irPara={irPara} />
     </>}
     {(tab === "motor" || tab === "pedir") && <>
-      <NumerosDoDia d={d} rec={rec} irPara={irPara} />
+      <NumerosDoDia d={d} rec={rec} irPara={irPara} setD={setD} valoresProtegidos={valoresProtegidos} />
       <LeadsQuentesFrios d={d} irPara={irPara} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
       <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />

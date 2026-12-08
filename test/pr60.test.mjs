@@ -37,7 +37,7 @@ ok(html.includes("Vigia de travamento (5400)"), "vigia por relogio do audio, fal
 ok(html.includes("luciana|felipe|francisca") && html.includes("eddy|flo|grandma"), "ranking da reserva: naturais pt-BR sobem, roboticas descem");
 ok(html.includes("function passoNovidadeTour()") && html.includes("passoNovidadeTour()"), "tour com passo vivo da novidade");
 ok(html.includes("Pré-carga da voz (5400)"), "tour pre-carrega a voz dos passos");
-const iNum = html.indexOf("<NumerosDoDia d={d} rec={rec} irPara={irPara} />");
+const iNum = html.indexOf("<NumerosDoDia d={d} rec={rec} irPara={irPara} setD={setD} valoresProtegidos={valoresProtegidos} />");
 const iLeads = html.indexOf("<LeadsQuentesFrios d={d} irPara={irPara} />");
 const iChat = html.indexOf("<ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />");
 const iMercado = html.indexOf("<MercadoDoDia d={d} setD={setD} email={email} irParaSec={irParaSec} />");
