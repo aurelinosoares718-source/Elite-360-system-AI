@@ -7354,6 +7354,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 79, v: "2026.12.08.6400", t: "Sua assinatura em dia, sem você precisar conferir", x: "O sistema agora acompanha a sua assinatura sozinho: quando o pagamento é confirmado, seu acesso fica em dia; se a assinatura for encerrada, você continua usando até o fim do mês já pago e, depois disso, vê uma tela simples para renovar em um toque, com seus dados guardados. Pagou de novo, o acesso volta sozinho. Em Conexões, o cartão Sua assinatura mostra o estado da sua conta em palavras simples: ativa até tal data, encerrada ou vitalícia. Quem já tinha acesso continua entrando normalmente: nada muda nos seus dados, acessos ou vendas." },
   { id: 78, v: "2026.12.08.6300", t: "De onde vieram os seus clientes", x: "A tela inicial ganhou o painel De onde vieram, logo abaixo dos números de vendas: cada origem com movimento no mês aparece num quadradinho com quantos leads chegaram, quantas vendas fecharam, a conversão e o valor vendido. Só aparece origem com lead ou venda no mês, sem campo vazio ocupando a tela. Ao cadastrar um lead ou registrar uma venda, você marca de onde veio com um toque: Instagram, anúncio, Google, TikTok, WhatsApp, indicação, passante, site ou CRM. Quem entra pelas ligações já nasce classificado pelo canal certo, e quem ainda não tem origem fica marcado como sem origem registrada, com um toque para classificar no cartão do lead. Toque num quadradinho para ver só os leads daquela origem. Os valores por origem seguem o botão Ocultar valores e a proteção da Governança. Nada muda nos seus dados, acessos ou vendas: registro antigo só ganha origem quando você classificar." },
   { id: 77, v: "2026.12.08.6200", t: "Leads do CRM chegam com nome e telefone", x: "Corrigimos a leitura dos leads que chegam do seu CRM: agora cada lead entra na sua caixa com o nome e o telefone da pessoa, pronto para você responder e acompanhar. Antes, alguns chegavam sem essas informações e ficavam escondidos. A ligação continua a mesma, com o código da sua conta, e cada lead cai só na conta certa. Nada muda nos seus dados, acessos ou vendas." },
   { id: 76, v: "2026.12.08.6100", t: "Valor vendido, margem e ticket na tela inicial", x: "A tela inicial agora mostra o dinheiro do mês, não só a quantidade: vendas do mês, valor vendido, margem do mês e ticket médio, lado a lado no topo, calculados das vendas que você registrou. A margem nasce do que cada venda já guarda: com custo registrado, é o valor menos o custo; com a margem do serviço, é o lucro gravado na venda. Quando só parte das vendas tem margem registrada, o cartão diz em quantas vendas ela foi calculada, sem inventar número. O valor vendido compara com o mês anterior quando há venda dos dois lados. E você decide quem vê: o botão Ocultar valores esconde os valores na hora e guarda a sua escolha, e no modo protegido da Governança os valores ficam ocultos automaticamente para a equipe, com a quantidade de vendas visível. Na tela de Governança, Valores de vendas entra na lista do que só você pode ver, e desmarcar libera para a equipe. Nada muda nos seus dados, acessos ou vendas." },
@@ -9781,6 +9782,22 @@ function diasRestantesTrial(expiraISO, agoraMs) {
 function trialExpirado(expiraISO, agoraMs) {
   const d = diasRestantesTrial(expiraISO, agoraMs);
   return d !== null && d <= 0;
+}
+// Estado da assinatura em palavra comum, para o cartão "Sua assinatura".
+// Recebe a resposta de /api/subscription (ou o teste local) e devolve
+// { titulo, texto, selo, renovar } sem nenhum termo técnico.
+function textoAssinatura(info, agoraMs) {
+  const dataBR = (iso) => { const t = iso ? new Date(iso).getTime() : NaN; return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("pt-BR"); };
+  if (!info || info.sem_registro) return { titulo: "Sua conta está liberada", texto: "Seu acesso continua como está. Quando uma assinatura mensal estiver ligada a esta conta, o estado dela aparece aqui.", selo: "Liberada", renovar: false };
+  if (info.plano === "vitalicio" || info.estado === "vitalicia") return { titulo: "Assinatura vitalícia", texto: "Seu acesso é para sempre: não vence e não precisa renovar.", selo: "Vitalícia", renovar: false };
+  const ate = dataBR(info.expira_em);
+  if (info.plano === "trial" || info.estado === "teste") {
+    const dias = diasRestantesTrial(info.expira_em, agoraMs);
+    return { titulo: "Teste de 30 dias", texto: dias === null ? "Seu teste está ativo." : dias > 0 ? "Faltam " + dias + (dias === 1 ? " dia" : " dias") + " de teste" + (ate ? " (até " + ate + ")" : "") + ". Assine para continuar sem perder seus dados." : "Seu teste terminou. Assine para continuar usando o sistema.", selo: "Teste", renovar: true };
+  }
+  if (info.estado === "encerrada_com_acesso") return { titulo: "Assinatura encerrada", texto: "Sua assinatura foi encerrada, mas seu acesso continua até o fim do mês já pago" + (ate ? " (" + ate + ")" : "") + ". Renove para não parar.", selo: "Encerrada", renovar: true };
+  if (info.bloqueado || info.estado === "encerrada") return { titulo: "Assinatura encerrada", texto: "O período já pago terminou. Renove para voltar a usar o sistema: seus dados continuam guardados.", selo: "Encerrada", renovar: true };
+  return { titulo: "Assinatura ativa", texto: "Seu acesso está em dia" + (ate ? " até " + ate : "") + ". A renovação mensal mantém tudo funcionando.", selo: "Ativa", renovar: false };
 }
 // Avaliações, conexão do Google e trial ficam guardados por login (e-mail):
 // cada conta só vê os seus dados. Nenhuma leitura global existe no sistema.
@@ -17445,7 +17462,7 @@ function MetaLeadsCard() {
     </div>
   );
 }
-function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }) {
+function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, assinInfo }) {
   const [diag, setDiag] = useState(null);
   const [usoIA, setUsoIA] = useState(null);
   React.useEffect(() => { let vivo = true; diagnosticoServidor().then(x => { if (vivo) setDiag(x || {}); }); chamarApiElite("/api/llm", { action: "uso" }).then(r => { if (vivo && r.ok) setUsoIA(r.j); }); return () => { vivo = false; }; }, []);
@@ -17467,6 +17484,7 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara }
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">O que está ligado</h2>
       <p className="text-xs text-gray-500 mb-4">Todas as conexões do sistema num lugar só. O que está ligado já trabalha por você; o que está em breve chega como benefício, sem você precisar configurar nada.</p>
       <div className="grid gap-2 sm:grid-cols-2">
+        {(() => { const a = textoAssinatura(assinInfo); return card("Sua assinatura: " + a.titulo, a.texto, !(assinInfo && assinInfo.bloqueado), a.renovar ? <a href={LINK_RENOVACAO} className="mt-2 inline-block rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Renovar assinatura</a> : null); })()}
         {card("Sua conta", "Seus dados salvos e acompanhando você entre aparelhos, separados por login.", !!dg.supabase)}
         {card("Registros automáticos", "Reservas da página pública, avisos e métricas guardados trabalhando por você, mesmo com o sistema fechado.", !!dg.nuvemServidor)}
         {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir agentes</button>)}
@@ -21470,7 +21488,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} origemFiltro={origemFiltro} aoLimparOrigem={() => setOrigemFiltro("")} />}
     {tab === "notas" && <><Notas notas={d.notas} setNotas={setNotas} /><NotasReuniao d={d} setD={setD} /></>}
     {tab === "agenda" && <><HubAgendas d={d} setD={setD} /><AgendamentoPublicoCard d={d} setD={setD} /><Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} /></>}
-    {tab === "conexoes" && <ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} />}
+    {tab === "conexoes" && <ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} assinInfo={assinInfo} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CRESCIMENTO} /><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
@@ -22010,39 +22028,36 @@ function App({ email, onLogout, demo }) {
   // com o período pago já encerrado, ou quando o teste de 30 dias venceu.
   // Quem tem plano vitalício entra sempre. Sem sessão na nuvem, vale o teste
   // local guardado neste aparelho, se houver.
-  React.useEffect(() => {
-    let vivo = true;
-    (async () => {
-      try {
-        const sb = await nuvemClient();
-        const ses = (await sb.auth.getSession()).data.session;
-        if (ses && ses.access_token) {
-          const r = await fetch("/api/subscription", { headers: { Authorization: "Bearer " + ses.access_token } });
-          if (r.ok) {
-            const j = await r.json();
-            if (!vivo) return;
-            setAssinInfo(j);
-            if (j && j.bloqueado) { setAssinBloq(j); return; }
-            if (j && j.sem_registro) {
-              const t = lerTrialLocal(email);
-              if (t && t.expira_em) {
-                if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
-                else setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
-              }
+  const verificarAssinatura = React.useCallback(async () => {
+    try {
+      const sb = await nuvemClient();
+      const ses = (await sb.auth.getSession()).data.session;
+      if (ses && ses.access_token) {
+        const r = await fetch("/api/subscription", { headers: { Authorization: "Bearer " + ses.access_token } });
+        if (r.ok) {
+          const j = await r.json();
+          setAssinInfo(j);
+          if (j && j.bloqueado) { setAssinBloq(j); return; }
+          setAssinBloq(null);
+          if (j && j.sem_registro) {
+            const t = lerTrialLocal(email);
+            if (t && t.expira_em) {
+              if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
+              else setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
             }
-            return;
           }
+          return;
         }
-        const t = lerTrialLocal(email);
-        if (!vivo) return;
-        if (t && t.expira_em) {
-          setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
-          if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
-        }
-      } catch (e) {}
-    })();
-    return () => { vivo = false; };
-  }, []);
+      }
+      const t = lerTrialLocal(email);
+      if (t && t.expira_em) {
+        setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
+        if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
+        else setAssinBloq(null);
+      }
+    } catch (e) {}
+  }, [email]);
+  React.useEffect(() => { verificarAssinatura(); }, [verificarAssinatura]);
   React.useEffect(() => {
     if (/claude\.ai|claudeusercontent|anthropic/.test(location.hostname) || !/^https?:$/.test(location.protocol)) return;
     let ativo = true, ultimo = APP_VERSAO;
@@ -22088,8 +22103,9 @@ function App({ email, onLogout, demo }) {
           <p className="text-lg font-extrabold text-[#D4AF37]">{eTrial ? "Seu teste terminou" : "Assinatura inativa"}</p>
           <p className="mt-2 text-sm text-gray-300">{eTrial ? "Seu teste de 30 dias terminou. Para continuar usando o sistema e não perder seus dados, renove sua assinatura." : "Sua assinatura foi encerrada e o período pago já terminou. Para continuar usando o sistema, renove sua assinatura."}</p>
           <a href={LINK_RENOVACAO} className="mt-4 block rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-bold text-black hover:bg-[#EAB308]">Renovar assinatura</a>
+          <button onClick={() => verificarAssinatura()} className="mt-3 w-full rounded-xl border border-[#D4AF37]/60 py-2 text-sm font-bold text-[#D4AF37]">Já renovei, verificar de novo</button>
           <button onClick={onLogout} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Sair</button>
-          <p className="mt-3 text-[11px] text-gray-500">Se você já renovou, entre de novo: o acesso volta sozinho quando o pagamento é confirmado.</p>
+          <p className="mt-3 text-[11px] text-gray-500">Seus dados continuam guardados. Assim que o pagamento é confirmado, o acesso volta sozinho: toque em verificar de novo.</p>
         </div>
       </div>
     );

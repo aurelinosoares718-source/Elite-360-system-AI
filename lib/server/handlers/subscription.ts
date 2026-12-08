@@ -16,16 +16,21 @@ import type { Req, Res } from "../http";
 // - cancelada/expirada/inadimplente com o período fechado: bloqueado.
 // - trial com o prazo vencido: bloqueado (mesmo com status ativa).
 export function avaliarAssinatura(a: { plano: string; status: string; expira_em?: string | null } | null, agoraMs: number) {
-  if (!a) return { bloqueado: false, sem_registro: true, dias_restantes: null };
-  if (a.plano === "vitalicio") return { bloqueado: false, plano: "vitalicio", status: a.status, expira_em: a.expira_em || null, dias_restantes: null };
+  if (!a) return { bloqueado: false, sem_registro: true, estado: "sem_registro", dias_restantes: null };
+  if (a.plano === "vitalicio") return { bloqueado: false, plano: "vitalicio", status: a.status, estado: "vitalicia", expira_em: a.expira_em || null, dias_restantes: null };
   const expira = a.expira_em ? new Date(a.expira_em).getTime() : NaN;
   const periodoAberto = !Number.isNaN(expira) && expira > agoraMs;
   const diasRestantes = Number.isNaN(expira) ? null : Math.max(0, Math.ceil((expira - agoraMs) / 86400000));
   if (a.plano === "trial") {
-    return { bloqueado: !periodoAberto, plano: "trial", status: periodoAberto ? a.status : "expirada", expira_em: a.expira_em || null, dias_restantes: diasRestantes };
+    return { bloqueado: !periodoAberto, plano: "trial", status: periodoAberto ? a.status : "expirada", estado: periodoAberto ? "teste" : "encerrada", expira_em: a.expira_em || null, dias_restantes: diasRestantes };
   }
-  const bloqueado = (a.status === "cancelada" || a.status === "expirada" || a.status === "inadimplente") && !periodoAberto;
-  return { bloqueado, plano: a.plano, status: a.status, expira_em: a.expira_em || null, dias_restantes: diasRestantes };
+  // Mensal: entra até o fim do mês pago. Com o mês pago encerrado, trava,
+  // tenha o aviso de encerramento chegado ou não. Sem data de vencimento
+  // conhecida, só trava com encerramento registrado (nunca por falta de dado).
+  const encerrada = a.status === "cancelada" || a.status === "expirada" || a.status === "inadimplente";
+  const bloqueado = !periodoAberto && (!Number.isNaN(expira) || encerrada);
+  const estado = bloqueado ? "encerrada" : encerrada ? "encerrada_com_acesso" : "ativa";
+  return { bloqueado, plano: a.plano, status: a.status, estado, expira_em: a.expira_em || null, dias_restantes: diasRestantes };
 }
 
 export default async function handler(req: Req, res: Res) {

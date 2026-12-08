@@ -10,16 +10,16 @@
 
 // Cache versionado pela versao do app: cada versao nova usa um
 // cache novo e a ativacao apaga os caches das versoes anteriores.
-const CACHE_ATUAL = "elite360-app-6300";
+const CACHE_ATUAL = "elite360-app-6400";
 
-// 6300: precache do pacote pronto (HTML, estilos, React e app
+// 6400: precache do pacote pronto (HTML, estilos, React e app
 // versionados). Abertura seguinte sai do aparelho, sem rede.
-const PRECACHE_6300 = ["/", "/elite-estilos-6300.css", "/elite-react-6300.js", "/elite-react-dom-6300.js", "/elite-app-6300.js", "/manifest.webmanifest", "/icon.svg"];
+const PRECACHE_6400 = ["/", "/elite-estilos-6400.css", "/elite-react-6400.js", "/elite-react-dom-6400.js", "/elite-app-6400.js", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_ATUAL).then((cache) =>
-      cache.addAll(PRECACHE_6300).catch(() => {})
+      cache.addAll(PRECACHE_6400).catch(() => {})
     )
   );
 });
@@ -36,7 +36,7 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-const VERSIONADOS_6300 = ["/elite-estilos-6300.css", "/elite-react-6300.js", "/elite-react-dom-6300.js", "/elite-app-6300.js"];
+const VERSIONADOS_6400 = ["/elite-estilos-6400.css", "/elite-react-6400.js", "/elite-react-dom-6400.js", "/elite-app-6400.js"];
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
@@ -54,7 +54,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   // Arquivos versionados: copia do aparelho primeiro (imutaveis).
-  if (VERSIONADOS_6300.includes(url.pathname)) {
+  if (VERSIONADOS_6400.includes(url.pathname)) {
     event.respondWith(
       caches.match(event.request).then((guardado) =>
         guardado || fetch(event.request).then((r) => {
