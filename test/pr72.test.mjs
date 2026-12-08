@@ -152,11 +152,11 @@ assert.ok(t.TOUR.some(passo => /Conteúdo do seu nicho/.test(passo.t)), "tour co
 
 // 10) Versão publicada e Governança intacta
 const idx = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-assert.match(idx, /2026\.12\.08\.6700/);
-assert.match(idx, /elite-app-6700\.js/);
+assert.match(idx, /2026\.12\.08\.6800/);
+assert.match(idx, /elite-app-6800\.js/);
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-assert.match(sw, /elite360-app-6700/);
-const app = fs.readFileSync(new URL("../elite-app-6700.js", import.meta.url), "utf8");
+assert.match(sw, /elite360-app-6800/);
+const app = fs.readFileSync(new URL("../elite-app-6800.js", import.meta.url), "utf8");
 assert.ok(app.includes("CLIENTE IDEAL"), "motor no pacote");
 assert.ok(app.includes("Conferência antogenérico") || app.includes("antogen"), "conferência no pacote");
 assert.ok(fonte.includes("Governança ativa"), "botão Governança intacto");

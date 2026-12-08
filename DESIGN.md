@@ -23,15 +23,15 @@ presença de alto padrão, sem enfeite que atrapalhe a leitura no celular.
 | `--elite-gold-deep` | `#9A8552` | dourado fechado: detalhe discreto |
 | `--elite-text` | `#f4f4f5` | texto principal |
 | `--elite-muted` | `#a1a1aa` | texto de apoio |
-| `--elite-ok` | `#34d399` | confirmação, feito |
+| `--elite-ok` | `#34d399` | confirmação, feito, ligado/ativo |
 | `--elite-warn` | `#f59e0b` | atenção, quente |
-| `--elite-danger` | `#f87171` | vencido, erro, esfriando |
+| `--elite-danger` | `#f87171` | desligado, vencido, erro, esfriando |
 
 Regras de cor:
 
 - Dourado é acento, não fundo de tela inteira. Uma ação principal dourada
   por bloco; o resto é neutro.
-- Verde só confirma. Vermelho só alerta de verdade (vencido, erro).
+- Verde fechado confirma e marca ligado/ativo. Vermelho fechado marca desligado e alerta de verdade (vencido, erro). Neon não entra: o destaque vem da hierarquia dos números (branco com dourado) e do movimento, não da saturação.
   Amarelo marca quente e atenção.
 - Nunca usar cor como único sinal: todo estado tem texto junto (ex.:
   "esfriando", "aguardando você", "vencida").
