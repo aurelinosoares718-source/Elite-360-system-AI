@@ -7474,10 +7474,12 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
-  { id: 87, v: "2026.12.08.7200", t: "Ampliar abre no primeiro toque", x: "O botão Ampliar dos campos de texto agora abre o editor grande já no primeiro toque, sem precisar tocar no campo antes. O botão também ficou maior, mais fácil de acertar com o dedo. Confirmar e cancelar continuam do mesmo jeito, e nada muda nos seus dados, acessos ou vendas." },
+  { id: 88, v: "2026.12.08.7400", t: "Conversa confortável no celular", x: "A área de escrever da conversa foi refeita para o celular: o campo de mensagem fica aberto em largura cheia e cresce conforme você escreve, para você ver tudo o que digitou. O botão Anexar virou um só e abre as opções do aparelho: foto da galeria, tirar foto ou gravar vídeo e arquivo. O botão Enviar aparece inteiro, sem corte, e nenhum nome quebra no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 87, v: "2026.12.08.7300", t: "Ampliar abre no primeiro toque", x: "O botão Ampliar dos campos de texto agora abre o editor grande já no primeiro toque, sem precisar tocar no campo antes. O botão também ficou maior, mais fácil de acertar com o dedo. Confirmar e cancelar continuam do mesmo jeito, e nada muda nos seus dados, acessos ou vendas." },
   { id: 86, v: "2026.12.08.7200", t: "Atualizar ficou seguro", x: "Corrigimos a abertura depois de atualizar: o sistema agora espera o download terminar com calma, guarda a versão nova completa antes de trocar e só mostra recuperação se algo quebrar de verdade. Se a rede estiver lenta, a tela avisa que está baixando e continua sozinha, sem você precisar tocar em nada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 85, v: "2026.12.08.7100", t: "A tela de Conexões abre sem travar", x: "Corrigimos a falha que derrubava a tela de Conexões ao abrir: agora ela carrega inteira, com o cartão Sua assinatura, suas integrações e o uso de IA do mês. Se alguma parte demorar, só ela pede para tentar de novo e o restante continua funcionando. Nada muda nos seus dados, acessos ou vendas." },
   { id: 84, v: "2026.12.08.7000", t: "Escrever ficou confortável", x: "Todo campo de texto agora cresce conforme você escreve, para você ver tudo o que digitou sem rolar dentro de caixinha apertada. Toque em Ampliar em qualquer campo e abre um editor grande, com contador de caracteres: confirme em Usar este texto ou cancele sem mudar nada. A conversa com o sistema ganhou o campo em largura cheia, com Anexar e Foto sem apertar a escrita, e os rótulos não quebram mais no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 89, v: "2026.12.08.7400", t: "Uma só voz, humana, em tudo que o sistema fala", x: "O sistema agora fala com uma única voz brasileira, natural e sem som de robô: é a mesma voz no tour de boas-vindas, nas leituras e nas respostas faladas, do começo ao fim, sem trocar no meio. Ouvir não gasta o seu limite de uso do mês. E a fala ficou firme no iPhone: com o Responde falando ligado, a resposta toca mesmo chegando depois do seu toque. Nada muda nos seus dados, acessos ou vendas." },
   { id: 83, v: "2026.12.08.6900", t: "A tela de Conexões ficou mais firme", x: "Se alguma parte da tela de Conexões demorar ou falhar, só ela mostra o botão de tentar de novo e o restante continua funcionando: suas integrações, leads e números seguem no lugar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 81, v: "2026.12.08.6600", t: "Seu valor fica o seu", x: "Quem comprou o acesso vitalício continua com tudo liberado para sempre, sem nova cobrança. Quem assina por mês guarda o valor contratado: o cartão Sua assinatura, em Conexões, mostra o seu valor e o próximo vencimento, e esse valor continua o seu enquanto a assinatura estiver ativa. Se um dia o preço mudar, muda só para quem entrar depois. Nada muda nos seus dados, acessos ou vendas." },
   { id: 80, v: "2026.12.08.6500", t: "Conteúdo com a cara do seu nicho, nada genérico", x: "O sistema pesquisa o que está provando no seu mercado, aprende o padrão que prendeu atenção e escreve falando com o seu cliente ideal: a dor dele, as palavras dele e a chamada certa. Vale para post, legenda, roteiro, e-mail, resposta e proposta. Texto genérico é recusado e refeito antes de aparecer. Sem pesquisa nova do dia, ele usa os padrões do seu nicho e diz isso com honestidade. Nada muda nos seus dados, acessos ou vendas." },
@@ -7636,24 +7638,20 @@ function Tour({ onFim }) {
   // então o tour acompanha cada versão sem reescrever o roteiro.
   const passos = [...TOUR, ...passoNovidadeTour()];
   const u = i === passos.length - 1;
-  // Pré-carga da voz (5400): o áudio premium de cada passo é buscado
-  // ao abrir o tour e fica em cache; ouvir um passo nunca espera a
-  // rede nem cai para a voz do aparelho por lentidão.
+  // Áudio pronto do tour (7400): cada passo fixo tem arquivo gerado
+  // com a voz travada do sistema, servido junto do sistema. Ao abrir,
+  // os arquivos são preparados em memória; ouvir um passo toca na
+  // hora, sem gerar nada e sem depender de serviço externo. O passo
+  // vivo da novidade fala pela voz do sistema no servidor.
   React.useEffect(() => {
-    let vivo = true;
-    (async () => {
-      for (const p of passos) {
-        if (!vivo) return;
-        try { await buscarAudioPremium(planoFala(p.t + ". " + p.x, "natural").trechos.join(" "), "natural", 25000); } catch (e) {}
-      }
-    })();
-    return () => { vivo = false; };
+    desbloquearAudio();
+    for (const url of AUDIOS_TOUR) { try { bufferEstatico(url); } catch (e) {} }
   }, []);
   const ouvirPasso = async () => {
     if (ouvindo && !pausado) { pausarFalaUnificada(); setPausado(true); return; }
     if (ouvindo && pausado) { continuarFalaUnificada(); setPausado(false); return; }
     setOuvindo(true); setPausado(false);
-    await falarUnificado(passos[i].t + ". " + passos[i].x, { diag: { voz: true }, preset: "natural", onProgresso: (atual, total) => setProg({ atual, total }), onFim: () => { setOuvindo(false); setPausado(false); setProg(null); } });
+    await falarUnificado(passos[i].t + ". " + passos[i].x, { diag: { voz: true }, preset: "natural", audioEstatico: AUDIOS_TOUR[i] || "", onProgresso: (atual, total) => setProg({ atual, total }), onFim: () => { setOuvindo(false); setPausado(false); setProg(null); } });
   };
   const pararVoz = () => { pararFalaUnificada(); setOuvindo(false); setPausado(false); setProg(null); };
   const irPasso = (novo) => { pararVoz(); setI(novo); };
@@ -7676,6 +7674,19 @@ function Tour({ onFim }) {
   );
 }
 
+// Arquivos de áudio do tour (7400), gerados com a voz travada do
+// sistema a partir dos textos abaixo. Se um texto do tour mudar,
+// regere com scripts/gerar-audios-tour.mjs e troque a pasta.
+const AUDIOS_TOUR = [
+  "/audio/tour-7400/passo-1.mp3",
+  "/audio/tour-7400/passo-2.mp3",
+  "/audio/tour-7400/passo-3.mp3",
+  "/audio/tour-7400/passo-4.mp3",
+  "/audio/tour-7400/passo-5.mp3",
+  "/audio/tour-7400/passo-6.mp3",
+  "/audio/tour-7400/passo-7.mp3",
+  "/audio/tour-7400/passo-8.mp3",
+];
 const TOUR = [
   { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: as vendas do mês com o valor vendido, a margem e o ticket médio lado a lado, e logo abaixo leads novos, conversões, avaliações esperando resposta, compromissos e aprovações. O botão Ocultar valores esconde os valores na hora, e no modo protegido da Governança eles já nascem ocultos para a equipe. Logo abaixo fica o painel De onde vieram: cada origem do mês, como Instagram, anúncio no Google, indicação ou WhatsApp, mostra quantos leads chegaram, quantas vendas fecharam e a conversão, e um toque abre os leads daquela origem. Depois ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
   { t: "Ache pelo trabalho, não pela aba", x: "Em Conteúdo e Crescimento, o topo da tela pergunta o que você quer fazer: monte a proposta, responda a objeção, crie o site. Toque no trabalho e o sistema leva você direto à ferramenta. E em Leads, cada cartão mostra o sinal do momento, como respondeu há 2h, aguardando você ou esfriando, com a etapa do lead e o que falta para avançar." },
@@ -11264,14 +11275,14 @@ function resolverFalaPremium(r) {
   if (r && r.ok && j.audioUrl) return { tocar: true, src: j.audioUrl, via: "premium", aviso: "" };
   if (r && r.audioBase64) return { tocar: true, src: "data:" + (r.mime || "audio/mpeg") + ";base64," + r.audioBase64, via: "premium", aviso: "" };
   if (r && r.ok && j.navegador) return { tocar: false, src: "", via: "navegador", aviso: String(j.aviso || "") };
-  if (r && r.status === 401) return { tocar: false, src: "", via: "navegador", aviso: "voz do aparelho · entre com a sua conta da nuvem para ouvir a voz premium" };
+  if (r && r.status === 401) return { tocar: false, src: "", via: "navegador", aviso: "voz do aparelho · entre com a sua conta para ouvir a voz do sistema" };
   return { tocar: false, src: "", via: "navegador", aviso: "" };
 }
 function classificarAutotesteVoz(a) {
   if (!a) return { estado: "pendente", rotulo: "Teste de som pendente", detalhe: "Toque em Ouvir em qualquer resumo para testar o som neste aparelho." };
-  if (a.premiumOk) return { estado: "premium", rotulo: "Voz premium falando", detalhe: "O teste confirmou a voz natural com IA neste aparelho." };
-  if (a.sessao === false && a.navegadorOk) return { estado: "aparelho-sem-sessao", rotulo: "Voz do aparelho falando", detalhe: "Neste aparelho você entrou só localmente: quem fala é a voz mais natural do aparelho. Entre com a sua conta da nuvem (selo da nuvem no topo) para ouvir a voz premium." };
-  if (a.navegadorOk && a.premiumLigado) return { estado: "reserva", rotulo: "Voz do aparelho falando", detalhe: "A voz premium não respondeu no teste: quem fala é a voz mais natural do seu aparelho, sem silêncio." };
+  if (a.premiumOk) return { estado: "premium", rotulo: "Voz do sistema falando", detalhe: "O teste confirmou a voz do sistema neste aparelho: é a mesma voz do tour, das leituras e das respostas faladas." };
+  if (a.sessao === false && a.navegadorOk) return { estado: "aparelho-sem-sessao", rotulo: "Voz do aparelho falando", detalhe: "Neste aparelho você entrou só localmente: quem fala é a voz mais natural do aparelho. Entre com a sua conta (selo da nuvem no topo) para ouvir a voz do sistema." };
+  if (a.navegadorOk && a.premiumLigado) return { estado: "reserva", rotulo: "Voz do aparelho falando", detalhe: "A voz do sistema não respondeu no teste: quem fala é a voz mais natural do seu aparelho, sem silêncio." };
   if (a.navegadorOk) return { estado: "aparelho", rotulo: "Voz do aparelho falando", detalhe: "O sistema fala com a voz mais natural do seu aparelho neste navegador." };
   return { estado: "sem-voz", rotulo: "Som bloqueado neste navegador", detalhe: "Toque em Ouvir em qualquer resumo: o sistema tenta de novo e mostra o caminho para liberar o som." };
 }
@@ -12189,7 +12200,10 @@ function aprovacaoSofiaFoto(nome, hoje) {
 }
 // Desbloqueio de audio: o iPhone so toca som ligado ao toque da pessoa.
 // O primeiro toque em qualquer lugar prepara o alto-falante; depois disso
-// a voz premium e a voz do aparelho tocam sem travar.
+// a voz do sistema toca pelo contexto de áudio já liberado (7400: no
+// iPhone, tocar pelo elemento de áudio depois de esperar a rede falha em
+// silêncio; pelo contexto liberado no toque, a fala sai mesmo quando a
+// resposta chega depois, como no "Responde falando").
 let audioCtxCompartilhado = null;
 let audioElCompartilhado = null;
 let audioDesbloqueado = false;
@@ -12286,14 +12300,14 @@ const cacheFalaPremium = new Map();
 // voz do aparelho de primeira. Resposta definitiva do servidor
 // (áudio, navegador:true ou 401) não é repetida.
 async function buscarAudioPremium(textoFala, presetId, timeoutMs) {
-  const chave = presetId + "|inteiro|" + textoFala;
+  const chave = presetId + "|sistema|" + textoFala;
   const emCache = cacheFalaPremium.get(chave);
   if (emCache) return { ok: true, j: emCache };
   let r = null;
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     r = await Promise.race([
-      chamarApiElite("/api/voz-estudio", { action: "falar", texto: textoFala, estilo: presetId }),
-      new Promise(res => setTimeout(() => res(null), timeoutMs || 25000)),
+      chamarApiElite("/api/voz-fala", { texto: textoFala, estilo: presetId }),
+      new Promise(res => setTimeout(() => res(null), timeoutMs || 55000)),
     ]);
     if (r && (r.ok || r.status === 401)) break;
     if (tentativa === 0) await new Promise(res => setTimeout(res, 600));
@@ -12316,37 +12330,24 @@ async function falarUnificado(texto, opts) {
   const chamarFim = () => { if (!estado.fimChamado) { estado.fimChamado = true; if (o.onFim) o.onFim(); } };
   if (!autotesteVozFeito) { autotesteVozFeito = true; rodarAutotesteVoz().catch(() => {}); }
   const progresso = () => { if (o.onProgresso) o.onProgresso(Math.min(estado.idx + 1, estado.total), estado.total); };
-  // Voz do servidor primeiro (5400): a premium só fica fora quando o
-  // diagnóstico diz explicitamente que não há provedor premium ou o
-  // orçamento estourou. Diagnóstico ausente ou parcial nunca fecha a
-  // porta: quem decide é a resposta do servidor, não um palpite.
-  let premiumDisponivel = !(o.diag && o.diag.voz === false && !o.diag.vozIA) && !(o.diag && o.diag.vozOrcamento === "limite");
-  if (o.diag && o.diag.vozOrcamento === "limite" && o.onAviso) o.onAviso("A voz premium atingiu o limite deste período: quem fala agora é a voz mais natural do seu aparelho, sem silêncio.");
-  // Fala inteira numa geração só (5400): uma voz do começo ao fim,
-  // pausa e continua no mesmo áudio e uma ação de cota por fala.
-  // A voz do aparelho só entra se o servidor responder que não fala
-  // premium agora ou se a geração falhar de verdade.
-  const textoInteiro = plano.trechos.join(" ");
-  if (premiumDisponivel && textoInteiro.length <= 2400) {
+  // Áudio pronto do sistema (7400): textos fixos (tour) tocam do
+  // arquivo gerado com a voz travada, sem esperar geração nem rede de
+  // provedor. Se o arquivo falhar, o caminho do servidor assume.
+  if (o.audioEstatico) {
     try {
-      const r = await buscarAudioPremium(textoInteiro, presetId, 25000);
+      progresso();
+      const tocouEstatico = await tocarEstatico(o.audioEstatico, estado);
       if (estado.cancelado) return { ok: false, via: "cancelado" };
-      while (estado.pausado && !estado.cancelado) await new Promise(res => setTimeout(res, 200));
-      if (estado.cancelado) return { ok: false, via: "cancelado" };
-      const res = resolverFalaPremium(r);
-      if (res.tocar) {
-        let tocou = await tocarTrechoPremium(res.src, estado);
-        if (!tocou && !estado.cancelado) { desbloquearAudio(); tocou = await tocarTrechoPremium(res.src, estado); }
-        if (tocou) { estado.via = "premium"; estado.falou = true; if (o.onVia) o.onVia("premium"); chamarFim(); return { ok: true, via: "premium", trechos: estado.total }; }
-        premiumDisponivel = false;
-      } else if (r && r.ok && r.j && r.j.navegador) {
-        premiumDisponivel = false;
-        if (res.aviso && o.onAviso) o.onAviso(res.aviso);
-      }
-      // Sem resposta definitiva: o laço por trechos abaixo ainda tenta
-      // a premium trecho a trecho antes de qualquer voz do aparelho.
+      if (tocouEstatico) { estado.via = "premium"; estado.falou = true; if (o.onVia) o.onVia("premium"); chamarFim(); return { ok: true, via: "premium", trechos: estado.total }; }
     } catch (e) {}
   }
+  // Voz do sistema trecho a trecho (7400): a mesma voz travada do
+  // começo ao fim, com o próximo trecho sendo gerado enquanto o atual
+  // toca. A voz do aparelho só entra como emergência se o servidor
+  // responder que não fala agora ou se a geração falhar de verdade.
+  let premiumDisponivel = true;
+  let promessaProximo = null;
+  const buscarTrecho = (idx) => buscarAudioPremium(plano.trechos[idx], presetId, 55000);
   for (estado.idx = 0; estado.idx < plano.trechos.length; estado.idx++) {
     if (estado.cancelado) return { ok: false, via: "cancelado" };
     while (estado.pausado && !estado.cancelado) await new Promise(r => setTimeout(r, 200));
@@ -12355,20 +12356,21 @@ async function falarUnificado(texto, opts) {
     let tocouTrecho = false;
     if (premiumDisponivel) {
       try {
-        const r = await buscarAudioPremium(plano.trechos[estado.idx], presetId, 15000);
+        const r = promessaProximo ? await promessaProximo : await buscarTrecho(estado.idx);
+        promessaProximo = null;
         if (estado.cancelado) return { ok: false, via: "cancelado" };
         const res = resolverFalaPremium(r);
         if (res.tocar) {
+          if (estado.idx + 1 < plano.trechos.length) promessaProximo = buscarTrecho(estado.idx + 1).catch(() => null);
           tocouTrecho = await tocarTrechoPremium(res.src, estado);
           if (tocouTrecho) { estado.via = "premium"; estado.falou = true; if (o.onVia) o.onVia("premium"); }
         }
         if (!tocouTrecho) {
-          // Falha dura antes de o trecho soar: o restante segue na voz
-          // do aparelho, sem trocar de voz no meio de um trecho.
           premiumDisponivel = false;
+          promessaProximo = null;
           if (res.aviso && o.onAviso) o.onAviso(res.aviso);
         }
-      } catch (e) { premiumDisponivel = false; }
+      } catch (e) { premiumDisponivel = false; promessaProximo = null; }
     }
     if (estado.cancelado) return { ok: false, via: "cancelado" };
     if (!tocouTrecho) {
@@ -12383,7 +12385,73 @@ async function falarUnificado(texto, opts) {
   if (o.onErro) o.onErro("O som não saiu neste navegador agora. Confira o volume do aparelho e toque em Ouvir de novo: o sistema tenta outra vez na hora.");
   return { ok: false, via: "sem-voz" };
 }
-function tocarTrechoPremium(src, estado) {
+// Reprodução pelo contexto de áudio liberado no toque (7400): é o
+// caminho que o iPhone aceita para som que chega depois do toque
+// (resposta falada, tour). O elemento de áudio fica como reserva.
+async function arrayBufferDoSrc(src) {
+  if (String(src || "").startsWith("data:")) {
+    const virgula = src.indexOf(",");
+    const b64 = src.slice(virgula + 1);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  const r = await fetch(src);
+  if (!r.ok) throw new Error("audio indisponivel");
+  return await r.arrayBuffer();
+}
+const cacheBufferEstatico = new Map();
+function bufferEstatico(url) {
+  if (!cacheBufferEstatico.has(url)) {
+    cacheBufferEstatico.set(url, (async () => {
+      const ctx = audioCtxCompartilhado;
+      const ab = await arrayBufferDoSrc(url);
+      return await ctx.decodeAudioData(ab.slice(0));
+    })().catch(() => null));
+  }
+  return cacheBufferEstatico.get(url);
+}
+function tocarBufferCtx(buffer, estado) {
+  return new Promise((resolve) => {
+    try {
+      const ctx = audioCtxCompartilhado;
+      if (!ctx || !buffer) { resolve(false); return; }
+      let resolvido = false;
+      const fim = (ok) => { if (!resolvido) { resolvido = true; estado.fonteCtx = null; resolve(ok); } };
+      const fonte = ctx.createBufferSource();
+      fonte.buffer = buffer;
+      fonte.connect(ctx.destination);
+      estado.fonteCtx = fonte;
+      fonte.onended = () => fim(true);
+      const inicioCtx = ctx.currentTime;
+      fonte.start(0);
+      // Vigia: se o relógio do contexto não andar (iPhone interrompeu o
+      // som), desiste para a reserva tocar em vez de silêncio eterno.
+      const vigia = setInterval(() => {
+        if (resolvido) { clearInterval(vigia); return; }
+        if (estado.cancelado) { clearInterval(vigia); try { fonte.stop(); } catch (e) {} fim(false); return; }
+        if (estado.pausado) return;
+        if (ctx.currentTime - inicioCtx > buffer.duration + 4) { clearInterval(vigia); fim(true); }
+      }, 1000);
+    } catch (e) { resolve(false); }
+  });
+}
+async function tocarTrechoPremium(src, estado) {
+  // 1) Contexto liberado no toque (iPhone e demais).
+  try {
+    if (audioCtxCompartilhado) {
+      if (audioCtxCompartilhado.state === "suspended") { try { await audioCtxCompartilhado.resume(); } catch (e) {} }
+      if (audioCtxCompartilhado.state === "running") {
+        const ab = await arrayBufferDoSrc(src);
+        const buffer = await audioCtxCompartilhado.decodeAudioData(ab.slice(0));
+        const tocou = await tocarBufferCtx(buffer, estado);
+        if (tocou) return true;
+        if (estado.cancelado) return false;
+      }
+    }
+  } catch (e) {}
+  // 2) Elemento de áudio compartilhado (reserva).
   return new Promise((resolve) => {
     try {
       if (!audioElCompartilhado) { audioElCompartilhado = new Audio(); audioElCompartilhado.setAttribute("playsinline", ""); }
@@ -12396,10 +12464,6 @@ function tocarTrechoPremium(src, estado) {
       el.src = src;
       const p = el.play();
       if (p && p.then) p.then(() => {}).catch(() => fim(false));
-      // Vigia de travamento (5400): a fala inteira pode passar de um
-      // minuto, então o vigia olha o relógio do áudio andar, não um
-      // teto fixo. Só desiste se o tempo parar de avançar por 15s sem
-      // pausa: fala longa nunca é cortada no meio.
       let ultimoTempo = -1, paradoDesde = Date.now();
       const vigia = setInterval(() => {
         if (resolvido) { clearInterval(vigia); return; }
@@ -12409,6 +12473,18 @@ function tocarTrechoPremium(src, estado) {
       }, 3000);
     } catch (e) { resolve(false); }
   });
+}
+async function tocarEstatico(url, estado) {
+  try {
+    if (audioCtxCompartilhado) {
+      if (audioCtxCompartilhado.state === "suspended") { try { await audioCtxCompartilhado.resume(); } catch (e) {} }
+      if (audioCtxCompartilhado.state === "running") {
+        const buffer = await bufferEstatico(url);
+        if (buffer) return await tocarBufferCtx(buffer, estado);
+      }
+    }
+  } catch (e) {}
+  return await tocarTrechoPremium(url, estado);
 }
 async function falarTrechoNavegador(estado, trecho, plano) {
   if (!("speechSynthesis" in window)) return false;
@@ -12485,20 +12561,24 @@ async function falarTrechosNavegador(estado, plano, o) {
 function pararFalaUnificada() {
   if (vozUnificadaAtual) {
     vozUnificadaAtual.cancelado = true;
+    if (vozUnificadaAtual.fonteCtx) { try { vozUnificadaAtual.fonteCtx.stop(); } catch (e) {} }
     if (vozUnificadaAtual.audio) { try { vozUnificadaAtual.audio.pause(); } catch (e) {} }
     vozUnificadaAtual = null;
   }
+  try { if (audioCtxCompartilhado && audioCtxCompartilhado.state === "suspended") audioCtxCompartilhado.resume(); } catch (e) {}
   try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
 }
 function pausarFalaUnificada() {
   if (!vozUnificadaAtual) return;
   vozUnificadaAtual.pausado = true;
+  if (vozUnificadaAtual.fonteCtx && audioCtxCompartilhado) { try { audioCtxCompartilhado.suspend(); } catch (e) {} }
   if (vozUnificadaAtual.audio) { try { vozUnificadaAtual.audio.pause(); } catch (e) {} }
   try { if ("speechSynthesis" in window) window.speechSynthesis.pause(); } catch (e) {}
 }
 function continuarFalaUnificada() {
   if (!vozUnificadaAtual) return;
   vozUnificadaAtual.pausado = false;
+  if (vozUnificadaAtual.fonteCtx && audioCtxCompartilhado) { try { audioCtxCompartilhado.resume(); } catch (e) {} }
   if (vozUnificadaAtual.audio) { try { vozUnificadaAtual.audio.play(); } catch (e) {} }
   try { if ("speechSynthesis" in window) window.speechSynthesis.resume(); } catch (e) {}
 }
@@ -12537,14 +12617,14 @@ async function falarEstudio(texto, estiloId, empresa) {
   const estilo = estiloVozFront(estiloId);
   const falarNavegador = async () => { const r = await falarUnificado(texto, { preset: estilo.id }); return r.ok; };
   try {
-    const r = await chamarApiElite("/api/voz-estudio", { action: "falar", texto: String(texto || "").slice(0, 1200), estilo: estilo.id, empresa: empresa || "" });
+    const r = await chamarApiElite("/api/voz-fala", { texto: String(texto || "").slice(0, 700), estilo: estilo.id });
     if (r.ok && r.j && !r.j.navegador && (r.j.audioBase64 || r.j.audioUrl)) {
-      const src = r.j.audioUrl || ("data:" + (r.j.mime || "audio/mpeg") + ";base64," + r.j.audioBase64);
+      const src = r.j.audioUrl || ("data:" + (r.j.mime || "audio/wav") + ";base64," + r.j.audioBase64);
       desbloquearAudio();
-      const tocou = await tocarAudioCompartilhado(src, null, null);
-      if (tocou) return { fonte: r.j.nomeProvedor || "IA", custoUSD: r.j.custoUSD || 0 };
+      const tocou = await tocarTrechoPremium(src, { cancelado: false, pausado: false, audio: null, fonteCtx: null });
+      if (tocou) return { fonte: r.j.nomeProvedor || "Voz do sistema", custoUSD: 0 };
       await falarNavegador();
-      return { fonte: "navegador", aviso: "O som premium não tocou neste navegador: quem falou foi a voz do aparelho.", custoUSD: r.j.custoUSD || 0 };
+      return { fonte: "navegador", aviso: "O som não tocou neste navegador: quem falou foi a voz do aparelho.", custoUSD: 0 };
     }
     if (r.ok && r.j && r.j.aviso) { await falarNavegador(); return { fonte: "navegador", aviso: r.j.aviso, custoUSD: 0 }; }
   } catch (e) {}
@@ -16018,10 +16098,10 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
     <section id="sec-conversa" data-guia-nome="Conversa" data-guia-chave="conversa" data-desc="A porta de entrada: escreva ou fale, anexe foto, vídeo, arquivo ou link, e o sistema pesquisa, cria e mostra o resultado na conversa." className="mb-4 scroll-mt-24 rounded-2xl border border-[#D4AF37]/30 bg-[#18181b] p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-extrabold text-[#D4AF37]">Conversa com o sistema</p>
-        <span className="ml-auto flex items-center gap-2">
-          <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), responderFalando: !falar } }))} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (falar ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{falar ? "🔊 Responde falando" : "🔇 Só texto"}</button>
-          <button onClick={() => irPara("guia")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Tour guiado</button>
-          {chat.mensagens.length > 0 && <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), mensagens: [] } }))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Limpar</button>}
+        <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), responderFalando: !falar } }))} className={"shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-bold " + (falar ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{falar ? "🔊 Responde falando" : "🔇 Só texto"}</button>
+          <button onClick={() => irPara("guia")} className="shrink-0 whitespace-nowrap rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Tour guiado</button>
+          {chat.mensagens.length > 0 && <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), mensagens: [] } }))} className="shrink-0 whitespace-nowrap rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Limpar</button>}
         </span>
       </div>
       <p className="mt-1 text-xs text-gray-400">Escreva ou fale o que você quer, anexe foto, vídeo ou arquivo, cole um link. O sistema pesquisa, cria e mostra o resultado aqui. As telas detalhadas ficam nas áreas acima.</p>
@@ -16079,15 +16159,14 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       <div className="mt-3 flex flex-wrap gap-1.5">
         {sugestoes.map(s => <button key={s} onClick={() => enviar(s)} disabled={busy} className="rounded-full border border-[#27272a] px-3 py-1.5 text-xs text-gray-200 hover:border-[#D4AF37]/60 disabled:opacity-50">{s}</button>)}
       </div>
-      <div className="mt-3">
-        <CampoLongo rows={2} tituloEditor="Sua mensagem para o sistema" className={field} placeholder="Peça qualquer coisa: cria um post, roda o time, pesquisa o nicho..." value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }} aria-label="Mensagem para o sistema" />
+      <div className="mt-3 min-w-0">
+        <CampoLongo rows={3} tituloEditor="Sua mensagem para o sistema" className={field} style={{ minHeight: 84 }} placeholder="Peça qualquer coisa: cria um post, roda o time, pesquisa o nicho..." value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }} aria-label="Mensagem para o sistema" />
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label className="min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border border-[#D4AF37]/50 px-3 py-2.5 text-xs font-extrabold text-[#D4AF37]" title="Anexar foto, vídeo ou arquivo">Anexar<input type="file" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
-          <label className="min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border border-[#27272a] px-3 py-2.5 text-xs font-extrabold text-gray-200" title="Tirar foto com a câmera">Foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
+          <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xl border border-[#D4AF37]/50 px-4 py-2.5 text-xs font-extrabold text-[#D4AF37]" title="Anexar foto, vídeo ou arquivo">Anexar<input type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
           <BotaoDitar onTexto={t => { setTexto(""); enviar(t); }} rotulo="Falar e enviar" />
-          <button onClick={() => enviar()} disabled={busy || !texto.trim()} className="ml-auto min-h-[44px] shrink-0 whitespace-nowrap rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Enviar</button>
+          <button onClick={() => enviar()} disabled={busy || !texto.trim()} className="ml-auto min-h-[44px] min-w-[96px] shrink-0 whitespace-nowrap rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Enviar</button>
         </div>
-        <p className="mt-1.5 text-[11px] text-gray-500">O campo cresce conforme você escreve. Toque em Ampliar para escrever grande, com tudo à vista. Enter envia, Shift + Enter quebra a linha.</p>
+        <p className="mt-1.5 text-[11px] text-gray-500">O campo cresce conforme você escreve. Anexar abre as opções do aparelho: foto da galeria, tirar foto ou gravar vídeo e arquivo. Toque em Ampliar para escrever grande, com tudo à vista. Enter envia, Shift + Enter quebra a linha.</p>
       </div>
     </section>
   );

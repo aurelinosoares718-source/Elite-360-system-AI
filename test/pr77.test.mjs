@@ -9,7 +9,7 @@ import { transformSync } from "@babel/core";
 const fonte = fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8");
 const index = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-const bundle = fs.readFileSync(new URL("../elite-app-7200.js", import.meta.url), "utf8");
+const bundle = fs.readFileSync(new URL("../elite-app-7400.js", import.meta.url), "utf8");
 
 let falhas = 0;
 function ok(cond, nome) {
@@ -39,8 +39,8 @@ ok(index.includes("eliteEditorCaixa 220ms") && index.includes("prefers-reduced-m
 
 // 3) Conversa: campo em largura cheia, Anexar/Foto sem encolher
 ok(fonte.includes('tituloEditor="Sua mensagem para o sistema"'), "conversa usa o editor ampliado");
-ok(/shrink-0 cursor-pointer whitespace-nowrap[^"]*" title="Anexar foto/.test(fonte), "botao Anexar nao encolhe nem quebra");
-ok(/shrink-0 cursor-pointer whitespace-nowrap[^"]*" title="Tirar foto/.test(fonte), "botao Foto nao encolhe nem quebra");
+ok(/inline-flex min-h-\[44px\] shrink-0 cursor-pointer items-center whitespace-nowrap[^"]*" title="Anexar foto/.test(fonte), "botao Anexar unico nao encolhe nem quebra (7400)");
+ok(!fonte.includes('title="Tirar foto com a câmera"'), "sem botao Foto separado: Anexar abre as opcoes do aparelho (7400)");
 ok(fonte.includes("O campo cresce conforme você escreve"), "dica de escrita na conversa");
 
 // 4) Render: comportamento do editor (confirmar preserva, cancelar nao altera)
@@ -130,9 +130,9 @@ function renderizar(Comp, props, slots) { React.__slots = slots; React.__i = 0; 
 }
 
 // 5) Versao e regressao de identidade
-ok(index.includes('content="2026.12.08.7200"'), "versao 7000 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7200"'), "cache do SW na versao 7000");
-ok(index.includes("/elite-app-7200.js") && index.includes("/elite-estilos-7200.css") && index.includes("/elite-react-7200.js"), "shell aponta para o pacote 7000");
+ok(index.includes('content="2026.12.08.7400"'), "versao 7000 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7400"'), "cache do SW na versao 7000");
+ok(index.includes("/elite-app-7400.js") && index.includes("/elite-estilos-7400.css") && index.includes("/elite-react-7400.js"), "shell aponta para o pacote 7000");
 const nov84 = t.NOVIDADES.find(n => n.id === 84);
 ok(nov84 && nov84.v === "2026.12.08.7000" && nov84.t === "Escrever ficou confortável", "novidade 84 na versao 7000");
 ok(!/token|webhook|api|cache|deploy|cabeçalho/i.test(nov84.x), "novidade 84 em linguagem simples");
