@@ -978,6 +978,24 @@ const normDados = (d) => {
   };
 };
 const lerDados = (email) => { try { const d = JSON.parse(localStorage.getItem(chaveDados(email)) || "null"); return normDados(d); } catch (e) { try { localStorage.setItem(chaveDados(email) + "_corrompido", localStorage.getItem(chaveDados(email)) || ""); } catch (_) {} return normDados(null); } };
+// Resíduo da demonstração NUNCA vive numa conta real: item de exemplo
+// (id demo-*, origem Demonstração, nome com "(exemplo)") e o perfil da
+// Clínica Exemplo são removidos de qualquer dado de conta real, local ou
+// da nuvem, antes de montar a tela e antes de sincronizar.
+const ehItemDemo = (x) => { if (!x || typeof x !== "object") return false; const id = String(x.id || ""); if (id.startsWith("demo-")) return true; if (String(x.origem || "") === "Demonstração") return true; const nome = String(x.nome || x.cliente || ""); return nome.includes("(exemplo)"); };
+function limparResiduoDemo(d) {
+  if (!d || typeof d !== "object") return d;
+  const o = { ...d };
+  ["vendas", "leads", "agenda", "notas", "pf", "inbox", "estoque", "recorrencia", "reputacao", "feedback"].forEach(k => { if (Array.isArray(o[k])) o[k] = o[k].filter(x => !ehItemDemo(x)); });
+  if (o.agentes && typeof o.agentes === "object") { const ag = { ...o.agentes }; ["aprovacoes", "tarefas"].forEach(k => { if (Array.isArray(ag[k])) ag[k] = ag[k].filter(x => !ehItemDemo(x)); }); o.agentes = ag; }
+  if (Array.isArray(o.aprovacoes)) o.aprovacoes = o.aprovacoes.filter(x => !ehItemDemo(x));
+  const pf = o.perfil || {};
+  if (String(pf.empresa || "") === "Clínica Exemplo" || String(pf.nome || "") === "Visitante" && String(pf.empresa || "") === "Clínica Exemplo") {
+    o.perfil = { ...pf, empresa: "", nome: String(pf.nome || "") === "Visitante" ? "" : pf.nome, nicho: "", nichoTipo: "", cliente: "", meta: 0, despesas: 0 };
+  }
+  return o;
+}
+const contemResiduoDemo = (d) => JSON.stringify(d || {}).includes("demo-") || JSON.stringify(d || {}).includes("Clínica Exemplo");
 
 // ===== Entrada (login/cadastro): privacidade, validação e demonstração =====
 // Nada na tela revela se um e-mail tem conta: mensagens genéricas sempre.
@@ -1269,8 +1287,6 @@ function Auth({ onLogin, onDemo }) {
           {err && <p className="text-xs text-red-400">{err}</p>}
           <button onClick={enviar} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black hover:brightness-110 disabled:opacity-60">{rotulo}</button>
           {modo === "criar" && <p className="text-center text-xs text-gray-500">Ao criar a conta, você concorda com os <a className="text-[#D6BB6C] underline" href="https://elite-ai-vendas.vercel.app/termos.html" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a className="text-[#D6BB6C] underline" href="https://elite-ai-vendas.vercel.app/privacidade.html" target="_blank" rel="noreferrer">Política de Privacidade</a>.</p>}
-          {onDemo && <button onClick={onDemo} className="rounded-xl border border-[#D6BB6C]/60 py-3 text-sm font-bold text-[#D6BB6C]">Explorar sem conta</button>}
-          {onDemo && <p className="-mt-2 text-center text-xs text-gray-500">Veja o sistema por dentro com dados de exemplo. Nada sai do seu aparelho.</p>}
           {modo === "login" && <button onClick={() => troca("recuperar")} className="text-xs text-gray-400 hover:text-[#D6BB6C]">Esqueci minha senha</button>}
           {rec && <button onClick={() => troca("login")} className="text-xs text-gray-400 hover:text-[#D6BB6C]">Voltar para Entrar</button>}
           {rec && <button onClick={() => { setRecLocal(!recLocal); setPerg(""); setErr(""); setInfo(""); }} className="text-xs text-gray-500 hover:text-[#D6BB6C]">{recLocal ? "Receber link por e-mail" : "Usar pergunta secreta (somente neste aparelho)"}</button>}
@@ -7662,6 +7678,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 97, v: "2026.12.08.8200", t: "Sua conta entra direto, com os seus dados", x: "Corrigimos a entrada: quem já comprou entra direto no sistema, sem tela de ativação, e quem tem acesso vitalício continua para sempre, sem cobrança nova. A demonstração ficou totalmente separada: dados de exemplo nunca aparecem numa conta real, e entrar na sua conta mostra só os seus números, vendas e leads. A tela de entrada ficou limpa, só com Entrar, Criar Conta e Esqueci minha senha; conhecer o sistema sem conta continua pelo botão da página de vendas. O tour da visita ficou curto, sem avisos de atualização e sem texto sobreposto. Nada muda nos seus dados, acessos ou vendas, e nada sai do sistema sem a sua aprovação." },
   { id: 96, v: "2026.12.08.8100", t: "Tudo conferido e no lugar", x: "Fizemos uma conferência completa do sistema: a tela inicial com as suas duas respostas, o tour curto e limpo e a sala do time com o custo do mês de cada assistente passaram na prova final. As mensagens do sistema ficaram ainda mais simples de entender. Nada muda nos seus dados, acessos ou vendas, e nada sai do sistema sem a sua aprovação." },
   { id: 95, v: "2026.12.08.8000", t: "Tour curto e limpo no celular", x: "O tour de boas-vindas ficou leve: cada passo traz uma ideia só, em poucos segundos de leitura, e a tela não sobrepõe mais o texto ao rolar. Na demonstração, os dados de exemplo viraram vitrine do benefício, sem botões de baixar nada. Nada muda nos seus dados, acessos ou vendas." },
   { id: 94, v: "2026.12.08.8000", t: "Suas duas respostas na frente", x: "A tela inicial agora abre com as duas respostas que você procura todo dia, em tamanho grande: quanto falta vender para a meta do mês, com a frase do ritmo (no ritmo de hoje, você fecha o mês em quanto, e quanto falta por dia), e quem precisa de retorno, com o tempo de espera de cada pessoa e a lista pronta para tocar. Todo número da tela inicial abre a lista por trás dele: toque no valor vendido e veja as vendas, toque em quem espera e veja as pessoas. Na Sala do time, cada assistente mostra o que preparou neste mês e quanto usou das ações dele, com o resumo do movimento de hoje. E o visual ganhou o dourado rico da sua marca sobre o preto, com moldura fina nos cartões principais. Nada muda nos seus dados, acessos ou vendas, e nada sai do sistema sem a sua aprovação." },
@@ -7830,8 +7847,10 @@ function Tour({ onFim, demo }) {
   const [pausado, setPausado] = useState(false);
   const [prog, setProg] = useState(null);
   // Tour vivo (5400): o último passo nasce da novidade mais recente,
-  // então o tour acompanha cada versão sem reescrever o roteiro.
-  const passos = [...TOUR, ...passoNovidadeTour()];
+  // então o tour acompanha cada versão sem reescrever o roteiro. Na
+  // demonstração (8200), o roteiro é o curto do visitante, sem passo
+  // de Novidade: visita é para conhecer o sistema.
+  const passos = demo ? TOUR_DEMO : [...TOUR, ...passoNovidadeTour()];
   const u = i === passos.length - 1;
   // Áudio pronto do tour (7400): cada passo fixo tem arquivo gerado
   // com a voz travada do sistema, servido junto do sistema. Ao abrir,
@@ -7847,22 +7866,28 @@ function Tour({ onFim, demo }) {
     if (ouvindo && !pausado) { pausarFalaUnificada(); setPausado(true); return; }
     if (ouvindo && pausado) { continuarFalaUnificada(); setPausado(false); return; }
     setOuvindo(true); setPausado(false);
-    await falarUnificado(passos[i].t + ". " + passos[i].x, { diag: { voz: true }, preset: "natural", audioEstatico: AUDIOS_TOUR[i] || "", onProgresso: (atual, total) => setProg({ atual, total }), onFim: () => { setOuvindo(false); setPausado(false); setProg(null); } });
+    await falarUnificado(passos[i].t + ". " + passos[i].x, { diag: { voz: true }, preset: "natural", audioEstatico: demo ? "" : (AUDIOS_TOUR[i] || ""), onProgresso: (atual, total) => setProg({ atual, total }), onFim: () => { setOuvindo(false); setPausado(false); setProg(null); } });
   };
   const pararVoz = () => { pararFalaUnificada(); setOuvindo(false); setPausado(false); setProg(null); };
   const irPasso = (novo) => { pararVoz(); setI(novo); };
   return (
     <Modal onClose={() => {}}>
       <p className="text-[11px] uppercase tracking-wider text-gray-500">Passo {i + 1} de {passos.length}</p>
-      <p key={"t" + i} className="mt-1 text-base font-extrabold text-[#D6BB6C]">{passos[i].t}</p>
-      <p key={"x" + i} className="mt-3 text-sm text-gray-300 leading-relaxed">{passos[i].x}</p>
+      {/* Troca limpa entre passos (8200): título e texto moram em nós
+          fixos dentro de uma caixa de altura estável, então o passo
+          novo substitui o texto no mesmo desenho, sem dois textos na
+          tela ao mesmo tempo e sem a caixa pular de tamanho. */}
+      <div className="min-h-[132px]" aria-live="polite">
+        <p className="mt-1 text-base font-extrabold text-[#D6BB6C]">{passos[i].t}</p>
+        <p className="mt-3 text-sm text-gray-300 leading-relaxed">{passos[i].x}</p>
+      </div>
       <div className="mt-4 flex gap-1.5">{passos.map((_, k) => <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k <= i ? VERDE_OK : "#27272a" }} />)}</div>
-      {!demo && <div className="mt-4 flex items-center gap-2">
+      <div className="mt-4 flex items-center gap-2">
         <button onClick={ouvirPasso} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C]">🔊 {!ouvindo ? "Ouvir este passo" : pausado ? "Continuar a voz" : "Pausar a voz"}</button>
         {ouvindo && <button onClick={pararVoz} className="rounded-xl border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Parar</button>}
         {prog && prog.total > 1 && <span className="text-[11px] text-gray-400">parte {prog.atual} de {prog.total}{pausado ? " · pausado" : ""}</span>}
-      </div>}
-      {demo && <p className="mt-4 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 px-3 py-2 text-xs text-gray-200">Visita rápida, só leitura: um passo de cada vez, poucos segundos cada. Na sua conta, o tour também fala com a voz do sistema.</p>}
+      </div>
+      {demo && <p className="mt-4 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 px-3 py-2 text-xs text-gray-200">Visita rápida: ouça cada passo ou leia no seu ritmo, poucos segundos cada. Na sua conta, o tour continua com a mesma voz do sistema.</p>}
       <div className="mt-4 flex gap-2">
         <button onClick={() => { pararFalaUnificada(); onFim(); }} className="flex-1 rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Pular</button>
         <button onClick={() => (u ? (pararFalaUnificada(), onFim()) : irPasso(i + 1))} className="flex-1 rounded-xl py-2.5 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>{u ? "Concluir" : "Próximo"}</button>
@@ -7899,6 +7924,19 @@ const TOUR = [
   { t: "Foto vira arte com antes e depois", x: "Anexe uma foto e peça para editar: o sistema melhora luz e cor e mostra o antes e depois para você aprovar, com a sua marca na arte." },
   { t: "Conheça seu time pelo nome", x: "Rafael coordena 16 assistentes, cada um com nome e frente clara: Lia nas respostas, Kai no funil, Marina no conteúdo, Aline nas avaliações, Otto nas cobranças. Eles preparam, você aprova. Nada sai sem a sua palavra final." },
   { t: "Conecte e explore sem medo", x: "Em Conexões, ligue WhatsApp, Instagram e Google autorizando na página oficial de cada serviço. E quem ainda não assina pode explorar o sistema com dados de exemplo, sem compromisso." },
+];
+// Tour da demonstração (8200): visita guiada curta do visitante, uma
+// ideia por passo, só benefício. Sem passo de Novidade: quem visita
+// conhece o sistema, não o histórico de atualizações. A voz acompanha
+// cada passo pela síntese ao vivo (sem arquivo pronto): se a voz não
+// sair, o passo termina limpo e o texto fica na tela.
+const TOUR_DEMO = [
+  { t: "Suas duas respostas no topo", x: "Quanto falta vender para a meta e quem precisa de retorno. As duas respostas abrem a tela, grandes, para você bater o olho e saber onde agir." },
+  { t: "Lead quente é quem quer comprar", x: "Quente é quem perguntou preço, prazo ou quer agendar. Mensagem de cortesia fica como contato social, sem oferta de venda." },
+  { t: "O time prepara, você aprova", x: "Os assistentes preparam respostas, follow-ups e conteúdo. Nada sai sem a sua aprovação: você toca em aprovar, editar ou descartar." },
+  { t: "Toque em um número", x: "Todo número abre a lista por trás dele: o valor vendido mostra as vendas, quem espera mostra as pessoas com o tempo de espera." },
+  { t: "Conteúdo do seu nicho", x: "O sistema busca o que prova no seu mercado e monta posts na língua do seu cliente ideal. Você só aprova." },
+  { t: "Teste à vontade", x: "Explore as telas com dados de exemplo. Para salvar de verdade e usar com os seus números, toque em Instalar app." },
 ];
 // Passo vivo do tour (5400): nasce da novidade mais recente registrada.
 function passoNovidadeTour() {
@@ -15573,9 +15611,11 @@ async function prepararLocalPosLogin(email, senha) {
     const sb = await nuvemClient(); const ses = (await sb.auth.getSession()).data.session; if (!ses) return k;
     const r = await sb.from("user_data").select("payload,updated_at").eq("user_id", ses.user.id).maybeSingle();
     if (!r.error && r.data) {
-      const nuv = normDados(desembrulhar(r.data.payload, k));
+      const nuv = limparResiduoDemo(normDados(desembrulhar(r.data.payload, k)));
       let loc = null; try { const raw = localStorage.getItem(chaveDados(k)); loc = raw ? normDados(JSON.parse(raw)) : null; } catch (e) {}
-      if (!loc || vazioDados(loc)) { localStorage.setItem(chaveDados(k), JSON.stringify(nuv)); gravaMeta(k, { cloud: r.data.updated_at, sujo: false }); }
+      // Conta real entra com os dados da própria nuvem: local vazio ou
+      // contaminado por resíduo de demonstração é substituído antes da tela.
+      if (!loc || vazioDados(loc) || contemResiduoDemo(loc)) { localStorage.setItem(chaveDados(k), JSON.stringify(nuv)); gravaMeta(k, { cloud: r.data.updated_at, sujo: false }); }
     }
   } catch (e) {}
   return k;
@@ -15589,19 +15629,24 @@ const chaveItem = (x) => (x && x.id != null) ? "i" + x.id : "j" + JSON.stringify
 const uniao = (primeiro, segundo) => { const m = new Map(); [...(primeiro || []), ...(segundo || [])].forEach(x => { const k = chaveItem(x); if (!m.has(k)) m.set(k, x); }); return [...m.values()]; };
 const perfilMerge = (l, n) => { const o = { ...(l || {}), ...(n || {}) }; Object.keys(l || {}).forEach(k => { const nv = (n || {})[k]; const vz = nv === undefined || nv === null || nv === "" || nv === 0 || (Array.isArray(nv) && !nv.length); const lv = l[k]; if (vz && lv !== undefined && lv !== null && lv !== "" && lv !== 0) o[k] = lv; }); return o; };
 // Conflito: nada é descartado. Une os registros dos dois lados; em caso de mesmo id, vale a versão da nuvem.
-function mesclarDados(loc, nuv) {
+function mesclarDados(locBruto, nuvBruto) {
+  // Conta real: resíduo de demonstração é descartado dos dois lados antes
+  // de unir, para nunca voltar pela nuvem nem pelo aparelho.
+  const loc = limparResiduoDemo(locBruto), nuv = limparResiduoDemo(nuvBruto);
   const base = { ...loc, ...nuv };
-  LISTAS_SYNC.forEach(k => { base[k] = uniao(nuv[k], loc[k]); });
+  LISTAS_SYNC.forEach(k => { base[k] = uniao(nuv[k], loc[k]).filter(x => !ehItemDemo(x)); });
   base.time = { membros: uniao((nuv.time || {}).membros, (loc.time || {}).membros), reg: uniao((nuv.time || {}).reg, (loc.time || {}).reg) };
   base.perfil = perfilMerge(loc.perfil, nuv.perfil);
-  return base;
+  return limparResiduoDemo(base);
 }
-function useNuvem(email, d, setD) {
+function useNuvem(email, d, setD, demo) {
   const cfg = nuvemCfg();
-  const [st, setSt] = useState({ fase: cfg ? "checando" : "off", msg: "", quando: "", user: "" });
+  const [st, setSt] = useState({ fase: demo ? "off" : cfg ? "checando" : "off", msg: "", quando: "", user: "" });
   const dRef = React.useRef(d); dRef.current = d;
   const aplicando = React.useRef(false), busy = React.useRef(false), tm = React.useRef(null), primeiro = React.useRef(true);
   const sync = React.useCallback(async () => {
+    // Demonstração nunca sincroniza: nada dela entra na nuvem de ninguém.
+    if (demo || ehDemo(email)) return;
     if (busy.current || !nuvemCfg()) return; busy.current = true;
     try {
       const sb = await nuvemClient();
@@ -15613,13 +15658,13 @@ function useNuvem(email, d, setD) {
       const r = await sb.from("user_data").select("payload,updated_at").eq("user_id", uid).maybeSingle();
       if (r.error) throw r.error;
       const meta = lerMeta(email), loc = dRef.current;
-      const empurrar = async (dado) => { const w = await sb.from("user_data").upsert({ user_id: uid, payload: comConta(dado, email) }, { onConflict: "user_id" }).select("updated_at").single(); if (w.error) throw w.error; gravaMeta(email, { cloud: w.data.updated_at, sujo: false }); };
-      const aplicar = (dado) => { aplicando.current = true; setD(normDados(dado)); };
+      const empurrar = async (dado) => { const w = await sb.from("user_data").upsert({ user_id: uid, payload: comConta(limparResiduoDemo(dado), email) }, { onConflict: "user_id" }).select("updated_at").single(); if (w.error) throw w.error; gravaMeta(email, { cloud: w.data.updated_at, sujo: false }); };
+      const aplicar = (dado) => { aplicando.current = true; setD(limparResiduoDemo(normDados(dado))); };
       if (!r.data) await empurrar(loc);
-      else if (r.data.updated_at === meta.cloud) { if (meta.sujo) { const nv = normDados(desembrulhar(r.data.payload, email)); if (vazioDados(loc) && !vazioDados(nv)) { aplicar(nv); gravaMeta(email, { cloud: r.data.updated_at, sujo: false }); } else await empurrar(loc); } }
+      else if (r.data.updated_at === meta.cloud) { if (meta.sujo) { const nv = limparResiduoDemo(normDados(desembrulhar(r.data.payload, email))); if (vazioDados(loc) && !vazioDados(nv)) { aplicar(nv); gravaMeta(email, { cloud: r.data.updated_at, sujo: false }); } else await empurrar(loc); } }
       else {
         try { const raw = localStorage.getItem(chaveDados(email)); if (raw) localStorage.setItem(chaveDados(email) + "_bak_nuvem", raw); } catch (e) {}
-        const nuv = normDados(desembrulhar(r.data.payload, email));
+        const nuv = limparResiduoDemo(normDados(desembrulhar(r.data.payload, email)));
         if ((!meta.sujo && meta.cloud) || vazioDados(loc)) { aplicar(nuv); gravaMeta(email, { cloud: r.data.updated_at, sujo: false }); }
         else { const m = normDados(mesclarDados(loc, nuv)); aplicar(m); await empurrar(m); }
       }
@@ -15637,6 +15682,7 @@ function useNuvem(email, d, setD) {
     return () => { try { sub && sub.unsubscribe(); } catch (e) {} window.removeEventListener("online", on); document.removeEventListener("visibilitychange", vis); };
   }, [email]);
   React.useEffect(() => {
+    if (demo || ehDemo(email)) return;
     if (primeiro.current) { primeiro.current = false; return; }
     if (aplicando.current) { aplicando.current = false; return; }
     const m = lerMeta(email); if (!m.sujo) gravaMeta(email, { ...m, sujo: true });
@@ -18215,7 +18261,7 @@ function AvisosPushCard({ d, setD, email, irPara }) {
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-extrabold text-gray-100">Avisos no celular</p>
         {perm === "granted" && canais.push ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span>}
-        {instalar && <button onClick={async () => { try { instalar.prompt(); await instalar.userChoice; setInstalar(null); } catch (e) {} }} className="ml-auto rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Instalar o app</button>}
+        {instalar && <button onClick={async () => { try { instalar.prompt(); await instalar.userChoice; setInstalar(null); } catch (e) {} }} className="ml-auto rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Instalar app</button>}
       </div>
       <p className="mt-1 text-xs text-gray-400">Lead quente, avaliação nova, agendamento e rascunho esperando aprovação chegam na tela do celular mesmo com o sistema fechado. Você permite uma vez e escolhe o que receber.</p>
       {!suportado && <p className="mt-2 text-xs text-[#DAC16D]">Neste aparelho, instale o app na tela inicial (menu do navegador, Adicionar à tela inicial) para os avisos chegarem com o sistema fechado.</p>}
@@ -19588,15 +19634,16 @@ function lerSistema() {
   return out;
 }
 const partirFala = (t) => { const fr = String(t).match(/[^.!?]+[.!?]*\s*/g) || [String(t)]; const o = []; let a = ""; fr.forEach(f => { if ((a + f).length > 200 && a) { o.push(a.trim()); a = f; } else a += f; }); if (a.trim()) o.push(a.trim()); return o; };
-function roteiroGuia(its) {
+function roteiroGuia(its, demo) {
   const segs = [{ tipo: "intro", titulo: "Bem-vindo ao Elite 360 System AI", texto: "Bem-vindo ao Elite 360 System AI, o seu painel de comando comercial. Aqui você acompanha a meta e o caixa, organiza leads e agenda e usa inteligência artificial para responder clientes e fechar mais vendas. Tudo fica salvo neste aparelho, ligado ao seu e-mail. Este guia é atualizado sozinho: ele lê os módulos que estão ativos no seu menu." }];
   its.forEach(it => segs.push({ tipo: "modulo", titulo: it.nome, apelido: it.apelido, desc: it.desc, dica: it.dica, texto: it.nome + (it.apelido ? ", também chamado de " + it.apelido : "") + ". " + it.desc + (it.dica ? " Como aproveitar: " + it.dica : "") }));
-  const nv = NOVIDADES.slice(0, 3);
+  // Demonstração (8200): o guia do visitante não fala de atualizações.
+  const nv = demo ? [] : NOVIDADES.slice(0, 3);
   if (nv.length) segs.push({ tipo: "novidades", titulo: "Últimas atualizações", itens: nv, texto: "Últimas atualizações do sistema: " + nv.map(n => n.t).join(". ") + "." });
   segs.push({ tipo: "rotina", titulo: "Rotina ideal em 4 passos", texto: "Rotina ideal em quatro passos. De manhã, abra o painel Hoje e aprove os rascunhos dos agentes. Ao longo do dia, responda os leads quentes e registre cada contato no CRM. Sempre que fechar uma venda, registre no mesmo dia. No fim do expediente, confira o resumo da semana e o índice de saúde." });
   return segs;
 }
-function Guia({ onTour, onInstalar }) {
+function Guia({ onTour, onInstalar, demo }) {
   const suportado = typeof window !== "undefined";
   const [its, setIts] = useState(() => lerSistema());
   const [estado, setEstado] = useState("idle");
@@ -19608,7 +19655,7 @@ function Guia({ onTour, onInstalar }) {
     f(); const t = setInterval(f, 3000);
     return () => { clearInterval(t); tk.current++; pararFalaUnificada(); };
   }, []);
-  const segs = roteiroGuia(its);
+  const segs = roteiroGuia(its, demo);
   const ouvir = async () => {
     const ro = roteiroGuia(lerSistema());
     const meu = ++tk.current;
@@ -19627,11 +19674,13 @@ function Guia({ onTour, onInstalar }) {
   return (
     <section>
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Guia & Tour</h2>
-      <p className="text-xs text-gray-500 mb-4">Apresentação executiva do sistema. O conteúdo se atualiza sozinho com as abas e as novidades ativas.</p>
+      <p className="text-xs text-gray-500 mb-4">{demo ? "Apresentação executiva do sistema. O conteúdo se atualiza sozinho com as abas ativas do seu menu." : "Apresentação executiva do sistema. O conteúdo se atualiza sozinho com as abas e as novidades ativas."}</p>
       <div className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-bold text-gray-50">Instalar o app no celular ou no computador</p>
-        <p className="mt-1 text-xs text-gray-400">iPhone: abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Android: abra no Chrome e toque em Instalar aplicativo. Computador: no Chrome ou Edge, clique no ícone de instalar na barra de endereço.</p>
-        {onInstalar && <button onClick={onInstalar} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-2.5 text-sm font-extrabold text-black">Ver o passo a passo completo</button>}
+        {demo
+          ? <p className="mt-1 text-xs text-gray-400">Com a sua conta, o sistema vira aplicativo na tela inicial do celular ou do computador, com os seus dados salvos. Toque para começar.</p>
+          : <p className="mt-1 text-xs text-gray-400">iPhone: abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Android: abra no Chrome e toque em Instalar aplicativo. Computador: no Chrome ou Edge, clique no ícone de instalar na barra de endereço.</p>}
+        {onInstalar && <button onClick={onInstalar} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-2.5 text-sm font-extrabold text-black">{demo ? "Instalar app" : "Ver o passo a passo completo"}</button>}
       </div>
       <div className="rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4 sm:p-5">
         {suportado ? (
@@ -20248,6 +20297,18 @@ function Agenda({ agenda: agendaBruta, setAgenda, perfil, email }) {
 function lerUltimoBackup() { try { return localStorage.getItem("elite_ultimo_backup") || ""; } catch (e) { return ""; } }
 const CHAVE_NOTIF = "elite_notificacoes";
 function lerNotificacoes() { try { const a = JSON.parse(localStorage.getItem(CHAVE_NOTIF) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+// Avisos de exemplo da demonstração (8200): a visita mostra como os
+// avisos do negócio aparecem, com os mesmos dados de exemplo das
+// outras telas. Nada aqui lê nem grava os avisos reais do aparelho:
+// a demonstração é vitrine isolada, e o sino do visitante não acende.
+function notifsDemo() {
+  const hoje = new Date(); const iso = (h) => { const d = new Date(hoje); d.setHours(h, 12, 0, 0); return d.toISOString(); };
+  return [
+    { id: "demo-aviso-1", titulo: "Venda registrada", texto: "Mariana Costa fechou uma venda de R$ 320,00. O total do mês subiu para R$ 570,00.", data: iso(10), lida: true },
+    { id: "demo-aviso-2", titulo: "Lead quente esperando", texto: "Mariana Costa perguntou preço e prazo. Responder agora aumenta a chance de fechar.", data: iso(9), lida: true },
+    { id: "demo-aviso-3", titulo: "Resposta pronta para aprovar", texto: "Lia preparou uma resposta para o lead que disse vou pensar. Toque em aprovar, editar ou descartar.", data: iso(8), lida: true },
+  ];
+}
 // Preferências da conta (novidades vistas, e-mail de novidades e avisos):
 // seguem a pessoa entre aparelhos pela conta da nuvem; o navegador guarda
 // uma cópia para abrir rápido e funcionar sem nuvem.
@@ -20275,6 +20336,9 @@ function salvarNotificacoes(lista) {
   prefsNuvemSalvar({ notificacoes: curta });
 }
 function registrarNotificacao(titulo, texto) {
+  // Demonstração (8200): aviso de exemplo nunca grava no aparelho nem
+  // avisa servidor. A visita é vitrine, sem tocar em dados reais.
+  try { if (typeof window !== "undefined" && window.__eliteDemo) return; } catch (e) {}
   try {
     const lista = lerNotificacoes();
     lista.unshift({ id: Date.now() + "-" + Math.floor(Math.random() * 1000), titulo, texto, data: new Date().toISOString(), lida: false });
@@ -20561,9 +20625,9 @@ function InstallModal({ onClose, onNativo, boasVindas }) {
   return (
     <Modal onClose={onClose} wide>
       <p className="text-sm font-bold text-[#D6BB6C]">{boasVindas ? "Bem-vindo! Instale o app para usar com um toque" : "Instalar o Elite 360 System AI na tela principal"}</p>
-      {boasVindas && <p className="mt-1 text-xs text-gray-300">Sua assinatura está ativa e você já está dentro. Instale agora para abrir o sistema como aplicativo, no celular ou no computador. Você pode rever este passo a passo quando quiser no botão Instalar App e no Guia.</p>}
+      {boasVindas && <p className="mt-1 text-xs text-gray-300">Sua assinatura está ativa e você já está dentro. Instale agora para abrir o sistema como aplicativo, no celular ou no computador. Você pode rever este passo a passo quando quiser no botão Instalar app e no Guia.</p>}
       <p className="mt-1 text-xs text-gray-400">Instalado, ele abre com um toque, em tela cheia, como um aplicativo, e fica mais rápido para lançar vendas e receber lembretes.</p>
-      {onNativo && <button onClick={onNativo} className="mt-3 w-full rounded-xl py-3 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>Instalar agora</button>}
+      {onNativo && <button onClick={onNativo} className="mt-3 w-full rounded-xl py-3 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>Instalar app</button>}
       <div className="mt-4 grid grid-cols-3 gap-2">{abas.map(([k, t]) => <button key={k} onClick={() => setAba(k)} className={"rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold " + (aba === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
       <ol className="mt-4 grid gap-3">{PASSOS[aba].map((t, i) => <li key={i} className="flex gap-3 min-w-0"><span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-black" style={{ background: VERDE_OK }}>{i + 1}</span><span className="min-w-0 text-sm text-gray-200 break-words">{t}</span></li>)}</ol>
       <p className="mt-4 text-[11px] text-gray-500">O botão do navegador pode variar conforme a versão. O Elite 360 System AI precisa estar aberto pelo endereço oficial (https) para a instalação aparecer.</p>
@@ -22406,7 +22470,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     };
     setTimeout(esperar, 30);
   };
-  const [d, setDBruto] = useState(() => lerDados(email));
+  const [d, setDBruto] = useState(() => demo ? lerDados(email) : limparResiduoDemo(lerDados(email)));
   const [conviteOpen, setConviteOpen] = useState(false);
   // Demonstração blindada: só aprovações de exemplo, leitura da caixa,
   // conversa e tour mudam na tela (e nada persiste). Qualquer escrita de
@@ -22422,7 +22486,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   };
   React.useEffect(() => { if (!demo) return; const h = () => setConviteOpen(true); document.addEventListener("elite-convite", h); return () => document.removeEventListener("elite-convite", h); }, [demo]);
   const [origemFiltro, setOrigemFiltro] = useState("");
-  const nuvem = useNuvem(email, d, setD);
+  const nuvem = useNuvem(email, d, setD, demo);
   useEventosWebhook(email, setD);
   useLeadsRecebidosSync(email, setD);
   const [nuvemOpen, setNuvemOpen] = useState(false);
@@ -22495,6 +22559,9 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   if (avisados.current === null) { try { avisados.current = new Set(JSON.parse(localStorage.getItem("elite_avisados_" + email) || "[]")); } catch (e) { avisados.current = new Set(); } }
   React.useEffect(() => {
     const run = () => {
+      // Demonstração (8200): lembrete de exemplo não toca som, não
+      // notifica o aparelho e não grava aviso. Visita é vitrine.
+      if (demo) return;
       const pr = d.perfil; if (pr.avisos === false || !dentroExpediente(pr)) return;
       const hojeS = hojeISO(); let mudou = false;
       calcAlertas(d).forEach(a => { if (avisados.current.has(a.key)) return; avisados.current.add(a.key); mudou = true; tocarAviso(pr.somAviso || "sino"); notificarLocal("Elite 360 System AI", a.texto, a.key); registrarNotificacao("Lembrete", a.texto); });
@@ -22565,7 +22632,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "feedback" && <Sugestoes itens={d.feedback} setD={setD} email={email} />}
     {tab === "reputacao" && <><Reputacao itens={d.reputacao} integ={d.integ} setD={setD} /><PainelGoogleNumeros d={d} setD={setD} email={email} irPara={irPara} /></>}
     {tab === "equipe" && (rec ? <Protegida titulo="Painel de Indicadores Pessoais" /> : <Indicadores time={d.time} setD={setD} />)}
-    {tab === "guia" && <Guia onTour={() => setTourOn(true)} onInstalar={() => setInstOpen(true)} />}
+    {tab === "guia" && <Guia demo={demo} onTour={() => setTourOn(true)} onInstalar={demo ? () => window.open(LINK_RENOVACAO, "_blank") : () => setInstOpen(true)} />}
     {tab === "mercado" && <Mercado perfil={d.perfil} onConc={() => setConcOpen(true)} />}
     {tab === "conquistas" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Conquistas</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section> : <Conquistas vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} perfil={d.perfil} />}
@@ -22973,7 +23040,8 @@ function RootApp() {
   React.useEffect(() => {
     try {
       if (document.querySelector('link[rel="manifest"]')) return;
-      const man = { name: "Elite 360 System AI | Motor de Governança & Neurovendas", short_name: "Elite 360", start_url: location.href.split("#")[0], display: "standalone", background_color: "#050505", theme_color: "#050505", lang: "pt-BR", icons: [{ src: ICON192, sizes: "192x192", type: "image/png", purpose: "any" }, { src: ICON512, sizes: "512x512", type: "image/png", purpose: "any" }] };
+      const startLimpo = (() => { try { const u = new URL(location.href); u.searchParams.delete("explorar"); u.hash = ""; return u.toString(); } catch (e) { return location.href.split("#")[0]; } })();
+      const man = { name: "Elite 360 System AI | Motor de Governança & Neurovendas", short_name: "Elite 360", start_url: startLimpo, display: "standalone", background_color: "#050505", theme_color: "#050505", lang: "pt-BR", icons: [{ src: ICON192, sizes: "192x192", type: "image/png", purpose: "any" }, { src: ICON512, sizes: "512x512", type: "image/png", purpose: "any" }] };
       const l = document.createElement("link"); l.rel = "manifest";
       l.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: "application/manifest+json" }));
       document.head.appendChild(l);
@@ -22984,7 +23052,7 @@ function RootApp() {
   React.useEffect(() => { if (querExplorar) entrarDemo(); }, []);
   const logout = async () => { try { if (window.__eliteFlush) await Promise.race([window.__eliteFlush(), new Promise(r => setTimeout(r, 3500))]); } catch (e) {} try { if (SB) await SB.auth.signOut(); } catch (e) {} try { localStorage.removeItem(SESS); sessionStorage.removeItem(SESS); localStorage.removeItem("elite_email_lembrado"); sessionStorage.removeItem(CHAVE_RASCUNHO); } catch (e) {} setDemo(false); try { window.__eliteDemo = false; } catch (e) {} setEmail(""); };
   const entrarDemo = () => { try { const dd = dadosDemo(new Date().toISOString().slice(0, 10)); localStorage.setItem(chaveDados(EMAIL_DEMO), JSON.stringify(normDados(dd))); } catch (e) {} try { window.__eliteDemo = true; } catch (e) {} setDemo(true); setEmail(EMAIL_DEMO); };
-  const login = (em, lembrar) => { try { (lembrar ? localStorage : sessionStorage).setItem(SESS, em); } catch (e) {} setEmail(em); };
+  const login = (em, lembrar) => { try { (lembrar ? localStorage : sessionStorage).setItem(SESS, em); } catch (e) {} try { const u = new URL(window.location.href); if (u.searchParams.get("explorar") === "1") { u.searchParams.delete("explorar"); window.history.replaceState({}, "", u.toString()); } } catch (e) {} setDemo(false); try { window.__eliteDemo = false; } catch (e) {} setEmail(em); };
   const [recup, setRecup] = useState(RECUPERACAO);
   if (recup) return <RedefinirSenha onFim={() => setRecup(false)} />;
   return email ? <App key={email} email={email} onLogout={logout} demo={demo} /> : <Auth onLogin={login} onDemo={entrarDemo} />;
@@ -23009,6 +23077,8 @@ function App({ email, onLogout, demo }) {
   const naoLidas = demo ? 0 : NOVIDADES.filter(n => n.id > visto).length;
   // Preferências da conta: o que foi visto/lido em outro aparelho vale aqui.
   React.useEffect(() => {
+    // Demonstração (8200): preferências da conta não entram na visita.
+    if (demo) return;
     let vivo = true;
     (async () => {
       const p = await prefsNuvemLer();
@@ -23027,13 +23097,16 @@ function App({ email, onLogout, demo }) {
     })();
     return () => { vivo = false; };
   }, []);
-  const abrirNovi = () => { setNoviOpen(true); const m = Math.max(...NOVIDADES.map(n => n.id)); setVisto(m); try { localStorage.setItem("elite_novi_visto", String(m)); } catch (e) {} prefsNuvemSalvar({ noviVisto: m }); };
+  const abrirNovi = () => { if (demo) { abrirNotif(); return; } setNoviOpen(true); const m = Math.max(...NOVIDADES.map(n => n.id)); setVisto(m); try { localStorage.setItem("elite_novi_visto", String(m)); } catch (e) {} prefsNuvemSalvar({ noviVisto: m }); };
   const fecharNovi = () => { setNoviOpen(false); setNoviDestaque(null); const m = Math.max(...NOVIDADES.map(n => n.id)); setVisto(m); try { localStorage.setItem("elite_novi_visto", String(m)); } catch (e) {} prefsNuvemSalvar({ noviVisto: m }); };
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifs, setNotifs] = useState(() => lerNotificacoes());
-  const naoLidasNotif = lerNotificacoes().filter(n => !n.lida).length;
-  const abrirNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); setNotifOpen(true); };
-  const lerTodasNotif = () => { marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
+  // Demonstração (8200): os avisos da visita são os de exemplo, em
+  // memória. Nada lê nem grava os avisos reais do aparelho, e o sino
+  // do visitante nunca acende por aviso de atualização.
+  const [notifs, setNotifs] = useState(() => demo ? notifsDemo() : lerNotificacoes());
+  const naoLidasNotif = demo ? notifs.filter(n => !n.lida).length : lerNotificacoes().filter(n => !n.lida).length;
+  const abrirNotif = () => { if (demo) { setNotifOpen(true); return; } marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); setNotifOpen(true); };
+  const lerTodasNotif = () => { if (demo) { setNotifs(lista => lista.map(n => ({ ...n, lida: true }))); return; } marcarNotificacoesLidas(); setNotifs(lerNotificacoes()); };
     const ITENS_FUNC = [["Painel inicial", "motor", null, null], ["Checklist de configuração", "motor", "sec-checklist", null], ["Perfil do negócio", "motor", "sec-checklist", null], ["Índice de saúde do negócio", "motor", "sec-saude", null], ["Relatório mensal em PDF", "motor", "sec-relatorio", null], ["Próximas ações e alertas", "leads", null, null], ["Painel Hoje · seu mordomo", "motor", "sec-hoje", null], ["Pedidos ao time", "pedir", "sec-pedir", null], ["Cérebro de IA e custo", "pedir", "sec-ia", null], ["Batalha de modelos", "pedir", "sec-ia", null], ["Construtor de site", "crescer", "sec-site", null], ["Domínio e publicação do site", "crescer", "sec-site", null], ["Oferta e finanças", "crescer", "sec-oferta", null], ["Pesquisa e inteligência do negócio", "crescer", "sec-pesquisa", null], ["Estúdio de canal sem aparecer", "crescer", "sec-canal", null], ["Leads Pro", "crescer", "sec-leadspro", null], ["Auditor de automações", "crescer", "sec-auditor", null], ["Regras de decisão de anúncios", "crescer", "sec-regras-ads", null], ["Time de Marketing", "crescer", "sec-preset", null], ["Marca e logo", "crescer", "sec-marca", null], ["Estúdio de vídeo", "crescer", "sec-video", null], ["Ponte de automação", "crescer", "sec-ponte", null], ["Catálogo governado de ferramentas", "conexoes", "sec-conexoes", null], ["Central de Integrações", "conexoes", "sec-integracoes", null], ["Skills autoativas", "conexoes", "sec-skills", null], ["Editores profissionais grátis", "crescer", "sec-editores-pro", null], ["Voz natural", "crescer", "sec-editores-pro", null], ["Avisos no celular", "conexoes", "sec-conexoes", null], ["Caixa de leads", "integ", null, null], ["Agentes & Automações", "agentes", null, null], ["BI do negócio", "motor", "sec-bi", null], ["Radar de pautas e modelos de Instagram", "conteudo", "sec-radar", null], ["Ver o guia do sistema", "guia", null, null], ["Respostas Inteligentes", "conteudo", "sec-respostas", null], ["Biblioteca de Anúncios", "conteudo", "sec-biblioteca", null], ["Prospecção Ativa", "conteudo", "sec-prospeccao", null], ["Briefing pré-reunião", "conteudo", "sec-briefing", null], ["Proposta comercial", "conteudo", "sec-proposta", null], ["Contrato de prestação de serviço", "conteudo", "sec-contrato", null], ["Retomar negociação", "conteudo", "sec-retomar", null], ["Coach de objeção", "conteudo", "sec-coach", null], ["Voz com IA · narração e mascote", "conteudo", "sec-voz", null], ["Estúdio de Voz e Vídeo com IA", "conteudo", "sec-estudio-voz", null], ["Construtor de UGC", "conteudo", "sec-ugc", null], ["Tribunal de IAs · julgar ideia e oferta", "conteudo", "sec-tribunal", null], ["Conta de anúncios · leitura e verba", "conteudo", "sec-conta-anuncios", null], ["Vídeos que viralizaram", "conteudo", "sec-virais", null], ["Conteúdo que viraliza, pronto para aprovar", "conteudo", "sec-virais-prontos", null], ["Busca por dor", "conteudo", "sec-busca-dor", null], ["Transcrição de reuniões", "conteudo", "sec-transcricao", null], ["Avaliações do Google · painel e respostas", "conteudo", "sec-avaliacoes", null], ["Planejador de Conteúdo e arte", "conteudo", "sec-planejador", null], ["Vídeo com áudio", "conteudo", "sec-planejador", null], ["Sons e efeitos para vídeos", "conteudo", "sec-planejador", null], ["Arte inteligente · sugestões por ocasião", "conteudo", "sec-planejador", null], ["Gerador de legendas", "conteudo", "sec-legendas", null], ["Calendário de conteúdo", "conteudo", "sec-calendario", null], ["Banco de frases e hashtags", "conteudo", "sec-frases", null], ["Em breve", "conteudo", "sec-embreve", null], ["Perdidos", "calc", null, null], ["Leads", "leads", null, null], ["Agenda", "agenda", null, null], ["Criativos", "criativos", null, null], ["Notas", "notas", null, null], ["Meu salário", "pf", null, null], ["Integrações", "integ", null, null], ["Mercado", "mercado", null, null], ["Conquistas", "conquistas", null, null], ["Reputação", "reputacao", null, null], ["Indicadores", "equipe", null, null], ["Sugestões", "feedback", null, null], ["Guia & Tour", "guia", null, null], ["Avisos", null, null, "notif"], ["Novidades", null, null, "novi"], ["Backup dos dados", "motor", null, null]];
 
   const irParaSecao = (tabK, secId, acao) => {
@@ -23059,8 +23132,10 @@ function App({ email, onLogout, demo }) {
     let t;
     navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(r => { try { r.update().catch(() => {}); } catch (e) {}
       swReg.current = r; window.__eliteSW = r;
-      if (r.waiting && navigator.serviceWorker.controller) setNovaVersao(r);
-      r.addEventListener("updatefound", () => { const w = r.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) setNovaVersao(r); }); });
+      // Demonstração (8200): versão nova pronta não vira aviso para o
+      // visitante; a atualização entra sozinha na próxima visita.
+      if (!demo && r.waiting && navigator.serviceWorker.controller) setNovaVersao(r);
+      r.addEventListener("updatefound", () => { const w = r.installing; if (w) w.addEventListener("statechange", () => { if (!demo && w.state === "installed" && navigator.serviceWorker.controller) setNovaVersao(r); }); });
       t = setInterval(() => { r.update().catch(() => {}); }, 3600000);
       // Permissão já concedida: garante a inscrição push deste aparelho.
       try { if (typeof Notification !== "undefined" && Notification.permission === "granted") registrarPushServidor(); } catch (e) {}
@@ -23099,8 +23174,12 @@ function App({ email, onLogout, demo }) {
   const somAvisoOff = () => { try { return lerDados(email).perfil.somAviso === "off"; } catch (e) { return false; } };
   React.useEffect(() => {
     try {
+      // Demonstração (8200): versão nova nunca vira aviso para o
+      // visitante. A versão é registrada em silêncio e pronto: sem
+      // faixa de atualização, sem popup de Novidades, sem som.
+      if (demo) { localStorage.setItem("elite_app_versao", APP_VERSAO); return; }
       const vista = localStorage.getItem("elite_app_versao");
-      if (vista && vista !== APP_VERSAO) { setAvisoUp("atualizado"); const vistoAnt = +localStorage.getItem("elite_novi_visto") || 0; const novas = NOVIDADES.filter(n => n.id > vistoAnt); if (novas.length) { setNoviDestaque(novas); setNoviOpen(true); } if (!somAvisoOff()) tocarPim(); }
+      if (vista && vista !== APP_VERSAO && !demo) { setAvisoUp("atualizado"); const vistoAnt = +localStorage.getItem("elite_novi_visto") || 0; const novas = NOVIDADES.filter(n => n.id > vistoAnt); if (novas.length) { setNoviDestaque(novas); setNoviOpen(true); } if (!somAvisoOff()) tocarPim(); }
       localStorage.setItem("elite_app_versao", APP_VERSAO);
     } catch (e) {}
   }, []);
@@ -23146,15 +23225,22 @@ function App({ email, onLogout, demo }) {
         if (r.ok) {
           const j = await r.json();
           setAssinInfo(j);
+          // Erro de leitura do servidor nunca tranca ninguém: mantém o acesso.
+          if (j && (j.erro_leitura || j.leitura_ok === false)) { setAssinBloq(null); return; }
           if (j && j.bloqueado) { setAssinBloq(j); return; }
           setAssinBloq(null);
-          if (j && j.sem_registro) {
+          // Trava só com "sem registro" CONFIRMADO pelo servidor para conta
+          // nova: dono, vitalício e conta antiga já vêm liberados de lá.
+          if (j && j.sem_registro && j.leitura_ok !== false) {
             const t = lerTrialLocal(email);
             if (t && t.expira_em && !trialExpirado(t.expira_em)) setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
             else setAssinBloq({ bloqueado: true, plano: "pendente", status: "sem_assinatura" });
           }
           return;
         }
+        // Servidor não respondeu bem: falha momentânea não tranca assinante.
+        setAssinBloq(null);
+        return;
       }
       const t = lerTrialLocal(email);
       if (t && t.expira_em && !trialExpirado(t.expira_em)) { setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em }); setAssinBloq(null); }
@@ -23164,6 +23250,9 @@ function App({ email, onLogout, demo }) {
   }, [email]);
   React.useEffect(() => { verificarAssinatura(); }, [verificarAssinatura]);
   React.useEffect(() => {
+    // Demonstração (8200): sem vigia de versão nova. O visitante não
+    // recebe aviso de atualização em nenhum momento da visita.
+    if (demo) return;
     if (/claude\.ai|claudeusercontent|anthropic/.test(location.hostname) || !/^https?:$/.test(location.protocol)) return;
     let ativo = true, ultimo = APP_VERSAO;
     const checa = async () => {
@@ -23178,7 +23267,7 @@ function App({ email, onLogout, demo }) {
     document.addEventListener("visibilitychange", vis);
     return () => { ativo = false; clearInterval(t); document.removeEventListener("visibilitychange", vis); };
   }, []);
-  React.useEffect(() => { if (novaVersao && !somAvisoOff()) tocarPim(); }, [novaVersao]);
+  React.useEffect(() => { if (!demo && novaVersao && !somAvisoOff()) tocarPim(); }, [novaVersao]);
   const rec = temGov && !gerente;
   const trialDias = assinInfo && assinInfo.plano === "trial" && assinInfo.expira_em ? diasRestantesTrial(assinInfo.expira_em) : null;
   React.useEffect(() => {
@@ -23236,9 +23325,9 @@ function App({ email, onLogout, demo }) {
             <span className="rounded-full border border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-3 py-1 text-xs font-semibold text-[#D6BB6C] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Sistema ativo</span>
             {trialDias != null && trialDias > 0 && <span className="rounded-full border border-[#DAC16D]/50 bg-[#DAC16D]/10 px-3 py-1 text-xs font-semibold text-[#DAC16D]">Teste: {trialDias} {trialDias === 1 ? "dia" : "dias"} restantes</span>}
             {!standalone && (demo
-              ? <a href={LINK_RENOVACAO} target="_blank" rel="noreferrer" className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>📱 Instalar o app: ir para o checkout</a>
-              : <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>📱 Instalar App</button>)}
-            <button onClick={abrirNovi} aria-label="Novidades e avisos" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D6BB6C]/60"><Icon d={I.bell} size={16} className={(naoLidas + naoLidasNotif) > 0 ? "text-[#34d399] animate-pulse" : ""} />{(naoLidas + naoLidasNotif) > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>{naoLidas + naoLidasNotif}</span>}</button>
+              ? <a href={LINK_RENOVACAO} target="_blank" rel="noreferrer" className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Instalar app</a>
+              : <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Instalar app</button>)}
+            <button onClick={demo ? abrirNotif : abrirNovi} aria-label={demo ? "Avisos" : "Novidades e avisos"} className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D6BB6C]/60"><Icon d={I.bell} size={16} className={(naoLidas + naoLidasNotif) > 0 ? "text-[#34d399] animate-pulse" : ""} />{(naoLidas + naoLidasNotif) > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>{naoLidas + naoLidasNotif}</span>}</button>
             <button onClick={() => setFuncOpen(true)} aria-label="Funcionalidades" className="rounded-full border border-[#D6BB6C]/50 px-3 py-1 text-xs font-bold text-[#D6BB6C] hover:bg-[#D6BB6C]/10">Funcionalidades</button>
             <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D6BB6C]">Segurança</button>
             <button onClick={() => setGovOpen(true)} aria-label="Acesso de governança" className={"rounded-full border px-3.5 py-1.5 text-xs font-extrabold flex items-center gap-1.5 shadow-[0_0_12px_rgba(214,187,108,0.25)] " + (rec || !temGov ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D] hover:bg-[#D6BB6C]/25" : "border-[#34d399]/70 bg-[#34d399]/10 text-[#34d399]")}><Icon d={I.lock} size={14} />{rec || !temGov ? "Governança" : "Governança ativa"}</button>
@@ -23249,21 +23338,22 @@ function App({ email, onLogout, demo }) {
       </header>
       <Banner />
       {trialDias != null && trialDias > 0 && trialDias <= 5 && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#DAC16D]/40 bg-[#DAC16D]/5 px-4 py-2 text-xs text-gray-200"><span>Seu teste vence em {trialDias} {trialDias === 1 ? "dia" : "dias"}. Renove para não perder seus dados.</span><a href={LINK_RENOVACAO} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: VERDE_OK }}>Renovar</a></div>}
-      {(novaVersao || avisoUp) && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#D6BB6C]/40 bg-[#D6BB6C]/5 px-4 py-2 text-xs text-gray-200">
+      {!demo && (novaVersao || avisoUp) && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#D6BB6C]/40 bg-[#D6BB6C]/5 px-4 py-2 text-xs text-gray-200">
         {avisoUp === "atualizado" && !novaVersao
           ? <><span>✨ O Elite 360 System AI foi atualizado com novas melhorias.</span><button onClick={() => { setAvisoUp(null); abrirNovi(); }} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: VERDE_OK }}>Ver novidades</button><button onClick={() => setAvisoUp(null)} className="rounded-lg border border-[#27272a] px-3 py-1 text-gray-300">Fechar</button></>
           : <><span>Nova versão do Elite 360 System AI disponível.</span><button onClick={aplicarAtualizacao} disabled={atualizandoUI} aria-live="polite" className="inline-flex items-center gap-2 rounded-lg px-3 py-1 font-bold text-black disabled:opacity-80" style={{ background: "linear-gradient(90deg,#D6BB6C,#DAC16D)" }}>{atualizandoUI ? <><span className="girando" aria-hidden="true"></span>Atualizando...</> : "Atualizar agora"}</button></>}
       </div>}
       {govOpen && <GovModal email={email} temGov={temGov} gerente={gerente} abas={abasBloq} onAbas={setAbasBloq} onClose={() => setGovOpen(false)} onUnlock={() => { setGerente(true); setGovOpen(false); }} onLock={() => { setGerente(false); setGovOpen(false); }} onDefined={() => { setTemGov(true); setGerente(true); setGovOpen(false); }} />}
-      {modalTopo === "inst" && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
+      {modalTopo === "inst" && !demo && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
       {!demo && instBoasVindas && modalTopo === "" && <InstallModal onClose={fecharInstBoasVindas} onNativo={dp ? instalarNativo : null} boasVindas />}
       {modalTopo === "seg" && <SegModal email={email} demo={demo} onClose={() => setSegOpen(false)} />}
-      {modalTopo === "novi" && (
+      {/* Novidades são do assinante (8200): na demonstração este modal
+          nunca abre. O sino do visitante abre só os Avisos de exemplo. */}
+      {modalTopo === "novi" && !demo && (
         <Modal onClose={() => fecharNovi()}>
           <p className="text-sm font-bold text-[#D6BB6C]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
-          {!demo && <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {Math.max(...NOVIDADES.map(n => n.id))} atualizações registradas · a mais recente é a nº {Math.max(...NOVIDADES.map(n => n.id))}</p>}
-          {demo && <p className="mt-1 text-[11px] text-gray-500">Uma seleção do que o sistema já faz por você. Na sua conta, cada novidade chega com o benefício explicado.</p>}
-          <div className="mt-3 grid gap-3">{(demo ? NOVIDADES.slice(0, 5) : (noviDestaque || NOVIDADES)).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
+          <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {Math.max(...NOVIDADES.map(n => n.id))} atualizações registradas · a mais recente é a nº {Math.max(...NOVIDADES.map(n => n.id))}</p>
+          <div className="mt-3 grid gap-3">{(noviDestaque || NOVIDADES).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
           <p className="mt-4 text-sm font-bold text-[#D6BB6C]">Avisos do seu negócio</p>
           <p className="mt-1 text-[11px] text-gray-500">Vendas registradas, lembretes e alertas do painel, guardados na sua conta.</p>
           {notifs.length === 0 ? <p className="mt-2 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-2 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
@@ -23293,7 +23383,7 @@ function App({ email, onLogout, demo }) {
         <Modal onClose={() => setFuncOpen(false)}>
           <p className="text-sm font-bold text-[#D6BB6C]">Funcionalidades</p>
           <p className="mt-1 text-xs text-gray-500">Tudo que o sistema faz, com atalho direto para cada parte. Toque para ir.</p>
-          <div className="mt-3 grid gap-2">{ITENS_FUNC.map(([t, k, sec, acao]) => <button key={t} onClick={() => irParaSecao(k, sec, acao)} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3 text-left text-sm font-semibold text-gray-100 hover:border-[#D6BB6C]/60">{t}<span className="float-right text-[#D6BB6C]">→</span></button>)}</div>
+          <div className="mt-3 grid gap-2">{ITENS_FUNC.filter(([t, k, sec, acao]) => !(demo && acao === "novi")).map(([t, k, sec, acao]) => <button key={t} onClick={() => irParaSecao(k, sec, acao)} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3 text-left text-sm font-semibold text-gray-100 hover:border-[#D6BB6C]/60">{t}<span className="float-right text-[#D6BB6C]">→</span></button>)}</div>
           <button onClick={() => setFuncOpen(false)} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
         </Modal>
       )}

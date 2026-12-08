@@ -65,7 +65,7 @@
       ]
     },
     {
-      "source": "/elite-estilos-8100.css",
+      "source": "/elite-estilos-8200.css",
       "headers": [
         {
           "key": "Cache-Control",
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "source": "/elite-react-8100.js",
+      "source": "/elite-react-8200.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "source": "/elite-react-dom-8100.js",
+      "source": "/elite-react-dom-8200.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -92,7 +92,7 @@
       ]
     },
     {
-      "source": "/elite-app-8100.js",
+      "source": "/elite-app-8200.js",
       "headers": [
         {
           "key": "Cache-Control",

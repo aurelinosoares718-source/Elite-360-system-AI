@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { header, type Req } from "./http";
 
-export interface Usuario { id: string; email: string }
+export interface Usuario { id: string; email: string; criadoEm?: string | null }
 
 /**
  * Valida a sessão (JWT do Supabase Auth) e devolve o dono da conta.
@@ -92,7 +92,7 @@ export async function usuarioDaSessao(req: Req): Promise<Usuario | null> {
     // Sessão anônima da nuvem (conta local do aparelho): identidade real
     // para cota e medição, sem e-mail. O dono continua vindo do token.
     if (j && j.id && j.is_anonymous) return { id: String(j.id), email: "anon:" + String(j.id) };
-    return j && j.id && j.email ? { id: String(j.id), email: String(j.email).toLowerCase() } : null;
+    return j && j.id && j.email ? { id: String(j.id), email: String(j.email).toLowerCase(), criadoEm: j.created_at ? String(j.created_at) : null } : null;
   } catch { return null; }
 }
 

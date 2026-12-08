@@ -78,7 +78,7 @@ ok(r.guia.includes("Você está conhecendo o sistema"), "visita guiada abre com 
 ok(r.guia.includes("Quanto falta vender") && r.guia.includes("7.430"), "duas respostas: falta vender R$ 7.430 (meta 8.000 menos 570)");
 ok(r.guia.includes("Mariana") && r.guia.includes("Quem precisa de retorno"), "lead esperando retorno em destaque");
 ok(r.guia.includes("Aprovações para você decidir") && r.guia.includes("2 esperando"), "aprovação de exemplo para testar");
-ok(r.tourDemo.includes("Visita rápida, só leitura") && !r.tourDemo.includes("Ouvir este passo"), "tour da demonstração sem voz robótica nem botão de áudio");
+ok(r.tourDemo.includes("Visita rápida: ouça cada passo") && r.tourDemo.includes("Ouvir este passo"), "tour da demonstração curto, com voz aceita pelo dono");
 ok(r.tourDono.includes("Ouvir este passo"), "tour do assinante mantém a voz");
 ok(r.inst.includes("Bem-vindo! Instale o app") && r.inst.includes("barra de endereço"), "assinante vê o passo a passo de instalação");
 ok(r.seg.includes("Segurança da sua conta") && !r.seg.includes("erro:"), "Segurança abre sem derrubar a demonstração");
