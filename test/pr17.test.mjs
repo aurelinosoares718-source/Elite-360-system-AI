@@ -44,7 +44,7 @@ ok(!html.includes("chega depois, com a chave de IA"), "sem 'chega depois, com a 
 ok(!html.includes("token centralizado do servidor"), "novidades sem token centralizado");
 ok(!html.includes("cota zero até aprovar"), "sem bastidor de aprovação do Google");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.06.5700"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 34,"), "novidade 34 registrada");
 
 // --- calendário: data comemorativa sugere saudação sem venda ---
