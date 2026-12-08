@@ -9,6 +9,11 @@
  "functions": {
   "api/[...rota].ts": {
    "maxDuration": 60
+  },
+  "api/voz-fala.ts": {
+   "maxDuration": 60,
+   "memory": 3008,
+   "excludeFiles": "node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_cuda.so,node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_tensorrt.so,node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_shared.so"
   }
  },
  "rewrites": [
@@ -59,7 +64,7 @@
    ]
   },
   {
-   "source": "/elite-estilos-7000.css",
+   "source": "/elite-estilos-7700.css",
    "headers": [
     {
      "key": "Cache-Control",
@@ -68,7 +73,7 @@
    ]
   },
   {
-   "source": "/elite-react-7000.js",
+   "source": "/elite-react-7700.js",
    "headers": [
     {
      "key": "Cache-Control",
@@ -77,7 +82,7 @@
    ]
   },
   {
-   "source": "/elite-react-dom-7000.js",
+   "source": "/elite-react-dom-7700.js",
    "headers": [
     {
      "key": "Cache-Control",
@@ -86,7 +91,16 @@
    ]
   },
   {
-   "source": "/elite-app-7000.js",
+   "source": "/elite-app-7700.js",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/audio/(.*)",
    "headers": [
     {
      "key": "Cache-Control",
