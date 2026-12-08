@@ -47,7 +47,13 @@ export default async function handler(req: Req, res: Res) {
       if (!u || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(401).json({ error: "sessão inválida" });
       const base = origemPublica(req);
       const st = getStore();
-      const eventos = await st.listarEventos(email, 0, 400).catch(() => []);
+      // 5800: o codigo da conta nao espera a leitura dos eventos.
+      // Se a leitura demorar, o cartao recebe endereco e codigo na
+      // hora e o estado "recebendo" se confirma na proxima abertura.
+      const eventos = await Promise.race([
+        st.listarEventos(email, 0, 400).catch(() => []),
+        new Promise<any[]>((res) => setTimeout(() => res([]), 2500)),
+      ]);
       const canais = CANAIS.map((canal) => {
         const caixa = canalDaCaixa(canal);
         const doCanal = eventos.filter((e) => e.canal === caixa && e.direcao === "in" && String(e.tipo || "").startsWith("externo"));
