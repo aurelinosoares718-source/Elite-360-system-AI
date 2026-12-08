@@ -60,7 +60,9 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
 // ============ 1. Contagem de funções: 12 ou menos, com margem ============
 {
   const funcoes = readdirSync(path.join(raiz, "api")).filter((f) => f.endsWith(".ts"));
-  eq(funcoes, ["[...rota].ts", "instagram.ts"], "funções: só o roteador e o webhook do Instagram em api/");
+  // 7700: voz-fala.ts é função dedicada de propósito (o motor de voz
+  // pesa e não pode entrar no pacote do roteador).
+  eq(funcoes, ["[...rota].ts", "instagram.ts", "voz-fala.ts"], "funções: roteador, webhook do Instagram e voz do sistema em api/");
   ok(funcoes.length <= 10, "funções: " + funcoes.length + " arquivos .ts em api/ (limite 12, meta 10)");
   const handlers = readdirSync(path.join(raiz, "lib", "server", "handlers")).filter((f) => f.endsWith(".ts"));
   eq(handlers.length, 42, "handlers: 37 módulos em lib/server/handlers/ (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; Estúdio soma voz-estudio e midia-projetos)");
@@ -73,7 +75,7 @@ async function chamar({ method = "GET", rota = [], corpo = undefined, query = {}
   eq(Object.keys(roteador.ROTAS).length, 40, "rotas: 35 rotas de um só segmento (parte 4 soma push, leads, meta-leads, icone, hub de agendas, leads Meta e analítica; Site Pro soma sitepro; Estúdio soma voz-estudio e midia-projetos)");
   // Cada /api/<nome> chamado pelo front tem rota (ou é o webhook do Instagram, arquivo próprio).
   const chamadas = [...new Set([...html.matchAll(/\/api\/([a-z-]+)/g)].map((m) => m[1]))].sort();
-  for (const nome of chamadas) ok(roteador.ROTAS[nome] || nome === "instagram" || nome === "webhooks", "front: /api/" + nome + " tem destino no roteador");
+  for (const nome of chamadas) ok(roteador.ROTAS[nome] || nome === "instagram" || nome === "webhooks" || nome === "voz-fala", "front: /api/" + nome + " tem destino no roteador");
 }
 
 // ============ 3. segmentosRota: array e string ============

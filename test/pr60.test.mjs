@@ -20,23 +20,25 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.6700"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-6700"'), "cache do SW na versao 5400");
+ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"'), "cache do SW na versao 5400");
 const healthTs = readFileSync("lib/server/handlers/health.ts", "utf8");
-ok(healthTs.includes("voz: !!(env.ELEVENLABS_API_KEY") && !healthTs.includes("voz: !!env.DASHSCOPE_API_KEY,"), "health: voz premium ligada com qualquer provedor da escada");
+ok(healthTs.includes("voz: true"), "health: voz do sistema sempre ligada (motor embutido, sem chave)");
 const vozTs = readFileSync("lib/server/handlers/voz-estudio.ts", "utf8");
 ok(vozTs.includes("usuarioDaSessaoLocal(req) || (await usuarioDaSessao(req))"), "endpoint de voz: sessao local (e-mail real) primeiro");
-ok(vozTs.includes("if (!emCache) {") && vozTs.includes("registrarUsoIA"), "cache de voz nao registra uso nem queima cota");
+const kokoroTs = readFileSync("lib/server/voz-kokoro.ts", "utf8");
+const falaTs = readFileSync("api/voz-fala.ts", "utf8");
+ok(kokoroTs.includes("cacheFala") && !falaTs.includes("registrarUsoIA") && !falaTs.includes("avaliarCotaIA"), "cache de voz nao registra uso nem queima cota");
 const ttsTs = readFileSync("lib/server/tts.ts", "utf8");
 ok(ttsTs.includes("export const LIMITE_TEXTO_VOZ = 2400"), "teto da fala inteira em 2400 caracteres");
 ok(html.includes("voz: !!(j.vozIA || j.voz)"), "diagnostico do front abre a porta com vozIA");
 ok(html.includes("async function buscarAudioPremium") && html.includes("tentativa < 2"), "busca premium com nova tentativa em falha transitoria");
-ok(html.includes("textoInteiro.length <= 2400") && html.includes("Fala inteira numa geração só (5400)"), "fala inteira numa geracao so");
-ok(html.includes("!(o.diag && o.diag.voz === false && !o.diag.vozIA)"), "porta premium so fecha com diagnostico explicito sem provedor");
-ok(html.includes("Vigia de travamento (5400)"), "vigia por relogio do audio, fala longa nao e cortada");
+ok(html.includes("promessaProximo") && html.includes("trecho a trecho (7400)"), "fala trecho a trecho com o proximo gerando enquanto toca");
+ok(html.includes("let premiumDisponivel = true"), "porta da voz do sistema sempre aberta: quem decide e a resposta do servidor");
+ok(html.includes("relógio do contexto não andar") && html.includes("paradoDesde"), "vigia por relogio do audio, fala longa nao e cortada");
 ok(html.includes("luciana|felipe|francisca") && html.includes("eddy|flo|grandma"), "ranking da reserva: naturais pt-BR sobem, roboticas descem");
 ok(html.includes("function passoNovidadeTour()") && html.includes("passoNovidadeTour()"), "tour com passo vivo da novidade");
-ok(html.includes("Pré-carga da voz (5400)"), "tour pre-carrega a voz dos passos");
+ok(html.includes("AUDIOS_TOUR") && html.includes("bufferEstatico(url)"), "tour pre-carrega os audios prontos dos passos");
 const iNum = html.indexOf("<NumerosDoDia d={d} rec={rec} irPara={irPara} setD={setD} valoresProtegidos={valoresProtegidos} />");
 const iLeads = html.indexOf("<LeadsQuentesFrios d={d} irPara={irPara} />");
 const iChat = html.indexOf("<ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />");
@@ -109,9 +111,9 @@ execSync("npx tsc lib/server/handlers/health.ts lib/server/tts.ts --module commo
 const health = await import("/tmp/pr60build/handlers/health.js");
 const tts = await import("/tmp/pr60build/tts.js");
 const d1 = health.diagnosticoServidor({ ELEVENLABS_API_KEY: "x" });
-ok(d1.voz === true && d1.vozIA === true, "health com ElevenLabs: voz premium ligada");
+ok(d1.voz === true && d1.vozIA === true, "health: voz do sistema ligada");
 const d2 = health.diagnosticoServidor({});
-ok(d2.voz === false && d2.vozIA === false, "health sem chave nenhuma: voz desligada com honestidade");
+ok(d2.voz === true && d2.vozIA === true, "health sem chave nenhuma: voz do sistema segue ligada (motor embutido)");
 ok(tts.validarPedidoFala("a".repeat(2400), "natural").ok === true && tts.validarPedidoFala("a".repeat(2401), "natural").ok === false, "teto de 2400 caracteres por fala inteira");
 
 console.log(falhas === 0 ? "PR60: tudo verde" : "PR60: " + falhas + " falha(s)");

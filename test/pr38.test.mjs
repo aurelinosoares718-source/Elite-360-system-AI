@@ -69,18 +69,33 @@ function extraiFn(fonte, nome) {
   for (let k = j; k < fonte.length; k++) { if (fonte[k] === "{") prof++; if (fonte[k] === "}") { prof--; if (!prof) return fonte.slice(i, k + 1); } }
   return "";
 }
-const nomes = ["semAcento", "vocabNicho", "pacoteComandoNicho", "honrarFormatoPedido", "ehPerguntaConceitual", "explicarConceito", "respostaDiretaUmaFrase", "frasesContextoMarketing", "contextoMarketingConta", "normNegocio", "respostaGuiadaInteligente", "numerosContaIA", "detectarQuedaReceita", "sinaisMercadoDaConta", "recomendacoesConfiguracao", "compararMetricasGoogle", "alertasLeads", "normLeads", "normVendas", "hojeISO", "clienteIdealDaConta", "postGuiadoEspecifico", "vocabPorTexto", "arteDoPacote", "normAgentes", "ROT", "VOCAB_TIPO", "ofertaParaUGC", "montarOferta", "numPos", "contextoOfertaUGC", "perfilNegocioCompleto"];
+const nomes = ["semAcento", "vocabNicho", "honrarFormatoPedido", "ehPerguntaConceitual", "explicarConceito", "respostaDiretaUmaFrase", "frasesContextoMarketing", "contextoMarketingConta", "normNegocio", "respostaGuiadaInteligente", "numerosContaIA", "detectarQuedaReceita", "sinaisMercadoDaConta", "recomendacoesConfiguracao", "compararMetricasGoogle", "alertasLeads", "normLeads", "normVendas", "hojeISO", "clienteIdealDaConta", "postGuiadoEspecifico", "vocabPorTexto", "arteDoPacote", "normAgentes", "ROT", "VOCAB_TIPO", "ofertaParaUGC", "montarOferta", "numPos", "contextoOfertaUGC", "perfilNegocioCompleto", "clienteIdealNicho", "padroesViraisDaConta", "classificarPadraoViral", "padraoViralPorId", "ganchoDoPadrao", "chamadaDoObjetivo", "legendaDoNicho", "respostaObjecaoPaciente", "primeiraPalavraInstrucao"]
 let codigo = "";
 for (const n of nomes) { const f = extraiFn(html, n); if (f) codigo += f + "\n"; }
 const iConc = html.indexOf("const CONCEITOS_GOVERNANCA");
 const trechoConc = html.slice(iConc, html.indexOf("};", iConc) + 2);
 const iVocab = html.indexOf("const VOCAB_SUBNICHO");
 const trechoVocab = iVocab >= 0 ? html.slice(iVocab, html.indexOf("];", iVocab) + 2) : "";
+const iCiT = html.indexOf("const CLIENTE_IDEAL_TIPO");
+const trechoCiT = iCiT >= 0 ? html.slice(iCiT, html.indexOf("};", iCiT) + 2) : "";
+const iVerb = html.indexOf("const VERBOS_INSTRUCAO");
+const trechoVerb = iVerb >= 0 ? html.slice(iVerb, html.indexOf("];", iVerb) + 2) : "";
+const iCiSub = html.indexOf("const CLIENTE_IDEAL_SUBNICHO");
+const trechoCiSub = iCiSub >= 0 ? html.slice(iCiSub, html.indexOf("function clienteIdealNicho", iCiSub)) : "";
+const iCiDe = html.indexOf("const ciDe");
+const trechoCiDe = iCiDe >= 0 ? html.slice(iCiDe, html.indexOf("const CLIENTE_IDEAL_TIPO", iCiDe)) : "";
+const iCiC = html.indexOf("const CI_CAMPOS");
+const trechoCiC = iCiC >= 0 ? html.slice(iCiC, html.indexOf("];", iCiC) + 2) : "";
+const iSd = html.indexOf("const sementeDia");
+const iNorm = html.indexOf("const normConteudoEvidencias");
+const trechoSd = (iSd >= 0 ? html.slice(iSd, html.indexOf("\n", iSd)) : "") + "\n" + (iNorm >= 0 ? html.slice(iNorm, html.indexOf("\n", iNorm)) : "");
+const iPv = html.indexOf("const PADROES_VIRAIS");
+const trechoPv = iPv >= 0 ? html.slice(iPv, html.indexOf("function classificarPadraoViral", iPv)) : "";
 const iPkT = html.indexOf("const PACOTES_COMANDO_TIPO");
-const trechoPkT = iPkT >= 0 ? html.slice(iPkT, html.indexOf("};", iPkT) + 2) : "";
+const trechoPkT = iPkT >= 0 ? html.slice(iPkT, html.indexOf("const CI_CAMPOS", iPkT)) : "";
 const iPkS = html.indexOf("const PACOTES_COMANDO_SUBNICHO");
 const trechoPkS = iPkS >= 0 ? html.slice(iPkS, html.indexOf("};", iPkS) + 2) : "";
-writeFileSync("/tmp/pr38-guiado.mjs", "" + trechoVocab + "\n" + trechoPkT + "\n" + trechoPkS + "\n" + trechoConc + "\n" + codigo + "\nexport { respostaGuiadaInteligente, respostaDiretaUmaFrase };\n");
+writeFileSync("/tmp/pr38-guiado.mjs", "" + trechoVocab + "\n" + trechoPkT + "\n" + trechoCiT + "\n" + trechoCiC + "\n" + trechoCiDe + "\n" + trechoCiSub + "\n" + trechoVerb + "\n" + trechoPv + "\n" + trechoSd + "\n" + trechoConc + "\n" + codigo + "\nexport { respostaGuiadaInteligente, respostaDiretaUmaFrase };\n");
 try {
   const g = await import("/tmp/pr38-guiado.mjs");
   const conta = { perfil: { nichoTipo: "saude", nicho: "Clínica Médica / Saúde & Estética", empresa: "Clínica Teste", negocio: { posicionamento: "implante premium com triagem antes do WhatsApp", briefing: { provas: "avaliação com tomografia e plano em etapas" } } }, vendas: [], leads: [] };
@@ -96,7 +111,7 @@ try {
 }
 
 // cadeia de provedores: Gemini -> OpenAI -> Claude -> guiado
-ok(llm.includes('CADEIA_PROVEDORES: ProvedorIA[] = ["gemini", "openai", "claude"]'), "cadeia Gemini, OpenAI, Claude");
+ok(llm.includes('CADEIA_PROVEDORES: ProvedorIA[] = ["gemini", "groq", "openai", "claude"]'), "cadeia Gemini, OpenAI, Claude");
 ok(health.includes("provedoresIA"), "health com estado por provedor");
 const envCadeia = { GEMINI_API_KEY: "k1", OPENAI_API_KEY: "k2", ANTHROPIC_API_KEY: "k3" };
 ok(JSON.stringify(mod.ordemProvedoresLLM(envCadeia, {}).map((p) => p.id)) === JSON.stringify(["gemini", "openai", "claude"]), "ordem da cadeia com as tres chaves");

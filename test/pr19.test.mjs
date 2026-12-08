@@ -35,7 +35,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 36,"), "novidade 36 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 36,"), html.indexOf("{ id: 34,"))), "novidade 36 sem preço");
 ok(html.includes('rel="manifest" href="/manifest.webmanifest"'), "manifesto estático ligado");
@@ -56,7 +56,7 @@ ok(html.includes("salvar-google-local"), "perfil do Google guardado para o vigia
 ok(html.includes("Permitir avisos no celular"), "botão de permissão com benefício explicado");
 ok(!/confira a chave|confira o token/i.test(html), "front sem 'confira a chave/token'");
 ok(!/confira (a chave|o token)/i.test(servidorTodo), "servidor sem 'confira a chave/token'");
-ok(readdirSync("api").filter(f => f.endsWith(".ts")).length === 2, "exatamente 2 arquivos api/*.ts");
+ok(readdirSync("api").filter(f => f.endsWith(".ts")).length === 3, "exatamente 3 arquivos api/*.ts");
 const sql = readFileSync("api/push-leads.sql", "utf8");
 for (const t of ["elite_push_inscricoes", "elite_avisos_prefs", "elite_sms_log", "elite_meta_paginas", "elite_google_locais"]) ok(sql.includes(t), "SQL com tabela " + t);
 

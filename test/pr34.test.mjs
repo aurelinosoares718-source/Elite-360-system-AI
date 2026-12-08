@@ -40,7 +40,7 @@ ok(!html.includes("cacheCerebro"), "cache de conversa da tela removido");
 ok(llm.includes("classificarMotivoErroLLM") && llm.includes("registrarMotivoLLM") && handlerHealth.includes("llmMotivo"), "motivo da IA visivel no health (sem segredo)");
 ok(llm.includes("6000") && llm.includes("gemini-2.5-flash"), "sistema com espaco para o comando mestre e modelo forte no nivel gratuito");
 ok(html.includes("MOTIVO_HUMANO_IA") && html.includes("porque \" + motivo"), "aviso de guiado diz o motivo em portugues");
-ok(html.includes("comandoMestre(perfil, sinaisMercado)") && html.includes("portaoQualidade("), "comando mestre e portao anti-generico na geracao");
+ok(html.includes("comandoMestre(perfil, sinaisMercado") && html.includes("portaoQualidade("), "comando mestre e portao anti-generico na geracao");
 ok(html.includes("PACOTES_COMANDO_TIPO") && html.includes("PACOTES_COMANDO_SUBNICHO"), "pacotes de comando por nicho e subnicho");
 ok(html.includes("MercadoDoDia") && html.includes("coletarSinaisMercado"), "leitura de mercado do dia na tela inicial");
 ok(html.includes("mercadoDia: normMercadoDia"), "leitura de mercado guardada na conta");
@@ -51,7 +51,7 @@ ok(tts.includes("registrarLimiteVozPremium") && tts.includes("vozPremiumEmLimite
 ok(html.includes("Pausar a voz") && html.includes("Continuar a voz"), "tour com pausar e continuar");
 ok(html.includes("checadoLocal") && html.includes("Verificado ✓"), "mesa de checagem confirma de verdade");
 ok(handlerAdLibrary.includes('"permissao"') && html.includes("Busca ao vivo ligando"), "Biblioteca: permissao ligando nao vira zero resultados");
-ok(html.includes('content="2026.12.08.5800"') && html.includes('{ id: 55, v: "2026.12.06.4000"') && html.includes('{ id: 52, v: "2026.12.06.3700"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 55, v: "2026.12.06.4000"') && html.includes('{ id: 52, v: "2026.12.06.3700"'), "versao 3900 e novidade 54");
 ok(html.includes("Sistema ativo"), "selo em linguagem de cliente (5800)");
 ok(html.includes("atualizações registradas · a mais recente é a nº"), "Novidades mostra versao e total consistentes");
 ok(!html.includes("Chame no WhatsApp e \" + v.agendar"), "gramatica do CTA corrigida (para, nao e)");
@@ -207,7 +207,7 @@ ok(r.pkRest.subnicho === "restaurante" && /mesa|reserva|cardapio|cardápio/.test
 ok(r.qtdTipos === 6 && r.qtdSubs === 15, "6 tipos base e 15 subnichos");
 ok(r.cmdSemFonte.includes("sem fonte ao vivo hoje"), "comando mestre honesto sem fonte");
 ok(r.cmdComFonte.includes("Biblioteca de Anúncios (busca ao vivo)") && r.cmdComFonte.includes("4 copias"), "comando mestre cita a fonte do sinal");
-ok(r.cmdComFonte.includes("COMANDO MESTRE") && r.cmdComFonte.includes("Portão anti-genérico"), "comando mestre com regras anti-generico");
+ok(r.cmdComFonte.includes("COMANDO MESTRE") && r.cmdComFonte.includes("anti-genérico"), "comando mestre com regras anti-generico");
 ok(r.portaoImplante.ok, "post guiado de implante passa no portao");
 ok(r.portaoImob.ok, "post guiado imobiliario passa no portao");
 ok(r.portaoRest.ok, "post guiado de restaurante passa no portao");

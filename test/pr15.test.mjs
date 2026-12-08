@@ -3,6 +3,8 @@
 // 5 modelos de Instagram e humanizador com Voice-DNA (Meu Clone). Mesmo
 // padrão das suítes anteriores: funções puras extraídas do index.html.
 import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
 
 let passou = 0, falhou = 0;
 function ok(cond, nome) {
@@ -21,6 +23,7 @@ function extrai(inicio, fim) {
   if (i < 0 || j < 0) throw new Error("não achei " + inicio);
   return html.slice(i, j);
 }
+function extraiLinha(inicio) { const i = html.indexOf(inicio); if (i < 0) throw new Error("linha não encontrada: " + inicio); return html.slice(i, html.indexOf("\n", i)); }
 function extraiFuncao(nome) {
   const i = html.indexOf("function " + nome + "(");
   if (i < 0) throw new Error("função não encontrada: " + nome);
@@ -58,9 +61,27 @@ const deps = [
   extraiFuncao("blocosContexto"),
   extrai("const normDados =", "const lerDados"),
   extrai("// ===== PR 21:", "const NOVIDADES = ["),
+  // Motor de nicho (6500): o codigo puro usa cliente ideal e padroes virais.
+  extraiFuncao("vocabNicho"),
+  extrai("const PACOTES_COMANDO_TIPO =", "const CI_CAMPOS ="),
+  extrai("const CI_CAMPOS =", "const CLIENTE_IDEAL_TIPO ="),
+  extrai("const CLIENTE_IDEAL_TIPO =", "const PADROES_VIRAIS ="),
+  extrai("const PADROES_VIRAIS =", "function classificarPadraoViral"),
+  extraiFuncao("clienteIdealDaConta"),
+  extrai("const ORIGENS = [", "function origemDoRegistro"),
+  extraiFuncao("origemDoRegistro"),
+  extraiFuncao("origemDoCanalCaixa"),
+  extraiFuncao("clienteIdealNicho"),
+  extraiFuncao("pacoteComandoNicho"),
+  extraiFuncao("classificarPadraoViral"),
+  extraiFuncao("padraoViralPorId"),
+  extraiFuncao("padroesViraisDaConta"),
+  extraiFuncao("ganchoDoPadrao"),
+  extraiFuncao("chamadaDoObjetivo"),
+  extraiFuncao("legendaDoNicho"),
 ].join("\n");
 const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
-const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normAgentes, normAutomacoes, normClone, normNegocio, FERRAMENTAS_AGENTE, AGENTES, agentePorId, EQUIPES_NICHO, rodarAgente, verificarEntrega, corrigirEntrega, aplicarAprovacao, registrarCorrecao, painelHoje, textoMordomo, biNegocio, GATILHOS_AUTOMACAO, ACOES_AUTOMACAO, avaliarAutomacoes, aplicarExecucoesAutomacao, radarPautas, legendaDaPauta, hashtagsNicho, raioXPerfil, posicionamentoPublico, calendarioSemana, carrosselPronto, estrategia30Dias, perfilVozDNA, humanizarTexto, qualidadeTexto, somaDiasISO, ACOES_PROIBIDAS, violacaoProibida, escadaSimplicidade, verificarImpacto, pendenciasVencidas, registrarPendencia, PERGUNTAS_ABERTURA, resumoEntrevista, notasReuniaoParaTarefas, PRESETS_SEQUENCIA, criarPresetSequencia, popParaAgente, designSistemaTexto, stories7Dias, reelsCronometrado, MODELOS_CONTEUDO, versoesBatalha, registrarGosto, resumoGosto, refinarTexto, PERGUNTAS_ANUNCIO, angulosAnuncio, slugEmpresa, horariosLivres, montarVitrine, reservaValida, aplicarReserva, batalhaTitulos, promessaTitulo, roteiroLongoRetencao, extrairAfirmacoes, portaOriginalidade, planoDiretor, inconsistenciaBriefing, revisaoSemanalCanais, especificacaoVideo, checkpointExemplo, rubricaPromptVideo, batalhaPromptsVideo, travaReferencia, ESTILOS_ANIMACAO, estiloPorId, promptImagemEstilo, promptMovimentoEstilo, batalhaEstilos, verificarAreaSegura, specVideoJSON, validarSpecVideo, temposPalavras, legendaKaraoke, REGRAS_GOSTO, verificarGosto, BLOCOS_CONTEXTO, blocosContexto };");
+const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + semJSX(deps) + "\n" + semJSX(codigoPuro) + "\nreturn { normDados, normAgentes, normAutomacoes, normClone, normNegocio, FERRAMENTAS_AGENTE, AGENTES, agentePorId, EQUIPES_NICHO, rodarAgente, verificarEntrega, corrigirEntrega, aplicarAprovacao, registrarCorrecao, painelHoje, textoMordomo, biNegocio, GATILHOS_AUTOMACAO, ACOES_AUTOMACAO, avaliarAutomacoes, aplicarExecucoesAutomacao, radarPautas, legendaDaPauta, hashtagsNicho, raioXPerfil, posicionamentoPublico, calendarioSemana, carrosselPronto, estrategia30Dias, perfilVozDNA, humanizarTexto, qualidadeTexto, somaDiasISO, ACOES_PROIBIDAS, violacaoProibida, escadaSimplicidade, verificarImpacto, pendenciasVencidas, registrarPendencia, PERGUNTAS_ABERTURA, resumoEntrevista, notasReuniaoParaTarefas, PRESETS_SEQUENCIA, criarPresetSequencia, popParaAgente, designSistemaTexto, stories7Dias, reelsCronometrado, MODELOS_CONTEUDO, versoesBatalha, registrarGosto, resumoGosto, refinarTexto, PERGUNTAS_ANUNCIO, angulosAnuncio, slugEmpresa, horariosLivres, montarVitrine, reservaValida, aplicarReserva, batalhaTitulos, promessaTitulo, roteiroLongoRetencao, extrairAfirmacoes, portaOriginalidade, planoDiretor, inconsistenciaBriefing, revisaoSemanalCanais, especificacaoVideo, checkpointExemplo, rubricaPromptVideo, batalhaPromptsVideo, travaReferencia, ESTILOS_ANIMACAO, estiloPorId, promptImagemEstilo, promptMovimentoEstilo, batalhaEstilos, verificarAreaSegura, specVideoJSON, validarSpecVideo, temposPalavras, legendaKaraoke, REGRAS_GOSTO, verificarGosto, BLOCOS_CONTEXTO, blocosContexto };");
 const P = fnReal();
 
 const HOJE = new Date().toISOString().slice(0, 10);
@@ -384,7 +405,7 @@ const dadosRicos = () => P.normDados({
 // ---------- 10. Regras absolutas e fiação na tela ----------
 {
   ok(!html.includes(proibida), "zero Viver de IA no arquivo");
-  ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
   const iNov = html.indexOf("id: 32");
   ok(iNov > 0, "Novidades id 32 presente");
   const trechoNov = html.slice(iNov, html.indexOf("},", iNov));
@@ -402,7 +423,7 @@ const dadosRicos = () => P.normDados({
     ok(html.includes(comp), "componente presente: " + comp.replace("function ", ""));
   }
   ok(html.includes('tb("agentes", "Agentes"'), "aba Agentes no menu");
-  ok(html.includes("O time trabalha, você aprova"), "tour atualizado cobre os agentes");
+  ok(html.includes("Conheça seu time pelo nome"), "tour atualizado cobre os agentes");
   ok(html.includes("Converse com inteligência de verdade"), "tour atualizado cobre a conversa");
   ok(html.includes("Ver o guia do sistema"), "guia do sistema alcançável pelo menu");
   const iBreve = html.indexOf("const ITENS_EM_BREVE");
@@ -410,7 +431,7 @@ const dadosRicos = () => P.normDados({
   ok(!trechoBreve.includes('"automacoes"'), "automações saíram do Em breve (agora são reais)");
   ok(html.includes('{ id: "automacoes", t: "Automações ativadas"') && html.includes('acao: "Criar automação"'), "passo de automações do checklist virou acionável");
   const apiFiles = readdirSync("api").filter(f => f.endsWith(".ts"));
-  eq(apiFiles.length, 2, "limite de funções serverless mantido (2 arquivos em api/)");
+  eq(apiFiles.length, 3, "limite de funções serverless mantido (2 arquivos em api/)");
   ok(html.includes("data-guia-chave=\"agentes\"") && html.includes("data-guia-chave=\"hoje\"") && html.includes("data-guia-chave=\"bi\""), "painéis novos entram no guia narrado");
 }
 
@@ -580,6 +601,7 @@ const dadosRicos = () => P.normDados({
 // ---------- 14. Endpoints novos: agendamento público e tempos de palavra ----------
 {
   const { execSync } = await import("node:child_process");
+
   const compilar = (entrada, saida) => execSync("npx esbuild " + entrada + " --bundle --platform=node --format=esm --outfile=" + saida + " --log-level=error", { stdio: "pipe" });
   compilar("lib/server/handlers/agendamento.ts", "/tmp/pr15-agendamento.mjs");
   compilar("lib/server/handlers/transcribe.ts", "/tmp/pr15-transcribe.mjs");

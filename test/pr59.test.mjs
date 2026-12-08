@@ -18,18 +18,18 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.6700"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao atual e novidade 68 preservada");
+ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao atual e novidade 68 preservada");
 const iRoot = html.indexOf('<div id="root">');
 const iBoot = html.indexOf('id="elite-boot"');
 // 5500: sem CDN nem transpilacao no aparelho; pacote local versionado.
-const iApp = html.indexOf('<script src="/elite-app-6700.js">');
+const iApp = html.indexOf('<script src="/elite-app-7700.js"');
 ok(iRoot > 0 && iBoot > iRoot && iBoot < iApp, "tela de abertura estatica dentro do #root, antes dos scripts");
 ok(!html.includes("cdn.tailwindcss.com") && !html.includes("babel-standalone") && !html.includes('<script type="text/babel">'), "5500: sem CDN de Tailwind/Babel nem script text/babel no aparelho");
 ok(html.includes("Carregando seu painel...") && html.includes("background:#050505"), "tela de abertura escura com mensagem, nunca branca");
 ok(html.includes("window.__eliteMontou") && html.includes("elite-recuperou") && html.includes("Recarregar limpando o cache"), "vigia de abertura com recuperacao visivel");
 ok(html.includes("r.unregister()") && html.includes("caches.delete(k)"), "recuperacao limpa service worker e caches");
 ok(html.includes('register("/sw.js", { updateViaCache: "none" })') && html.includes("r.update().catch"), "SW registrado sem cache HTTP e com update imediato");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-6700"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
 const fontes = (vercel.headers || []).map((h) => h.source);
 ok(fontes.includes("/") && fontes.includes("/index.html") && fontes.includes("/sw.js"), "HTML e SW sempre revalidados (sem versao velha no celular)");
 ok(html.includes("if (window.__eliteMontou) window.__eliteMontou();"), "Root avisa o vigia ao montar");
@@ -40,7 +40,7 @@ ok(handlerTs.includes("usuarioDaSessaoLocal(req)") && handlerTs.includes('starts
 ok(html.includes('cabecalhos["x-elite-sessao-local"]') && html.includes("Sessão local assinada antes da anônima (5300)"), "cliente leva a sessao local e a prefere a anonima");
 
 // ---------- Vigia de abertura (comportamento) ----------
-const ini = html.indexOf("// Vigia de abertura (5300)");
+const ini = html.indexOf("// Vigia de abertura");
 const fim = html.indexOf("</script>", ini);
 const vigia = html.slice(html.lastIndexOf("<script>", ini) + "<script>".length, fim);
 function rodarVigia(jaTentou) {
@@ -57,21 +57,31 @@ function rodarVigia(jaTentou) {
   const sessionStorage = { getItem: () => (jaTentou ? "1" : null), setItem: () => {}, removeItem: () => {} };
   const setTimeoutFalso = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
   const clearTimeoutFalso = () => {};
-  new Function("window", "document", "navigator", "location", "sessionStorage", "setTimeout", "clearTimeout", vigia)(
-    window, document, navigator, location, sessionStorage, setTimeoutFalso, clearTimeoutFalso);
-  return { timers, estado, window };
+  const realNow = Date.now;
+  let relogio = realNow();
+  Date.now = () => relogio;
+  try {
+    new Function("window", "document", "navigator", "location", "sessionStorage", "setTimeout", "clearTimeout", vigia)(
+      window, document, navigator, location, sessionStorage, setTimeoutFalso, clearTimeoutFalso);
+  } finally { Date.now = realNow; }
+  const avancar = (ms) => { relogio += ms; const real2 = Date.now; Date.now = () => relogio; try { timers[timers.length - 1].fn(); } finally { Date.now = real2; } };
+  return { timers, estado, window, avancar };
 }
 try {
   const a = rodarVigia(false);
-  ok(a.timers.length >= 1 && a.timers[0].ms === 9000, "vigia arma o relogio de 9 segundos");
-  a.timers[0].fn();
-  ok(a.estado.replace && a.estado.replace.startsWith("/?recuperar="), "sem montar: recarrega uma vez furando o cache");
+  ok(a.timers.length >= 1 && a.timers[0].ms === 3000, "vigia verifica o progresso de 3 em 3 segundos");
+  a.avancar(10000);
+  ok(!a.estado.replace && a.estado.msg.includes("Baixando a versão nova"), "rede lenta baixando: avisa e espera, sem recuperar a toa");
+  a.window.__eliteScriptsOk();
+  a.avancar(13000);
+  ok(a.estado.replace && a.estado.replace.startsWith("/?recuperar="), "arquivos chegaram e nao montou: recarrega uma vez furando o cache");
   const b = rodarVigia(true);
-  b.timers[0].fn();
+  b.window.__eliteScriptsOk();
+  b.avancar(13000);
   ok(!b.estado.replace && b.estado.botao && b.estado.botao.textContent === "Recarregar limpando o cache", "persistindo: mostra recuperacao visivel com botao, sem loop");
   const c = rodarVigia(false);
   c.window.__eliteMontou();
-  c.timers[0].fn();
+  c.avancar(60000);
   ok(!c.estado.replace && !c.estado.botao, "montou a tempo: vigia nao interfere");
 } catch (e) { ok(false, "vigia de abertura (" + (e && e.message) + ")"); }
 

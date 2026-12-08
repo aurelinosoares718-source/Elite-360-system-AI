@@ -156,7 +156,7 @@ eq(F.classificarAnexo({ tipo: "image/png", nome: "arte.png" }).ofertas[0], "Edit
 // ---- fonte: caminhos silenciosos fechados ----
 const falar = extraiFuncao("falarUnificado");
 const buscarPremium = extraiFuncao("buscarAudioPremium");
-ok(buscarPremium.includes("/api/voz-estudio") && falar.includes("buscarAudioPremium") && falar.includes("resolverFalaPremium"), "falarUnificado usa a rota premium certa e lê r.j");
+ok(buscarPremium.includes("/api/voz-fala") && falar.includes("buscarAudioPremium") && falar.includes("resolverFalaPremium"), "falarUnificado usa a rota da voz do sistema e lê r.j");
 ok(!falar.includes('"/api/voz"'), "falarUnificado não chama mais a rota antiga sem voz");
 ok(falar.includes("desbloquearAudio()"), "falarUnificado desbloqueia o áudio no toque");
 ok(falar.includes("onErro"), "falarUnificado nunca termina em silêncio: avisa o erro");
@@ -197,7 +197,8 @@ await vozEstudio.default(req2, res2);
 eq(res2.statusCode, 401, "falar sem sessão: 401 (fail-closed)");
 const veSrc = readFileSync(new URL("../lib/server/handlers/voz-estudio.ts", import.meta.url), "utf8");
 ok(veSrc.includes("ordemProvedoresVoz") && veSrc.includes("classificarErroProvedorVoz"), "servidor tenta a escada inteira antes da reserva");
-ok(veSrc.includes("permitido = true"), "medição de uso degradada nunca silencia a voz");
+const vfSrc = readFileSync(new URL("../api/voz-fala.ts", import.meta.url), "utf8");
+ok(vfSrc.includes("gerarFalaSistema") && !vfSrc.includes("avaliarCotaIA") && !vfSrc.includes("registrarUsoIA"), "voz do sistema sem cota: ouvir nunca é silenciado por limite");
 ok(veSrc.includes('"ping"'), "servidor tem ping barato para o autoteste");
 const vzSrc = readFileSync(new URL("../lib/server/handlers/voz.ts", import.meta.url), "utf8");
 ok(vzSrc.includes("speakSemVoz"), "rota antiga: speak sem voz cai na escada premium");
@@ -210,7 +211,7 @@ ok(!html.includes('tab: "conteudo", sec: "sec-editores-pro"') && html.includes('
 ok(html.includes("Falar e enviar") && html.includes("enviar(t)"), "D3: Falar no chat envia direto");
 ok(html.indexOf("<NumerosDoDia") < html.indexOf("<ChatElite"), "D4: numeros no topo, acima da conversa");
 ok(html.includes("gravando-anel") && !html.includes("bg-red-400"), "D5: gravacao dourada, sem vermelho");
-eq(F.resolverFalaPremium({ ok: false, status: 401, j: {} }).aviso.includes("conta da nuvem"), true, "D6: sem sessao da nuvem, aviso acionavel e voz do aparelho");
+eq(F.resolverFalaPremium({ ok: false, status: 401, j: {} }).aviso.includes("sua conta"), true, "D6: sem sessao da nuvem, aviso acionavel e voz do aparelho");
 eq(F.classificarAutotesteVoz({ premiumOk: false, navegadorOk: true, sessao: false }).estado, "aparelho-sem-sessao", "D6: autoteste distingue login local");
 ok(F.textoArteInline("cria uma arte para divulgar limpeza de pele", { empresa: "Clínica Luz", nicho: "Estética" }).titulo === "Comece pelo passo certo", "D7: arte nasce inline sem ecoar o pedido");
 ok(F.textoArteInline("cria um post para atrair pacientes de implante dentário", { empresa: "Clínica Luz", nicho: "Odontologia implante" }, "Post pronto:\n\nTEXTO DA ARTE: Volte a sorrir sem medo").titulo === "Volte a sorrir sem medo", "D7b: arte usa o TEXTO DA ARTE do post");
@@ -229,7 +230,7 @@ ok(n.cartoes.some(c => c.id === "aprovacoes" && c.tab === "agentes"), "D12: apro
 ok(html.includes("toque no selo da nuvem no topo da tela"), "D13: 401 vira instrucao unica acionavel");
 eq(F.intencaoChat("cria meu site"), "criar-site", "D14: 'cria meu site' tem intent proprio");
 ok(F.resumoSiteInline({ empresa: "Loja Bela", nichoTipo: "produto" }).secoes.length === 6, "D14: resumo do site inline com secoes");
-ok(html.includes(">Anexar<") && html.includes(">Foto<") && !html.includes("📎<input"), "D15: anexo sem emoji, rotulo em texto");
+ok(html.includes('title="Anexar foto, vídeo ou arquivo">Anexar<') && !html.includes("📎<input"), "D15: anexo sem emoji, rotulo em texto");
 ok(html.includes("Ajuda, suporte e ofertas da agência"), "D16: rodape comercial recolhido");
 ok(html.includes("Algo não saiu como esperado."), "D17: erro em caixa visivel, nao texto pequeno");
 ok(html.includes("tentativas < 40"), "D18: irParaSec espera o elemento em vez de timeout fixo");

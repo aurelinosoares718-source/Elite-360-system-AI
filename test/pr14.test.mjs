@@ -4,6 +4,9 @@
 // mensagens (benefício primeiro, nada de "dono do sistema"/"não foi
 // configurada"). Mesmo padrão das suítes anteriores: funções puras extraídas
 // do index.html, renderização com stubs e handlers compilados com esbuild.
+import { execFileSync } from "node:child_process";
+
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -70,8 +73,8 @@ const deps = [
   extrai("const PERFIL0 =", "const normDados"),
   extrai("const normDados =", "const lerDados"),
   extrai("// ===== PR 27: Estúdio de Voz e Vídeo com IA", "const NOVIDADES = ["),
-].join("\n");
-const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { somaDiasISO, perfilNegocioCompleto, PASSOS_CHECKLIST, estadoChecklist, FOCOS_CHECKLIST, focoChecklist, passosPriorizados, BLOCOS_CONTEXTO, conteudoBloco, blocosContexto, revisarBlocos, classificarIntencao, INTENCOES_LEAD, intencaoLead, proximaAcaoLead, alertasLeads, indiceSaude, mesAnteriorISO, numerosDoMes, relatorioMensal, nomeMesPT, textoResumoRelatorio, janelaSemana, numerosDaSemana, resumoSemanal, textoResumoSemanal, normNegocio, normDados };");
+].join("\n").replace(/const ICONES_AGENTE = \{[\s\S]*?\n\};/, "const ICONES_AGENTE = {};");
+const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + semJSX(deps) + "\n" + semJSX(codigoPuro) + "\nreturn { somaDiasISO, perfilNegocioCompleto, PASSOS_CHECKLIST, estadoChecklist, FOCOS_CHECKLIST, focoChecklist, passosPriorizados, BLOCOS_CONTEXTO, conteudoBloco, blocosContexto, revisarBlocos, classificarIntencao, INTENCOES_LEAD, intencaoLead, proximaAcaoLead, alertasLeads, indiceSaude, mesAnteriorISO, numerosDoMes, relatorioMensal, nomeMesPT, textoResumoRelatorio, janelaSemana, numerosDaSemana, resumoSemanal, textoResumoSemanal, normNegocio, normDados };");
 const P = fnReal();
 
 const HOJE = "2026-12-06";
@@ -426,7 +429,7 @@ const bloco = html.slice(inicio, fim);
 
 // ---------- versão, menu, novidades, rotas ----------
 {
-  ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
   ok(!html.includes('content="2026.12.06.1000"'), "versão antiga fora");
   const novi = html.slice(html.indexOf("const NOVIDADES"), html.indexOf("const DICAS"));
   ok(/id:\s*31/.test(novi), "Novidades id 31");
@@ -443,7 +446,7 @@ const bloco = html.slice(inicio, fim);
   ok(!html.includes("<ProgressoInicial"), "progresso antigo substituído");
 
   const apiFiles = readdirSync("api").filter(f => f.endsWith(".ts")).sort();
-  eq(JSON.stringify(apiFiles), JSON.stringify(["[...rota].ts", "instagram.ts"]), "api/ continua com 2 arquivos");
+  eq(JSON.stringify(apiFiles), JSON.stringify(["[...rota].ts", "instagram.ts", "voz-fala.ts"]), "api/ continua com 2 arquivos");
   const router = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = router.slice(router.indexOf("export const ROTAS"), router.indexOf("};", router.indexOf("export const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];

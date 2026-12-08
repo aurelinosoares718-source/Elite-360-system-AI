@@ -4,8 +4,8 @@
 import { readFileSync } from "node:fs";
 
 const fonte = readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8");
-const bundle = readFileSync(new URL("../elite-app-7400.js", import.meta.url), "utf8");
-const estilos = readFileSync(new URL("../elite-estilos-7400.css", import.meta.url), "utf8");
+const bundle = readFileSync(new URL("../elite-app-7700.js", import.meta.url), "utf8");
+const estilos = readFileSync(new URL("../elite-estilos-7700.css", import.meta.url), "utf8");
 const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const design = readFileSync(new URL("../DESIGN.md", import.meta.url), "utf8");
@@ -34,9 +34,9 @@ ok(fonte.includes('text-3xl font-extrabold text-[#f4f4f5]">📅'), "numero da ag
 ok(fonte.includes('text-sm font-bold text-[#E2C97A]">{agHoje === 1'), "rotulo da agenda em dourado claro");
 
 ok(fonte.includes("Governança ativa"), "botao Governanca intacto");
-ok(index.includes('content="2026.12.08.7400"'), "versao 7000 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-7400"'), "cache do SW na versao 7000");
-ok(index.includes("/elite-app-7400.js") && index.includes("/elite-estilos-7400.css") && index.includes("/elite-react-7400.js"), "shell aponta para o pacote 7000");
+ok(index.includes('content="2026.12.08.7700"'), "versao 7000 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-7700"'), "cache do SW na versao 7000");
+ok(index.includes("/elite-app-7700.js") && index.includes("/elite-estilos-7700.css") && index.includes("/elite-react-7700.js"), "shell aponta para o pacote 7000");
 
 ok(design.includes("ligado/ativo"), "DESIGN.md registra verde para ligado/ativo");
 ok(design.includes("desligado, vencido, erro"), "DESIGN.md registra vermelho para desligado");

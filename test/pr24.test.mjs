@@ -7,6 +7,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
+
 let passou = 0, falhou = 0;
 function ok(cond, nome) {
   if (cond) { passou++; console.log("  ok  " + nome); }
@@ -23,6 +25,7 @@ function extrai(inicio, fim) {
   if (i < 0 || j < 0) throw new Error("não achei " + inicio);
   return html.slice(i, j);
 }
+function extraiLinha(inicio) { const i = html.indexOf(inicio); if (i < 0) throw new Error("linha não encontrada: " + inicio); return html.slice(i, html.indexOf("\n", i)); }
 function extraiFuncao(nome) {
   const i = html.indexOf("function " + nome + "(");
   if (i < 0) throw new Error("função não encontrada: " + nome);
@@ -41,7 +44,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 42,"), "novidade 42 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 42,"), html.indexOf("{ id: 36,"))), "novidade 42 sem preço");
 ok(html.includes("Seu Google em números"), "painel Seu Google em números presente");
@@ -53,7 +56,7 @@ ok(html.includes("/api/google-performance"), "front chama os números do Google"
 ok(html.includes("/api/melhoria"), "front registra recibo da melhoria");
 ok(!/confira a chave|confira o token/i.test(html), "front sem 'confira a chave/token'");
 ok(!/confira (a chave|o token)/i.test(servidorTodo), "servidor sem 'confira a chave/token'");
-eq(readdirSync("api").filter(f => f.endsWith(".ts")).length, 2, "exatamente 2 arquivos api/*.ts");
+eq(readdirSync("api").filter(f => f.endsWith(".ts")).length, 3, "exatamente 3 arquivos api/*.ts");
 const sql = readFileSync("api/google-metricas-melhoria.sql", "utf8");
 for (const t of ["elite_google_metricas", "elite_melhoria_auditorias"]) ok(sql.includes(t), "SQL com tabela " + t);
 ok(/enable row level security/.test(sql), "SQL com RLS ligado");
@@ -87,9 +90,25 @@ const deps = [
   extraiFuncao("blocosContexto"),
   extrai("const normDados =", "const lerDados"),
   extrai("// ===== PR 21:", "const NOVIDADES = ["),
+  extrai("const PADROES_VIRAIS = [", "function classificarPadraoViral"),
+  extraiFuncao("classificarPadraoViral"),
+  extraiFuncao("padraoViralPorId"),
+  extraiFuncao("padroesViraisDaConta"),
+  extraiFuncao("ganchoDoPadrao"),
+  extraiFuncao("chamadaDoObjetivo"),
+  extraiFuncao("legendaDoNicho"),
+  extrai("const PACOTES_COMANDO_TIPO = {", "const CI_CAMPOS"),
+  extraiLinha("const CI_CAMPOS ="),
+  extraiLinha("const ciDe ="),
+  extrai("const CLIENTE_IDEAL_TIPO = {", "function clienteIdealNicho"),
+  extraiFuncao("clienteIdealNicho"),
+  extraiFuncao("clienteIdealDaConta"),
+  extrai("const ORIGENS = [", "function origemDoRegistro"),
+  extraiFuncao("origemDoRegistro"),
+  extraiFuncao("origemDoCanalCaixa"),
 ].join("\n");
 const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
-const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normGoogleMetricas, normMelhoria, normComandos, AGENTES, agentePorId, FERRAMENTAS_AGENTE, EQUIPES_NICHO, rodarAgente, aplicarAprovacao, compararMetricasGoogle, acoesGoogleNumeros, mesAnteriorFront, auditoriaMelhoria, planoMelhoria, melhoriaDevida, rodarMelhoria, distribuirComando, executarComando, aprovarAprovacoesComando, reciboComandoTexto, rotearPedido, somaDiasISO };");
+const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + semJSX(deps) + "\n" + semJSX(codigoPuro) + "\nreturn { normDados, normGoogleMetricas, normMelhoria, normComandos, AGENTES, agentePorId, FERRAMENTAS_AGENTE, EQUIPES_NICHO, rodarAgente, aplicarAprovacao, compararMetricasGoogle, acoesGoogleNumeros, mesAnteriorFront, auditoriaMelhoria, planoMelhoria, melhoriaDevida, rodarMelhoria, distribuirComando, executarComando, aprovarAprovacoesComando, reciboComandoTexto, rotearPedido, somaDiasISO };");
 const P = fnReal();
 
 const HOJE = new Date().toISOString().slice(0, 10);

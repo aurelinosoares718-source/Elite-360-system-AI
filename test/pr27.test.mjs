@@ -1,6 +1,8 @@
 // PR 27: Central de Integrações Inteligente, Skills autoativas, Editores Pro grátis e voz natural.
 import { readFileSync, existsSync, mkdtempSync, writeFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -9,7 +11,7 @@ function ok(cond, nome) { total++; if (!cond) { falhas++; console.log("FALHOU:",
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte.jsx", "utf8"); // 5500: fonte do app fora do index
-ok(html.includes('content="2026.12.08.7400"'), "versão 2026.12.06.4400");
+ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4400");
 ok(html.includes("{ id: 45,"), "Novidades id 45");
 ok(html.indexOf("{ id: 45,") < html.indexOf("{ id: 43,") && html.indexOf("{ id: 43,") < html.indexOf("{ id: 42,"), "Novidades 45 antes da 43 e da 42");
 ok(!html.includes("Viver de IA"), "sem menção proibida");
@@ -30,7 +32,7 @@ const deps = [
   extraiFuncao("perfilNegocioCompleto"),
   extraiFuncao("estadoChecklist"),
 ];
-const fabrica = new Function(deps.join("\n") + `
+const fabrica = new Function(semJSX(deps.join("\n")).replace(/const ICONES_AGENTE = \{[\s\S]*?\n\};/, "const ICONES_AGENTE = {};") + `
   return { CATALOGO_INTEGRACOES_FRONT, detectarPedidoIntegracao, estadoIntegracaoFront, watchdogFront, passosFluxoIntegracao, pedidoDeSenhaRecusadoFront,
     PACOTES_SKILLS_FRONT, ativarSkillFront, desativarSkillFront, nivelSkillFront, agentesComSkills, sugerirSkillsFront,
     TEMPLATES_VIDEO_PRO_FRONT, urlPhotopeaFront, validarSpecVideoProFront, detectarSilenciosFront, planoCortesFront, interpretarComandoEdicaoFront, legendaSrtFront, pacoteHandoffFront, conferirVideoImportadoFront,
@@ -289,7 +291,7 @@ for (const d of ["lib/server", "lib/server/handlers"]) {
 }
 const servidorTodo = arquivosServidor.map(f => readFileSync(f, "utf8")).join("\n");
 ok(!html.includes(proibida) && !servidorTodo.includes(proibida), "zero marca proibida");
-ok(html.includes('content="2026.12.08.7400"'), "versão 2026.12.06.4400");
+ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4400");
 ok(html.includes("{ id: 43,"), "novidade 43 registrada");
 const blocoNovi43 = html.slice(html.indexOf("{ id: 43,"), html.indexOf("{ id: 42,"));
 ok(!/R\$\s?\d/.test(blocoNovi43), "novidade 43 sem preço do plano");

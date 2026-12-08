@@ -28,7 +28,7 @@ ok(html.includes("function gerarLegendasGanchoUGC(") && html.includes("Copiar le
 ok(html.includes("function FunilPalavraChave(") && html.includes("Funil de palavra-chave nos comentários"), "funil de palavra-chave na tela");
 ok(html.includes("Aprovar e registrar na caixa de leads") && html.includes("Nada é enviado sem a sua aprovação"), "funil com aprovacao antes de qualquer envio");
 ok(html.includes("funilPalavraChave: normFunilPalavraChave"), "funil guardado na conta");
-ok(html.includes('content="2026.12.08.5800"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 
 // ---------- Servidor: saneador puro ----------
 function extraiTs(fonte, nome) {
@@ -133,7 +133,7 @@ ok(r.leg.length === 4 && r.leg[0].inicio === 0 && r.leg.every((l, k) => k === 0 
 ok(r.leg.every(l => l.texto.length <= 42) && /WhatsApp/.test(r.leg[3].texto), "legendas curtas com chamada no fim");
 ok(r.temPalavra === true && r.semPalavra === false && r.acentoPalavra === true, "palavra-chave detectada sem acento e sem falso positivo");
 ok(r.preparo.detectou && r.preparo.dm.includes("prompt UGC pronto") && r.preparo.respostaPublica.includes("direct"), "funil prepara resposta publica e material");
-ok(r.registro.leadId && r.registro.dados.leads.length === 1 && r.registro.dados.leads[0].origem === "instagram", "aprovacao registra o lead na caixa unificada");
+ok(r.registro.leadId && r.registro.dados.leads.length === 1 && r.registro.dados.leads[0].origem === "Instagram", "aprovacao registra o lead na caixa unificada");
 ok(r.registro.dados.inbox[0].funilPalavra === "UGC" && r.registro.dados.inbox[0].respostaPreparada.includes("prompt UGC pronto"), "resposta preparada guardada junto do lead");
 ok(r.registro2.dados.leads.length === 1, "mesmo comentario nao duplica o lead");
 ok(r.semRegistro.leadId === null && r.semRegistro.dados.leads.length === 0, "sem palavra-chave, nenhum lead e criado");

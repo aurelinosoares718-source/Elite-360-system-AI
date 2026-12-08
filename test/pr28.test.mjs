@@ -1,13 +1,15 @@
 // Suíte PR 27: Estúdio de Voz e Vídeo com IA.
 import fs from "node:fs";
-import { execSync } from "node:child_process";
+import { execSync, execFileSync } from "node:child_process";
+
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
 
 let passou = 0, falhou = 0;
 function ok(cond, nome) { if (cond) { passou++; } else { falhou++; console.log("FALHOU:", nome); } }
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8"); // 5500: fonte do app fora do index
-ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 44,"), "novidade 44 registrada");
 ok(!/R\$\s?\d/.test(html.slice(html.indexOf("{ id: 44,"), html.indexOf("{ id: 43,"))), "novidade 44 sem preço");
 ok(html.includes('id="sec-estudio-voz"'), "seção do Estúdio existe");
@@ -29,7 +31,7 @@ const blocoPuro = [
   extrai("function rotearPedido", "function recomendacoesConfiguracao"),
   extrai("// ===== PR 27: Estúdio de Voz e Vídeo com IA", "const NOVIDADES = ["),
 ].join("\n");
-const P = new Function("function vocabNicho() { return { sinonimosAgenda: [] }; }\nfunction perfilNegocioCompleto() { return { pct: 100, faltantes: [] }; }\n" + blocoPuro + "; return { ESTILOS_VOZ_FRONT, estiloVozFront, validarVideoEstudio, FORMATOS_EXPORTACAO, formatoExportacao, ESTILOS_LEGENDA, estiloLegendaPorId, limparPalavrasVideo, montarLegendas, tempoLegenda, gerarSRT, gerarVTT, sugerirCortesVideo, segmentosAposCortes, ganhoTrilhaEm, planoPedacosTranscricao, juntarPalavrasPedacos, classificarPedidoVoz, interpretarComandoEditor, normVozEstudio, respostaFaladaEstudio, rotearPedido, LIMITE_VIDEO_SEG, LIMITE_VIDEO_BYTES };")();
+const P = new Function("function vocabNicho() { return { sinonimosAgenda: [] }; }\nfunction perfilNegocioCompleto() { return { pct: 100, faltantes: [] }; }\n" + semJSX(blocoPuro) + "; return { ESTILOS_VOZ_FRONT, estiloVozFront, validarVideoEstudio, FORMATOS_EXPORTACAO, formatoExportacao, ESTILOS_LEGENDA, estiloLegendaPorId, limparPalavrasVideo, montarLegendas, tempoLegenda, gerarSRT, gerarVTT, sugerirCortesVideo, segmentosAposCortes, ganhoTrilhaEm, planoPedacosTranscricao, juntarPalavrasPedacos, classificarPedidoVoz, interpretarComandoEditor, normVozEstudio, respostaFaladaEstudio, rotearPedido, LIMITE_VIDEO_SEG, LIMITE_VIDEO_BYTES };")();
 
 // Portões de vídeo
 eq(P.validarVideoEstudio(299, 1000000).ok, true, "vídeo de 299s passa");
@@ -163,7 +165,7 @@ eq(midiaHandler.limparProjetoMidia({ titulo: "sem id" }, "dona@loja.com"), null,
 
 const h = health.diagnosticoServidor({ DEEPGRAM_API_KEY: "x" });
 eq(h.estudioVoz, true, "health: estúdio ligado com transcrição");
-eq(h.vozIA, false, "health: sem provedor de voz, vozIA desligada");
+eq(h.vozIA, true, "health: voz do sistema ligada sem provedor pago");
 eq(health.diagnosticoServidor({ OPENAI_API_KEY: "x" }).vozIA, true, "health: OpenAI liga a voz premium");
 eq(health.diagnosticoServidor({ ELEVENLABS_API_KEY: "x" }).vozIA, true, "health: ElevenLabs liga a voz premium");
 eq(health.diagnosticoServidor({}).estudioVoz, false, "health: sem transcrição, estúdio desligado");

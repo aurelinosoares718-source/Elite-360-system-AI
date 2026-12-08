@@ -3,6 +3,9 @@
 // diferentes produzem textos diferentes e corretos, sem vazamento de um
 // nicho para o outro. Mesmo padrão das suítes anteriores.
 import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
+
 
 let passou = 0, falhou = 0;
 function ok(cond, nome) {
@@ -63,9 +66,24 @@ const deps = [
   extrai("const ROTAS_PEDIDO = [", "function recomendacoesConfiguracao"),
   extrai("const NICHOS = {", "const SIT = ["),
   extraiFuncao("nichoMotorDoPerfil"),
+  extrai("const PADROES_VIRAIS = [", "function classificarPadraoViral"),
+  extraiFuncao("classificarPadraoViral"),
+  extraiFuncao("padraoViralPorId"),
+  extraiLinha("const sementeDia ="),
+  extraiLinha("const normConteudoEvidencias ="),
+  extraiFuncao("padroesViraisDaConta"),
+  extraiFuncao("ganchoDoPadrao"),
+  extraiFuncao("chamadaDoObjetivo"),
+  extraiFuncao("legendaDoNicho"),
+  extrai("const PACOTES_COMANDO_TIPO = {", "const CI_CAMPOS"),
+  extraiLinha("const CI_CAMPOS ="),
+  extraiLinha("const ciDe ="),
+  extrai("const CLIENTE_IDEAL_TIPO = {", "function clienteIdealNicho"),
+  extraiFuncao("clienteIdealNicho"),
+  extraiFuncao("clienteIdealDaConta"),
 ].join("\n");
 
-const P = new Function(deps + "\nreturn { vocabNicho, instrucaoNicho, temasDe, hashtagsNicho, rascunhoRespostaLead, rascunhoAvaliacao, gerarOpcoesRespostaAvaliacao, ganchosCopy, modelarOferta, montarOferta, testeCompradorSimulado, rotearPedido, nichoMotorDoPerfil, NICHOS, TEMAS };")();
+const P = new Function(semJSX(deps) + "\nreturn { vocabNicho, instrucaoNicho, temasDe, hashtagsNicho, rascunhoRespostaLead, rascunhoAvaliacao, gerarOpcoesRespostaAvaliacao, ganchosCopy, modelarOferta, montarOferta, testeCompradorSimulado, rotearPedido, nichoMotorDoPerfil, NICHOS, TEMAS };")();
 
 const imob = { empresa: "Imóveis DMS", nicho: "Imobiliária / Construção Civil", nichoTipo: "imob" };
 const dentista = { empresa: "Clínica Sorriso", nicho: "Odontologia", nichoTipo: "saude" };
@@ -162,7 +180,7 @@ ok(!P.modelarOferta(estAgendar, imob).oferta.includes("avaliação de entrada"),
 
 // --- ganchos de conteúdo ---
 ok(P.ganchosCopy(imob).some(g => /visita/.test(g.texto)), "gancho imob fala da visita");
-ok(P.ganchosCopy(dentista).some(g => /prevenção/i.test(g.texto)), "gancho dentista fala de prevenção");
+ok(P.ganchosCopy(dentista).some(g => /dentadura|medo|sorriso|implante/i.test(g.texto)), "gancho dentista fala a lingua do nicho");
 eq(P.ganchosCopy(imob).length, 5, "ganchos seguem em 5");
 
 // --- oferta e comprador simulado ---
@@ -188,7 +206,7 @@ eq(P.nichoMotorDoPerfil(curso), "info", "motor: curso abre em infoprodutos");
 ok(P.NICHOS.imob && P.NICHOS.info, "motor: nichos imob e info existem");
 
 // --- superfícies ligadas no HTML ---
-ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 35,"), "novidade 35 registrada");
 ok(html.includes('"Confirmar " + v.agendamento'), "página pública confirma com a palavra do nicho");
 ok(html.includes("{pagina.empresa} · Agendamento online"), "página pública mantém a marca da empresa");
@@ -204,7 +222,7 @@ const tribunal = readFileSync("lib/server/handlers/tribunal.ts", "utf8");
 ok(tribunal.includes("termos?: string"), "servidor do tribunal aceita os termos do nicho");
 
 const tsFiles = readdirSync("api").filter(f => f.endsWith(".ts"));
-eq(tsFiles.length, 2, "exatamente 2 arquivos api/*.ts");
+eq(tsFiles.length, 3, "exatamente 3 arquivos api/*.ts");
 
 console.log("\nPR18: " + passou + " passaram, " + falhou + " falharam");
 process.exit(falhou ? 1 : 0);

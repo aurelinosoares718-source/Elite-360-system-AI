@@ -15,7 +15,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.5800"') && html.includes('{ id: 64, v: "2026.12.06.4900"'), "versao 4900 e novidade 64");
+ok(html.includes('content="2026.12.08.7700"') && html.includes('{ id: 64, v: "2026.12.06.4900"'), "versao 4900 e novidade 64");
 ok(html.includes("function blocosPost") && html.includes("function frasesDaLegenda"), "legenda final lida em blocos, atravessando paragrafos");
 ok(html.includes("deduplicarCTA(removerInstrucoesVazadas(garantirEstruturaPost"), "dedupe por ultimo no caminho do post");
 ok(html.includes("Guarda final (4900)") && html.includes('faltam.push("chamada duplicada")'), "validacao recusa chamada duplicada");

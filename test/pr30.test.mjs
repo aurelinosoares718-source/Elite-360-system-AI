@@ -1,10 +1,14 @@
 // PR 30: chat primeiro, time com nome e prova de trabalho, conteúdo com
 // evidência, aprovações claras, voz única e navegação limpa.
+import { execFileSync } from "node:child_process";
+
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
 import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8"); // 5500: fonte do app fora do index
 let pass = 0, fail = 0;
 function ok(cond, nome) { if (cond) { pass++; console.log("  ok  " + nome); } else { fail++; console.log("FALHOU  " + nome); } }
 function extrai(inicio, fim) { const a = html.indexOf(inicio); const b = html.indexOf(fim, a); if (a < 0 || b < 0) throw new Error("extrai falhou: " + inicio); return html.slice(a, b); }
+function extraiLinha(inicio) { const i = html.indexOf(inicio); if (i < 0) throw new Error("linha não encontrada: " + inicio); return html.slice(i, html.indexOf("\n", i)); }
 function extraiFuncao(nome) {
   const i = html.indexOf("function " + nome + "(");
   if (i < 0) throw new Error("função não encontrada: " + nome);
@@ -39,12 +43,27 @@ const deps = [
   extrai("const normDados =", "const lerDados"),
   extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA"),
   extrai("// ===== PR 21:", "const NOVIDADES = ["),
+  // Motor de nicho (6500): o codigo puro usa cliente ideal e padroes virais.
+  extraiFuncao("vocabNicho"),
+  extrai("const PACOTES_COMANDO_TIPO =", "const CI_CAMPOS ="),
+  extrai("const CI_CAMPOS =", "const CLIENTE_IDEAL_TIPO ="),
+  extrai("const CLIENTE_IDEAL_TIPO =", "const PADROES_VIRAIS ="),
+  extrai("const PADROES_VIRAIS =", "function classificarPadraoViral"),
+  extraiFuncao("clienteIdealDaConta"),
+  extraiFuncao("clienteIdealNicho"),
+  extraiFuncao("pacoteComandoNicho"),
+  extraiFuncao("classificarPadraoViral"),
+  extraiFuncao("padraoViralPorId"),
+  extraiFuncao("padroesViraisDaConta"),
+  extraiFuncao("ganchoDoPadrao"),
+  extraiFuncao("chamadaDoObjetivo"),
+  extraiFuncao("legendaDoNicho"),
   extraiFuncao("semAcento"),
   extraiFuncao("radarPautas"),
   extraiFuncao("calendarioSemana"),
   extraiFuncao("vocabNicho"),
 ].join("\n");
-const fabrica = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\nreturn { AGENTES, pessoaDoAgente, DIRETOR_TIME, NAV_GRUPOS_FRONT, grupoDaAba, abasDoGrupo, proximaVarreduraAgente, varredurasDevidas, feedTrabalhoTime, classificarAprovacao, agruparAprovacoes, autoAprovarInternas, normalizarEvidencias, portaoConteudo, gerarPautasComEvidencia, calendarioComEvidencia, planoFala, escolherVozNatural, classificarAnexo, resumoExtrativo, intencaoChat, sugestoesChat, normChatElite, normDados, rodarCadeiaAgentes, radarPautas, normAgentes };");
+const fabrica = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + semJSX(deps) + "\nreturn { AGENTES, pessoaDoAgente, DIRETOR_TIME, NAV_GRUPOS_FRONT, grupoDaAba, abasDoGrupo, proximaVarreduraAgente, varredurasDevidas, feedTrabalhoTime, classificarAprovacao, agruparAprovacoes, autoAprovarInternas, normalizarEvidencias, portaoConteudo, gerarPautasComEvidencia, calendarioComEvidencia, planoFala, escolherVozNatural, classificarAnexo, resumoExtrativo, intencaoChat, sugestoesChat, normChatElite, normDados, rodarCadeiaAgentes, radarPautas, normAgentes };");
 const F = fabrica();
 const hoje = "2026-12-07";
 const perfil = { empresa: "Clínica Luz", nicho: "Estética / Beleza", nichoTipo: "saude", nome: "Ana", negocio: { oferta: "Avaliação completa com plano de tratamento", servicosPreco: [{ nome: "Avaliação", preco: 0 }] } };
@@ -96,7 +115,7 @@ ok(evs[0].prova.includes("12,4x a média do canal"), "prova cita o múltiplo do 
 const evAds = F.normalizarEvidencias([{ titulo: "Avaliação gratuita", dias: 60, copias: 12 }], "anuncio");
 ok(evAds[0].prova.includes("60 dias") && evAds[0].prova.includes("12 cópias"), "prova de anúncio cita dias e cópias");
 const pautas = F.gerarPautasComEvidencia(perfil, evBrutas, hoje);
-ok(pautas[0].evidencia && pautas[0].portao.ok && /Baseado em evidência/.test(pautas[0].porque), "pauta nasce com evidência citada");
+ok(pautas[0].evidencia && pautas[0].portao.ok && /Evidência da pesquisa/.test(pautas[0].porque), "pauta nasce com evidência citada");
 const generica = F.portaoConteudo({ tema: "Dica rápida do seu mercado", gancho: "Você sabia?", objetivo: "atrair", cta: "Comenta aqui" }, { negocio: {} });
 ok(generica.ok === false, "portão rejeita pauta genérica sem evidência e sem oferta");
 const comOferta = F.portaoConteudo({ tema: "Convite para avaliação", gancho: "Quer saber como funciona a avaliação?", objetivo: "converter", cta: "Me chama no direct" }, perfil);
@@ -133,7 +152,7 @@ ok(chatNorm.mensagens.length === 2 && chatNorm.mensagens[1].cartao.tab === "agen
 
 // ---- botões mortos e destinos ----
 const botoes = [...html.matchAll(/<button[^>]*>/g)].map(m => m[0]);
-ok(botoes.every(b => /onClick=|type="submit"/.test(b)), "todo botão visível tem ação (" + botoes.length + " botões)");
+ok(botoes.every(b => /onClick=|type="submit"|\{\.\.\.props/.test(b)), "todo botão visível tem ação (" + botoes.length + " botões)");
 ok(!html.includes('href="#"'), "nenhum link morto");
 const ids = new Set([...html.matchAll(/id="(sec-[a-z0-9-]+)"/g)].map(m => m[1]));
 const alvos = new Set([...html.matchAll(/sec: "(sec-[a-z0-9-]+)"/g)].map(m => m[1]));
@@ -144,10 +163,10 @@ ok(html.includes("ChatElite") && html.includes("SalaDoTime") && html.includes("A
 ok(html.includes("Precisa da sua decisão"), "cartões dizem que precisam da sua decisão");
 ok(html.includes(">Fazer</button>") && html.includes("Ajustar"), "botões Fazer e Ajustar presentes");
 ok(html.includes("Pesquisar o que está provando no nicho"), "conteúdo começa pela pesquisa");
-ok(html.includes("capture=\"environment\""), "câmera disponível na conversa");
+ok(html.includes('accept="image/*,video/*') && html.includes("tirar foto ou gravar vídeo"), "câmera disponível na conversa pelo Anexar");
 const tourBloco = extrai("const TOUR = [", "];");
-ok((tourBloco.match(/\{ t:/g) || []).length === 6, "tour de primeira vez com 6 passos");
-ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+ok((tourBloco.match(/\{ t:/g) || []).length === 8, "tour de primeira vez com 8 passos");
+ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
 ok(html.includes("id: 47"), "novidade 47 registrada");
 ok(!/speechSynthesis/.test(html.slice(html.indexOf("function Guia("), html.indexOf("function Guia(") + 3000)), "Guia fala pelo motor único");
 

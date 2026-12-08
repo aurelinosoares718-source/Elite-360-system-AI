@@ -56,7 +56,7 @@ ok(chat.includes("Conversa com o sistema"), "ChatElite renderiza");
 ok(chat.includes("O que está bombando no meu nicho?"), "ChatElite mostra sugestões");
 ok(chat.includes("Enviar"), "ChatElite tem botão de enviar");
 const sala = chamar("SalaDoTime", { d, setD: () => {}, irPara: () => {} });
-ok(sala.includes("Sala do time"), "SalaDoTime renderiza");
+ok(sala.includes("Seu time contratado"), "SalaDoTime renderiza");
 ok(sala.includes("Marina") && sala.includes("Rafael"), "SalaDoTime mostra agentes com nome");
 ok(sala.includes("Verificou:"), "SalaDoTime mostra prova de trabalho");
 ok(sala.includes("Rodar varredura agora"), "SalaDoTime tem varredura manual");

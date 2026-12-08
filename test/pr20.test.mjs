@@ -8,6 +8,9 @@
 // leads Meta, analítica do site, cortador de vídeo e palavra-chave→DM.
 // Mesmo padrão das suítes anteriores: funções puras extraídas do
 // index.html + servidor compilado.
+import { execFileSync } from "node:child_process";
+
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
 import { readFileSync, readdirSync } from "node:fs";
 
 let passou = 0, falhou = 0;
@@ -27,6 +30,7 @@ function extrai(inicio, fim) {
   if (i < 0 || j < 0) throw new Error("não achei " + inicio);
   return html.slice(i, j);
 }
+function extraiLinha(inicio) { const i = html.indexOf(inicio); if (i < 0) throw new Error("linha não encontrada: " + inicio); return html.slice(i, html.indexOf("\n", i)); }
 function extraiFuncao(nome) {
   const i = html.indexOf("function " + nome + "(");
   if (i < 0) throw new Error("função não encontrada: " + nome);
@@ -64,9 +68,25 @@ const deps = [
   extraiFuncao("blocosContexto"),
   extrai("const normDados =", "const lerDados"),
   extrai("// ===== PR 21:", "const NOVIDADES = ["),
+  extrai("const PADROES_VIRAIS = [", "function classificarPadraoViral"),
+  extraiFuncao("classificarPadraoViral"),
+  extraiFuncao("padraoViralPorId"),
+  extraiFuncao("padroesViraisDaConta"),
+  extraiFuncao("ganchoDoPadrao"),
+  extraiFuncao("chamadaDoObjetivo"),
+  extraiFuncao("legendaDoNicho"),
+  extrai("const PACOTES_COMANDO_TIPO = {", "const CI_CAMPOS"),
+  extraiLinha("const CI_CAMPOS ="),
+  extraiLinha("const ciDe ="),
+  extrai("const CLIENTE_IDEAL_TIPO = {", "function clienteIdealNicho"),
+  extraiFuncao("clienteIdealNicho"),
+  extraiFuncao("clienteIdealDaConta"),
+  extrai("const ORIGENS = [", "function origemDoRegistro"),
+  extraiFuncao("origemDoRegistro"),
+  extraiFuncao("origemDoCanalCaixa"),
 ].join("\n");
 const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
-const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normAgentes, somaDiasISO, AGENTES, agentePorId, executarAgente, verificarEntrega, rodarAgente, aplicarAprovacao, painelHoje, textoMordomo, biNegocio, planoDiretor, revisaoSemanalCanais, ganchosCopy, notaGancho, aceitacaoSite, especificacaoSite, contratoSaida, linhaPulado, reciboConferencia, painelRevisao, medirCapturaPainel, lintVisualIA, briefing30Dias, conferirTemposPlanos, conferirSincronia, leitorRetencao, lintTituloThumb, mapaAssinaturas, cortarVideoLongo, orcamentoAgente, registrarUsoAgente, PASSAGENS_AGENTE, registrarAtividade, passagensAposAprovacao, rodarCadeiaAgentes, triagemVermelhaJuridico, specArteDesign, importarICS, importarLeadsCSV, analyticsResumo, regraPalavraChaveDM, TETO_AGENTE_PADRAO };");
+const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + semJSX(deps) + "\n" + semJSX(codigoPuro) + "\nreturn { normDados, normAgentes, somaDiasISO, AGENTES, agentePorId, executarAgente, verificarEntrega, rodarAgente, aplicarAprovacao, painelHoje, textoMordomo, biNegocio, planoDiretor, revisaoSemanalCanais, ganchosCopy, notaGancho, aceitacaoSite, especificacaoSite, contratoSaida, linhaPulado, reciboConferencia, painelRevisao, medirCapturaPainel, lintVisualIA, briefing30Dias, conferirTemposPlanos, conferirSincronia, leitorRetencao, lintTituloThumb, mapaAssinaturas, cortarVideoLongo, orcamentoAgente, registrarUsoAgente, PASSAGENS_AGENTE, registrarAtividade, passagensAposAprovacao, rodarCadeiaAgentes, triagemVermelhaJuridico, specArteDesign, importarICS, importarLeadsCSV, analyticsResumo, regraPalavraChaveDM, TETO_AGENTE_PADRAO };");
 const P = fnReal();
 
 const HOJE = new Date().toISOString().slice(0, 10);
@@ -270,7 +290,7 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 7. Versão, Novidades, higiene e UI ----------
 {
-  ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
   const nov36 = extrai("id: 41,", "id: 40,");
   ok(nov36.includes("Agentes que trabalham em equipe"), "Novidades 41 anuncia a parte 4");
   ok(!nov36.includes(CIFRAO) && !nov36.includes(proibida), "Novidades 41 sem preço e sem a marca proibida");
@@ -291,7 +311,7 @@ const dadosRicos = () => P.normDados({
   ok(html.includes("Hub de agendas") && html.includes("Leads do Facebook e do Instagram"), "hub de agendas e leads Meta na tela");
   ok(html.includes("Leitor de retenção do vídeo") && html.includes("Cortador de vídeo longo"), "canal e vídeo: retenção e cortador");
   const apiFiles = readdirSync("api").filter(f => f.endsWith(".ts"));
-  eq(apiFiles.length, 2, "exatamente 2 arquivos api/*.ts");
+  eq(apiFiles.length, 3, "exatamente 3 arquivos api/*.ts");
   for (const rota of ["agenda-hub", "leads-meta", "analytics-site"]) {
     ok(html.includes("/api/" + rota) || rota !== "agenda-hub", "front chama a rota " + rota);
   }

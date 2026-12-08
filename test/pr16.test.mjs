@@ -3,6 +3,9 @@
 // estúdio de vídeo e de canal, Leads Pro, auditor de automações, regras
 // de anúncios, preset Time de Marketing e marca. Mesmo padrão das suítes
 // anteriores: funções puras extraídas do index.html + servidor compilado.
+import { execFileSync } from "node:child_process";
+
+function semJSX(codigo) { return "var React = (typeof React !== \"undefined\" && React) || { createElement: () => null, Fragment: \"Fragment\" };\n" + execFileSync("npx", ["esbuild", "--loader=jsx", "--jsx=transform", "--log-level=error"], { input: codigo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }); }
 import { readFileSync, readdirSync } from "node:fs";
 
 let passou = 0, falhou = 0;
@@ -61,7 +64,7 @@ const deps = [
   extrai("// ===== PR 27: Estúdio de Voz e Vídeo com IA", "const NOVIDADES = ["),
 ].join("\n");
 const codigoPuro = extrai("const FERRAMENTAS_AGENTE =", "const MOTIVOS_PERDA");
-const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + deps + "\n" + codigoPuro + "\nreturn { normDados, normNegocio, EQUIPES_NICHO, PRESETS_SEQUENCIA, qualidadeTexto, somaDiasISO, slugEmpresa, PROVEDORES_IA_FRONT, nivelDaTarefa, estimarTokensTexto, fmtUSD, custoEstimadoFront, faixaCustoGeracao, estadoCotaIA, pontuarBatalhaModelos, rotaEvidencia, novaBatalha, ROTAS_PEDIDO, rotearPedido, recomendacoesConfiguracao, BLOCOS_SITE, escaparHTML, faqDoPerfil, especificacaoSite, gerarSiteHTML, auditoriaSEO, auditoriaBuscaIA, gerarLlmsTxt, auditoriaCRO, verificarAntiIA, analisarSiteLido, paginasLocais, aceitacaoSite, roteiroFlyoverSite, calculadoraPisoPreco, montarOferta, testeCompradorSimulado, calculadoraGovernancaFinanceira, checklistPsicologiaHonesta, planoPesquisa, avaliarFonte, grafoNegocio, resumoGrafo, auditoriaNegocioRanqueada, documentoDoSistema, planilhaDoSistema, PROVEDORES_VIDEO, fluxoVideoEstado, previzVideo, templateWrapped, templateFlyoverSite, templateQuadroBranco, templatePorDentro, templateRotaMapa, templateGraficoNumero, templateESe, templatePalitos, templatePassosOrbita, animacaoFotoProduto, dossieCanal, pesquisaNichoCanal, outliersRelativos, thumbnailLab, planoProducaoSemAparecer, fluxoLeadsPro, pontuarLeadPro, auditarAutomacoes, regrasDecisaoAds, presetTimeMarketing, aplicarPresetTimeMarketing, desfazerPresetTimeMarketing, extrairMarca, logoSVG, CONECTORES_CATALOGO, escadaPermissoes, alternarPermissao, catalogoFerramentas, EVENTOS_PONTE, pontePronta, resumoDisparoPonte, dominioValido, passosDominioProprio, ESTILOS_SITE, estiloSitePorId, temaDaMarca, cabecalhoTemaDocumento, propostaSlides, gerarPropostaHTML, specVideoEditavel, aplicarEdicaoSpec, promptDaSpec };");
+const fnReal = new Function("const TIPOS = []; const tipoDeNicho = () => '';\n" + semJSX(deps) + "\n" + semJSX(codigoPuro) + "\nreturn { normDados, normNegocio, EQUIPES_NICHO, PRESETS_SEQUENCIA, qualidadeTexto, somaDiasISO, slugEmpresa, PROVEDORES_IA_FRONT, nivelDaTarefa, estimarTokensTexto, fmtUSD, custoEstimadoFront, faixaCustoGeracao, estadoCotaIA, pontuarBatalhaModelos, rotaEvidencia, novaBatalha, ROTAS_PEDIDO, rotearPedido, recomendacoesConfiguracao, BLOCOS_SITE, escaparHTML, faqDoPerfil, especificacaoSite, gerarSiteHTML, auditoriaSEO, auditoriaBuscaIA, gerarLlmsTxt, auditoriaCRO, verificarAntiIA, analisarSiteLido, paginasLocais, aceitacaoSite, roteiroFlyoverSite, calculadoraPisoPreco, montarOferta, testeCompradorSimulado, calculadoraGovernancaFinanceira, checklistPsicologiaHonesta, planoPesquisa, avaliarFonte, grafoNegocio, resumoGrafo, auditoriaNegocioRanqueada, documentoDoSistema, planilhaDoSistema, PROVEDORES_VIDEO, fluxoVideoEstado, previzVideo, templateWrapped, templateFlyoverSite, templateQuadroBranco, templatePorDentro, templateRotaMapa, templateGraficoNumero, templateESe, templatePalitos, templatePassosOrbita, animacaoFotoProduto, dossieCanal, pesquisaNichoCanal, outliersRelativos, thumbnailLab, planoProducaoSemAparecer, fluxoLeadsPro, pontuarLeadPro, auditarAutomacoes, regrasDecisaoAds, presetTimeMarketing, aplicarPresetTimeMarketing, desfazerPresetTimeMarketing, extrairMarca, logoSVG, CONECTORES_CATALOGO, escadaPermissoes, alternarPermissao, catalogoFerramentas, EVENTOS_PONTE, pontePronta, resumoDisparoPonte, dominioValido, passosDominioProprio, ESTILOS_SITE, estiloSitePorId, temaDaMarca, cabecalhoTemaDocumento, propostaSlides, gerarPropostaHTML, specVideoEditavel, aplicarEdicaoSpec, promptDaSpec };");
 const P = fnReal();
 
 const HOJE = new Date().toISOString().slice(0, 10);
@@ -338,13 +341,13 @@ const dadosRicos = () => P.normDados({
 
 // ---------- 10. Regras absolutas ----------
 {
-  ok(html.includes('content="2026.12.08.5800"'), "versão 2026.12.06.4100");
+  ok(html.includes('content="2026.12.08.7700"'), "versão 2026.12.06.4100");
   ok(html.indexOf("id: 33") > 0 && html.indexOf("id: 33") < html.indexOf("id: 32"), "Novidades id 33 antes do 32");
   const nov33 = extrai("id: 33", "id: 32");
   ok(!nov33.includes(CIFRAO) && !nov33.includes(proibida), "Novidades 33 sem preço e sem a marca proibida");
   ok(!nov33.includes("—"), "Novidades 33 sem travessão");
   const tsApi = readdirSync("api").filter(f => f.endsWith(".ts"));
-  eq(tsApi.length, 2, "api continua com exatamente 2 arquivos .ts");
+  eq(tsApi.length, 3, "api continua com exatamente 3 arquivos .ts");
   const rota = readFileSync("api/[...rota].ts", "utf8");
   const blocoRotas = rota.slice(rota.indexOf("const ROTAS"), rota.indexOf("};", rota.indexOf("const ROTAS")));
   const rotas = blocoRotas.match(/^\s+"?[a-z-]+"?:\s*\w+Handler,/gm) || [];
@@ -355,7 +358,7 @@ const dadosRicos = () => P.normDados({
   ok(html.includes('tb("pedir"'), "aba Peça ao sistema no menu");
   ok(html.includes('tb("crescer"'), "aba Crescimento no menu");
   ok(html.includes('"sec-site"'), "ITENS_FUNC conhece o construtor de site");
-  ok(html.includes('["pedir", "Pedidos"]'), "governança conhece a aba Pedidos (nome claro da antiga Peça ao sistema)");
+  ok(html.includes('tb("pedir", "Pedidos"'), "menu conhece a aba Pedidos (nome claro da antiga Peça ao sistema)");
   ok(html.includes("pedir: { apelido:"), "guia conhece Peça ao sistema");
   for (const fn of ["PecaAoSistema", "PainelIA", "ConstrutorSite", "OfertaFinancas", "PesquisaBI", "EstudioCanal", "LeadsPro", "AuditorAutomacoes", "RegrasAds", "PresetTimeMarketing", "MarcaKit", "VideoEstudio"]) {
     ok(html.includes("function " + fn + "("), "componente presente: " + fn);
