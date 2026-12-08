@@ -1,7 +1,12 @@
 // Service worker do Elite 360 System AI: app instalável + avisos push.
 //
-// - Instalação: guarda o ícone e o manifesto; a página segue sempre da
-//   rede (nunca serve versão velha do painel).
+// - Instalação: guarda o pacote da versão arquivo a arquivo (um
+//   arquivo que falha não derruba os outros).
+// - Ativação: só apaga os caches antigos quando os arquivos
+//   principais da versão nova já estão guardados; sem eles, o
+//   cache antigo fica como reserva e a abertura não quebra.
+// - Navegação: rede primeiro com espera curta; rede lenta cai para
+//   a cópia guardada em vez de travar a abertura.
 // - Push: mostra o aviso na tela do celular mesmo com o sistema fechado.
 //   O conteúdo chega cifrado do servidor (Web Push) e só aparece aqui.
 // - Toque no aviso: abre o sistema na tela certa (data.url).
@@ -9,26 +14,43 @@
 //   sistema registrar de novo; sem aba aberta, o próximo acesso registra.
 
 // Cache versionado pela versao do app: cada versao nova usa um
-// cache novo e a ativacao apaga os caches das versoes anteriores.
-const CACHE_ATUAL = "elite360-app-7100";
+// cache novo e a ativacao apaga os caches das versoes anteriores
+// somente com o pacote novo completo no aparelho.
+const CACHE_ATUAL = "elite360-app-7300";
 
-// 7100: precache do pacote pronto (HTML, estilos, React e app
+// 7300: precache do pacote pronto (HTML, estilos, React e app
 // versionados). Abertura seguinte sai do aparelho, sem rede.
-const PRECACHE_7100 = ["/", "/elite-estilos-7100.css", "/elite-react-7100.js", "/elite-react-dom-7100.js", "/elite-app-7100.js", "/manifest.webmanifest", "/icon.svg"];
+const PRECACHE_7300 = ["/", "/elite-estilos-7300.css", "/elite-react-7300.js", "/elite-react-dom-7300.js", "/elite-app-7300.js", "/manifest.webmanifest", "/icon.svg"];
+const PRINCIPAIS_7300 = ["/elite-estilos-7300.css", "/elite-react-7300.js", "/elite-react-dom-7300.js", "/elite-app-7300.js"];
+
+function guardarUm(cache, url) {
+  return cache.add(url).catch(() => cache.add(url).catch(() => {}));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_ATUAL).then((cache) =>
-      cache.addAll(PRECACHE_7100).catch(() => {})
-    )
+      Promise.all(PRECACHE_7300.map((url) => guardarUm(cache, url)))
+    ).catch(() => {})
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((chaves) =>
-      Promise.all(chaves.filter((c) => c !== CACHE_ATUAL).map((c) => caches.delete(c)))
-    ).then(() => self.clients.claim())
+    (async () => {
+      try {
+        const cache = await caches.open(CACHE_ATUAL);
+        const presentes = await Promise.all(PRINCIPAIS_7300.map((u) => cache.match(u).then((r) => !!r).catch(() => false)));
+        const completo = presentes.every(Boolean);
+        if (completo) {
+          const chaves = await caches.keys();
+          await Promise.all(chaves.filter((c) => c !== CACHE_ATUAL).map((c) => caches.delete(c)));
+        }
+        // Pacote incompleto: mantem os caches antigos como reserva.
+        // A busca por arquivos versionados olha todos os caches.
+      } catch (e) {}
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -36,30 +58,44 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-const VERSIONADOS_6500 = ["/elite-estilos-7100.css", "/elite-react-7100.js", "/elite-react-dom-7100.js", "/elite-app-7100.js"];
+const VERSIONADOS_7300 = ["/elite-estilos-7300.css", "/elite-react-7300.js", "/elite-react-dom-7300.js", "/elite-app-7300.js"];
+
+function comEsperaCurta(promessa, ms) {
+  return Promise.race([
+    promessa,
+    new Promise((resolve) => setTimeout(() => resolve(null), ms)),
+  ]);
+}
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
-  // Navegacao: rede primeiro (versao nova aparece), copia guardada
-  // como reserva para rede lenta ou queda.
+  // Navegacao: rede primeiro com espera curta (versao nova aparece
+  // sem travar a abertura em rede lenta); copia guardada como reserva.
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request).then((r) => {
-        const copia = r.clone();
-        caches.open(CACHE_ATUAL).then((cache) => cache.put("/", copia)).catch(() => {});
-        return r;
-      }).catch(() => caches.match("/"))
+      comEsperaCurta(fetch(event.request), 3500).then((r) => {
+        if (r) {
+          const copia = r.clone();
+          caches.open(CACHE_ATUAL).then((cache) => cache.put("/", copia)).catch(() => {});
+          return r;
+        }
+        return caches.match("/").then((guardado) => guardado || fetch(event.request));
+      }).catch(() => caches.match("/").then((guardado) => guardado || fetch(event.request)))
     );
     return;
   }
   // Arquivos versionados: copia do aparelho primeiro (imutaveis).
-  if (VERSIONADOS_6500.includes(url.pathname)) {
+  // A busca olha todos os caches, entao o arquivo da versao anterior
+  // continua servindo durante a troca de versao.
+  if (VERSIONADOS_7300.includes(url.pathname) || /^\/elite-(app|estilos|react|react-dom)-\d+\.(js|css)$/.test(url.pathname)) {
     event.respondWith(
       caches.match(event.request).then((guardado) =>
         guardado || fetch(event.request).then((r) => {
-          const copia = r.clone();
-          caches.open(CACHE_ATUAL).then((cache) => cache.put(event.request, copia)).catch(() => {});
+          if (r && r.ok) {
+            const copia = r.clone();
+            caches.open(CACHE_ATUAL).then((cache) => cache.put(event.request, copia)).catch(() => {});
+          }
           return r;
         })
       )
@@ -70,8 +106,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       caches.match(event.request).then((guardado) =>
         guardado || fetch(event.request).then((r) => {
-          const copia = r.clone();
-          caches.open(CACHE_ATUAL).then((cache) => cache.put(event.request, copia)).catch(() => {});
+          if (r && r.ok) {
+            const copia = r.clone();
+            caches.open(CACHE_ATUAL).then((cache) => cache.put(event.request, copia)).catch(() => {});
+          }
           return r;
         })
       )
