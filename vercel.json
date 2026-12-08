@@ -1,112 +1,113 @@
 {
- "$schema": "https://openapi.vercel.sh/vercel.json",
- "crons": [
-  {
-   "path": "/api/notify?action=scan_all",
-   "schedule": "0 12 * * *"
-  }
- ],
- "functions": {
-  "api/[...rota].ts": {
-   "maxDuration": 60
-  },
-  "api/voz-fala.ts": {
-   "maxDuration": 60,
-   "memory": 2048,
-   "excludeFiles": "node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_cuda.so,node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_tensorrt.so,node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_shared.so"
-  }
- },
- "rewrites": [
-  {
-   "destination": "/api/leads-externo?canal=bolten",
-   "source": "/api/webhooks/bolten"
-  },
-  {
-   "destination": "/api/leads-externo?canal=instagram-automacao",
-   "source": "/api/webhooks/instagram-automacao"
-  }
- ],
- "headers": [
-  {
-   "source": "/",
-   "headers": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=0, must-revalidate"
+      "path": "/api/notify?action=scan_all",
+      "schedule": "0 12 * * *"
     }
-   ]
+  ],
+  "functions": {
+    "api/[...rota].ts": {
+      "maxDuration": 60
+    },
+    "api/voz-fala.ts": {
+      "maxDuration": 60,
+      "memory": 2048,
+      "excludeFiles": "node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_cuda.so,node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_tensorrt.so,node_modules/onnxruntime-node/bin/**/libonnxruntime_providers_shared.so",
+      "includeFiles": "node_modules/@echogarden/espeak-ng-emscripten/**"
+    }
   },
-  {
-   "source": "/index.html",
-   "headers": [
+  "rewrites": [
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=0, must-revalidate"
-    }
-   ]
-  },
-  {
-   "source": "/sw.js",
-   "headers": [
+      "destination": "/api/leads-externo?canal=bolten",
+      "source": "/api/webhooks/bolten"
+    },
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=0, must-revalidate"
+      "destination": "/api/leads-externo?canal=instagram-automacao",
+      "source": "/api/webhooks/instagram-automacao"
     }
-   ]
-  },
-  {
-   "source": "/manifest.webmanifest",
-   "headers": [
+  ],
+  "headers": [
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=0, must-revalidate"
-    }
-   ]
-  },
-  {
-   "source": "/elite-estilos-7900.css",
-   "headers": [
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=31536000, immutable"
-    }
-   ]
-  },
-  {
-   "source": "/elite-react-7900.js",
-   "headers": [
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=31536000, immutable"
-    }
-   ]
-  },
-  {
-   "source": "/elite-react-dom-7900.js",
-   "headers": [
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=31536000, immutable"
-    }
-   ]
-  },
-  {
-   "source": "/elite-app-7900.js",
-   "headers": [
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=31536000, immutable"
-    }
-   ]
-  },
-  {
-   "source": "/audio/(.*)",
-   "headers": [
+      "source": "/elite-estilos-7900.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
     {
-     "key": "Cache-Control",
-     "value": "public, max-age=31536000, immutable"
+      "source": "/elite-react-7900.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/elite-react-dom-7900.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/elite-app-7900.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }
