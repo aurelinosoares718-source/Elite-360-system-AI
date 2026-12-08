@@ -108,7 +108,7 @@ ok(fonte.includes('modalTopo === "inst" && !demo'), "passo a passo de instalaç�
 ok(fonte.includes('const LINK_RENOVACAO = "https://pay.cakto.com.br/33wmmrr_1417136"'), "checkout da assinatura é o destino da visita");
 
 // ---- assinante mantém Novidades ----
-ok(t.NOVIDADES[0].id >= 97 && t.NOVIDADES[0].v.endsWith("8200"), "Novidade da 8200 registrada para o assinante");
+ok(t.NOVIDADES[0].id >= 99 && t.NOVIDADES[0].v.endsWith("8300"), "Novidade da 8300 registrada para o assinante");
 ok(fonte.includes("O que há de novo nesta versão"), "popup de novidade da versão continua para o assinante");
 
 await provaVoz();

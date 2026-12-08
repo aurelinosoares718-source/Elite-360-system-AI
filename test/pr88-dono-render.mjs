@@ -1,4 +1,4 @@
-// Prova de render 8200: dono abre já logado e a home carrega limpa de
+// Prova de render 8300: dono abre já logado e a home carrega limpa de
 // primeira (sem tela de ativação), com os dados reais dele e nenhum nome
 // de exemplo; tela de entrada sem botão de exploração; demonstração
 // isolada para visitante; tour da demonstração sem Novidades.
