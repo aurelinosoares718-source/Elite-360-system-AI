@@ -175,7 +175,8 @@ export async function gerarFalaSistema(textoBruto: unknown, estiloId: unknown): 
     cacheFala.set(chave, { audioBase64, quando: Date.now() });
     if (cacheFala.size > 80) cacheFala.delete(cacheFala.keys().next().value as string);
     return { audioBase64, mime: "audio/wav", caracteres: texto.length };
-  } catch {
+  } catch (e) {
+    console.error("[voz-sistema] falha ao gerar fala:", e instanceof Error ? e.message : String(e));
     return null;
   }
 }
