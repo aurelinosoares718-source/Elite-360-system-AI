@@ -46,14 +46,19 @@ export default async function handler(req: Req, res: Res) {
       const email = String(u?.email || "").toLowerCase();
       if (!u || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(401).json({ error: "sessão inválida" });
       const base = origemPublica(req);
-      const st = getStore();
-      // 5800: o codigo da conta nao espera a leitura dos eventos.
-      // Se a leitura demorar, o cartao recebe endereco e codigo na
-      // hora e o estado "recebendo" se confirma na proxima abertura.
-      const eventos = await Promise.race([
-        st.listarEventos(email, 0, 400).catch(() => []),
-        new Promise<any[]>((res) => setTimeout(() => res([]), 2500)),
-      ]);
+      // 5800: endereco e codigo da conta nunca dependem do banco.
+      // Se a leitura dos eventos falhar ou demorar, o cartao recebe
+      // endereco e codigo na hora; o estado "recebendo" se confirma
+      // na proxima abertura. (Era isto que prendia o codigo: a
+      // leitura lancava excecao e a config inteira caia.)
+      let eventos: any[] = [];
+      try {
+        const st = getStore();
+        eventos = await Promise.race([
+          st.listarEventos(email, 0, 400).catch(() => []),
+          new Promise<any[]>((res) => setTimeout(() => res([]), 2500)),
+        ]);
+      } catch { eventos = []; }
       const canais = CANAIS.map((canal) => {
         const caixa = canalDaCaixa(canal);
         const doCanal = eventos.filter((e) => e.canal === caixa && e.direcao === "in" && String(e.tipo || "").startsWith("externo"));
