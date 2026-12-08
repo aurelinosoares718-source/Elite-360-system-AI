@@ -769,6 +769,15 @@ const normIntegracoesConta = (a) => (Array.isArray(a) ? a : []).filter(i => i &&
   expiraEm: String(i.expiraEm || "").slice(0, 30), ultimoTesteEm: String(i.ultimoTesteEm || "").slice(0, 30),
   ultimoTesteOk: i.ultimoTesteOk === true, detalhe: String(i.detalhe || "").slice(0, 200),
 })).filter(i => i.id);
+// Resposta do vigia de integrações normalizada na entrada: item
+// malformado ou parcial nunca derruba a tela (correção 6900).
+const normRemotosIntegracoes = (a) => (Array.isArray(a) ? a : []).filter(i => i && typeof i === "object").slice(0, 40).map(i => ({
+  id: String(i.id || "").slice(0, 40),
+  estado: ["nao-ligado", "aguardando-autorizacao", "testando", "ligado", "expirado", "erro"].includes(i.estado) ? i.estado : "nao-ligado",
+  expiraEm: String(i.expiraEm || "").slice(0, 30), ultimoTesteEm: String(i.ultimoTesteEm || "").slice(0, 30),
+  ultimoTesteOk: i.ultimoTesteOk === true, detalhe: String(i.detalhe || "").slice(0, 200),
+  podeLigar: i.podeLigar === true, centralPronta: i.centralPronta === true,
+})).filter(i => i.id);
 const normSkillsAtivas = (a) => (Array.isArray(a) ? a : []).filter(s => s && typeof s === "object").slice(0, 24).map(s => ({
   id: String(s.id || s.skill || "").slice(0, 40), nivel: s.nivel === "escrita" ? "escrita" : "leitura",
   ativadaEm: String(s.ativadaEm || "").slice(0, 30), recibo: String(s.recibo || "").slice(0, 400),
@@ -7348,6 +7357,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 83, v: "2026.12.08.6900", t: "A tela de Conexões ficou mais firme", x: "Se alguma parte da tela de Conexões demorar ou falhar, só ela mostra o botão de tentar de novo e o restante continua funcionando: suas integrações, leads e números seguem no lugar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 81, v: "2026.12.08.6600", t: "Seu valor fica o seu", x: "Quem comprou o acesso vitalício continua com tudo liberado para sempre, sem nova cobrança. Quem assina por mês guarda o valor contratado: o cartão Sua assinatura, em Conexões, mostra o seu valor e o próximo vencimento, e esse valor continua o seu enquanto a assinatura estiver ativa. Se um dia o preço mudar, muda só para quem entrar depois. Nada muda nos seus dados, acessos ou vendas." },
   { id: 80, v: "2026.12.08.6500", t: "Conteúdo com a cara do seu nicho, nada genérico", x: "O sistema pesquisa o que está provando no seu mercado, aprende o padrão que prendeu atenção e escreve falando com o seu cliente ideal: a dor dele, as palavras dele e a chamada certa. Vale para post, legenda, roteiro, e-mail, resposta e proposta. Texto genérico é recusado e refeito antes de aparecer. Sem pesquisa nova do dia, ele usa os padrões do seu nicho e diz isso com honestidade. Nada muda nos seus dados, acessos ou vendas." },
   { id: 82, v: "2026.12.08.6700", t: "Lead que chega entra sozinho na sua lista", x: "Quando um lead novo chega pelo seu CRM ou pelas suas ligações, ele agora entra direto na sua lista de Leads, com nome, telefone, de onde veio e a próxima ação pronta, sem você precisar apertar nada. Ele também conta nos números da tela inicial e no painel De onde vieram. Se o mesmo contato chegar de novo, o sistema atualiza o lead que já existe em vez de criar outro igual. Nada muda nos seus leads, vendas ou acessos que já estavam aqui." },
@@ -17219,7 +17229,7 @@ function LeadsExternosCard({ d }) {
     try { await navigator.clipboard.writeText(texto); setCopiado(rotulo); setMsg(rotulo + " copiado. Cole no painel da ferramenta e pronto."); }
     catch (e) { setMsg("Não consegui copiar sozinho: toque e segure no texto para copiar."); }
   };
-  const canal = (id) => (cfg && Array.isArray(cfg.canais) ? cfg.canais.find(c => c.canal === id) : null);
+  const canal = (id) => (cfg && Array.isArray(cfg.canais) ? cfg.canais.find(c => c && typeof c === "object" && c.canal === id) : null);
   const bolten = canal("bolten");
   const insta = canal("instagram-automacao");
   const estadoDe = (c, canalCaixa) => {
@@ -17244,14 +17254,14 @@ function LeadsExternosCard({ d }) {
         <p className="text-[11px] font-bold text-zinc-400">Código da sua conta</p>
         <p className="mt-1 text-[11px] leading-4 text-zinc-400">Se a ferramenta pedir <b>API Key</b> ou <b>Bearer Token</b>, cole este mesmo código. É o mesmo código, só muda o nome do campo.</p>
         {c && c.token ? (<>
-          <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{c.token}</p>
-          <button onClick={() => copiar(c.token, "Código")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Código" ? "Copiado" : "Copiar código"}</button>
+          <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{String(c.token)}</p>
+          <button onClick={() => copiar(String(c.token), "Código")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Código" ? "Copiado" : "Copiar código"}</button>
         </>) : erroCfg ? (<>
           <p className="mt-1 text-[11px] leading-4 text-zinc-400">O código não veio agora. O endereço acima já é o seu: toque em tentar de novo para trazer o código.</p>
           <button onClick={() => setTentativa(x => x + 1)} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">Tentar de novo</button>
         </>) : <p className="mt-1 text-[11px] leading-4 text-zinc-400">{buscando ? "Buscando o código da sua conta..." : "Código a caminho: toque em tentar de novo se ele não aparecer."}</p>}
       </div>
-      <p className="text-[11px] leading-4 text-zinc-400">{recebidos > 0 ? recebidos + " lead(s) já chegaram por aqui" + (c && c.ultimoEm ? ", o último em " + new Date(c.ultimoEm).toLocaleString("pt-BR") : "") + "." : "Nenhum lead chegou ainda por esta via: assim que o primeiro cair, ele aparece na sua caixa de leads."}</p>
+      <p className="text-[11px] leading-4 text-zinc-400">{recebidos > 0 ? recebidos + " lead(s) já chegaram por aqui" + (c && c.ultimoEm && !Number.isNaN(new Date(c.ultimoEm).getTime()) ? ", o último em " + new Date(c.ultimoEm).toLocaleString("pt-BR") : "") + "." : "Nenhum lead chegou ainda por esta via: assim que o primeiro cair, ele aparece na sua caixa de leads."}</p>
     </div>
     );
   };
@@ -17287,11 +17297,11 @@ function CentralIntegracoes({ d, setD }) {
   const hoje = hojeISO();
   React.useEffect(() => {
     let vivo = true;
-    chamarApiElite("/api/integracoes", { action: "watchdog" }).then(r => { if (vivo && r.ok && Array.isArray(r.j.itens)) setRemotos(r.j.itens); });
+    chamarApiElite("/api/integracoes", { action: "watchdog" }).then(r => { if (vivo && r.ok && Array.isArray(r.j.itens)) setRemotos(normRemotosIntegracoes(r.j.itens)); });
     return () => { vivo = false; };
   }, []);
   const itens = CATALOGO_INTEGRACOES_FRONT.map(def => {
-    const remoto = (remotos || []).find(x => x.id === def.id);
+    const remoto = normRemotosIntegracoes(remotos).find(x => x.id === def.id);
     const local = estadoIntegracaoFront(d, def.id);
     const estado = remoto ? { id: def.id, estado: remoto.estado, expiraEm: remoto.expiraEm || "", ultimoTesteEm: remoto.ultimoTesteEm || "", ultimoTesteOk: remoto.ultimoTesteOk === true, detalhe: remoto.detalhe || "" } : local;
     const wd = watchdogFront(estado, hoje);
@@ -17651,7 +17661,7 @@ function MetaLeadsCard() {
     <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-extrabold text-gray-100">Leads de anúncios (Meta e Instagram)</p>
-        {status && status.paginas && status.paginas.length ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
+        {status && Array.isArray(status.paginas) && status.paginas.length ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
       </div>
       <p className="mt-1 text-xs text-gray-400">Quem preenche o formulário do seu anúncio entra direto na caixa de leads, com aviso no celular. Conecte em três passos:</p>
       <ol className="mt-2 grid gap-1 text-xs text-gray-300">
@@ -17661,9 +17671,9 @@ function MetaLeadsCard() {
       </ol>
       {status && (
         <div className="mt-3 grid gap-2">
-          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">{status.webhookUrl}</p><CopyBtn texto={status.webhookUrl} label="Copiar endereço" /></div>
-          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">Código de verificação: {status.verifyToken}</p><CopyBtn texto={status.verifyToken} label="Copiar código" /></div>
-          {(status.paginas || []).map(p => (
+          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">{String(status.webhookUrl || "")}</p><CopyBtn texto={String(status.webhookUrl || "")} label="Copiar endereço" /></div>
+          <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">Código de verificação: {String(status.verifyToken || "")}</p><CopyBtn texto={String(status.verifyToken || "")} label="Copiar código" /></div>
+          {(Array.isArray(status.paginas) ? status.paginas.filter(p => p && typeof p === "object") : []).map(p => (
             <div key={p.pageId} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2">
               <p className="text-xs font-bold text-gray-100">{p.nome || "Página"} · {p.pageId}</p>
               <span className="text-[11px] text-gray-500">{p.comToken ? "dados completos ligados" : "sem código: entra o aviso do lead"}</span>
@@ -17687,9 +17697,9 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
   const [usoIA, setUsoIA] = useState(null);
   React.useEffect(() => { let vivo = true; diagnosticoServidor().then(x => { if (vivo) setDiag(x || {}); }); chamarApiElite("/api/llm", { action: "uso" }).then(r => { if (vivo && r.ok) setUsoIA(r.j); }); return () => { vivo = false; }; }, []);
   const mes = hojeISO().slice(0, 7);
-  const tarefasMes = ((d.agentes && d.agentes.tarefas) || []).filter(t => String(t.criadoEm || "").slice(0, 7) === mes).length;
-  const aprovMes = ((d.agentes && d.agentes.aprovacoes) || []).filter(p => String(p.criadoEm || "").slice(0, 7) === mes).length;
-  const autosAtivas = (d.automacoes || []).filter(a => a.ativa).length;
+  const tarefasMes = (d.agentes && Array.isArray(d.agentes.tarefas) ? d.agentes.tarefas : []).filter(t => t && String(t.criadoEm || "").slice(0, 7) === mes).length;
+  const aprovMes = (d.agentes && Array.isArray(d.agentes.aprovacoes) ? d.agentes.aprovacoes : []).filter(p => p && String(p.criadoEm || "").slice(0, 7) === mes).length;
+  const autosAtivas = (Array.isArray(d.automacoes) ? d.automacoes : []).filter(a => a && a.ativa).length;
   const ligado = (ok) => ok ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>;
   const card = (titulo, beneficio, ok, acao) => (
     <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
@@ -17741,8 +17751,8 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
         {card("Vídeo automático por voz", "Silêncios fora, cortes automáticos, efeitos, legendas e música por comando de voz, com pacote pronto para CapCut e Edits e conferência do vídeo que volta.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Editar um vídeo</button>)}
         {card("Voz natural", "Narração e confirmações faladas com voz humana, sem som de robô, em cinco estilos de fala.", !!dg.vozNatural, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ouvir a voz</button>)}
       </div>
-      {email && <AvisosPushCard d={d} setD={setD} email={email} irPara={irPara} />}
-      {email && <MetaLeadsCard />}
+      {email && <LimiteSecao titulo="Avisos no celular"><AvisosPushCard d={d} setD={setD} email={email} irPara={irPara} /></LimiteSecao>}
+      {email && <LimiteSecao titulo="Leads de anúncios (Meta e Instagram)"><MetaLeadsCard /></LimiteSecao>}
       <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={alternarNoviEmail} role="switch" aria-checked={noviEmail} aria-label="Receber novidades por e-mail" className={"relative h-8 w-14 shrink-0 rounded-full border transition " + (noviEmail ? "border-[#34d399]/60 bg-[#34d399]/25" : "border-[#f87171]/50 bg-[#f87171]/15")}>
@@ -17757,15 +17767,15 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
       <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
         <p className="text-sm font-extrabold text-gray-100">Uso de IA neste mês</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? usoIA.usado : (d.iaUso ? d.iaUso.acoes : 0)}</p><p className="text-[10px] text-gray-500">ações de IA usadas</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? usoIA.restante : "…"}</p><p className="text-[10px] text-gray-500">ações restantes do plano</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? (Number(usoIA.usado) || 0) : (d.iaUso ? (Number(d.iaUso.acoes) || 0) : 0)}</p><p className="text-[10px] text-gray-500">ações de IA usadas</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? (usoIA.restante == null ? "…" : (Number(usoIA.restante) || 0)) : "…"}</p><p className="text-[10px] text-gray-500">ações restantes do plano</p></div>
           <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{fmtUSD(usoIA && usoIA.resumo ? usoIA.resumo.custoUSD : (d.iaUso ? d.iaUso.custoUSD : 0))}</p><p className="text-[10px] text-gray-500">custo realizado no mês</p></div>
         </div>
-        {usoIA && usoIA.resumo && (usoIA.resumo.porProvedor || []).length ? <p className="mt-2 text-[11px] text-gray-400">Por provedor: {usoIA.resumo.porProvedor.map(p => ((PROVEDORES_IA_FRONT.find(x => x.id === p.provedor) || {}).nome || p.provedor) + " (" + p.acoes + " ações, " + fmtUSD(p.custoUSD) + ")").join(" · ")}.</p> : <p className="mt-2 text-[11px] text-gray-500">O custo de cada geração é declarado antes de gerar e o realizado aparece aqui, por provedor e por tarefa. Entregas dos agentes neste mês: {tarefasMes}. Rascunhos gerados: {aprovMes}. Automações ativas: {autosAtivas}.</p>}
+        {usoIA && usoIA.resumo && Array.isArray(usoIA.resumo.porProvedor) && usoIA.resumo.porProvedor.length ? <p className="mt-2 text-[11px] text-gray-400">Por provedor: {usoIA.resumo.porProvedor.filter(p => p && typeof p === "object").map(p => ((PROVEDORES_IA_FRONT.find(x => x.id === p.provedor) || {}).nome || String(p.provedor || "")) + " (" + (Number(p.acoes) || 0) + " ações, " + fmtUSD(p.custoUSD) + ")").join(" · ")}.</p> : <p className="mt-2 text-[11px] text-gray-500">O custo de cada geração é declarado antes de gerar e o realizado aparece aqui, por provedor e por tarefa. Entregas dos agentes neste mês: {tarefasMes}. Rascunhos gerados: {aprovMes}. Automações ativas: {autosAtivas}.</p>}
         <button onClick={() => irPara("pedir")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ver o painel completo e a batalha de modelos</button>
         <ConfiraFuncionou tipo="agentes" d={d} />
       </div>
-      {(() => {
+      <LimiteSecao titulo="Catálogo governado de ferramentas">{(() => {
         const catalogo = catalogoFerramentas(dg, d.permissoesConectores || {}, d);
         const podeEditar = typeof setD === "function";
         const alternar = (id, nivel) => { if (podeEditar) setD(x => ({ ...x, permissoesConectores: alternarPermissao(x.permissoesConectores || {}, id, nivel) })); };
@@ -17788,9 +17798,9 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
             ))}
           </div>
         );
-      })()}
-      <CentralIntegracoes d={d} setD={setD} />
-      <SkillsAutoativas d={d} setD={setD} />
+      })()}</LimiteSecao>
+      <LimiteSecao titulo="Central de Integrações"><CentralIntegracoes d={d} setD={setD} /></LimiteSecao>
+      <LimiteSecao titulo="Skills e plugins autoativos"><SkillsAutoativas d={d} setD={setD} /></LimiteSecao>
     </section>
   );
 }
@@ -22113,6 +22123,23 @@ function RedefinirSenha({ onFim }) {
   );
 }
 
+// Limite por seção: se um cartão falhar, só ele mostra recuperação
+// com tentar de novo; o resto da tela continua trabalhando (6900).
+class LimiteSecao extends React.Component {
+  constructor(props) { super(props); this.state = { falhou: false, rodada: 0 }; }
+  static getDerivedStateFromError() { return { falhou: true }; }
+  componentDidCatch(erro, info) { try { console.error("[Elite 360] Falha de seção recuperada:", erro, info); } catch (e) {} }
+  render() {
+    if (!this.state.falhou) return <React.Fragment key={this.state.rodada}>{this.props.children}</React.Fragment>;
+    return (
+      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+        <p className="text-sm font-extrabold text-gray-100">{this.props.titulo || "Esta parte não carregou agora"}</p>
+        <p className="mt-1 text-xs text-gray-400">Seus dados estão salvos e o restante da tela continua funcionando. Toque para tentar de novo.</p>
+        <button onClick={() => this.setState(s => ({ falhou: false, rodada: s.rodada + 1 }))} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Tentar de novo</button>
+      </div>
+    );
+  }
+}
 // Limite de erro: uma falha de tela nunca vira tela preta. Mostra recuperação
 // amigável, preserva a sessão e os dados, e registra o erro no console.
 class LimiteErro extends React.Component {
