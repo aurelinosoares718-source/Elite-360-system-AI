@@ -762,7 +762,7 @@ const normAgentes = (a) => {
   }));
   const aprovacoes = (Array.isArray(o.aprovacoes) ? o.aprovacoes : []).filter(p => p && typeof p === "object").slice(0, 80).map(p => ({
     id: txt(p.id, 40) || String(Date.now()), tipo: txt(p.tipo, 30) || "rascunho", titulo: txt(p.titulo, 140), texto: txt(p.texto, 3000), contexto: txt(p.contexto, 200),
-    estado: ["pendente", "aprovada", "rejeitada", "adiada"].includes(p.estado) ? p.estado : "pendente", criadoEm: txt(p.criadoEm, 10), agente: txt(p.agente, 30), tarefaId: txt(p.tarefaId, 40), tel: txt(p.tel, 25), ref: txt(p.ref, 60), prazo: txt(p.prazo, 10),
+    estado: ["pendente", "aprovada", "rejeitada", "adiada"].includes(p.estado) ? p.estado : "pendente", criadoEm: txt(p.criadoEm, 10), agente: txt(p.agente, 30), tarefaId: txt(p.tarefaId, 40), tel: txt(p.tel, 25), ref: txt(p.ref, 60), prazo: txt(p.prazo, 10), custoUSD: Math.max(0, Number(p.custoUSD) || 0),
   }));
   const atividade = (Array.isArray(o.atividade) ? o.atividade : []).filter(a => a && typeof a === "object").slice(0, 60).map(a => ({
     id: txt(a.id, 40) || String(Date.now()), de: txt(a.de, 30), para: txt(a.para, 30), oQue: txt(a.oQue, 200), quando: txt(a.quando, 10), estado: txt(a.estado, 30) || "aguardando-aprovacao",
@@ -5930,11 +5930,18 @@ function SuporteAviso() {
     </div>
   );
 }
-const Modal = ({ onClose, children, wide }) => (
-  <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
-    <div className={"w-full " + (wide ? "max-w-xl" : "max-w-sm") + " max-h-[90vh] overflow-y-auto rounded-2xl border border-[#D6BB6C]/50 bg-[#121212] p-5"} onClick={e => e.stopPropagation()}>{children}<SuporteAviso /></div>
-  </div>
-);
+const Modal = ({ onClose, children, wide }) => {
+  React.useEffect(() => {
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = antes; };
+  }, []);
+  return (
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
+      <div className={"w-full " + (wide ? "max-w-xl" : "max-w-sm") + " max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl border border-[#D6BB6C]/50 bg-[#121212] p-5"} style={{ WebkitOverflowScrolling: "touch" }} onClick={e => e.stopPropagation()}>{children}<SuporteAviso /></div>
+    </div>
+  );
+};
 
 function BriefingDia({ perfil, vendas, leads, agHoje }) {
   const hoje = hojeISO(), mes = hoje.slice(0, 7);
@@ -6097,9 +6104,9 @@ function VendaModal({ perfil, onSave, onClose, rec }) {
 
 function Secao({ titulo, editando, onEdit, onSave, onCancel, view, children }) {
   return (
-    <div className="mt-4 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4">
+    <div className="elite-moldura-ouro mt-4 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">{titulo}</p>
+        <p className="elite-titulo-secao text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">{titulo}</p>
         {editando
           ? <div className="flex gap-2"><button onClick={onCancel} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Cancelar</button><button onClick={onSave} className="rounded-lg px-3 py-1.5 text-xs font-bold text-black" style={{ background: VERDE_OK }}>Salvar</button></div>
           : <button onClick={onEdit} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Editar / Ajustar</button>}
@@ -7655,6 +7662,8 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 95, v: "2026.12.08.8000", t: "Tour curto e limpo no celular", x: "O tour de boas-vindas ficou leve: cada passo traz uma ideia só, em poucos segundos de leitura, e a tela não sobrepõe mais o texto ao rolar. Na demonstração, o backup dos dados virou vitrine do benefício, sem botões de baixar dados de exemplo. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 94, v: "2026.12.08.8000", t: "Suas duas respostas na frente", x: "A tela inicial agora abre com as duas respostas que você procura todo dia, em tamanho grande: quanto falta vender para a meta do mês, com a frase do ritmo (no ritmo de hoje, você fecha o mês em quanto, e quanto falta por dia), e quem precisa de retorno, com o tempo de espera de cada pessoa e a lista pronta para tocar. Todo número da tela inicial abre a lista por trás dele: toque no valor vendido e veja as vendas, toque em quem espera e veja as pessoas. Na Sala do time, cada assistente mostra o que preparou neste mês e quanto usou das ações dele, com o resumo do movimento de hoje. E o visual ganhou o dourado rico da sua marca sobre o preto, com moldura fina nos cartões principais. Nada muda nos seus dados, acessos ou vendas, e nada sai do sistema sem a sua aprovação." },
   { id: 93, v: "2026.12.08.7900", t: "Explorar sem conta ficou seguro e guiado", x: "Quem conhece o sistema sem conta agora entra direto numa visita guiada e leve: quanto falta vender, quem precisa de retorno e uma aprovação para testar, com dados de exemplo coerentes em todas as telas. A demonstração ficou blindada: cadastrar, salvar e exportar pedem a sua conta, e os bastidores de configuração não aparecem para visitante. Também corrigimos o botão Segurança, que travava a tela: ele abre normalmente. Nada muda nos seus dados, acessos ou vendas." },
   { id: 92, v: "2026.12.08.7800", t: "Lead quente agora é quem quer comprar", x: "Corrigimos a temperatura dos leads: quente passa a ser só quem demonstrou intenção de compra na mensagem, como perguntar preço, prazo ou querer agendar. Mensagem de cortesia, como oração diária, bom dia ou parabéns, vira contato social: recebe resposta cordial, sem oferta de venda e sem insistência. Quem ainda não deu sinal claro fica como lead novo, para você perguntar o que a pessoa procura. Cada cartão mostra o motivo da temperatura, com o trecho da mensagem que decidiu. Nada muda nos seus dados, acessos ou vendas: só a leitura do sinal ficou mais esperta." },
   { id: 90, v: "2026.12.08.7800", t: "Conteúdo que viraliza, pronto para aprovar", x: "Chegou uma forma nova de criar conteúdo: em Conteúdo, ligue Receber conteúdos prontos do meu nicho e o sistema busca o que está provando no seu mercado, monta opções de post com legenda e pedido de imagem na língua do seu cliente ideal, e você só aprova, edita ou descarta. Cada legenda escrita com IA e cada imagem gerada contam uma ação da sua cota do mês, com o contador visível na tela: bateu o limite, a geração pausa e o restante do sistema continua. Aprovou, o pacote sai pronto para postar, com lembrete de horário. Nada é publicado sozinho. E o cérebro ganhou uma reserva gratuita e rápida: se um caminho de inteligência limitar, outro assume sem a conversa ficar muda. Nada muda nos seus dados, acessos ou vendas." },
@@ -7814,7 +7823,7 @@ function celebrar(som) {
   try { tocarCaixa(); } catch (e) {}
 }
 
-function Tour({ onFim }) {
+function Tour({ onFim, demo }) {
   const [i, setI] = useState(0);
   const [ouvindo, setOuvindo] = useState(false);
   const [pausado, setPausado] = useState(false);
@@ -7829,6 +7838,7 @@ function Tour({ onFim }) {
   // hora, sem gerar nada e sem depender de serviço externo. O passo
   // vivo da novidade fala pela voz do sistema no servidor.
   React.useEffect(() => {
+    if (demo) return;
     desbloquearAudio();
     for (const url of AUDIOS_TOUR) { try { bufferEstatico(url); } catch (e) {} }
   }, []);
@@ -7843,14 +7853,15 @@ function Tour({ onFim }) {
   return (
     <Modal onClose={() => {}}>
       <p className="text-[11px] uppercase tracking-wider text-gray-500">Passo {i + 1} de {passos.length}</p>
-      <p className="mt-1 text-base font-extrabold text-[#D6BB6C]">{passos[i].t}</p>
-      <p className="mt-3 text-sm text-gray-300 leading-relaxed">{passos[i].x}</p>
+      <p key={"t" + i} className="mt-1 text-base font-extrabold text-[#D6BB6C]">{passos[i].t}</p>
+      <p key={"x" + i} className="mt-3 text-sm text-gray-300 leading-relaxed">{passos[i].x}</p>
       <div className="mt-4 flex gap-1.5">{passos.map((_, k) => <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k <= i ? VERDE_OK : "#27272a" }} />)}</div>
-      <div className="mt-4 flex items-center gap-2">
+      {!demo && <div className="mt-4 flex items-center gap-2">
         <button onClick={ouvirPasso} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C]">🔊 {!ouvindo ? "Ouvir este passo" : pausado ? "Continuar a voz" : "Pausar a voz"}</button>
         {ouvindo && <button onClick={pararVoz} className="rounded-xl border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Parar</button>}
         {prog && prog.total > 1 && <span className="text-[11px] text-gray-400">parte {prog.atual} de {prog.total}{pausado ? " · pausado" : ""}</span>}
-      </div>
+      </div>}
+      {demo && <p className="mt-4 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 px-3 py-2 text-xs text-gray-200">Visita rápida, só leitura: um passo de cada vez, poucos segundos cada. Na sua conta, o tour também fala com a voz do sistema.</p>}
       <div className="mt-4 flex gap-2">
         <button onClick={() => { pararFalaUnificada(); onFim(); }} className="flex-1 rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Pular</button>
         <button onClick={() => (u ? (pararFalaUnificada(), onFim()) : irPasso(i + 1))} className="flex-1 rounded-xl py-2.5 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>{u ? "Concluir" : "Próximo"}</button>
@@ -7862,25 +7873,19 @@ function Tour({ onFim }) {
 // Arquivos de áudio do tour (7700), gerados com a voz travada do
 // sistema a partir dos textos abaixo. Se um texto do tour mudar,
 // regere com scripts/gerar-audios-tour.mjs e troque a pasta.
-const AUDIOS_TOUR = [
-  "/audio/tour-7800/passo-1.txt",
-  "/audio/tour-7800/passo-2.txt",
-  "/audio/tour-7800/passo-3.txt",
-  "/audio/tour-7800/passo-4.txt",
-  "/audio/tour-7800/passo-5.txt",
-  "/audio/tour-7800/passo-6.txt",
-  "/audio/tour-7800/passo-7.txt",
-  "/audio/tour-7800/passo-8.txt",
-];
+const AUDIOS_TOUR = [];
 const TOUR = [
-  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: as vendas do mês com o valor vendido, a margem e o ticket médio lado a lado, e logo abaixo leads novos, conversões, avaliações esperando resposta, compromissos e aprovações. O botão Ocultar valores esconde os valores na hora, e no modo protegido da Governança eles já nascem ocultos para a equipe. Logo abaixo fica o painel De onde vieram: cada origem do mês, como Instagram, anúncio no Google, indicação ou WhatsApp, mostra quantos leads chegaram, quantas vendas fecharam e a conversão, e um toque abre os leads daquela origem. Depois ficam os seus leads separados: quentes, quem perguntou preço, prazo ou quer agendar e pede atendimento agora, e frios, quem esfriou e pede um retorno. Mensagem de cortesia, como oração ou bom dia, fica como contato social e não recebe oferta de venda. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
-  { t: "Ache pelo trabalho, não pela aba", x: "Em Conteúdo e Crescimento, o topo da tela pergunta o que você quer fazer: monte a proposta, responda a objeção, crie o site. Toque no trabalho e o sistema leva você direto à ferramenta. E em Leads, cada cartão mostra o sinal do momento, como respondeu há 2h, aguardando você ou esfriando, com a etapa do lead e o que falta para avançar." },
-  { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde com inteligência, usando os seus números e o seu nicho: se o faturamento caiu, ele diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas. Pergunta conceitual é respondida na hora, sem te mandar para outra tela." },
-  { t: "Conteúdo do seu nicho, nada genérico", x: "Em Conteúdo, o radar mostra o padrão que está provando no seu mercado e o porquê de cada gancho. Toque em Usar esta pauta e o post nasce falando com o seu cliente ideal, com a dor dele e a chamada certa. Vale também para legenda, e-mail, resposta e proposta. Texto genérico não passa." },
-  { t: "Fale, envie e ouça tudo", x: "Toque no microfone, fale e toque em Enviar: o áudio é transcrito e respondido. Todo botão Ouvir fala o texto inteiro, do começo ao fim, com a mesma voz do sistema. Pausar e continuar retoma do mesmo ponto, sem trocar a voz no meio." },
-  { t: "Foto vira arte com antes e depois", x: "Anexe uma foto e peça para editar: o sistema melhora a luz e a cor e mostra o antes e depois aqui na conversa para você aprovar. Dá para abrir no editor profissional com a foto já carregada ou mandar para a Sofia, do Design, preparar a arte com a sua marca." },
-  { t: "Conheça seu time pelo nome", x: "Rafael coordena o time todo e 16 assistentes trabalham pela sua empresa, cada um com nome e uma frente clara: Lia cuida das respostas aos seus leads, Kai vigia seu funil, Marina organiza seu conteúdo, Aline responde suas avaliações, Otto cuida das cobranças e Atlas audita sua conta com evidência. Na Sala do time você vê quem está trabalhando, quem aguarda a sua aprovação e o que cada um já fez. Eles preparam rascunhos prontos e você aprova em um toque. Nada é enviado, publicado ou cobrado sem a sua aprovação." },
-  { t: "Conecte e explore sem medo", x: "Em Conexões, ligue Google, Instagram, WhatsApp e o resto autorizando na página oficial de cada provedor: o sistema configura, testa ao vivo e confirma. E quem ainda não tem conta pode tocar em Explorar sem conta para conhecer o sistema com dados de exemplo, sem compromisso." },
+  { t: "Suas duas respostas no topo", x: "Ao abrir, você vê quanto falta vender para a meta e quem precisa de retorno, com o tempo de espera de cada pessoa. Toque em um número para ver a lista por trás dele." },
+  { t: "Seu dia em números", x: "Logo abaixo: vendas do mês, margem, ticket médio, leads novos e aprovações esperando você. O botão de ocultar valores esconde tudo na hora." },
+  { t: "De onde vieram seus clientes", x: "Cada origem do mês, como Instagram, anúncio ou indicação, mostra quantos leads chegaram e quantas vendas fecharam. Um toque abre os leads daquela origem." },
+  { t: "Quente, novo e frio, sem confusão", x: "Quente perguntou preço, prazo ou quer agendar: responda agora. Novo ainda não deu sinal: dê boas-vindas. Frio esfriou: retome com o roteiro de resgate. Cortesia, como oração ou bom dia, fica como contato social, sem oferta de venda." },
+  { t: "Ache pelo trabalho, não pela aba", x: "Em Conteúdo e Crescimento, o topo pergunta o que você quer fazer. Toque no trabalho, como montar a proposta ou responder a objeção, e o sistema leva você direto à ferramenta." },
+  { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde usando os seus números e o seu nicho: diagnostica a queda do faturamento e diz o primeiro passo, ou cria o post certo do seu mercado." },
+  { t: "Conteúdo do seu nicho, nada genérico", x: "O radar mostra o padrão que está provando no seu mercado. Toque em Usar esta pauta e o post nasce falando com o seu cliente ideal. Texto genérico não passa." },
+  { t: "Fale, envie e ouça tudo", x: "Toque no microfone, fale e envie: o áudio vira texto e resposta. Todo botão Ouvir fala o texto inteiro, com a mesma voz do sistema, e pausar retoma do mesmo ponto." },
+  { t: "Foto vira arte com antes e depois", x: "Anexe uma foto e peça para editar: o sistema melhora luz e cor e mostra o antes e depois para você aprovar, com a sua marca na arte." },
+  { t: "Conheça seu time pelo nome", x: "Rafael coordena 16 assistentes, cada um com nome e frente clara: Lia nas respostas, Kai no funil, Marina no conteúdo, Aline nas avaliações, Otto nas cobranças. Eles preparam, você aprova. Nada sai sem a sua palavra final." },
+  { t: "Conecte e explore sem medo", x: "Em Conexões, ligue WhatsApp, Instagram e Google autorizando na página oficial de cada serviço. E quem ainda não assina pode explorar o sistema com dados de exemplo, sem compromisso." },
 ];
 // Passo vivo do tour (5400): nasce da novidade mais recente registrada.
 function passoNovidadeTour() {
@@ -11548,6 +11553,59 @@ function numerosDoDia(d, hoje) {
     ],
   };
 }
+// ===== As duas respostas do dono (8000) =====
+// Quanto falta vender (com a linha de projeção no ritmo de hoje) e
+// quem precisa de retorno (com o relógio de espera, a mais antiga
+// primeiro). Só registros reais da conta: meta do perfil, vendas
+// fechadas do mês e a fila de leads abertos classificada por
+// intenção (contato social fica fora, como no restante da home).
+function respostasDoDono(d, hoje, agoraMs) {
+  const h = hoje || hojeISO();
+  const agora = Number(agoraMs) || Date.now();
+  const n = numerosDoDia(d, h);
+  const meta = numPos(d && d.perfil && d.perfil.meta);
+  const receita = n.receitaMes;
+  const diaMes = Number(h.slice(8, 10)) || 1;
+  const diasNoMes = new Date(Number(h.slice(0, 4)), Number(h.slice(5, 7)), 0).getDate();
+  const falta = meta > 0 ? Math.max(0, Math.round((meta - receita) * 100) / 100) : 0;
+  const diasRestantes = Math.max(1, diasNoMes - diaMes + 1);
+  const porDia = meta > 0 ? Math.round((falta / diasRestantes) * 100) / 100 : 0;
+  const projecao = Math.round((receita / Math.max(1, diaMes)) * diasNoMes * 100) / 100;
+  let fraseProjecao = "";
+  if (meta > 0) {
+    fraseProjecao = falta <= 0
+      ? "Meta do mês batida. No ritmo de hoje, você fecha o mês em " + brl(projecao) + "."
+      : "No ritmo de hoje, você fecha o mês em " + brl(projecao) + ". Faltam " + brl(porDia) + " por dia para bater a meta.";
+  }
+  const cls = classificarLeadsHome(d && d.leads, d && d.inbox, agora);
+  const esperando = [...cls.quentes, ...cls.frios].sort((a, b) => (a.quando || 0) - (b.quando || 0));
+  const maisAntiga = esperando[0] || null;
+  return { meta, receita, falta, porDia, projecao, fraseProjecao, esperando, qtdEsperando: esperando.length, maisAntiga, esperaTxt: maisAntiga ? tempoCurtoDesde(maisAntiga.quando, agora) : "" };
+}
+// Custo e movimento de cada agente no mês: ações usadas do teto do
+// agente, itens preparados e custo de geração registrado. Nada aqui
+// sai do sistema: é leitura dos registros para o dono decidir.
+function custoMovimentoAgente(d, agenteId, hoje) {
+  const h = hoje || hojeISO(), mes = h.slice(0, 7);
+  const ag = normAgentes(d && d.agentes);
+  const orc = (ag.orcamento && ag.orcamento[agenteId]) || null;
+  const doMes = (x) => String((x && x.criadoEm) || "").slice(0, 7) === mes;
+  const aps = ag.aprovacoes.filter(p => p && p.agente === agenteId && doMes(p));
+  return {
+    acoesUsadas: orc && orc.mes === mes ? Math.max(0, Number(orc.usado) || 0) : 0,
+    acoesTeto: orc ? Math.max(1, Number(orc.teto) || 120) : 0,
+    preparadas: aps.length,
+    pendentes: aps.filter(p => p.estado === "pendente").length,
+    custoUSD: Math.round(aps.reduce((s, p) => s + (Number(p.custoUSD) || 0), 0) * 10000) / 10000,
+  };
+}
+function movimentoDoTime(d, hoje) {
+  const h = hoje || hojeISO();
+  const feed = feedTrabalhoTime(d, h, 40);
+  const verificacoesHoje = feed.filter(e => e.quando === h).length;
+  const pendentes = normAgentes(d && d.agentes).aprovacoes.filter(p => p && p.estado === "pendente").length;
+  return { verificacoesHoje, pendentes, frase: "Movimento de hoje: " + verificacoesHoje + " verificação(ões) do time · " + pendentes + " rascunho(s) esperando a sua palavra. Nada saiu sem você aprovar." };
+}
 function ambienteMicAtual() {
   const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
   return {
@@ -11940,23 +11998,52 @@ function NumerosDoDia({ d, rec, irPara, setD, valoresProtegidos }) {
       ? pctTxt(v.margemPct) + " em " + v.margemConhecidas + " de " + v.qtd + " vendas"
       : pctTxt(v.margemPct) + " das vendas do mês";
   const cartaoVenda = (rotulo, valor, detalhe) => (
-    <button onClick={() => irPara("motor")} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]">
+    <button onClick={() => irPara("motor")} aria-label={"Ver a lista: " + rotulo} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]">
       <p className="text-xl font-extrabold text-gray-50 sm:text-2xl">{valor}</p>
       <p className="mt-0.5 text-[11px] font-bold text-[#D6BB6C]">{rotulo}</p>
       <p className="mt-0.5 text-[10px] text-gray-500">{detalhe}</p>
     </button>
   );
   return (
-    <section id="sec-numeros-dia" className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
+    <section id="sec-numeros-dia" className="elite-moldura-ouro mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-base sm:text-lg font-extrabold text-[#D6BB6C]">Seu dia em números</h2>
-        <span className="text-[11px] text-gray-500">direto dos seus registros · toque num número para abrir</span>
+        <h2 className="elite-titulo-secao text-base sm:text-lg font-extrabold uppercase tracking-wide text-[#D6BB6C]">Seu dia em números</h2>
+        <span className="text-[11px] text-gray-500">direto dos seus registros · toque num número para ver a lista por trás dele</span>
         <span className="ml-auto">
           {protegido
             ? <span className="inline-flex items-center gap-1.5 rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] font-bold text-gray-400"><Icon d={I.eyeoff} size={14} />Valores protegidos pela Governança</span>
             : setD && <button onClick={alternarOlho} aria-label={ocultar ? "Mostrar valores" : "Ocultar valores"} aria-pressed={ocultar} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] font-bold text-gray-300 hover:border-[#D6BB6C]"><Icon d={ocultar ? I.eyeoff : I.eye} size={14} />{ocultar ? "Mostrar valores" : "Ocultar valores"}</button>}
         </span>
       </div>
+      {(() => { const r = respostasDoDono(d, hojeISO(), Date.now()); return (
+        <div className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Suas duas respostas do dia">
+          <button onClick={() => irPara("motor")} aria-label="Ver as vendas por trás da meta" className="elite-moldura-ouro rounded-2xl border border-[#D6BB6C]/50 bg-[#000000] p-4 text-left hover:border-[#D6BB6C]">
+            <p className="elite-ouro-texto text-[11px] font-extrabold uppercase tracking-widest">Quanto falta vender</p>
+            {r.meta > 0 ? (<>
+              <p className="mt-1 text-3xl font-extrabold leading-none text-gray-50 sm:text-4xl">{r.falta > 0 ? moeda(r.falta) : "Meta batida"}</p>
+              <p className="mt-1.5 text-xs text-gray-400">{ocultar ? "valores ocultos" : "de " + brl(r.meta) + " neste mês · já vendeu " + brl(r.receita)}</p>
+              <p className="mt-1 text-xs font-semibold text-gray-200">{ocultar ? "mostre os valores para ver a projeção" : r.fraseProjecao}</p>
+            </>) : (<>
+              <p className="mt-1 text-2xl font-extrabold leading-tight text-gray-50">Defina a meta do mês</p>
+              <p className="mt-1.5 text-xs text-gray-400">Com a meta definida, esta resposta mostra quanto falta vender e o ritmo por dia. Toque para abrir suas vendas.</p>
+            </>)}
+            <p className="mt-2 text-[11px] font-bold text-[#D6BB6C]">Toque para ver as vendas</p>
+          </button>
+          <div className="elite-moldura-ouro rounded-2xl border border-[#D6BB6C]/50 bg-[#000000] p-4">
+            <button onClick={() => irPara("leads")} aria-label="Ver quem precisa de retorno" className="w-full text-left">
+              <p className="elite-ouro-texto text-[11px] font-extrabold uppercase tracking-widest">Quem precisa de retorno</p>
+              <p className="mt-1 text-3xl font-extrabold leading-none text-gray-50 sm:text-4xl">{r.qtdEsperando === 0 ? "Ninguém esperando" : r.qtdEsperando + (r.qtdEsperando === 1 ? " pessoa esperando" : " pessoas esperando")}</p>
+              <p className="mt-1.5 text-xs text-gray-400">{r.qtdEsperando === 0 ? "Sua fila de retorno está em dia." : "A mais antiga espera " + r.esperaTxt + ". Toque para abrir a lista."}</p>
+            </button>
+            {r.esperando.slice(0, 3).map(it => (
+              <button key={it.tipo + "-" + it.id} onClick={() => irPara(it.tipo === "inbox" ? "integ" : "leads")} className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#27272a] bg-[#0a0a0a] px-3 py-2 text-left hover:border-[#D6BB6C]">
+                <span className="min-w-0 flex-1"><span className="block truncate text-xs font-bold text-gray-100">{it.nome}</span><span className="block truncate text-[11px] text-gray-500">{it.msg || it.etapa || it.origem || "aguardando retorno"}</span></span>
+                <span className="shrink-0 rounded-full border border-[#D6BB6C]/50 px-2 py-0.5 text-[10px] font-bold text-[#DAC16D]">espera {tempoCurtoDesde(it.quando)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ); })()}
       {n.leadsNovosHoje + n.vendasMes + n.avaliacoesSemResposta + n.tarefasHoje + n.aprovacoes === 0 && <p className="mt-2 text-xs text-gray-400">Comece pela conversa aqui embaixo: anexe uma foto para editar, peça uma arte ou toque em uma sugestão. Os números nascem dos seus registros.</p>}
       <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Vendas do mês em números">
         {cartaoVenda("Vendas do mês", v.qtd, v.qtd ? "vendas fechadas neste mês" : "nenhuma venda fechada ainda")}
@@ -11967,7 +12054,7 @@ function NumerosDoDia({ d, rec, irPara, setD, valoresProtegidos }) {
       {v.qtd === 0 && <p className="mt-2 text-xs text-gray-400">Registre a primeira venda do mês para o valor, a margem e o ticket nascerem aqui. A margem aparece quando o serviço da venda tem margem registrada ou a venda tem custo.</p>}
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {n.cartoes.filter(c => c.id !== "vendas").map(c => (
-          <button key={c.id} onClick={() => irPara(c.tab)} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]">
+          <button key={c.id} onClick={() => irPara(c.tab)} aria-label={"Ver a lista: " + c.rotulo} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]">
             <p className="text-2xl font-extrabold text-gray-50">{c.valor}</p>
             <p className="mt-0.5 text-[11px] font-bold text-[#D6BB6C]">{c.rotulo}</p>
             <p className="mt-0.5 text-[10px] text-gray-500">{c.detalhe}</p>
@@ -16167,9 +16254,9 @@ function SalaDoTime({ d, setD, irPara, compacto }) {
     setMsg("Varredura feita: o time conferiu a conta, " + auto.aplicadas.length + " trabalho(s) interno(s) já aplicado(s) e " + novas + " item(ns) esperando a sua decisão.");
   };
   return (
-    <section id="sec-sala-time" data-guia-nome="Sala do time" data-guia-chave="sala-time" data-desc="Cada agente tem nome, cargo e prova de trabalho: o que verificou, o que achou, o que propôs e quando é a próxima varredura." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+    <section id="sec-sala-time" data-guia-nome="Sala do time" data-guia-chave="sala-time" data-desc="Cada agente tem nome, cargo e prova de trabalho: o que verificou, o que achou, o que propôs e quando é a próxima varredura." className="elite-moldura-ouro mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-extrabold text-[#D6BB6C]">Seu time contratado</p>
+        <p className="elite-titulo-secao text-sm font-extrabold uppercase tracking-wide text-[#D6BB6C]">Seu time contratado</p>
         <span className="rounded-full border border-[#27272a] px-2 py-0.5 text-[10px] font-bold text-gray-400">{devidas.length ? devidas.length + " varredura(s) devida(s) hoje" : "varreduras em dia"}</span>
         <span className="ml-auto flex gap-1.5">
           <button onClick={rodarAgora} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Rodar varredura agora</button>
@@ -16178,6 +16265,7 @@ function SalaDoTime({ d, setD, irPara, compacto }) {
       </div>
       <p className="mt-1 text-xs text-gray-400">16 assistentes trabalhando pela sua empresa, coordenados pelo Rafael. Eles vigiam, preparam e registram a prova; você só aprova o que sai do sistema.</p>
       <p className="mt-1 text-[11px] text-gray-500">{(() => { const todos = AGENTES.map(a => estadoAgente(d, a.id, hoje).rotulo); const trab = todos.filter(x => x === "trabalhando").length; const aguard = todos.filter(x => x === "aguardando sua aprovação").length; const dia = todos.filter(x => x === "em dia").length; return trab + " trabalhando agora · " + aguard + " aguardando você · " + dia + " em dia"; })()}</p>
+      <p className="mt-1 text-[11px] font-semibold text-gray-300">{movimentoDoTime(d, hoje).frase}</p>
       {msg && <p className="mt-2 rounded-lg border border-[#34d399]/30 bg-[#34d399]/5 p-2.5 text-xs text-gray-100">{msg}</p>}
       {compacto ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -16203,6 +16291,7 @@ function SalaDoTime({ d, setD, irPara, compacto }) {
                 </div>
                 <p className="mt-2 text-[11px] leading-4 text-gray-400"><b className="text-gray-200">Vigia e entrega:</b> {p.vigia}.</p>
                 <p className="mt-1 text-[11px] text-gray-500">{ultima ? "Última entrega " + fmtData(String(ultima.criadoEm || "").slice(0, 10)) : "Ainda sem entrega registrada"}{prox ? " · próxima varredura " + fmtData(prox.data) : ""}</p>
+                {p.id !== "diretor" && (() => { const cm = custoMovimentoAgente(d, p.id, hoje); return <p className="mt-1 text-[11px] text-gray-400">Neste mês: preparou {cm.preparadas} item(ns){cm.pendentes ? " · " + cm.pendentes + " esperando você" : ""}{cm.acoesTeto ? " · usou " + cm.acoesUsadas + " de " + cm.acoesTeto + " ações" : ""}{cm.custoUSD > 0 ? " · custo de geração " + fmtUSD(cm.custoUSD) : ""}</p>; })()}
               </div>
             );
           })}
@@ -18336,7 +18425,8 @@ function DemoGuia({ d, irPara }) {
       <div className="mt-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 p-4">
         <p className="text-sm font-bold text-gray-50">Gostou do que viu?</p>
         <p className="mt-1 text-xs text-gray-300">Na sua conta, esses números são os seus: seus leads, suas vendas, sua margem. Assinatura mensal com garantia de 7 dias, cancele quando quiser.</p>
-        <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-3 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Ver a oferta e criar minha conta</a>
+        <a href="https://pay.cakto.com.br/33wmmrr_1417136" target="_blank" rel="noreferrer" className="mt-3 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Ir para o checkout e assinar</a>
+        <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-2 block text-center text-xs font-bold text-[#D6BB6C]">Antes, ver a oferta completa</a>
         <button onClick={() => irPara("hoje")} className="mt-2 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Continuar explorando o sistema</button>
       </div>
     </section>
@@ -19493,7 +19583,7 @@ function roteiroGuia(its) {
   segs.push({ tipo: "rotina", titulo: "Rotina ideal em 4 passos", texto: "Rotina ideal em quatro passos. De manhã, abra o painel Hoje e aprove os rascunhos dos agentes. Ao longo do dia, responda os leads quentes e registre cada contato no CRM. Sempre que fechar uma venda, registre no mesmo dia. No fim do expediente, confira o resumo da semana e o índice de saúde." });
   return segs;
 }
-function Guia({ onTour }) {
+function Guia({ onTour, onInstalar }) {
   const suportado = typeof window !== "undefined";
   const [its, setIts] = useState(() => lerSistema());
   const [estado, setEstado] = useState("idle");
@@ -19525,6 +19615,11 @@ function Guia({ onTour }) {
     <section>
       <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Guia & Tour</h2>
       <p className="text-xs text-gray-500 mb-4">Apresentação executiva do sistema. O conteúdo se atualiza sozinho com as abas e as novidades ativas.</p>
+      <div className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
+        <p className="text-sm font-bold text-gray-50">Instalar o app no celular ou no computador</p>
+        <p className="mt-1 text-xs text-gray-400">iPhone: abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Android: abra no Chrome e toque em Instalar aplicativo. Computador: no Chrome ou Edge, clique no ícone de instalar na barra de endereço.</p>
+        {onInstalar && <button onClick={onInstalar} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-2.5 text-sm font-extrabold text-black">Ver o passo a passo completo</button>}
+      </div>
       <div className="rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4 sm:p-5">
         {suportado ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -20440,7 +20535,7 @@ function tocarPim() {
   } catch (e) {}
 }
 
-function InstallModal({ onClose, onNativo }) {
+function InstallModal({ onClose, onNativo, boasVindas }) {
   const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
   const ios = /iPhone|iPad|iPod/.test(ua) || (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const [aba, setAba] = useState(ios ? "ios" : /Android/i.test(ua) ? "android" : "pc");
@@ -20452,7 +20547,8 @@ function InstallModal({ onClose, onNativo }) {
   const abas = [["android", "Android"], ["ios", "iPhone / iOS"], ["pc", "Computador"]];
   return (
     <Modal onClose={onClose} wide>
-      <p className="text-sm font-bold text-[#D6BB6C]">Instalar o Elite 360 System AI na tela principal</p>
+      <p className="text-sm font-bold text-[#D6BB6C]">{boasVindas ? "Bem-vindo! Instale o app para usar com um toque" : "Instalar o Elite 360 System AI na tela principal"}</p>
+      {boasVindas && <p className="mt-1 text-xs text-gray-300">Sua assinatura está ativa e você já está dentro. Instale agora para abrir o sistema como aplicativo, no celular ou no computador. Você pode rever este passo a passo quando quiser no botão Instalar App e no Guia.</p>}
       <p className="mt-1 text-xs text-gray-400">Instalado, ele abre com um toque, em tela cheia, como um aplicativo, e fica mais rápido para lançar vendas e receber lembretes.</p>
       {onNativo && <button onClick={onNativo} className="mt-3 w-full rounded-xl py-3 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>Instalar agora</button>}
       <div className="mt-4 grid grid-cols-3 gap-2">{abas.map(([k, t]) => <button key={k} onClick={() => setAba(k)} className={"rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold " + (aba === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
@@ -22414,7 +22510,8 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {demo && conviteOpen && <Modal onClose={() => setConviteOpen(false)}>
       <p className="text-sm font-bold text-[#D6BB6C]">Crie sua conta para salvar e usar de verdade</p>
       <p className="mt-3 text-sm text-gray-300">Você está explorando com dados de exemplo. Para cadastrar seus leads, salvar suas configurações e exportar seus dados, crie a sua conta: assinatura mensal com garantia de 7 dias, cancele quando quiser.</p>
-      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Ver a oferta e criar minha conta</a>
+      <a href="https://pay.cakto.com.br/33wmmrr_1417136" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Ir para o checkout e assinar</a>
+      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-2 block text-center text-xs font-bold text-[#D6BB6C]">Antes, ver a oferta completa</a>
       <button onClick={() => setConviteOpen(false)} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Continuar explorando</button>
     </Modal>}
     {modalLivre && !demo && nuvem.st.fase === "deslogado" && reaut && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
@@ -22455,7 +22552,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "feedback" && <Sugestoes itens={d.feedback} setD={setD} email={email} />}
     {tab === "reputacao" && <><Reputacao itens={d.reputacao} integ={d.integ} setD={setD} /><PainelGoogleNumeros d={d} setD={setD} email={email} irPara={irPara} /></>}
     {tab === "equipe" && (rec ? <Protegida titulo="Painel de Indicadores Pessoais" /> : <Indicadores time={d.time} setD={setD} />)}
-    {tab === "guia" && <Guia onTour={() => setTourOn(true)} />}
+    {tab === "guia" && <Guia onTour={() => setTourOn(true)} onInstalar={() => setInstOpen(true)} />}
     {tab === "mercado" && <Mercado perfil={d.perfil} onConc={() => setConcOpen(true)} />}
     {tab === "conquistas" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Conquistas</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section> : <Conquistas vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} perfil={d.perfil} />}
@@ -22471,7 +22568,12 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "conteudo" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CONTEUDO} /><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><FunilPalavraChave d={d} setD={setD} irParaSec={irParaSec} /><AuditoriaCaraIA d={d} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><ConteudoViral perfil={d.perfil} d={d} setD={setD} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && tab === "leads" && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
-    {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 min-w-0">
+    {!rec && demo && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 min-w-0">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">Backup dos seus dados</p>
+      <p className="mt-1 text-xs text-gray-400">Na sua conta, você copia e baixa o backup dos seus dados quando quiser, em CSV e JSON. Na demonstração, os dados são de exemplo e ficam só nesta visita.</p>
+      <a href="https://pay.cakto.com.br/33wmmrr_1417136" target="_blank" rel="noreferrer" className="mt-3 inline-block rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Assinar e guardar meus dados</a>
+    </div>}
+    {!rec && !demo && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C] mr-auto">Backup dos dados</p>
         <CopyBtn texto={gerarBackupTexto(d)} label="Copiar backup" onCopiar={() => { try { localStorage.setItem("elite_ultimo_backup", new Date().toISOString()); } catch (e) {} setMsg("Backup copiado. Guarde esse texto fora do navegador."); }} />
@@ -22490,7 +22592,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {aud && !rec && <Auditoria d={d} onClose={() => setAud(false)} />}
     {concOpen && <ConcModal perfil={d.perfil} onClose={() => setConcOpen(false)} />}
     {(!d.perfil.nome.trim() || !d.perfil.nicho || !d.perfil.nichoTipo) && <PerfilObrigatorio perfil={d.perfil} onSave={(pf) => setD(x => ({ ...x, perfil: { ...x.perfil, ...pf } }))} />}
-    {(!d.tour || tourOn) && d.perfil.nome.trim() && d.perfil.nicho && d.perfil.nichoTipo && <Tour onFim={fimTour} />}
+    {(!d.tour || tourOn) && d.perfil.nome.trim() && d.perfil.nicho && d.perfil.nichoTipo && <Tour onFim={fimTour} demo={demo} />}
   </PerfilCtx.Provider></IcpCtx.Provider></RotCtx.Provider>);
 }
 
@@ -22679,9 +22781,9 @@ function CopyBtn({ texto, label = "Copiar Texto", onCopiar }) {
 
 function Bloco({ titulo, texto, extra, children }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
+    <div className="elite-moldura-ouro min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <p className="text-sm font-semibold text-[#D6BB6C]">{titulo}</p>
+        <p className="elite-titulo-secao text-sm font-semibold uppercase tracking-wide text-[#D6BB6C]">{titulo}</p>
         <CopyBtn texto={texto} />
       </div>
       {children}
@@ -23080,6 +23182,13 @@ function App({ email, onLogout, demo }) {
     return () => { window.removeEventListener("beforeinstallprompt", h); window.removeEventListener("appinstalled", ok); };
   }, []);
   const instalar = () => setInstOpen(true);
+  const [instBoasVindas, setInstBoasVindas] = useState(false);
+  React.useEffect(() => {
+    if (demo || standalone) return;
+    if (!assinInfo || assinInfo.bloqueado) return;
+    try { if (!localStorage.getItem("elite_instalacao_vista_" + email)) setInstBoasVindas(true); } catch (e) {}
+  }, [assinInfo, demo]);
+  const fecharInstBoasVindas = () => { setInstBoasVindas(false); try { localStorage.setItem("elite_instalacao_vista_" + email, "1"); } catch (e) {} };
   const instalarNativo = async () => { if (dp) { dp.prompt(); try { await dp.userChoice; } catch (e) {} setDp(null); setInstOpen(false); } };
   const modalTopo = modalPrioritario({ reaut: false, novi: noviOpen, notif: notifOpen, seg: segOpen, func: funcOpen, inst: instOpen });
   const tb = (k, t, ic) => (
@@ -23103,7 +23212,7 @@ function App({ email, onLogout, demo }) {
   }
   return (
     <div className="min-h-screen">
-      {demo && <div className="border-b border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-4 py-2.5"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><p className="text-xs font-bold text-[#DAC16D]">Você está conhecendo o sistema</p><p className="text-xs text-gray-300">Na demonstração, você navega e testa com dados de exemplo. O sistema completo, com a sua conta e os seus dados, libera ao assinar.</p><button onClick={onLogout} className="ml-auto rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Criar minha conta</button></div></div>}
+      {demo && <div className="border-b border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-4 py-2.5"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><p className="text-xs font-bold text-[#DAC16D]">Você está conhecendo o sistema</p><p className="text-xs text-gray-300">Na demonstração, você navega e testa com dados de exemplo. O sistema completo, com a sua conta e os seus dados, libera ao assinar.</p><span className="ml-auto flex flex-wrap items-center gap-2"><a href={LINK_RENOVACAO} target="_blank" rel="noreferrer" className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Assinar e liberar o sistema</a><button onClick={onLogout} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Já sou assinante, entrar</button></span></div></div>}
       <header className="border-b border-[#27272a] bg-[#000000]/90 sticky top-0 z-10 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
@@ -23113,7 +23222,9 @@ function App({ email, onLogout, demo }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-3 py-1 text-xs font-semibold text-[#D6BB6C] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Sistema ativo</span>
             {trialDias != null && trialDias > 0 && <span className="rounded-full border border-[#DAC16D]/50 bg-[#DAC16D]/10 px-3 py-1 text-xs font-semibold text-[#DAC16D]">Teste: {trialDias} {trialDias === 1 ? "dia" : "dias"} restantes</span>}
-            {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>📱 Instalar App</button>}
+            {!standalone && (demo
+              ? <a href={LINK_RENOVACAO} target="_blank" rel="noreferrer" className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>📱 Instalar o app: ir para o checkout</a>
+              : <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>📱 Instalar App</button>)}
             <button onClick={abrirNovi} aria-label="Novidades e avisos" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D6BB6C]/60"><Icon d={I.bell} size={16} className={(naoLidas + naoLidasNotif) > 0 ? "text-[#34d399] animate-pulse" : ""} />{(naoLidas + naoLidasNotif) > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>{naoLidas + naoLidasNotif}</span>}</button>
             <button onClick={() => setFuncOpen(true)} aria-label="Funcionalidades" className="rounded-full border border-[#D6BB6C]/50 px-3 py-1 text-xs font-bold text-[#D6BB6C] hover:bg-[#D6BB6C]/10">Funcionalidades</button>
             <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D6BB6C]">Segurança</button>
@@ -23132,6 +23243,7 @@ function App({ email, onLogout, demo }) {
       </div>}
       {govOpen && <GovModal email={email} temGov={temGov} gerente={gerente} abas={abasBloq} onAbas={setAbasBloq} onClose={() => setGovOpen(false)} onUnlock={() => { setGerente(true); setGovOpen(false); }} onLock={() => { setGerente(false); setGovOpen(false); }} onDefined={() => { setTemGov(true); setGerente(true); setGovOpen(false); }} />}
       {modalTopo === "inst" && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
+      {!demo && instBoasVindas && modalTopo === "" && <InstallModal onClose={fecharInstBoasVindas} onNativo={dp ? instalarNativo : null} boasVindas />}
       {modalTopo === "seg" && <SegModal email={email} demo={demo} onClose={() => setSegOpen(false)} />}
       {modalTopo === "novi" && (
         <Modal onClose={() => fecharNovi()}>
