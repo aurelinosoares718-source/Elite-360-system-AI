@@ -102,7 +102,11 @@ async function carregarMotor(): Promise<MotorVoz> {
   const respVoz = await fetch(URL_VOZ);
   if (!respVoz.ok) throw new Error("voz do sistema indisponível");
   const voz = new Float32Array(await respVoz.arrayBuffer());
-  const espeakMod: any = await import("@echogarden/espeak-ng-emscripten");
+  // O fonemizador é um módulo ES puro: o import dinâmico nativo é
+  // necessário porque a compilação para CommonJS transformaria o
+  // import() em require(), que não carrega módulo ES.
+  const importarEsm = new Function("s", "return import(s)") as (s: string) => Promise<any>;
+  const espeakMod: any = await importarEsm("@echogarden/espeak-ng-emscripten");
   const EspeakNg = espeakMod.default || espeakMod;
   const modulo = await EspeakNg();
   const trabalhador = new modulo.eSpeakNGWorker();
