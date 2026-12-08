@@ -59,7 +59,7 @@ function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if
 // 1 login
 const login = chamar("Auth", { onLogin: () => {}, onDemo: () => {} });
 ok(login.includes("Entrar") || login.includes("Criar Conta"), "fluxo 1 login renderiza com entrada clara");
-ok(login.includes("Explorar sem conta") && !login.includes("Conta identificada"), "fluxo 1b login sem revelar conta e com exploração sem conta");
+ok(!login.includes("Explorar sem conta") && !login.includes("Conta identificada"), "fluxo 1b login sem revelar conta e sem exploracao na tela de entrada (8200)");
 // 2 onboarding
 const check = chamar("ChecklistGuiado", { d, setD: () => {}, irPara: () => {}, onPerfil: () => {} });
 ok(check.length > 10, "fluxo 2 onboarding/checklist renderiza");

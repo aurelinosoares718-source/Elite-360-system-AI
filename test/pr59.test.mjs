@@ -18,18 +18,18 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.8300"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao atual e novidade 68 preservada");
+ok(html.includes('content="2026.12.08.8400"') && html.includes('{ id: 68, v: "2026.12.06.5300"'), "versao atual e novidade 68 preservada");
 const iRoot = html.indexOf('<div id="root">');
 const iBoot = html.indexOf('id="elite-boot"');
 // 5500: sem CDN nem transpilacao no aparelho; pacote local versionado.
-const iApp = html.indexOf('<script src="/elite-app-8300.js"');
+const iApp = html.indexOf('<script src="/elite-app-8400.js"');
 ok(iRoot > 0 && iBoot > iRoot && iBoot < iApp, "tela de abertura estatica dentro do #root, antes dos scripts");
 ok(!html.includes("cdn.tailwindcss.com") && !html.includes("babel-standalone") && !html.includes('<script type="text/babel">'), "5500: sem CDN de Tailwind/Babel nem script text/babel no aparelho");
 ok(html.includes("Carregando seu painel...") && html.includes("background:#050505"), "tela de abertura escura com mensagem, nunca branca");
-ok(html.includes("window.__eliteMontou") && html.includes("elite-recuperou") && html.includes("Recarregar limpando o cache"), "vigia de abertura com recuperacao visivel");
+ok(html.includes("window.__eliteMontou") && html.includes("elite-recuperacao-") && html.includes("Recarregar limpando os arquivos guardados") && html.includes("Abrir mesmo assim"), "vigia de abertura com recuperacao visivel e saida manual");
 ok(html.includes("r.unregister()") && html.includes("caches.delete(k)"), "recuperacao limpa service worker e caches");
 ok(html.includes('register("/sw.js", { updateViaCache: "none" })') && html.includes("r.update().catch"), "SW registrado sem cache HTTP e com update imediato");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8300"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8400"') && sw.includes("c !== CACHE_ATUAL"), "cache do SW versionado pela versao, antigos apagados na ativacao");
 const fontes = (vercel.headers || []).map((h) => h.source);
 ok(fontes.includes("/") && fontes.includes("/index.html") && fontes.includes("/sw.js"), "HTML e SW sempre revalidados (sem versao velha no celular)");
 ok(html.includes("if (window.__eliteMontou) window.__eliteMontou();"), "Root avisa o vigia ao montar");
@@ -43,47 +43,55 @@ ok(html.includes('cabecalhos["x-elite-sessao-local"]') && html.includes("Sessão
 const ini = html.indexOf("// Vigia de abertura");
 const fim = html.indexOf("</script>", ini);
 const vigia = html.slice(html.lastIndexOf("<script>", ini) + "<script>".length, fim);
-function rodarVigia(jaTentou) {
+const __realNowGlobal = Date.now;
+function rodarVigia(etapaGuarda) {
   const timers = [];
-  const estado = { replace: null, botao: null, msg: "" };
+  const estado = { replace: null, botao: null, botoes: [], msg: "" };
   const elementos = {
     "elite-boot-msg": { set textContent(v) { estado.msg = v; }, get textContent() { return estado.msg; } },
-    "elite-boot-acao": { firstChild: null, appendChild(b) { this.firstChild = b; estado.botao = b; } },
+    "elite-boot-acao": { firstChild: null, appendChild(b) { if (!this.firstChild) this.firstChild = b; estado.botao = b; estado.botoes.push(b); } },
   };
   const window = { addEventListener: () => {}, caches: { keys: async () => [], delete: async () => true } };
   const document = { getElementById: (id) => elementos[id] || null, createElement: () => ({ style: {}, onclick: null }) };
   const navigator = {};
-  const location = { pathname: "/", replace: (u) => { estado.replace = u; } };
-  const sessionStorage = { getItem: () => (jaTentou ? "1" : null), setItem: () => {}, removeItem: () => {} };
+  const location = { pathname: "/", search: "", replace: (u) => { estado.replace = u; } };
+  const sessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const localStore = new Map();
+  if (etapaGuarda) localStore.set("elite-recuperacao-8400", JSON.stringify({ etapa: etapaGuarda, em: Date.now() }));
+  const localStorage = { getItem: (k) => localStore.has(k) ? localStore.get(k) : null, setItem: (k, v) => localStore.set(k, String(v)), removeItem: (k) => localStore.delete(k) };
   const setTimeoutFalso = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
   const clearTimeoutFalso = () => {};
-  const realNow = Date.now;
+  const realNow = __realNowGlobal;
   let relogio = realNow();
   Date.now = () => relogio;
-  try {
-    new Function("window", "document", "navigator", "location", "sessionStorage", "setTimeout", "clearTimeout", vigia)(
-      window, document, navigator, location, sessionStorage, setTimeoutFalso, clearTimeoutFalso);
-  } finally { Date.now = realNow; }
-  const avancar = (ms) => { relogio += ms; const real2 = Date.now; Date.now = () => relogio; try { timers[timers.length - 1].fn(); } finally { Date.now = real2; } };
-  return { timers, estado, window, avancar };
+  new Function("window", "document", "navigator", "location", "sessionStorage", "localStorage", "setTimeout", "clearTimeout", vigia)(
+    window, document, navigator, location, sessionStorage, localStorage, setTimeoutFalso, clearTimeoutFalso);
+  const avancar = (ms) => { relogio += ms; timers[timers.length - 1].fn(); };
+  return { timers, estado, window, avancar, restaurar: () => { Date.now = realNow; } };
 }
 try {
-  const a = rodarVigia(false);
+  const a = rodarVigia(0);
   ok(a.timers.length >= 1 && a.timers[0].ms === 3000, "vigia verifica o progresso de 3 em 3 segundos");
   a.avancar(10000);
   ok(!a.estado.replace && a.estado.msg.includes("Baixando a versão nova"), "rede lenta baixando: avisa e espera, sem recuperar a toa");
   a.window.__eliteScriptsOk();
-  a.avancar(13000);
-  ok(a.estado.replace && a.estado.replace.startsWith("/?recuperar="), "arquivos chegaram e nao montou: recarrega uma vez furando o cache");
-  const b = rodarVigia(true);
+  a.avancar(20000);
+  ok(!a.estado.replace, "aparelho lento: 20s apos os arquivos ainda espera, sem recarregar");
+  a.window.__elitePasso();
+  a.avancar(20000);
+  ok(!a.estado.replace, "passo de montagem renova a espera do vigia");
+  a.avancar(10000);
+  ok(a.estado.replace && a.estado.replace.startsWith("/?recuperar=1"), "sem nenhum passo por 25s: passo 1 recarrega uma vez");
+  const b = rodarVigia(2);
   b.window.__eliteScriptsOk();
-  b.avancar(13000);
-  ok(!b.estado.replace && b.estado.botao && b.estado.botao.textContent === "Recarregar limpando o cache", "persistindo: mostra recuperacao visivel com botao, sem loop");
-  const c = rodarVigia(false);
+  b.avancar(30000);
+  ok(!b.estado.replace && b.estado.botoes.length === 2 && b.estado.botoes[0].textContent === "Recarregar limpando os arquivos guardados" && b.estado.botoes[1].textContent === "Abrir mesmo assim", "persistindo: mostra recuperacao com saida manual, sem loop");
+  const c = rodarVigia(0);
   c.window.__eliteMontou();
   c.avancar(60000);
   ok(!c.estado.replace && !c.estado.botao, "montou a tempo: vigia nao interfere");
-} catch (e) { ok(false, "vigia de abertura (" + (e && e.message) + ")"); }
+  c.restaurar();
+} catch (e) { Date.now = __realNowGlobal; ok(false, "vigia de abertura (" + (e && e.message) + ")"); }
 
 // ---------- Render ----------
 writeFileSync("/tmp/pr59-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index

@@ -7684,6 +7684,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 100, v: "2026.12.08.8400", t: "A abertura ficou paciente e segura", x: "Corrigimos a abertura no celular: em aparelho lento ou logo depois de atualizar, o sistema agora avisa cada passo da abertura e espera com calma, sem recarregar no meio do caminho. Se algo demorar de verdade, a tela oferece recarregar ou abrir mesmo assim, e o sistema termina de abrir no tempo dele. A tela inicial continua limpa e fácil de ler, com suas duas respostas em tamanho equilibrado e o botão Governança no topo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 99, v: "2026.12.08.8300", t: "Tela inicial mais limpa e fácil de ler", x: "Ajustamos a tela inicial para o celular: suas duas respostas do dia ficaram em tamanho equilibrado, fortes sem ocupar a tela toda, os números ganharam respiro e a rolagem ficou limpa, sem texto sobreposto. O cartão de aviso do rodapé agora tem botão Fechar e não esconde mais nenhum número nem botão. Tudo continua no mesmo lugar: toque num número para ver a lista, a projeção do mês continua na resposta da meta e o botão Governança segue no topo. Nada muda nos seus dados, acessos ou vendas." },
   { id: 98, v: "2026.12.08.8300", t: "Nova marca do Elite 360", x: "O sistema ganhou a marca oficial nova: o anel dourado com o ponto da meta no topo. Ela já aparece na entrada, no topo do sistema, no ícone do aplicativo e nos relatórios. Nada mudou nas suas telas e nos seus dados, só a cara da marca ficou mais forte e fácil de reconhecer." },
   { id: 97, v: "2026.12.08.8200", t: "Sua conta entra direto, com os seus dados", x: "Corrigimos a entrada: quem já comprou entra direto no sistema, sem tela de ativação, e quem tem acesso vitalício continua para sempre, sem cobrança nova. A demonstração ficou totalmente separada: dados de exemplo nunca aparecem numa conta real, e entrar na sua conta mostra só os seus números, vendas e leads. A tela de entrada ficou limpa, só com Entrar, Criar Conta e Esqueci minha senha; conhecer o sistema sem conta continua pelo botão da página de vendas. O tour da visita ficou curto, sem avisos de atualização e sem texto sobreposto. Nada muda nos seus dados, acessos ou vendas, e nada sai do sistema sem a sua aprovação." },
@@ -23038,12 +23039,18 @@ class LimiteErro extends React.Component {
   }
 }
 function Root() {
-  React.useEffect(() => { try { if (window.__eliteMontou) window.__eliteMontou(); } catch (e) {} }, []);
+  // 8400: o sinal de abertura vai no efeito de layout, que dispara
+  // assim que a primeira tela entra no aparelho, sem esperar os
+  // efeitos seguintes. Em aparelho lento, o sinal antigo chegava
+  // tarde e o vigia recarregava no meio de uma abertura saudável.
+  React.useLayoutEffect(() => { try { if (window.__eliteMontou) window.__eliteMontou(); } catch (e) {} }, []);
+  try { if (window.__elitePasso) window.__elitePasso(); } catch (e) {}
   const slugPublico = (() => { try { return new URLSearchParams(location.search).get("agendar") || ""; } catch (e) { return ""; } })();
   if (slugPublico) return <LimiteErro><PaginaAgendamentoPublica slug={slugPublico.toLowerCase()} /></LimiteErro>;
   return <LimiteErro><RootApp /></LimiteErro>;
 }
 function RootApp() {
+  try { if (window.__elitePasso) window.__elitePasso(); } catch (e) {}
   const [email, setEmail] = useState(() => { try { const e = localStorage.getItem(SESS) || sessionStorage.getItem(SESS) || ""; return e ? acharConta(lerUsers(), e) : ""; } catch (e) { return ""; } });
   React.useEffect(() => {
     try {

@@ -61,7 +61,7 @@ ok(fonte.includes("O que você liga na sua conta"), "Conexões da demonstração
 ok(fonte.includes("const nv = demo ? [] : NOVIDADES.slice(0, 3)"), "demonstração sem Novidades (visitante conhece o sistema, não o histórico)");
 ok(fonte.includes('useState(demo ? "explorar" : "hoje")'), "demonstração abre na visita guiada");
 ok(!fonte.includes("19,90"), "nenhum preço dentro das telas do sistema");
-eq(t.NOVIDADES[0].id, 99, "Novidade 99 registrada");
+eq(t.NOVIDADES[0].id, 100, "Novidade 100 registrada");
 ok(fonte.includes(">Instalar app</a>") && fonte.includes("href={LINK_RENOVACAO}"), "na demonstração, Instalar app (rótulo simples) vai ao checkout");
 ok(fonte.includes("Já sou assinante, entrar"), "caminho discreto para quem já assinou");
 ok(fonte.includes("elite_instalacao_vista_"), "passo a passo de instalação no primeiro acesso do assinante");

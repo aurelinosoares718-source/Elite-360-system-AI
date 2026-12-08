@@ -24,7 +24,7 @@ const c5 = (fonte.match(/#C5AD72/g) || []).length;
 ok(c5 === 2 && fonte.includes('paleta: ["#101418", "#C5AD72"]') && fonte.includes('paleta: ["#134E4A", "#C5AD72"]'), "C5AD72 aposentado (so resta nas paletas de site do cliente)");
 ok(fonte.includes("from-[#DAC16D] to-[#C9A959]"), "botoes principais com gradiente metalico");
 ok(design.includes("#D6BB6C") && design.includes("aposentado"), "DESIGN.md registra o dourado rico e a aposentadoria do antigo");
-ok(html.includes('content="2026.12.08.8300"') && sw.includes('const CACHE_ATUAL = "elite360-app-8300"'), "versao 8300 no shell e no cache");
+ok(html.includes('content="2026.12.08.8400"') && sw.includes('const CACHE_ATUAL = "elite360-app-8400"'), "versao 8300 no shell e no cache");
 
 // ---------- Harness ----------
 const { transformSync } = await import("@babel/core");

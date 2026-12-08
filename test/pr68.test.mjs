@@ -15,15 +15,15 @@ function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if
 function eq(a, b, nome) { ok(a === b, nome + " (esperado " + JSON.stringify(b) + ", veio " + JSON.stringify(a) + ")"); }
 
 // ---------- Versao e Novidade 76 ----------
-ok(index.includes('content="2026.12.08.8300"'), "versao 6100 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8300"'), "cache do SW na versao 6100");
-ok(index.includes("/elite-app-8300.js") && index.includes("/elite-estilos-8300.css") && index.includes("/elite-react-8300.js"), "shell aponta para o pacote 6100");
-ok(existsSync("elite-app-8300.js") && existsSync("elite-estilos-8300.css"), "pacote 6100 compilado existe");
+ok(index.includes('content="2026.12.08.8400"'), "versao 6100 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8400"'), "cache do SW na versao 6100");
+ok(index.includes("/elite-app-8400.js") && index.includes("/elite-estilos-8400.css") && index.includes("/elite-react-8400.js"), "shell aponta para o pacote 6100");
+ok(existsSync("elite-app-8400.js") && existsSync("elite-estilos-8400.css"), "pacote 6100 compilado existe");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 99 && maisRecente.v === "2026.12.08.8300", "novidade 93 e a mais recente, na versao 8300");
+ok(maisRecente.id === 100 && maisRecente.v === "2026.12.08.8400", "novidade 93 e a mais recente, na versao 8300");
 const nov76 = NOVIDADES.find((n) => n.id === 76);
 ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov76.x), "novidade 76 em linguagem simples, sem jargao");
 ok(nov76.x.includes("valor vendido") && nov76.x.includes("Ocultar valores") && nov76.x.includes("Valores de vendas"), "novidade 76 anuncia valor, olho e governanca dos valores");

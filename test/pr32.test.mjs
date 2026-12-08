@@ -16,7 +16,7 @@ ok(/class LimiteErro extends React\.Component/.test(html) && /getDerivedStateFro
 ok(/<LimiteErro><RootApp \/><\/LimiteErro>/.test(html), "Root envolve o app no limite de erro");
 ok(html.includes("Algo travou nesta tela") && html.includes("Recarregar") && html.includes("Voltar para a entrada"), "tela de recuperacao em portugues com os dois caminhos");
 ok(/componentDidCatch[\s\S]{0,200}console\.error/.test(html), "limite registra o erro no console");
-ok(html.includes('content="2026.12.08.8300"') && html.includes('{ id: 50, v: "2026.12.06.3500"'), "versao 3600 com historico da 3500");
+ok(html.includes('content="2026.12.08.8400"') && html.includes('{ id: 50, v: "2026.12.06.3500"'), "versao 3600 com historico da 3500");
 
 // Render: cadastro fresco em cada nicho/tratamento abre a tela inicial.
 writeFileSync("/tmp/pr32-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
@@ -27,7 +27,7 @@ const React = {
   createElement: (tipo, props, ...filhos) => ({ tipo: typeof tipo === "function" ? (tipo.name || "fn") : tipo, props: props || {}, filhos: filhos.flat(9) }),
   Fragment: "Fragment",
   useState: (v) => [typeof v === "function" ? v() : v, () => {}],
-  useEffect: () => {}, useRef: (v) => ({ current: v }), useMemo: (f) => f(), useCallback: (f) => f,
+  useEffect: () => {}, useLayoutEffect: (fn) => { try { fn(); } catch (e) {} }, useRef: (v) => ({ current: v }), useMemo: (f) => f(), useCallback: (f) => f,
   createContext: (v) => ({ Provider: "Provider", Consumer: "Consumer", _valor: v }), useContext: (ctx) => (ctx && ctx._valor) || null,
   Component: class { constructor(p) { this.props = p || {}; } setState(s) { this.state = { ...(this.state || {}), ...s }; } },
   Children: { map: (c, f) => (Array.isArray(c) ? c.map(f) : f(c)) },
