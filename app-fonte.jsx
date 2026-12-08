@@ -2062,6 +2062,7 @@ function corrigirEntrega(entrega) {
     if ((r.tipo === "anuncio" || r.tipo === "gancho") && !/prazo real/i.test(baseNumeros)) t = t.replace(/só hoje|so hoje|últimas vagas|ultimas vagas|corre que|termina hoje|última chance|ultima chance/gi, "quando fizer sentido para você");
     if (/"[^"]{12,}"/.test(t) && /cliente|depoimento|disse|falou/i.test(t) && !/autoriza/i.test(t)) t = t.replace(/"[^"]{12,}"/g, "[dado real aqui: depoimento autorizado]");
     t = t.replace(/\b(já enviei|ja enviei|enviei a mensagem|publiquei|já publiquei|postei por você|paguei|já paguei|apaguei|deletei|removi o lead|alterei o preço|mudei o preço|troquei a senha)\b/gi, "preparado para a sua aprovação");
+    t = t.replace(/\bdiagnóstico\b/gi, "avaliação").replace(/\bdiagnostico\b/gi, "avaliação").replace(/\bcura (definitiva|garantida|total)\b/gi, "cuidado com acompanhamento").replace(/tratamento garantido/gi, "tratamento com acompanhamento").replace(/investimento garantido/gi, "investimento com planejamento").replace(/retorno garantido/gi, "retorno com planejamento").replace(/processo judicial/gi, "questão jurídica").replace(/ganhe dinheiro/gi, "construa renda com método").replace(/emagreça/gi, "cuide do corpo com acompanhamento").replace(/emagreca/gi, "cuide do corpo com acompanhamento");
     return { ...r, texto: t };
   }) };
   e.rascunhos = e.rascunhos.map(r => String(r.texto || "").trim().length >= 40 ? r : { ...r, texto: String(r.texto || "").trim() + " Me conta o que você procura que eu te ajudo com o próximo passo?" });
