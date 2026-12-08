@@ -130,7 +130,7 @@ confere("PonteAutomacao", tPonte, "Ponte de automação");
 confere("PonteAutomacao", tPonte, "Histórico de disparos");
 confere("PonteAutomacao", tPonte, "Lead novo");
 const tTour = chamar("Tour", { onFim: noop });
-confere("Tour", tTour, "Seus números na porta");
+confere("Tour", tTour, "Suas duas respostas no topo");
 console.log("\\nRender PR14 parte 3: " + (falhas ? falhas + " falha(s)" : "tudo ok"));
 if (falhas) process.exit(1);
 `);

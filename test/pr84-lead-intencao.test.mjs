@@ -1,4 +1,4 @@
-// PR84 (8000): lead quente por intencao da mensagem. Oracao diaria vira
+// PR84 (8100): lead quente por intencao da mensagem. Oracao diaria vira
 // contato social sem sugestao de venda; preco vira quente; "como funciona"
 // vira morno; sem mensagem nasce novo. Front e servidor com a mesma regra.
 import { readFileSync, mkdirSync } from "node:fs";

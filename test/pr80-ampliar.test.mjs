@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { transformSync } from "@babel/core";
 
 const fonte = fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8");
-const bundle = fs.readFileSync(new URL("../elite-app-8000.js", import.meta.url), "utf8");
+const bundle = fs.readFileSync(new URL("../elite-app-8100.js", import.meta.url), "utf8");
 
 let falhas = 0;
 function ok(cond, nome) {

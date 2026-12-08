@@ -1,4 +1,4 @@
-// Prova clicando 8000 (render): visitante entra direto na demonstração
+// Prova clicando 8100 (render): visitante entra direto na demonstração
 // guiada, faixa visível, Segurança abre, escrita pede conta, Conexões
 // sem bastidores, números coerentes, lead novo nunca frio e conta nova
 // sem assinatura travada na ativação.

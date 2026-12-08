@@ -61,7 +61,7 @@ ok(fonte.includes("O que você liga na sua conta"), "Conexões da demonstração
 ok(fonte.includes("demo ? NOVIDADES.slice(0, 5)"), "Novidades da demonstração em seleção curta");
 ok(fonte.includes('useState(demo ? "explorar" : "hoje")'), "demonstração abre na visita guiada");
 ok(!fonte.includes("19,90"), "nenhum preço dentro das telas do sistema");
-eq(t.NOVIDADES[0].id, 95, "Novidade 95 registrada");
+eq(t.NOVIDADES[0].id, 96, "Novidade 95 registrada");
 ok(fonte.includes("Instalar o app: ir para o checkout"), "na demonstração, Instalar o app vai ao checkout");
 ok(fonte.includes("Já sou assinante, entrar"), "caminho discreto para quem já assinou");
 ok(fonte.includes("elite_instalacao_vista_"), "passo a passo de instalação no primeiro acesso do assinante");

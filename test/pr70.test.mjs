@@ -13,9 +13,9 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versão e Novidade 78 ----------
-ok(index.includes('content="2026.12.08.8000"'), "versão 6300 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8000"'), "cache do SW na versão 6300");
-ok(index.includes("/elite-app-8000.js") && index.includes("/elite-estilos-8000.css") && index.includes("/elite-react-8000.js"), "shell aponta para o pacote 6300");
+ok(index.includes('content="2026.12.08.8100"'), "versão 6300 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versão 6300");
+ok(index.includes("/elite-app-8100.js") && index.includes("/elite-estilos-8100.css") && index.includes("/elite-react-8100.js"), "shell aponta para o pacote 6300");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
@@ -23,7 +23,7 @@ const nov78 = NOVIDADES.find((n) => n.id === 78);
 ok(nov78 && nov78.v === "2026.12.08.6300", "novidade 78 na versão 6300");
 ok(nov78 && !/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov78.x), "novidade 78 em linguagem simples, sem jargão");
 ok(nov78 && nov78.x.includes("De onde vieram") && nov78.x.includes("um toque"), "novidade 78 anuncia o painel e o toque para classificar");
-ok(fonte.includes("De onde vieram: cada origem do mês"), "tour atualizado com o painel de origens");
+ok(fonte.includes("De onde vieram seus clientes") && fonte.includes("Cada origem do mês"), "tour atualizado com o painel de origens");
 ok(fonte.includes('aria-label="Acesso de governança"') && fonte.includes("Governança ativa"), "botão Governança intacto no topo");
 
 // ---------- Taxonomia e funções puras ----------

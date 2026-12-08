@@ -1,4 +1,4 @@
-// PR77 (8000): voz única do sistema. Prova que: a voz travada é uma
+// PR77 (8100): voz única do sistema. Prova que: a voz travada é uma
 // só (pm_alex) e os estilos mudam só o ritmo; os áudios prontos do
 // tour existem, têm duração e batem com o texto falado atual; o front
 // fala pela voz do sistema (/api/voz-fala) e pelo arquivo pronto,
@@ -99,7 +99,8 @@ t("manifesto do tour: voz travada e 11 passos com áudio real", () => {
     const arq = path.join(raiz, "audio/tour-7800", p.arquivo);
     assert.ok(fs.existsSync(arq), "falta " + p.arquivo);
     assert.ok(fs.statSync(arq).size > 10000, p.arquivo + " pequeno demais");
-    const bytes = Buffer.from(fs.readFileSync(arq, "utf8").replace(/\s/g, ""), "base64");
+    const txtArq = arq.replace(/\.mp3$/, ".txt");
+    const bytes = Buffer.from(fs.readFileSync(txtArq, "utf8").replace(/\s/g, ""), "base64");
     assert.ok(bytes.length > 10000 && (bytes.slice(0, 3).toString() === "ID3" || bytes[0] === 0xff), p.arquivo + " nao decodifica para audio mp3");
     assert.ok(p.duracaoSeg > 3, p.arquivo + " curto demais");
   }

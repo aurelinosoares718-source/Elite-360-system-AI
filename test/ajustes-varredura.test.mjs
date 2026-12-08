@@ -16,7 +16,7 @@ const html = readFileSync("index.html", "utf8") + "\n" + readFileSync("app-fonte
 const proibida = "Viver de " + "IA";
 
 // --- versão e novidade ---
-ok(html.includes('content="2026.12.08.8000"'), "versão 2026.12.06.4100");
+ok(html.includes('content="2026.12.08.8100"'), "versão 2026.12.06.4100");
 ok(html.includes("{ id: 46,"), "novidade 46 registrada");
 const bloco46 = html.slice(html.indexOf("{ id: 46,"), html.indexOf("{ id: 43,"));
 ok(!/R\$\s?\d/.test(bloco46), "novidade 46 sem preço do plano");

@@ -31,8 +31,8 @@ ok(html.includes("tocarTrechoPremium") && html.includes("onProgresso"), "fila de
 ok(html.includes("estado.audio = el") && /continuarFalaUnificada[\s\S]{0,300}audio\.play\(\)/.test(html), "continuar retoma o mesmo audio");
 ok(tts.includes("VOZ_UNICA") && (tts.match(/elevenlabs: VOZ_UNICA\.elevenlabs/g) || []).length === 6, "uma unica voz ElevenLabs em todos os estilos");
 ok(tts.includes("vozElevenUnica"), "voz travada com troca so por variavel de ambiente");
-ok(html.includes("Ouvir este passo") && html.includes("Seus números na porta"), "tour atualizado com voz por passo");
-ok(html.includes('content="2026.12.08.8000"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
+ok(html.includes("Ouvir este passo") && html.includes("Suas duas respostas no topo"), "tour atualizado com voz por passo");
+ok(html.includes('content="2026.12.08.8100"') && html.includes('{ id: 55, v: "2026.12.06.4000"'), "versao 3900 e novidade 54");
 
 // Comportamento: funcoes puras do cerebro e da voz.
 writeFileSync("/tmp/pr33-front.jsx", readFileSync("app-fonte.jsx", "utf8")); // 5500: fonte JSX fora do index
@@ -102,7 +102,7 @@ ok(r.pronuncia.includes("vinte por cento"), "pronuncia de 20%");
 ok(r.pronuncia.includes("ce erre eme"), "pronuncia de CRM");
 ok(r.plano.trechos.join(" ").includes("Terceira frase fecha o texto inteiro"), "plano de fala cobre o texto inteiro");
 ok(r.numeros.perfilPct > 0 && r.numeros.avaliacoesSemResposta === 1, "numeros da conta consistentes");
-ok(r.tour.includes("Seus números na porta") && r.tour.includes("Converse com inteligência"), "tour com as novidades atuais");
+ok(r.tour.includes("Suas duas respostas no topo") && r.tour.includes("Converse com inteligência"), "tour com as novidades atuais");
 
 console.log(falhas ? ("PR33: " + falhas + " FALHA(S)") : "PR33: tudo verde");
 process.exit(falhas ? 1 : 0);

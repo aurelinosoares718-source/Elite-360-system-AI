@@ -20,8 +20,8 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.8000"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8000"'), "cache do SW na versao 5400");
+ok(html.includes('content="2026.12.08.8100"') && html.includes('{ id: 69, v: "2026.12.06.5400"'), "versao 5400 e novidade 69");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versao 5400");
 const healthTs = readFileSync("lib/server/handlers/health.ts", "utf8");
 ok(healthTs.includes("voz: true"), "health: voz do sistema sempre ligada (motor embutido, sem chave)");
 const vozTs = readFileSync("lib/server/handlers/voz-estudio.ts", "utf8");

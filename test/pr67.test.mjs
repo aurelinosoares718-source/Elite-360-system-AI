@@ -16,14 +16,14 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidade 75 ----------
-ok(index.includes('content="2026.12.08.8000"'), "versao 6000 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8000"'), "cache do SW na versao 6000");
-ok(index.includes("/elite-app-8000.js") && index.includes("/elite-estilos-8000.css") && index.includes("/elite-react-8000.js"), "shell aponta para o pacote 6000");
+ok(index.includes('content="2026.12.08.8100"'), "versao 6000 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versao 6000");
+ok(index.includes("/elite-app-8100.js") && index.includes("/elite-estilos-8100.css") && index.includes("/elite-react-8100.js"), "shell aponta para o pacote 6000");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 94 && maisRecente.v === "2026.12.08.8000", "novidade 93 e a mais recente, na versao 8000");
+ok(maisRecente.id === 96 && maisRecente.v === "2026.12.08.8100", "novidade 93 e a mais recente, na versao 8100");
 const nov75 = NOVIDADES.find((n) => n.id === 75);
 ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov75.x), "novidade 75 em linguagem simples, sem jargao");
 ok(nov75.x.includes("nome do trabalho") && nov75.x.includes("respondeu há 2h"), "novidade 75 anuncia indice de rotina e sinal do lead");

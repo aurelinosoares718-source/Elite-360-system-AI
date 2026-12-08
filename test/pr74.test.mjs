@@ -17,9 +17,9 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidade 82 ----------
-ok(index.includes('content="2026.12.08.8000"'), "versao 7000 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8000"'), "cache do SW na versao 7000");
-ok(index.includes("/elite-app-8000.js") && index.includes("/elite-estilos-8000.css") && index.includes("/elite-react-8000.js"), "shell aponta para o pacote 7000");
+ok(index.includes('content="2026.12.08.8100"'), "versao 7000 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versao 7000");
+ok(index.includes("/elite-app-8100.js") && index.includes("/elite-estilos-8100.css") && index.includes("/elite-react-8100.js"), "shell aponta para o pacote 7000");
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));

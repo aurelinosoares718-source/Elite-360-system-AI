@@ -22,7 +22,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.8000"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao atual e novidade 66 preservada");
+ok(html.includes('content="2026.12.08.8100"') && html.includes('{ id: 66, v: "2026.12.06.5100"'), "versao atual e novidade 66 preservada");
 ok(html.includes("const [atualizandoUI, setAtualizandoUI] = useState(false)"), "estado visual de atualizacao existe");
 const iAplicar = html.indexOf("const aplicarAtualizacao");
 const trechoAplicar = html.slice(iAplicar, iAplicar + 900);

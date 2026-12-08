@@ -14,8 +14,8 @@ const swFonte = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
 // ---------- Vigia de abertura ----------
 function extrairVigia() {
-  const ini = index.indexOf("// Vigia de abertura (8000)");
-  assert.ok(ini > 0, "vigia 8000 presente no shell");
+  const ini = index.indexOf("// Vigia de abertura (8100)");
+  assert.ok(ini > 0, "vigia 8100 presente no shell");
   const abre = index.indexOf("<script>", ini - 200);
   const fecha = index.indexOf("</script>", ini);
   return index.slice(index.indexOf(">", abre) + 1, fecha);
@@ -148,14 +148,14 @@ function simularSW({ falhas = new Set(), redeLenta = false, cacheInicial = {} } 
 {
   const s = simularSW({ falhas: new Set(["/icon.svg"]) });
   await s.disparar("install", {});
-  const loja = s.lojas.get("elite360-app-8000");
-  assert.ok(loja && loja.has("/elite-app-8000.js") && loja.has("/elite-react-8000.js"), "precache guarda os principais mesmo com um 404");
+  const loja = s.lojas.get("elite360-app-8100");
+  assert.ok(loja && loja.has("/elite-app-8100.js") && loja.has("/elite-react-8100.js"), "precache guarda os principais mesmo com um 404");
   console.log("4) SW: precache parcial nao derruba o pacote: ok");
 }
 // 5) Ativacao com pacote incompleto mantem o cache antigo; completo apaga.
 {
   const antigo = { "elite360-app-7100": { "/elite-app-7100.js": { ok: true } } };
-  const s = simularSW({ falhas: new Set(["/elite-app-8000.js"]), cacheInicial: antigo });
+  const s = simularSW({ falhas: new Set(["/elite-app-8100.js"]), cacheInicial: antigo });
   await s.disparar("install", {});
   await s.disparar("activate", {});
   assert.ok(s.lojas.has("elite360-app-7100"), "pacote incompleto: cache antigo fica como reserva");
@@ -167,7 +167,7 @@ function simularSW({ falhas = new Set(), redeLenta = false, cacheInicial = {} } 
 }
 // 6) Navegacao em rede lenta: cai para a copia guardada sem travar.
 {
-  const s = simularSW({ redeLenta: true, cacheInicial: { "elite360-app-8000": { "/": { ok: true, shell: true } } } });
+  const s = simularSW({ redeLenta: true, cacheInicial: { "elite360-app-8100": { "/": { ok: true, shell: true } } } });
   const t0 = Date.now();
   const r = await s.disparar("fetch", { request: { url: "https://elite-ai-comercial.vercel.app/", method: "GET", mode: "navigate" } });
   assert.ok(r && r.shell, "navegacao lenta serve a copia guardada");
@@ -181,16 +181,16 @@ function simularSW({ falhas = new Set(), redeLenta = false, cacheInicial = {} } 
   assert.ok(r && r.velho, "arquivo da versao anterior serve do cache durante a troca");
   console.log("7) SW: arquivo anterior serve durante a troca: ok");
 }
-// 8) Versao 8000, pacote compativel e novidade 86 sem jargao.
+// 8) Versao 8100, pacote compativel e novidade 86 sem jargao.
 {
   const fonte = fs.readFileSync(new URL("../app-fonte.jsx", import.meta.url), "utf8");
-  assert.ok(index.includes('content="2026.12.08.8000"'), "versao 8000 no shell");
-  assert.ok(swFonte.includes('const CACHE_ATUAL = "elite360-app-8000"'), "cache do SW na versao 8000");
+  assert.ok(index.includes('content="2026.12.08.8100"'), "versao 8100 no shell");
+  assert.ok(swFonte.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versao 8100");
   assert.ok(index.includes("__eliteScriptsOk") && index.includes("__elitePasso"), "shell marca o progresso da abertura");
   const build = fs.readFileSync(new URL("../scripts/compilar-app.mjs", import.meta.url), "utf8");
   assert.ok(build.includes("preset-env") && build.includes('safari: "12"'), "pacote compilado compativel com Safari antigo");
-  const bundle = fs.readFileSync(new URL("../elite-app-8000.js", import.meta.url), "utf8");
-  assert.ok(bundle.includes("Atualizar ficou seguro"), "pacote 8000 com a novidade 86");
+  const bundle = fs.readFileSync(new URL("../elite-app-8100.js", import.meta.url), "utf8");
+  assert.ok(bundle.includes("Atualizar ficou seguro"), "pacote 8100 com a novidade 86");
   assert.ok(!/\?\.[A-Za-z_$(\[]/.test(bundle.replace(/"[^"]*"/g, '""')), "pacote sem encadeamento opcional (Safari antigo le)");
   const ini = fonte.indexOf("const NOVIDADES = [");
   const fim = fonte.indexOf("];", ini);
@@ -198,6 +198,6 @@ function simularSW({ falhas = new Set(), redeLenta = false, cacheInicial = {} } 
   const nov86 = NOVIDADES.find((n) => n.id === 86);
   assert.ok(nov86 && nov86.v === "2026.12.08.7200", "novidade 86 na versao 7200");
   assert.ok(nov86 && !/token|webhook|\bapi\b|cache|deploy|servidor|backend|service worker/i.test(nov86.x), "novidade 86 sem jargao");
-  console.log("8) versao 8000 e novidade 86: ok");
+  console.log("8) versao 8100 e novidade 86: ok");
 }
 console.log("PR79 boot: 8/8 ok");

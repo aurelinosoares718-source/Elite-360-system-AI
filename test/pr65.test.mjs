@@ -17,16 +17,16 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Versao e Novidades 73 ----------
-ok(index.includes('content="2026.12.08.8000"'), "versao 5800 no shell");
-ok(sw.includes('const CACHE_ATUAL = "elite360-app-8000"'), "cache do SW na versao 5800");
-ok(existsSync("elite-app-8000.js") && existsSync("elite-estilos-8000.css"), "pacote 5800 compilado existe");
-ok(index.includes("/elite-app-8000.js") && index.includes("/elite-estilos-8000.css"), "shell aponta para o pacote 5800");
+ok(index.includes('content="2026.12.08.8100"'), "versao 5800 no shell");
+ok(sw.includes('const CACHE_ATUAL = "elite360-app-8100"'), "cache do SW na versao 5800");
+ok(existsSync("elite-app-8100.js") && existsSync("elite-estilos-8100.css"), "pacote 5800 compilado existe");
+ok(index.includes("/elite-app-8100.js") && index.includes("/elite-estilos-8100.css"), "shell aponta para o pacote 5800");
 
 const ini = fonte.indexOf("const NOVIDADES = [");
 const fim = fonte.indexOf("];", ini);
 const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
 const maisRecente = NOVIDADES.slice().sort((a, b) => b.id - a.id)[0];
-ok(maisRecente.id === 94 && maisRecente.v === "2026.12.08.8000", "novidade 93 e a mais recente, na versao 8000");
+ok(maisRecente.id === 96 && maisRecente.v === "2026.12.08.8100", "novidade 93 e a mais recente, na versao 8100");
 const nov74 = NOVIDADES.find((n) => n.id === 74);
 ok(!/token|webhook|\bapi\b|cache|deploy|servidor|backend/i.test(nov74.x), "novidade 74 em linguagem simples, sem jargao");
 
@@ -68,7 +68,7 @@ ok(handler.includes("Promise.race"), "config do servidor nao espera a leitura do
 ok(handler.includes("tokenConta(email, canal, segredo)"), "config continua devolvendo o codigo da conta");
 
 // ---------- Tour atualizado ----------
-ok(fonte.includes("Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque"), "tour descreve a nova ordem da tela inicial");
+ok(fonte.includes("Suas duas respostas no topo") && fonte.includes("aprovações esperando você"), "tour descreve a nova ordem da tela inicial");
 
 console.log(falhas === 0 ? "\nPR65: TODOS OS TESTES PASSARAM" : "\nPR65: " + falhas + " FALHA(S)");
 process.exit(falhas ? 1 : 0);

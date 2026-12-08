@@ -20,7 +20,7 @@ let falhas = 0;
 function ok(cond, nome) { console.log((cond ? "  ok  " : "FALHOU  ") + nome); if (!cond) falhas++; }
 
 // ---------- Estatico ----------
-ok(html.includes('content="2026.12.08.8000"') && html.includes('{ id: 71, v: "2026.12.06.5600"'), "versao 5600 e novidade 71");
+ok(html.includes('content="2026.12.08.8100"') && html.includes('{ id: 71, v: "2026.12.06.5600"'), "versao 5600 e novidade 71");
 ok(html.includes("Ligar seu CRM ficou mais fácil"), "novidade 71 em linguagem de cliente (5700)");
 ok(html.includes("Se a ferramenta pedir") && html.includes("API Key") && html.includes("Bearer Token") && html.includes("cole este mesmo código"), "cartao ensina: API Key ou Bearer Token, mesmo codigo");
 ok(!html.includes("Token da sua conta (cabeçalho x-elite-token)"), "rotulo antigo de um formato so saiu do cartao");
