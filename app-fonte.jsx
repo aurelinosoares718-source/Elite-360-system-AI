@@ -1082,7 +1082,7 @@ function Auth({ onLogin, onDemo }) {
         <div className="text-center mb-6">
           <Icon d={I.cpu} size={30} className="mx-auto text-[#D4AF37] mb-2" />
           <h1 className="text-xl font-extrabold text-[#D4AF37] tracking-wide">ELITE 360 SYSTEM AI</h1>
-          <p className="text-xs text-gray-500">Motor de Governança & Neurovendas</p>
+          <p className="text-xs text-gray-500">Governança e vendas</p>
         </div>
         {!rec && <div className="grid grid-cols-2 gap-2 mb-5">
           {[["login", "Entrar"], ["criar", "Criar Conta"]].map(([k, t]) => (
@@ -6550,7 +6550,7 @@ function pessoaDoAgente(id) {
   return a ? { id: a.id, pessoa: a.pessoa || a.nome, inicial: a.inicial || (a.pessoa || a.nome || "?").charAt(0), nome: a.nome, cargo: a.cargo, personalidade: a.personalidade || "" } : { id: String(id || ""), pessoa: "Time", inicial: "T", nome: "Time", cargo: "", personalidade: "" };
 }
 const NAV_GRUPOS_FRONT = [
-  { id: "hoje", nome: "Hoje", abas: [["hoje", "Conversa"], ["motor", "Resumo do dia"], ["pedir", "Pedidos"], ["guia", "Guia & Tour"]] },
+  { id: "hoje", nome: "Hoje", abas: [["hoje", "Conversa"], ["guia", "Guia & Tour"]] },
   { id: "conteudo", nome: "Conteúdo", abas: [["conteudo", "Conteúdo"], ["criativos", "Criativos"]] },
   { id: "vendas", nome: "Vendas", abas: [["leads", "Leads"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["pf", "Meu salário"], ["mercado", "Mercado"], ["conquistas", "Conquistas"]] },
   { id: "clientes", nome: "Clientes", abas: [["agenda", "Agenda"], ["notas", "Notas"], ["reputacao", "Reputação"]] },
@@ -7142,6 +7142,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 73, v: "2026.12.08.5800", t: "Tela inicial mais direta e código de ligação sempre à mão", x: "A tela inicial ficou mais leve: seus números no topo, seus leads logo abaixo e o bloco Precisa da sua decisão em seguida, com os rascunhos prontos para aprovar em um toque. A conversa continua logo abaixo. Tiramos as telas repetidas e juntamos os dois sinos em um só, com as novidades do sistema e os avisos do seu negócio no mesmo lugar. E o código da sua conta, na tela de ligações, agora aparece com mais rapidez e fica guardado no aparelho para você copiar quando precisar ligar o CRM ou a automação do Instagram. Nada muda nos seus dados, acessos ou vendas." },
   { id: 72, v: "2026.12.06.5700", t: "Novidades em linguagem simples", x: "Agora os avisos do sistema falam direto com você: o que mudou e o que você ganha com isso, sem termo técnico. Revisamos os avisos anteriores também, para tudo ficar claro do mesmo jeito. Nada muda nos seus dados, acessos ou vendas." },
   { id: 71, v: "2026.12.06.5600", t: "Ligar seu CRM ficou mais fácil", x: "A conexão dos leads do seu CRM e da automação de direct ficou mais simples de configurar, do jeito que as ferramentas mais usadas pedem. Seus dados, suas vendas e sua segurança continuam do mesmo jeito." },
   { id: 70, v: "2026.12.06.5500", t: "Abertura mais rápida e estável: o sistema chega pronto ao seu celular", x: "Correção a partir do uso real: no celular, o sistema estava pesado para abrir e podia travar em tela preta. Agora ele já chega pronto: na primeira abertura, o aparelho guarda o sistema montado, e nas seguintes ele abre dessa cópia pronta, sem depender de rede lenta. A tela de abertura continua aparecendo na hora e, se algo travar, a recuperação visível continua no lugar, nunca tela preta ou branca eterna. Nada muda nos seus dados, acessos ou vendas." },
@@ -7330,7 +7331,7 @@ function Tour({ onFim }) {
 }
 
 const TOUR = [
-  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: leads novos, vendas e conversões do mês, avaliações esperando resposta, compromissos e aprovações. Logo abaixo ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Toque em qualquer número ou lead para abrir a tela certa. A conversa fica logo abaixo, pronta para você pedir." },
+  { t: "Seus números na porta", x: "Ao abrir o Elite 360 System AI, a primeira coisa que você vê é o seu dia em números: leads novos, vendas e conversões do mês, avaliações esperando resposta, compromissos e aprovações. Logo abaixo ficam os seus leads separados: quentes, quem respondeu ou chegou com intenção e pede atendimento agora, e frios, quem esfriou e pede um retorno. Em seguida vem o bloco Precisa da sua decisão, com os rascunhos prontos para aprovar em um toque, e a conversa logo abaixo, pronta para você pedir." },
   { t: "Converse com inteligência de verdade", x: "Escreva ou fale do seu jeito. O sistema responde com inteligência, usando os seus números e o seu nicho: se o faturamento caiu, ele diagnostica a queda e diz o primeiro passo; se você pede um post, ele cria o post específico do seu mercado, com gancho, legenda e hashtags certas. Pergunta conceitual é respondida na hora, sem te mandar para outra tela." },
   { t: "Fale, envie e ouça tudo", x: "Toque no microfone, fale e toque em Enviar: o áudio é transcrito e respondido. Todo botão Ouvir fala o texto inteiro, do começo ao fim, com a mesma voz do sistema. Pausar e continuar retoma do mesmo ponto, sem trocar a voz no meio." },
   { t: "Foto vira arte com antes e depois", x: "Anexe uma foto e peça para editar: o sistema melhora a luz e a cor e mostra o antes e depois aqui na conversa para você aprovar. Dá para abrir no editor profissional com a foto já carregada ou mandar para a Sofia, do Design, preparar a arte com a sua marca." },
@@ -16492,16 +16493,33 @@ function LeadsExternosCard({ d }) {
   const origem = (typeof window !== "undefined" && window.location && window.location.origin) ? window.location.origin : "";
   const urlLocal = (id) => origem + "/api/webhooks/" + id + "?email=" + encodeURIComponent(emailConta);
   const recebidosLocais = (canalCaixa) => (d && Array.isArray(d.inbox) ? d.inbox.filter(i => i && i.canal === canalCaixa && !i.demo).length : 0);
+  // 5800: o codigo da conta nao pode ficar preso em "buscando". O
+  // codigo confirmado fica guardado neste aparelho por e-mail e
+  // aparece na hora na proxima abertura; a confirmacao do servidor
+  // roda em segundo plano com novas tentativas automaticas.
+  const chaveCacheCfg = "elite_cfg_leads_" + emailConta;
   React.useEffect(() => {
     let vivo = true;
-    setBuscando(true);
-    const limite = new Promise(res => setTimeout(() => res({ ok: false, status: 0, j: {} }), 8000));
-    Promise.race([chamarApiElite("/api/leads-externo", { action: "config" }), limite]).then(r => {
+    try {
+      const guardado = JSON.parse(sessionStorage.getItem(chaveCacheCfg) || "null");
+      if (guardado && Array.isArray(guardado.canais) && guardado.canais.some(c => c && c.token)) { setCfg(guardado); setErroCfg(false); setBuscando(false); }
+    } catch (e) {}
+    const buscar = async (vez) => {
       if (!vivo) return;
+      setBuscando(true);
+      const limite = new Promise(res => setTimeout(() => res({ ok: false, status: 0, j: {} }), 20000));
+      const r = await Promise.race([chamarApiElite("/api/leads-externo", { action: "config" }), limite]).catch(() => ({ ok: false, status: 0, j: {} }));
+      if (!vivo) return;
+      if (r && r.ok && r.j && Array.isArray(r.j.canais)) {
+        setCfg(r.j); setErroCfg(false); setBuscando(false);
+        try { sessionStorage.setItem(chaveCacheCfg, JSON.stringify(r.j)); } catch (e) {}
+        return;
+      }
+      if (vez < 2) { setTimeout(() => buscar(vez + 1), 1500 * (vez + 1)); return; }
       setBuscando(false);
-      if (r && r.ok && r.j && Array.isArray(r.j.canais)) { setCfg(r.j); setErroCfg(false); }
-      else setErroCfg(true);
-    }).catch(() => { if (vivo) { setBuscando(false); setErroCfg(true); } });
+      setCfg(prev => { if (!prev) setErroCfg(true); return prev; });
+    };
+    buscar(0);
     return () => { vivo = false; };
   }, [tentativa]);
   const copiar = async (texto, rotulo) => {
@@ -19047,7 +19065,7 @@ const govSet = async (email, senha) => { const u = lerUsers(); if (!u[email]) th
 const govOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && u.gov && (await hashSenha(senha, u.gov.salt)) === u.gov.hash); };
 const contaOk = async (email, senha) => { const u = lerUsers()[email]; return !!(u && (await hashSenha(senha, u.salt)) === u.hash); };
 
-const ABAS_GOV = [["leads", "Leads"], ["agenda", "Agenda"], ["motor", "Resumo do dia"], ["pedir", "Pedidos"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Meu salário"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"]];
+const ABAS_GOV = [["leads", "Leads"], ["agenda", "Agenda"], ["pedir", "Pedidos"], ["crescer", "Crescimento"], ["calc", "Perdidos"], ["criativos", "Criativos"], ["notas", "Notas"], ["pf", "Meu salário"], ["conteudo", "Conteúdo"], ["integ", "Integrações"], ["mercado", "Mercado"], ["conquistas", "Conquistas"], ["estoque", "Estoque / Recorrência"], ["reputacao", "Reputação"], ["equipe", "Indicadores"], ["feedback", "Sugestões"]];
 const GOV_PADRAO = ["pf", "integ", "equipe", "conquistas"];
 const ABAS_KEY = (email) => "elite_gov_abas_" + email;
 const lerAbasBloq = (email) => { try { const a = JSON.parse(localStorage.getItem(ABAS_KEY(email)) || "null"); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
@@ -20922,38 +20940,28 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "hoje" && <>
       <NumerosDoDia d={d} rec={rec} irPara={irPara} />
       <LeadsQuentesFrios d={d} irPara={irPara} />
-      <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
-      <FilaAcaoDia d={d} rec={rec} irPara={irPara} />
+      <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
       <SalaDoTime d={d} setD={setD} irPara={irPara} compacto />
       <details className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
         <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">Mais do seu dia (mercado, números, saúde e fechamento)</summary>
         <div className="mt-3">
           <MercadoDoDia d={d} setD={setD} email={email} irParaSec={irParaSec} />
           <ContextoMarketing d={d} setD={setD} />
-          <Cockpit perfil={d.perfil} vendas={d.vendas} leads={d.leads} agHoje={d.agenda.filter(a => a.data === hojeISO() && a.status === "Agendado").length} rec={rec} onVenda={() => setVm(true)} onPerfil={() => setPerfilOpen(true)} onNicho={() => setNichoOpen(true)} onRel={() => setRel(true)} onAud={() => setAud(true)} />
-          <RadarExecucao d={d} rec={rec} irPara={irPara} onPerfil={() => setPerfilOpen(true)} />
-          <PainelMetricas d={d} rec={rec} />
-          <GargaloPrincipal d={d} rec={rec} irPara={irPara} />
-          <AvisoGovernanca />
-          <PainelGovernanca d={d} rec={rec} setTab={irPara} />
-          <ChecklistGuiado d={d} setD={setD} irPara={irPara} onPerfil={() => setPerfilOpen(true)} />
           <IndiceSaude d={d} rec={rec} />
           <RelatorioMensal d={d} rec={rec} />
           <PainelBI d={d} rec={rec} email={email} setD={setD} />
-          <CartaoFuncionalidades irPara={irPara} />
-          {!rec && <AvisoConquistas d={d} irPara={irPara} />}
-          <FechamentoDia d={d} rec={rec} irPara={irPara} />
-          <ReativacaoIndicacoes d={d} />
-          <Lembretes d={d} onPerfil={setPerfilParcial} />
+          <ChecklistGuiado d={d} setD={setD} irPara={irPara} onPerfil={() => setPerfilOpen(true)} />
         </div>
       </details>
+      <FechamentoDia d={d} rec={rec} irPara={irPara} />
     </>}
-    {tab === "motor" && <>
-      <button onClick={() => setConcOpen(true)} className="mb-5 w-full rounded-2xl border border-[#D4AF37]/50 bg-[#18181b] py-3 text-sm font-bold text-[#D4AF37] hover:border-[#D4AF37]">Análise de Concorrentes</button>
+    {(tab === "motor" || tab === "pedir") && <>
+      <NumerosDoDia d={d} rec={rec} irPara={irPara} />
+      <LeadsQuentesFrios d={d} irPara={irPara} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
-      <FilaAcaoDia d={d} rec={rec} irPara={irPara} />
-      <ChecklistGuiado d={d} setD={setD} irPara={irPara} onPerfil={() => setPerfilOpen(true)} />
+      <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
+      <button onClick={() => setConcOpen(true)} className="mb-5 w-full rounded-2xl border border-[#D4AF37]/50 bg-[#18181b] py-3 text-sm font-bold text-[#D4AF37] hover:border-[#D4AF37]">Análise de Concorrentes</button>
     </>}
     {tabs}
     <div id="elite-aba-foco" tabIndex={-1} aria-label="Conteúdo da aba" className="scroll-mt-24 outline-none" />
@@ -20973,7 +20981,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "agenda" && <><HubAgendas d={d} setD={setD} /><AgendamentoPublicoCard d={d} setD={setD} /><Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} /></>}
     {tab === "conexoes" && <ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} />}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
-    {tab === "pedir" && <><PecaAoSistema d={d} setD={setD} irParaSec={irParaSec} /><PainelIA d={d} setD={setD} /></>}
+    {tab === "pedir" && <><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
     {tab === "conteudo" && <><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><FunilPalavraChave d={d} setD={setD} irParaSec={irParaSec} /><AuditoriaCaraIA d={d} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && tab === "leads" && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
@@ -21601,18 +21609,16 @@ function App({ email, onLogout, demo }) {
       <header className="border-b border-[#27272a] bg-[#09090b]/90 sticky top-0 z-10 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h1 className="text-lg sm:text-xl font-extrabold tracking-wide flex flex-wrap items-center gap-x-2"><Icon d={I.cpu} size={22} className="text-[#D4AF37]" /><span className="text-[#D4AF37]">ELITE 360 SYSTEM AI</span><span className="text-gray-400 font-medium">| Motor de Governança & Neurovendas</span></h1>
-            <p className="text-xs text-gray-500 mt-1 tracking-wide">Engenharia de Governança & Escala</p>
+            <h1 className="text-lg sm:text-xl font-extrabold tracking-wide flex flex-wrap items-center gap-x-2"><Icon d={I.cpu} size={22} className="text-[#D4AF37]" /><span className="text-[#D4AF37]">ELITE 360 SYSTEM AI</span></h1>
+            <p className="text-xs text-gray-500 mt-1 tracking-wide">Governança e vendas</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1 text-xs font-semibold text-[#D4AF37] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Core de IA Ativo · v{APP_VERSAO.split(".").pop()}</span>
+            <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1 text-xs font-semibold text-[#D4AF37] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Sistema ativo</span>
             {trialDias != null && trialDias > 0 && <span className="rounded-full border border-[#EAB308]/50 bg-[#EAB308]/10 px-3 py-1 text-xs font-semibold text-[#EAB308]">Teste: {trialDias} {trialDias === 1 ? "dia" : "dias"} restantes</span>}
             {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>📱 Instalar App</button>}
-            <button onClick={abrirNovi} aria-label="Novidades" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60"><Icon d={I.bell} size={16} className={naoLidas > 0 ? "text-[#39FF14] animate-pulse" : ""} />{naoLidas > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidas}</span>}</button>
-            <button onClick={abrirNotif} aria-label="Notificações" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60">Avisos{naoLidasNotif > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidasNotif}</span>}</button>
+            <button onClick={abrirNovi} aria-label="Novidades e avisos" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60"><Icon d={I.bell} size={16} className={(naoLidas + naoLidasNotif) > 0 ? "text-[#39FF14] animate-pulse" : ""} />{(naoLidas + naoLidasNotif) > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: NEON }}>{naoLidas + naoLidasNotif}</span>}</button>
             <button onClick={() => setFuncOpen(true)} aria-label="Funcionalidades" className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">Funcionalidades</button>
-            <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]">Segurança</button>
-            <button onClick={() => setGovOpen(true)} className={"rounded-full border px-3 py-1 text-xs font-semibold flex items-center gap-1.5 " + (rec || !temGov ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#39FF14]/60 text-[#39FF14]")}><Icon d={I.lock} size={13} />{rec || !temGov ? "Governança" : "Governança ativa"}</button>
+            <button onClick={() => setGovOpen(true)} aria-label="Proteção da conta" className={"rounded-full border px-3 py-1 text-xs font-semibold flex items-center gap-1.5 " + (rec || !temGov ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#39FF14]/60 text-[#39FF14]")}><Icon d={I.lock} size={13} />Proteção</button>
             {!rec && <button onClick={() => setPerfilOpen(true)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs text-[#D4AF37] hover:bg-[#D4AF37]/10">Perfil / Configurações</button>}
             <button onClick={onLogout} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]" title={email}>Sair</button>
           </div>
@@ -21633,6 +21639,9 @@ function App({ email, onLogout, demo }) {
           <p className="text-sm font-bold text-[#D4AF37]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
           <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {Math.max(...NOVIDADES.map(n => n.id))} atualizações registradas · a mais recente é a nº {Math.max(...NOVIDADES.map(n => n.id))}</p>
           <div className="mt-3 grid gap-3">{(noviDestaque || NOVIDADES).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
+          <p className="mt-4 text-sm font-bold text-[#D4AF37]">Avisos do seu negócio</p>
+          <p className="mt-1 text-[11px] text-gray-500">Vendas registradas, lembretes e alertas do painel, guardados na sua conta.</p>
+          {notifs.length === 0 ? <p className="mt-2 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-2 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: NEON }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
           <div className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
             <div className="flex flex-wrap items-center gap-3">
               <button onClick={alternarNoviEmail} role="switch" aria-checked={noviEmail} aria-label="Receber novidades por e-mail" className={"relative h-8 w-14 shrink-0 rounded-full border transition " + (noviEmail ? "border-[#39FF14]/60 bg-[#39FF14]/25" : "border-[#3f3f46] bg-[#27272a]")}>
@@ -21684,7 +21693,7 @@ function App({ email, onLogout, demo }) {
               </div>
             );
           })()}>
-          {tab === "motor" && <Motor />}
+          {tab === "motor" && null}
           {tab === "calc" && <><Calc /><Viabilidade /></>}
           {tab === "criativos" && <Criativos />}
         </Dados>
