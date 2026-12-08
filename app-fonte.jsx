@@ -7452,6 +7452,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 85, v: "2026.12.08.7100", t: "A tela de Conexões abre sem travar", x: "Corrigimos a falha que derrubava a tela de Conexões ao abrir: agora ela carrega inteira, com o cartão Sua assinatura, suas integrações e o uso de IA do mês. Se alguma parte demorar, só ela pede para tentar de novo e o restante continua funcionando. Nada muda nos seus dados, acessos ou vendas." },
   { id: 84, v: "2026.12.08.7000", t: "Escrever ficou confortável", x: "Todo campo de texto agora cresce conforme você escreve, para você ver tudo o que digitou sem rolar dentro de caixinha apertada. Toque em Ampliar em qualquer campo e abre um editor grande, com contador de caracteres: confirme em Usar este texto ou cancele sem mudar nada. A conversa com o sistema ganhou o campo em largura cheia, com Anexar e Foto sem apertar a escrita, e os rótulos não quebram mais no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
   { id: 83, v: "2026.12.08.6900", t: "A tela de Conexões ficou mais firme", x: "Se alguma parte da tela de Conexões demorar ou falhar, só ela mostra o botão de tentar de novo e o restante continua funcionando: suas integrações, leads e números seguem no lugar. Nada muda nos seus dados, acessos ou vendas." },
   { id: 81, v: "2026.12.08.6600", t: "Seu valor fica o seu", x: "Quem comprou o acesso vitalício continua com tudo liberado para sempre, sem nova cobrança. Quem assina por mês guarda o valor contratado: o cartão Sua assinatura, em Conexões, mostra o seu valor e o próximo vencimento, e esse valor continua o seu enquanto a assinatura estiver ativa. Se um dia o preço mudar, muda só para quem entrar depois. Nada muda nos seus dados, acessos ou vendas." },
@@ -21708,7 +21709,7 @@ function PonteAutomacao({ d, setD }) {
     </section>
   );
 }
-function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPerfilOpen, rec, abasBloq, onGov, noviEmail, alternarNoviEmail, modalLivre, demo }) {
+function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPerfilOpen, rec, abasBloq, onGov, noviEmail, alternarNoviEmail, modalLivre, demo, assinInfo }) {
   const bloqSel = (t) => (abasBloq || []).includes(t) || ((t === "estoque" || t === "recorrencia") && (abasBloq || []).includes("estoque"));
   // Valores de vendas (6100): no modo protegido, o valor vendido, a
   // margem e o ticket ficam ocultos automaticamente. O dono libera
@@ -21877,7 +21878,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} origemFiltro={origemFiltro} aoLimparOrigem={() => setOrigemFiltro("")} />}
     {tab === "notas" && <><Notas notas={d.notas} setNotas={setNotas} /><NotasReuniao d={d} setD={setD} /></>}
     {tab === "agenda" && <><HubAgendas d={d} setD={setD} /><AgendamentoPublicoCard d={d} setD={setD} /><Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} /></>}
-    {tab === "conexoes" && <ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} assinInfo={assinInfo} />}
+    {tab === "conexoes" && <LimiteSecao titulo="O que está ligado"><ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} assinInfo={assinInfo} /></LimiteSecao>}
     {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CRESCIMENTO} /><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
@@ -22587,7 +22588,7 @@ function App({ email, onLogout, demo }) {
         </Modal>
       )}
       <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
-        <Dados email={email} tab={tab} setTab={setTab} rec={rec} abasBloq={abasBloq} onGov={() => setGovOpen(true)} perfilOpen={perfilOpen} setPerfilOpen={setPerfilOpen} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} modalLivre={modalTopo === ""} demo={demo}
+        <Dados email={email} tab={tab} setTab={setTab} rec={rec} abasBloq={abasBloq} onGov={() => setGovOpen(true)} perfilOpen={perfilOpen} setPerfilOpen={setPerfilOpen} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} modalLivre={modalTopo === ""} demo={demo} assinInfo={assinInfo}
           tabs={(() => {
             const grupoAtual = grupoDaAba(tab);
             const todas = { hoje: tb("hoje", "Conversa", I.cpu), motor: tb("motor", "Resumo do dia", I.cpu), pedir: tb("pedir", "Pedidos", I.cpu), crescer: tb("crescer", "Crescimento", I.trophy), calc: tb("calc", "Perdidos", I.calc), leads: tb("leads", "Leads", I.users), agentes: tb("agentes", "Agentes", I.cpu), agenda: tb("agenda", "Agenda", I.cal), criativos: tb("criativos", "Criativos", I.bulb), notas: tb("notas", "Notas", I.note), pf: tb("pf", "Meu salário", I.wallet), conteudo: tb("conteudo", "Conteúdo", I.bulb), integ: tb("integ", "Integrações", I.zap), conexoes: tb("conexoes", "O que está ligado", I.zap), mercado: tb("mercado", "Mercado", I.eye), conquistas: tb("conquistas", "Conquistas", I.trophy), reputacao: tb("reputacao", "Reputação", I.starEl), equipe: tb("equipe", "Indicadores", I.teamEl), feedback: tb("feedback", "Sugestões", I.bulb), guia: tb("guia", "Guia & Tour", I.bulb) };

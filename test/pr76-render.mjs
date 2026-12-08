@@ -159,9 +159,9 @@ const dDono = {
 {
   const index = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(index.includes('content="2026.12.08.7000"'), "versão 7000 no shell");
-  assert.ok(sw.includes('const CACHE_ATUAL = "elite360-app-7000"'), "cache do SW na versão 7000");
-  assert.ok(index.includes("/elite-app-7000.js") && index.includes("/elite-estilos-7000.css"), "shell aponta para o pacote 7000");
+  assert.ok(index.includes('content="2026.12.08.7100"'), "versão 7000 no shell");
+  assert.ok(sw.includes('const CACHE_ATUAL = "elite360-app-7100"'), "cache do SW na versão 7000");
+  assert.ok(index.includes("/elite-app-7100.js") && index.includes("/elite-estilos-7100.css"), "shell aponta para o pacote 7000");
   const ini = fonte.indexOf("const NOVIDADES = [");
   const fim = fonte.indexOf("];", ini);
   const NOVIDADES = eval(fonte.slice(ini + "const NOVIDADES = ".length, fim + 1));
