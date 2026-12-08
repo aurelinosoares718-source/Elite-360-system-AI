@@ -16,12 +16,12 @@
 // Cache versionado pela versao do app: cada versao nova usa um
 // cache novo e a ativacao apaga os caches das versoes anteriores
 // somente com o pacote novo completo no aparelho.
-const CACHE_ATUAL = "elite360-app-8000";
+const CACHE_ATUAL = "elite360-app-8100";
 
-// 8000: precache do pacote pronto (HTML, estilos, React e app
+// 8100: precache do pacote pronto (HTML, estilos, React e app
 // versionados). Abertura seguinte sai do aparelho, sem rede.
-const PRECACHE_8000 = ["/", "/elite-estilos-8000.css", "/elite-react-8000.js", "/elite-react-dom-8000.js", "/elite-app-8000.js", "/manifest.webmanifest", "/icon.svg"];
-const PRINCIPAIS_8000 = ["/elite-estilos-8000.css", "/elite-react-8000.js", "/elite-react-dom-8000.js", "/elite-app-8000.js"];
+const PRECACHE_8100 = ["/", "/elite-estilos-8100.css", "/elite-react-8100.js", "/elite-react-dom-8100.js", "/elite-app-8100.js", "/manifest.webmanifest", "/icon.svg"];
+const PRINCIPAIS_8100 = ["/elite-estilos-8100.css", "/elite-react-8100.js", "/elite-react-dom-8100.js", "/elite-app-8100.js"];
 
 function guardarUm(cache, url) {
   return cache.add(url).catch(() => cache.add(url).catch(() => {}));
@@ -30,7 +30,7 @@ function guardarUm(cache, url) {
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_ATUAL).then((cache) =>
-      Promise.all(PRECACHE_8000.map((url) => guardarUm(cache, url)))
+      Promise.all(PRECACHE_8100.map((url) => guardarUm(cache, url)))
     ).catch(() => {})
   );
 });
@@ -40,7 +40,7 @@ self.addEventListener("activate", (event) => {
     (async () => {
       try {
         const cache = await caches.open(CACHE_ATUAL);
-        const presentes = await Promise.all(PRINCIPAIS_8000.map((u) => cache.match(u).then((r) => !!r).catch(() => false)));
+        const presentes = await Promise.all(PRINCIPAIS_8100.map((u) => cache.match(u).then((r) => !!r).catch(() => false)));
         const completo = presentes.every(Boolean);
         if (completo) {
           const chaves = await caches.keys();
@@ -58,7 +58,7 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-const VERSIONADOS_8000 = ["/elite-estilos-8000.css", "/elite-react-8000.js", "/elite-react-dom-8000.js", "/elite-app-8000.js"];
+const VERSIONADOS_8100 = ["/elite-estilos-8100.css", "/elite-react-8100.js", "/elite-react-dom-8100.js", "/elite-app-8100.js"];
 
 function comEsperaCurta(promessa, ms) {
   return Promise.race([
@@ -88,7 +88,7 @@ self.addEventListener("fetch", (event) => {
   // Arquivos versionados: copia do aparelho primeiro (imutaveis).
   // A busca olha todos os caches, entao o arquivo da versao anterior
   // continua servindo durante a troca de versao.
-  if (VERSIONADOS_8000.includes(url.pathname) || /^\/elite-(app|estilos|react|react-dom)-\d+\.(js|css)$/.test(url.pathname)) {
+  if (VERSIONADOS_8100.includes(url.pathname) || /^\/elite-(app|estilos|react|react-dom)-\d+\.(js|css)$/.test(url.pathname)) {
     event.respondWith(
       caches.match(event.request).then((guardado) =>
         guardado || fetch(event.request).then((r) => {

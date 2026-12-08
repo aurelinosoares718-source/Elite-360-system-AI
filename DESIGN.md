@@ -14,13 +14,13 @@ presença de alto padrão, sem enfeite que atrapalhe a leitura no celular.
 
 | Token | Valor | Uso |
 | --- | --- | --- |
-| `--elite-bg` | `#050505` | fundo da tela |
-| `--elite-surface` | `#0a0a0b` | cartão principal |
-| `--elite-surface-2` | `#121212` | cartão interno, campo |
+| `--elite-bg` | `#000000` | fundo da tela (preto puro) |
+| `--elite-surface` | `#050505` | cartão principal |
+| `--elite-surface-2` | `#0d0d0d` | cartão interno, campo |
 | `--elite-line` | `#26262a` | borda neutra |
-| `--elite-gold` | `#C5AD72` | dourado da marca: ação principal, foco, destaque |
-| `--elite-gold-2` | `#E2C97A` | dourado claro: número de destaque, título de bloco |
-| `--elite-gold-deep` | `#9A8552` | dourado fechado: detalhe discreto |
+| `--elite-gold` | `#D6BB6C` | dourado rico da marca: ação principal, foco, destaque |
+| `--elite-gold-2` | `#DAC16D` | dourado claro: topo do gradiente metálico, título de bloco |
+| `--elite-gold-deep` | `#C9A959` | dourado fechado: base do gradiente metálico, detalhe discreto |
 | `--elite-text` | `#f4f4f5` | texto principal |
 | `--elite-muted` | `#a1a1aa` | texto de apoio |
 | `--elite-ok` | `#34d399` | confirmação, feito, ligado/ativo |
@@ -29,8 +29,20 @@ presença de alto padrão, sem enfeite que atrapalhe a leitura no celular.
 
 Regras de cor:
 
+- Identidade (8000, referência do @netoestrategia e pesquisa de
+  conversão de 2026-12-08): preto puro com dourado rico #D6BB6C e
+  gradiente metálico sutil (#DAC16D para #C9A959) em títulos-chave,
+  réguas, molduras finas e destaques. Os concorrentes que convertem
+  são claros e corporativos; preto com dourado metálico diferencia o
+  Elite 360 em print, anúncio e demonstração e sustenta o nível de
+  governança premium. O dourado apagado #C5AD72 foi aposentado.
+- Traço dourado acima do título de seção (`.elite-titulo-secao`),
+  régua dourada (`.elite-regua-ouro`), texto com gradiente metálico
+  só em rótulo-chave (`.elite-ouro-texto`) e moldura fina dourada nos
+  cartões de destaque (`.elite-moldura-ouro`).
 - Dourado é acento, não fundo de tela inteira. Uma ação principal dourada
-  por bloco; o resto é neutro.
+  por bloco; o resto é neutro. Texto corrido e números sempre brancos:
+  dourado só em destaque, para a leitura nunca cansar.
 - Verde fechado confirma e marca ligado/ativo. Vermelho fechado marca desligado e alerta de verdade (vencido, erro). Neon não entra: o destaque vem da hierarquia dos números (branco com dourado) e do movimento, não da saturação.
   Amarelo marca quente e atenção.
 - Nunca usar cor como único sinal: todo estado tem texto junto (ex.:
