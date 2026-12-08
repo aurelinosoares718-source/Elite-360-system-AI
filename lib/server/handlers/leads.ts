@@ -52,6 +52,8 @@ export default async function handler(req: Req, res: Res) {
             temperatura: "",
             proximaAcao: "confirmar-horario",
             processado: false,
+            extId: "",
+            virarLead: false,
           });
         }
       } catch {}

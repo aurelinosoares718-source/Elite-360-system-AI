@@ -6,10 +6,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { mesclarLeadRecebido, type LeadRecebidoCRM } from "./leads-externos";
 
 export interface EventoIn { owner: string; canal: "whatsapp" | "instagram" | "meta" | "google" | "agendamento" | "bolten"; tipo: string; direcao: "in" | "out"; nome: string; contato: string; texto: string; ts: string; extId?: string; temperatura?: string }
-export interface EventoOut { seq: number; canal: string; tipo: string; direcao: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string }
-export interface Assinatura { email: string; plano: "vitalicio" | "mensal" | "trial"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null }
+export interface EventoOut { seq: number; canal: string; tipo: string; direcao: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string; extId?: string }
+export interface Assinatura { email: string; plano: "vitalicio" | "mensal" | "trial"; status: "ativa" | "cancelada" | "expirada" | "inadimplente"; expira_em?: string | null; origem?: string | null; valor_contratado_centavos?: number | null }
 export interface Instancia { owner: string; instance: string; status: string; qr: string | null; updated_at?: string }
 export interface GoogleToken { email: string; refresh_token: string; escopos?: string | null; updated_at?: string }
 export interface MetaAdsToken { email: string; access_token: string; ad_account_id: string; ad_account_name?: string | null; updated_at?: string }
@@ -89,6 +90,8 @@ export interface Store {
   listarEventosAgendaHub(email: string): Promise<EventoAgendaHub[]>;
   salvarLeadMeta(l: LeadMeta): Promise<void>;
   listarLeadsMeta(email: string): Promise<LeadMeta[]>;
+  criarLeadRecebido(email: string, lead: LeadRecebidoCRM): Promise<boolean>;
+  listarLeadsRecebidos(email: string): Promise<any[]>;
   salvarEventosAnalytics(email: string, eventos: EventoAnalytics[]): Promise<number>;
   listarEventosAnalytics(email: string, limite: number): Promise<EventoAnalytics[]>;
   salvarGoogleMetricas(g: GoogleMetricasMes): Promise<void>;
@@ -127,15 +130,16 @@ async function sb(rota: string, init: { method?: string; body?: unknown; prefer?
   const t = await r.text();
   return t ? JSON.parse(t) : null;
 }
-const COLS = "seq,canal,tipo,direcao,nome,contato,texto,ts,temperatura";
+const COLS = "seq,canal,tipo,direcao,nome,contato,texto,ts,temperatura,ext_id";
+const mapearEvento = (x: any): EventoOut => ({ seq: x.seq, canal: x.canal, tipo: x.tipo, direcao: x.direcao, nome: x.nome, contato: x.contato, texto: x.texto, ts: x.ts, temperatura: x.temperatura || undefined, extId: x.ext_id || undefined });
 
 const supabaseStore: Store = {
   async salvarEvento(e) {
     await sb("elite_wh_events?on_conflict=owner,ext_id", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ owner: e.owner, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, ext_id: e.extId || null, temperatura: e.temperatura || null }] });
   },
-  listarEventos: (owner, since, limit) => sb(`elite_wh_events?owner=eq.${enc(owner)}&seq=gt.${Math.max(0, since | 0)}&order=seq.asc&limit=${limit}&select=${COLS}`),
-  async historico(owner, canal, contato, limit) { const r: EventoOut[] = await sb(`elite_wh_events?owner=eq.${enc(owner)}&canal=eq.${enc(canal)}&contato=eq.${enc(contato)}&order=ts.desc&limit=${limit}&select=${COLS}`); return r.reverse(); },
-  recentes: (owner, desde) => sb(`elite_wh_events?owner=eq.${enc(owner)}&ts=gte.${enc(desde)}&order=ts.asc&limit=1000&select=${COLS}`),
+  async listarEventos(owner, since, limit) { const r = await sb(`elite_wh_events?owner=eq.${enc(owner)}&seq=gt.${Math.max(0, since | 0)}&order=seq.asc&limit=${limit}&select=${COLS}`); return (r || []).map(mapearEvento); },
+  async historico(owner, canal, contato, limit) { const r = await sb(`elite_wh_events?owner=eq.${enc(owner)}&canal=eq.${enc(canal)}&contato=eq.${enc(contato)}&order=ts.desc&limit=${limit}&select=${COLS}`); return (r || []).map(mapearEvento).reverse(); },
+  async recentes(owner, desde) { const r = await sb(`elite_wh_events?owner=eq.${enc(owner)}&ts=gte.${enc(desde)}&order=ts.asc&limit=1000&select=${COLS}`); return (r || []).map(mapearEvento); },
   async obterInstancia(owner) { const r = await sb(`elite_wh_instances?owner=eq.${enc(owner)}&select=owner,instance,status,qr,updated_at`); return r && r[0] ? r[0] : null; },
   async salvarInstancia(i) { await sb("elite_wh_instances?on_conflict=owner", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ ...i, updated_at: new Date().toISOString() }] }); },
   async obterGestor(owner) { const r = await sb(`elite_wh_settings?owner=eq.${enc(owner)}&select=manager_phone`); return (r && r[0] && r[0].manager_phone) || ""; },
@@ -144,8 +148,18 @@ const supabaseStore: Store = {
   async marcarAlerta(owner, chave) { await sb("elite_wh_alerts?on_conflict=owner,chave", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ owner, chave }] }); },
   async donoInstagram(igId) { const r = await sb(`elite_wh_ig_accounts?ig_id=eq.${enc(igId)}&select=owner`); return r && r[0] ? r[0].owner : null; },
   async donosConectados() { const r = await sb("elite_wh_instances?status=eq.conectado&select=owner"); return (r || []).map((x: any) => x.owner); },
-  async obterAssinatura(email) { const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem`); return r && r[0] ? r[0] : null; },
-  async salvarAssinatura(a) { await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: a.email.toLowerCase(), plano: a.plano, status: a.status, expira_em: a.expira_em || null, origem: a.origem || "cakto", updated_at: new Date().toISOString() }] }); },
+  async obterAssinatura(email) {
+    // A coluna do valor contratado entra por SQL aditivo; enquanto ela não
+    // existir no banco, a leitura cai para as colunas antigas sem quebrar.
+    try { const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem,valor_contratado_centavos`); return r && r[0] ? r[0] : null; }
+    catch { const r = await sb(`elite_subscriptions?email=eq.${enc(email.toLowerCase())}&select=email,plano,status,expira_em,origem`); return r && r[0] ? r[0] : null; }
+  },
+  async salvarAssinatura(a) {
+    const base = { email: a.email.toLowerCase(), plano: a.plano, status: a.status, expira_em: a.expira_em || null, origem: a.origem || "cakto", updated_at: new Date().toISOString() };
+    const comValor = a.valor_contratado_centavos != null ? { ...base, valor_contratado_centavos: Math.round(a.valor_contratado_centavos) } : base;
+    try { await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [comValor] }); }
+    catch (e) { if (comValor === base) throw e; await sb("elite_subscriptions?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [base] }); }
+  },
   async obterGoogleToken(email) { const r = await sb(`elite_google_tokens?email=eq.${enc(email.toLowerCase())}&select=email,refresh_token,escopos,updated_at`); return r && r[0] ? r[0] : null; },
   async salvarGoogleToken(t) { await sb("elite_google_tokens?on_conflict=email", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ email: t.email.toLowerCase(), refresh_token: t.refresh_token, escopos: t.escopos || null, updated_at: new Date().toISOString() }] }); },
   async removerGoogleToken(email) { await sb(`elite_google_tokens?email=eq.${enc(email.toLowerCase())}`, { method: "DELETE" }); },
@@ -199,6 +213,47 @@ const supabaseStore: Store = {
     await sb("elite_leads_meta?on_conflict=email,leadgen_id", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: [{ email: l.email.toLowerCase(), nome: String(l.nome || "").slice(0, 120), tel: l.tel ? String(l.tel).slice(0, 30) : null, contato_email: l.contato_email ? String(l.contato_email).slice(0, 160) : null, origem: String(l.origem || "Formulário Meta").slice(0, 60), leadgen_id: l.leadgen_id ? String(l.leadgen_id).slice(0, 80) : null }] });
   },
   listarLeadsMeta: (email) => sb(`elite_leads_meta?email=eq.${enc(email.toLowerCase())}&order=created_at.desc&limit=200&select=id,email,nome,tel,contato_email,origem,leadgen_id,created_at`),
+  // 6700: o lead recebido nasce no CRM da conta na hora do aviso.
+  // O CRM da conta vive no documento sincronizado (user_data); aqui
+  // o servidor só acrescenta/atualiza o lead recebido nesse
+  // documento, sem tocar em venda, login ou outro dado. Se a conta
+  // ainda não tiver documento na nuvem, a sincronização da tela
+  // cria o mesmo lead (mesma referência, sem duplicar).
+  async criarLeadRecebido(email, lead) {
+    const em = email.toLowerCase();
+    const cab = { apikey: SB_KEY(), Authorization: "Bearer " + SB_KEY() };
+    const achaUsuario = async (): Promise<string> => {
+      const tenta = async (url: string) => { const r = await fetch(url, { headers: cab }); if (!r.ok) return []; const j: any = await r.json().catch(() => ({})); return Array.isArray(j?.users) ? j.users : []; };
+      let users = await tenta(SB_URL() + "/auth/v1/admin/users?email=" + enc(em));
+      let achado = users.find((u: any) => String(u?.email || "").toLowerCase() === em);
+      for (let pagina = 1; !achado && pagina <= 3; pagina++) {
+        users = await tenta(SB_URL() + "/auth/v1/admin/users?page=" + pagina + "&per_page=1000");
+        achado = users.find((u: any) => String(u?.email || "").toLowerCase() === em);
+        if (!users.length) break;
+      }
+      return achado ? String(achado.id || "") : "";
+    };
+    const uid = await achaUsuario();
+    if (!uid) return false;
+    const linhas = await sb(`user_data?user_id=eq.${enc(uid)}&select=payload`);
+    if (!linhas || !linhas[0]) return false;
+    const payload = linhas[0].payload && typeof linhas[0].payload === "object" ? linhas[0].payload : {};
+    const atuais = Array.isArray(payload.leads) ? payload.leads : [];
+    const merged = mesclarLeadRecebido(atuais, lead);
+    await sb("user_data?on_conflict=user_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [{ user_id: uid, payload: { ...payload, leads: merged.leads } }] });
+    return true;
+  },
+  async listarLeadsRecebidos(email) {
+    const em = email.toLowerCase();
+    const cab = { apikey: SB_KEY(), Authorization: "Bearer " + SB_KEY() };
+    const r = await fetch(SB_URL() + "/auth/v1/admin/users?email=" + enc(em), { headers: cab });
+    const j: any = r.ok ? await r.json().catch(() => ({})) : {};
+    const achado = (Array.isArray(j?.users) ? j.users : []).find((u: any) => String(u?.email || "").toLowerCase() === em);
+    if (!achado) return [];
+    const linhas = await sb(`user_data?user_id=eq.${enc(String(achado.id))}&select=payload`);
+    const leads = linhas && linhas[0] && Array.isArray(linhas[0].payload?.leads) ? linhas[0].payload.leads : [];
+    return leads.filter((l: any) => l && String(l.extRef || ""));
+  },
   async salvarEventosAnalytics(email, eventos) {
     const linhas = eventos.slice(0, 500).map((e) => ({ email: email.toLowerCase(), tipo: String(e.tipo || "visita").slice(0, 30), pagina: String(e.pagina || "/").slice(0, 200), botao: e.botao ? String(e.botao).slice(0, 80) : null, etapa: e.etapa ? String(e.etapa).slice(0, 60) : null, data: String(e.data || "").slice(0, 10) }));
     if (!linhas.length) return 0;
@@ -229,11 +284,11 @@ const supabaseStore: Store = {
 };
 
 // ---------- Fallback JSON (somente desenvolvimento) ----------
-interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[]; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[]; sitesDominios?: SiteDominio[]; midiaProjetos?: MidiaProjeto[]; integracoesConta?: IntegracaoConta[]; skillsAtivas?: SkillAtivaConta[]; midiaProJobs?: MidiaProJob[]; ugcProjetos?: ProjetoUGC[] }
+interface Dev { seq: number; events: (EventoOut & { owner: string; extId?: string })[]; inst: Record<string, Instancia>; set: Record<string, string>; ig: Record<string, string>; alerts: Record<string, true>; subs: Record<string, Assinatura>; gtokens: Record<string, GoogleToken>; matokens: Record<string, MetaAdsToken>; cmtokens: Record<string, CanvaToken>; paginas?: Record<string, PaginaAgendamento>; reservas?: ReservaPublica[]; usoIA?: UsoIA[]; chavesIA?: Record<string, ChaveIA>; pushInsc?: PushInscricao[]; avisosPrefs?: Record<string, AvisosPrefs>; smsLog?: SmsRegistro[]; metaPaginas?: MetaPagina[]; googleLocais?: Record<string, GoogleLocal>; agendaHub?: EventoAgendaHub[]; leadsMeta?: LeadMeta[]; analytics?: EventoAnalytics[]; googleMetricas?: GoogleMetricasMes[]; melhoriaAuditorias?: AuditoriaMelhoria[]; sitesDominios?: SiteDominio[]; midiaProjetos?: MidiaProjeto[]; integracoesConta?: IntegracaoConta[]; skillsAtivas?: SkillAtivaConta[]; midiaProJobs?: MidiaProJob[]; ugcProjetos?: ProjetoUGC[]; crmRecebidos?: Record<string, any[]> }
 const arq = () => path.resolve(process.env.ELITE_DEV_STORE || ".data/elite-store.json");
 const ler = (): Dev => { try { return JSON.parse(fs.readFileSync(arq(), "utf8")); } catch { return { seq: 0, events: [], inst: {}, set: {}, ig: {}, alerts: {}, subs: {}, gtokens: {}, matokens: {}, cmtokens: {} }; } };
 const gravar = (d: Dev) => { fs.mkdirSync(path.dirname(arq()), { recursive: true }); fs.writeFileSync(arq(), JSON.stringify(d)); };
-const pub = (e: Dev["events"][number]): EventoOut => ({ seq: e.seq, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura });
+const pub = (e: Dev["events"][number]): EventoOut => ({ seq: e.seq, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura, extId: e.extId });
 
 const jsonStore: Store = {
   async salvarEvento(e) { const d = ler(); if (e.extId && d.events.some((x) => x.owner === e.owner && x.extId === e.extId)) return; d.events.push({ seq: ++d.seq, owner: e.owner, canal: e.canal, tipo: e.tipo, direcao: e.direcao, nome: e.nome, contato: e.contato, texto: e.texto, ts: e.ts, temperatura: e.temperatura, extId: e.extId }); d.events = d.events.slice(-5000); gravar(d); },
@@ -288,6 +343,8 @@ const jsonStore: Store = {
   async listarEventosAgendaHub(email) { return (ler().agendaHub || []).filter((x) => x.email === email.toLowerCase()).slice(0, 400); },
   async salvarLeadMeta(l) { const d = ler(); d.leadsMeta = d.leadsMeta || []; if (l.leadgen_id && d.leadsMeta.some((x) => x.email === l.email.toLowerCase() && x.leadgen_id === l.leadgen_id)) return; d.leadsMeta.unshift({ ...l, email: l.email.toLowerCase(), id: d.leadsMeta.length + 1, created_at: new Date().toISOString() }); d.leadsMeta = d.leadsMeta.slice(0, 500); gravar(d); },
   async listarLeadsMeta(email) { return (ler().leadsMeta || []).filter((x) => x.email === email.toLowerCase()).slice(0, 200); },
+  async criarLeadRecebido(email, lead) { const d = ler(); const em = email.toLowerCase(); d.crmRecebidos = d.crmRecebidos || {}; const merged = mesclarLeadRecebido(d.crmRecebidos[em] || [], lead); d.crmRecebidos[em] = merged.leads; gravar(d); return true; },
+  async listarLeadsRecebidos(email) { return ((ler().crmRecebidos || {})[email.toLowerCase()] || []).filter((l: any) => l && String(l.extRef || "")); },
   async salvarEventosAnalytics(email, eventos) { const d = ler(); d.analytics = d.analytics || []; const novos = eventos.slice(0, 500).map((e) => ({ ...e, email: email.toLowerCase(), created_at: new Date().toISOString() })); d.analytics = [...novos, ...d.analytics].slice(0, 10000); gravar(d); return novos.length; },
   async listarEventosAnalytics(email, limite) { return (ler().analytics || []).filter((x) => x.email === email.toLowerCase()).slice(0, Math.min(3000, Math.max(1, limite | 0))); },
   async salvarGoogleMetricas(g) { const d = ler(); const em = g.email.toLowerCase(); d.googleMetricas = (d.googleMetricas || []).filter((x) => !(x.email === em && x.mes === g.mes)); d.googleMetricas.push({ ...g, email: em, updated_at: new Date().toISOString() }); gravar(d); },

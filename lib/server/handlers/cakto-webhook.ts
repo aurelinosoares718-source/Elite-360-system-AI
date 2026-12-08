@@ -13,6 +13,13 @@
  * da data do pagamento, então o mesmo aviso gera sempre o mesmo resultado.
  * Conta vitalícia nunca é alterada por aviso da Cakto. Evento desconhecido responde 200
  * sem gravar (a Cakto reenvia avisos que devolvem erro).
+ *
+ * Regras de preço (decisão do Neto, 2026-12-08): compra de pagamento único, sem
+ * renovação (Lote Pioneiro), marca a conta como vitalícia: nunca é cobrada de
+ * novo e nunca é travada. Quem assina mensal guarda o valor contratado no
+ * registro; renovação não troca esse valor. Preço novo no futuro entra por um
+ * novo link de checkout para novos assinantes; quem já assina mantém o valor
+ * do produto contratado na Cakto, que é quem cobra a renovação.
  */
 import { cors, header, param, type Req, type Res } from "../http";
 import { getStore } from "../store";
@@ -24,6 +31,9 @@ const CAMPOS_EMAIL = ["email", "customer_email", "buyer_email", "email_comprador
 const CAMPOS_EVENTO = ["event", "type", "event_type", "tipo", "status", "subscription_status"];
 const CAMPOS_VENCIMENTO = ["current_period_end", "next_billing_date", "next_charge_date", "next_payment_date", "expires_at", "expira_em", "data_vencimento", "vencimento", "period_end"];
 const CAMPOS_DATA_EVENTO = ["paid_at", "approved_at", "payment_date", "data_pagamento", "created_at", "date", "data", "timestamp"];
+const CAMPOS_VALOR = ["subscription_price", "plan_price", "recurring_amount", "price", "preco", "valor_mensal", "amount", "valor", "value", "total_amount", "total", "valor_total"];
+const CAMPOS_NOME_PRODUTO = ["product_name", "plan_name", "nome_produto", "nome_plano", "product", "plan", "plano", "name", "nome", "title", "titulo"];
+const CHAVES_RECORRENCIA = ["subscription", "subscription_id", "assinatura", "assinatura_id", "next_billing_date", "next_charge_date", "next_payment_date", "current_period_end", "period_end", "billing_period", "billing_interval", "recurrence", "recorrencia"];
 
 const campo = (o: any, nomes: string[]): string => {
   if (!o || typeof o !== "object") return "";
@@ -65,6 +75,44 @@ export function calcularExpiracaoCakto(corpo: any, agoraMs: number): string {
   const base = Number.isNaN(dataEvento) ? agoraMs : dataEvento;
   return new Date(base + UM_MES_MS).toISOString();
 }
+// Valor contratado em centavos, lido do aviso (preço do plano antes do total
+// do pedido, que pode trazer taxas). Aceita reais (19.9) ou centavos (1990).
+export function extrairValorContratadoCakto(corpo: any): number | null {
+  for (const nome of CAMPOS_VALOR) {
+    const bruto = buscarCampoCakto(corpo, [nome]);
+    if (!bruto) continue;
+    const limpo = String(bruto).trim();
+    const n = Number((limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".") : limpo).replace(/[^\d.]/g, ""));
+    if (!Number.isFinite(n) || n <= 0) continue;
+    return n >= 500 ? Math.round(n) : Math.round(n * 100);
+  }
+  return null;
+}
+// Tem sinal de assinatura recorrente no aviso? (objeto de assinatura, próximo
+// vencimento, período de cobrança ou recorrente marcado como verdadeiro)
+export function temRecorrenciaCakto(o: any, profundidade = 0): boolean {
+  if (!o || typeof o !== "object" || profundidade > 4) return false;
+  for (const k of Object.keys(o)) {
+    const v = o[k], kl = k.toLowerCase();
+    if (CHAVES_RECORRENCIA.includes(kl) && v !== null && v !== undefined && v !== "" && v !== false) return true;
+    if ((kl === "recurring" || kl === "is_subscription" || kl === "assinatura_recorrente") && (v === true || v === "true" || v === 1)) return true;
+    if (v && typeof v === "object" && temRecorrenciaCakto(v, profundidade + 1)) return true;
+  }
+  return false;
+}
+// Compra de pagamento único (Lote Pioneiro) vira vitalícia. Renovação e aviso
+// de assinatura são sempre mensais. Sinal de vitalício no produto/plano manda;
+// sem sinal de recorrência, compra aprovada é pagamento único.
+export function ehCompraVitaliciaCakto(corpo: any, evento: string): boolean {
+  const e = (evento || "").toLowerCase();
+  if (/renewed|renovad|subscription_|assinatura_|reactivat|reativad/.test(e)) return false;
+  const nomeProduto = CAMPOS_NOME_PRODUTO.map(n => buscarCampoCakto(corpo, [n])).join(" ").toLowerCase();
+  const tipo = buscarCampoCakto(corpo, ["product_type", "billing_type", "payment_type", "tipo_produto", "type"]).toLowerCase();
+  if (/pioneiro|vital[ií]cio|lifetime|one[_ ]?time|single[_ ]?purchase|pagamento[_ ]?[uú]nico/.test(nomeProduto + " " + tipo)) return true;
+  if (/mensal|monthly|assinatura|subscription/.test(nomeProduto)) return false;
+  if (temRecorrenciaCakto(corpo)) return false;
+  return /purchase_approved|approved|aprovad|paid|pago/.test(e);
+}
 export type AcaoCakto = "ativa" | "cancelada" | "expirada" | "inadimplente" | "ignorar";
 export function classificarEventoCakto(evento: string): AcaoCakto {
   const e = (evento || "").toLowerCase();
@@ -96,16 +144,29 @@ export default async function handler(req: Req, res: Res) {
     if (atual && atual.plano === "vitalicio") return res.status(200).json({ ok: true, ignorado: "conta vitalícia" });
     const agora = new Date();
     if (acao === "ativa") {
+      const valorAviso = extrairValorContratadoCakto(corpo);
+      // Pagamento único (Lote Pioneiro): vitalício para sempre, sem vencimento.
+      if (ehCompraVitaliciaCakto(corpo, evento)) {
+        const valor = valorAviso ?? atual?.valor_contratado_centavos ?? null;
+        await store.salvarAssinatura({ email, plano: "vitalicio", status: "ativa", expira_em: null, origem: "cakto", valor_contratado_centavos: valor });
+        return res.status(200).json({ ok: true, evento: "vitalicia", valor_contratado_centavos: valor });
+      }
       const expira = calcularExpiracaoCakto(corpo, agora.getTime());
-      await store.salvarAssinatura({ email, plano: "mensal", status: "ativa", expira_em: expira, origem: "cakto" });
-      return res.status(200).json({ ok: true, evento: "ativa", expira_em: expira });
+      // Preço travado: assinatura mensal ativa mantém o valor contratado;
+      // renovação não troca o valor. Valor novo só entra em assinatura nova
+      // (primeira compra ou compra depois de encerrada).
+      const valor = atual && atual.status === "ativa" && atual.valor_contratado_centavos != null
+        ? atual.valor_contratado_centavos
+        : valorAviso ?? atual?.valor_contratado_centavos ?? null;
+      await store.salvarAssinatura({ email, plano: "mensal", status: "ativa", expira_em: expira, origem: "cakto", valor_contratado_centavos: valor });
+      return res.status(200).json({ ok: true, evento: "ativa", expira_em: expira, valor_contratado_centavos: valor });
     }
     // Encerramento só vale para quem tem assinatura registrada: aviso de
     // cancelamento, reembolso ou recusa sem registro não cria trava nova.
     if (!atual) return res.status(200).json({ ok: true, ignorado: "sem assinatura registrada" });
     const fimDoMesPago = atual.expira_em || calcularExpiracaoCakto(corpo, agora.getTime());
-    await store.salvarAssinatura({ email, plano: "mensal", status: acao, expira_em: fimDoMesPago, origem: "cakto" });
-    return res.status(200).json({ ok: true, evento: acao, expira_em: fimDoMesPago });
+    await store.salvarAssinatura({ email, plano: "mensal", status: acao, expira_em: fimDoMesPago, origem: "cakto", valor_contratado_centavos: atual.valor_contratado_centavos ?? null });
+    return res.status(200).json({ ok: true, evento: acao, expira_em: fimDoMesPago, valor_contratado_centavos: atual.valor_contratado_centavos ?? null });
   } catch {
     return res.status(500).json({ error: "falha ao processar" });
   }

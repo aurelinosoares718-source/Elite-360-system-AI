@@ -19,7 +19,7 @@
 import { usuarioDaSessao, usuarioDaSessaoLocal } from "../auth";
 import { cors, type Req, type Res } from "../http";
 import { getStore } from "../store";
-import { canalDaCaixa, parsearLeadExterno, segredoServidor, temperaturaLeadExterno, tokenConta, tokenPedidoConfere } from "../leads-externos";
+import { canalDaCaixa, montarLeadRecebido, parsearLeadExterno, segredoServidor, temperaturaLeadExterno, tokenConta, tokenPedidoConfere } from "../leads-externos";
 
 const CANAIS = ["bolten", "instagram-automacao"];
 
@@ -88,6 +88,7 @@ export default async function handler(req: Req, res: Res) {
     if (!tokenPedidoConfere(email, canal, req.headers, req.body, req.query, segredo)) return res.status(401).json({ error: "token inválido" });
     const lead = parsearLeadExterno(req.body);
     const st = getStore();
+    const ts = new Date().toISOString();
     await st.salvarEvento({
       owner: email,
       canal: caixa as any,
@@ -96,11 +97,20 @@ export default async function handler(req: Req, res: Res) {
       nome: lead.nome,
       contato: lead.contato,
       texto: lead.texto,
-      ts: new Date().toISOString(),
+      ts,
       extId: lead.extId ? canal + ":" + lead.extId : undefined,
       temperatura: temperaturaLeadExterno(lead) || undefined,
     });
-    return res.status(200).json({ ok: true, recebido: true });
+    // 6700: o aviso válido cria o lead no CRM da conta na hora, com
+    // nome, telefone, origem do canal e etapa inicial. Aviso
+    // repetido atualiza o mesmo lead, nunca duplica. Se a criação
+    // no servidor falhar, o evento já está guardado e a
+    // sincronização da tela cria o mesmo lead sem duplicar.
+    let leadCriado = false;
+    if (lead.nome || lead.contato) {
+      try { leadCriado = await st.criarLeadRecebido(email, montarLeadRecebido(lead, canal, ts)); } catch { leadCriado = false; }
+    }
+    return res.status(200).json({ ok: true, recebido: true, leadCriado });
   } catch {
     return res.status(503).json({ error: "entrada indisponível no momento" });
   }

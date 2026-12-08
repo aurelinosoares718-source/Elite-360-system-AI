@@ -9,8 +9,15 @@ create table if not exists elite_subscriptions (
   status text not null default 'ativa', -- 'ativa', 'cancelada', 'expirada', 'inadimplente'
   expira_em timestamptz, -- fim do período pago (só vale para plano mensal)
   origem text, -- 'cakto' ou 'manual'
+  valor_contratado_centavos integer, -- valor mensal contratado da pessoa (preço travado enquanto a assinatura estiver ativa)
   updated_at timestamptz default now()
 );
+
+-- Aditivo para bancos já criados (2026-12-08, regras de preço do Neto):
+-- vitalício (pagamento único) nunca é cobrado de novo nem travado; mensal
+-- guarda o valor contratado e mantém esse valor enquanto estiver ativa.
+-- Preço novo entra por novo link de checkout, só para assinantes novos.
+alter table elite_subscriptions add column if not exists valor_contratado_centavos integer;
 create index if not exists elite_subscriptions_status on elite_subscriptions (status, expira_em);
 
 alter table elite_subscriptions enable row level security;

@@ -5,6 +5,7 @@
  * chave curta; a tela traduz para a linguagem do nicho do cliente.
  * Nada aqui envia mensagem: responder continua sendo aprovação do dono.
  */
+import { eventoViraLead } from "./leads-externos";
 
 export type OrigemLead = "meta" | "instagram" | "whatsapp" | "google" | "agendamento";
 
@@ -20,6 +21,8 @@ export interface LeadCaixa {
   temperatura: string;
   proximaAcao: string;
   processado: boolean;
+  extId: string;
+  virarLead: boolean;
 }
 
 /** Pura, testável: próxima ação sugerida para um item da caixa. */
@@ -122,7 +125,7 @@ export async function buscarDetalhesLeadMeta(leadgenId: string, tokenPagina: str
 }
 
 /** Pura, testável: monta o item da caixa a partir de um evento guardado. */
-export function montarItemCaixa(e: { seq: number; dono?: string; canal: string; tipo: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string }, processado: boolean): LeadCaixa {
+export function montarItemCaixa(e: { seq: number; dono?: string; canal: string; tipo: string; nome: string; contato: string; texto: string; ts: string; temperatura?: string; extId?: string }, processado: boolean): LeadCaixa {
   const origem = String(e.canal || "");
   return {
     seq: e.seq,
@@ -136,5 +139,9 @@ export function montarItemCaixa(e: { seq: number; dono?: string; canal: string; 
     temperatura: e.temperatura || "",
     proximaAcao: proximaAcaoLead(origem, e.tipo, e.temperatura || ""),
     processado,
+    extId: String(e.extId || ""),
+    // 6700: aviso externo novo vira lead no CRM sozinho; evento de
+    // teste anterior à correção fica só como histórico na caixa.
+    virarLead: eventoViraLead({ tipo: e.tipo, direcao: "in", ts: e.ts, nome: e.nome, contato: e.contato }),
   };
 }

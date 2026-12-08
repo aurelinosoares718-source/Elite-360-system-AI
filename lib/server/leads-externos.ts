@@ -165,3 +165,121 @@ export function temperaturaLeadExterno(lead: LeadExterno): string {
   if (/agendar|visita|comprar|quero|preço|preco|valor|detalhes/.test(t)) return "QUENTE";
   return "";
 }
+
+// ===== Evento recebido vira lead no CRM (6700) =====
+// Diagnóstico ao vivo (2026-12-08): o aviso entregava, o evento
+// gravava com nome e telefone e o cartão contava os recebidos, mas
+// a lista de Leads seguia vazia: ninguém transformava o evento em
+// lead do CRM. A partir daqui, aviso válido cria o lead na conta
+// dona (no servidor, na hora) e a sincronização da tela traz o
+// mesmo lead sem duplicar. Eventos de teste anteriores a esta
+// correção ficam só como histórico e não viram lead sozinhos.
+export const VIRAR_LEAD_DESDE = "2026-12-08T16:20:00.000Z";
+
+/** Pura, testável: este evento deve virar lead automaticamente? */
+export function eventoViraLead(e: { tipo?: string; direcao?: string; ts?: string; nome?: string; contato?: string }): boolean {
+  if (!e || e.direcao !== "in") return false;
+  if (!String(e.tipo || "").startsWith("externo")) return false;
+  if (String(e.ts || "") < VIRAR_LEAD_DESDE) return false;
+  return !!(String(e.nome || "").trim() || String(e.contato || "").trim());
+}
+
+/** Pura, testável: origem do lead recebido, pelo canal real. */
+export function origemLeadRecebido(canal: string, texto: string): string {
+  const c = String(canal || "").toLowerCase();
+  if (c === "bolten") return /whats|wpp|zap/i.test(String(texto || "")) ? "WhatsApp" : "CRM";
+  if (c === "instagram-automacao" || c === "instagram") return "Instagram";
+  return "";
+}
+
+/** Pura, testável: chave de contato (telefone só dígitos ou e-mail). */
+export function chaveContatoRecebido(contato: string): string {
+  const t = String(contato || "").trim().toLowerCase();
+  const dg = t.replace(/\D/g, "");
+  return dg.length >= 8 ? dg : t;
+}
+
+/** Pura, testável: referência estável do lead recebido (dedupe). */
+export function refLeadRecebido(canal: string, lead: LeadExterno): string {
+  const c = String(canal || "").toLowerCase();
+  if (lead.extId) return c + ":" + lead.extId;
+  const chave = chaveContatoRecebido(lead.contato || lead.emailLead || lead.nome);
+  return c + ":" + chave;
+}
+
+export interface LeadRecebidoCRM {
+  id: string;
+  nome: string;
+  tel: string;
+  email: string;
+  serv: string;
+  msg: string;
+  data: string;
+  convertido: boolean;
+  origem: string;
+  etapaGuiada: string;
+  ultimaInteracao: string;
+  chegouEm: string;
+  extRef: string;
+  historico: { data: string; texto: string }[];
+}
+
+/** Pura, testável: monta o lead do CRM a partir do aviso recebido. */
+export function montarLeadRecebido(lead: LeadExterno, canal: string, ts: string): LeadRecebidoCRM {
+  const quando = ts || new Date().toISOString();
+  const data = quando.slice(0, 10);
+  const ref = refLeadRecebido(canal, lead);
+  const contatoEhEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(lead.contato || ""));
+  const email = lead.emailLead || (contatoEhEmail ? String(lead.contato || "") : "");
+  const origem = origemLeadRecebido(canal, lead.texto);
+  return {
+    id: "ext-" + ref.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60),
+    nome: lead.nome || lead.contato || "Contato",
+    tel: contatoEhEmail ? "" : String(lead.contato || ""),
+    email,
+    serv: lead.interesse || "",
+    msg: lead.texto || "",
+    data,
+    convertido: false,
+    origem,
+    etapaGuiada: "novo",
+    ultimaInteracao: quando,
+    chegouEm: quando,
+    extRef: ref,
+    historico: [{ data, texto: "Lead chegou pela integração" + (origem ? " (" + origem + ")" : "") + "." }],
+  };
+}
+
+/**
+ * Pura, testável: junta o lead recebido à lista do CRM sem
+ * duplicar. Mesmo contato ou mesma referência atualiza o lead
+ * existente (último contato, mensagem nova no histórico e origem
+ * só se ainda não tiver); etapa, venda e o resto ficam intactos.
+ */
+export function mesclarLeadRecebido(leads: any[], novo: LeadRecebidoCRM): { leads: any[]; criado: boolean; leadId: string } {
+  const lista = Array.isArray(leads) ? leads : [];
+  const chaveNova = chaveContatoRecebido(novo.tel || novo.email);
+  const ex = lista.find((l) => l && (String(l.extRef || "") === novo.extRef || String(l.id || "") === novo.id
+    || (chaveNova && (chaveContatoRecebido(l.tel || "") === chaveNova || (l.email && String(l.email).toLowerCase() === chaveNova)))));
+  if (!ex) return { leads: [...lista, novo], criado: true, leadId: novo.id };
+  const atualizado = lista.map((l) => {
+    if (l !== ex) return l;
+    const msgNova = novo.msg && novo.msg !== String(l.msg || "") ? novo.msg : String(l.msg || "");
+    const historico = Array.isArray(l.historico) ? l.historico : [];
+    const entrada = novo.msg && novo.msg !== String(l.msg || "") ? [{ data: novo.data, texto: "Novo contato chegou pela integração: " + novo.msg.slice(0, 200) }] : [];
+    return {
+      ...l,
+      nome: String(l.nome || "").trim() ? l.nome : novo.nome,
+      tel: String(l.tel || "").trim() ? l.tel : novo.tel,
+      email: String(l.email || "").trim() ? l.email : novo.email,
+      serv: String(l.serv || "").trim() ? l.serv : novo.serv,
+      msg: msgNova,
+      origem: String(l.origem || "").trim() ? l.origem : novo.origem,
+      ultimaInteracao: novo.ultimaInteracao > String(l.ultimaInteracao || "") ? novo.ultimaInteracao : (l.ultimaInteracao || novo.ultimaInteracao),
+      chegouEm: l.chegouEm || novo.chegouEm,
+      extRef: l.extRef || novo.extRef,
+      historico: [...historico, ...entrada],
+    };
+  });
+  return { leads: atualizado, criado: false, leadId: String(ex.id || novo.id) };
+}

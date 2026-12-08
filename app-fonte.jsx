@@ -1364,6 +1364,10 @@ function sinalLead(l, inbox, agoraMs) {
   if (ultimaMsg && agora - ultimaMsg <= 72 * 3600000) {
     return { txt: "respondeu " + tempoCurtoDesde(ultimaMsg, agora), tom: naoLida ? "atencao" : "ok" };
   }
+  const chegou = tempoDe(l.chegouEm);
+  if (chegou && agora - chegou <= 72 * 3600000 && etapaGuiadaLead(l).id === "novo") {
+    return { txt: "chegou " + tempoCurtoDesde(chegou, agora), tom: "atencao" };
+  }
   const pa = proximaAcaoLead(l);
   const ultimoContato = tempoDe(l.ultimaInteracao) || tempoDe(l.data);
   const diasParado = ultimoContato ? Math.floor((agora - ultimoContato) / 86400000) : diasDesde(l.data);
@@ -7346,6 +7350,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 const NOVIDADES = [
   { id: 81, v: "2026.12.08.6600", t: "Seu valor fica o seu", x: "Quem comprou o acesso vitalício continua com tudo liberado para sempre, sem nova cobrança. Quem assina por mês guarda o valor contratado: o cartão Sua assinatura, em Conexões, mostra o seu valor e o próximo vencimento, e esse valor continua o seu enquanto a assinatura estiver ativa. Se um dia o preço mudar, muda só para quem entrar depois. Nada muda nos seus dados, acessos ou vendas." },
   { id: 80, v: "2026.12.08.6500", t: "Conteúdo com a cara do seu nicho, nada genérico", x: "O sistema pesquisa o que está provando no seu mercado, aprende o padrão que prendeu atenção e escreve falando com o seu cliente ideal: a dor dele, as palavras dele e a chamada certa. Vale para post, legenda, roteiro, e-mail, resposta e proposta. Texto genérico é recusado e refeito antes de aparecer. Sem pesquisa nova do dia, ele usa os padrões do seu nicho e diz isso com honestidade. Nada muda nos seus dados, acessos ou vendas." },
+  { id: 82, v: "2026.12.08.6700", t: "Lead que chega entra sozinho na sua lista", x: "Quando um lead novo chega pelo seu CRM ou pelas suas ligações, ele agora entra direto na sua lista de Leads, com nome, telefone, de onde veio e a próxima ação pronta, sem você precisar apertar nada. Ele também conta nos números da tela inicial e no painel De onde vieram. Se o mesmo contato chegar de novo, o sistema atualiza o lead que já existe em vez de criar outro igual. Nada muda nos seus leads, vendas ou acessos que já estavam aqui." },
   { id: 79, v: "2026.12.08.6400", t: "Sua assinatura em dia, sem você precisar conferir", x: "O sistema agora acompanha a sua assinatura sozinho: quando o pagamento é confirmado, seu acesso fica em dia; se a assinatura for encerrada, você continua usando até o fim do mês já pago e, depois disso, vê uma tela simples para renovar em um toque, com seus dados guardados. Pagou de novo, o acesso volta sozinho. Em Conexões, o cartão Sua assinatura mostra o estado da sua conta em palavras simples: ativa até tal data, encerrada ou vitalícia. Quem já tinha acesso continua entrando normalmente: nada muda nos seus dados, acessos ou vendas." },
   { id: 78, v: "2026.12.08.6300", t: "De onde vieram os seus clientes", x: "A tela inicial ganhou o painel De onde vieram, logo abaixo dos números de vendas: cada origem com movimento no mês aparece num quadradinho com quantos leads chegaram, quantas vendas fecharam, a conversão e o valor vendido. Só aparece origem com lead ou venda no mês, sem campo vazio ocupando a tela. Ao cadastrar um lead ou registrar uma venda, você marca de onde veio com um toque: Instagram, anúncio, Google, TikTok, WhatsApp, indicação, passante, site ou CRM. Quem entra pelas ligações já nasce classificado pelo canal certo, e quem ainda não tem origem fica marcado como sem origem registrada, com um toque para classificar no cartão do lead. Toque num quadradinho para ver só os leads daquela origem. Os valores por origem seguem o botão Ocultar valores e a proteção da Governança. Nada muda nos seus dados, acessos ou vendas: registro antigo só ganha origem quando você classificar." },
   { id: 77, v: "2026.12.08.6200", t: "Leads do CRM chegam com nome e telefone", x: "Corrigimos a leitura dos leads que chegam do seu CRM: agora cada lead entra na sua caixa com o nome e o telefone da pessoa, pronto para você responder e acompanhar. Antes, alguns chegavam sem essas informações e ficavam escondidos. A ligação continua a mesma, com o código da sua conta, e cada lead cai só na conta certa. Nada muda nos seus dados, acessos ou vendas." },
@@ -17541,7 +17546,19 @@ function CaixaLeads({ d, setD }) {
       const tok = await tokenSessao(); if (!tok) { setItens([]); setBusy(false); return; }
       const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "listar" }) });
       const j = await r.json().catch(() => ({}));
-      setItens(r.ok && Array.isArray(j.itens) ? j.itens : []);
+      const lista = r.ok && Array.isArray(j.itens) ? j.itens : [];
+      setItens(lista);
+      // 6700: lead de integração entra no CRM sozinho, sem clique.
+      const novos = lista.filter(i => i.virarLead && !i.processado);
+      if (novos.length) {
+        setD(x => {
+          let leads = x.leads;
+          novos.forEach(it => { leads = leadDoItemExterno(leads, it).leads; });
+          return { ...x, leads };
+        });
+        novos.forEach(it => processar(it));
+        setMsg(novos.length + " lead(s) novo(s) entraram no CRM automaticamente, com a próxima ação pronta.");
+      }
       if (!r.ok) setMsg("A caixa de leads está a caminho: os contatos seguem chegando pelo WhatsApp conectado e pela caixa manual abaixo.");
     } catch (e) { setItens([]); }
     setBusy(false);
@@ -17585,6 +17602,7 @@ function CaixaLeads({ d, setD }) {
             </div>
             {i.texto && <p className="mt-1 text-xs text-gray-300 break-words">{i.texto}</p>}
             <p className="mt-1 text-[11px] font-semibold text-[#EAB308]">Próxima ação: {proximaAcaoTextoCaixa(i.proximaAcao, d.perfil)}</p>
+            {i.virarLead && i.processado && <p className="mt-1 text-[11px] font-bold text-[#C5AD72]">Já está na sua lista de Leads, com a próxima ação pronta.</p>}
             {!i.processado && (
               <div className="mt-2 flex flex-wrap gap-2">
                 <button onClick={() => virarLead(i)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Criar lead no CRM</button>
@@ -18966,6 +18984,65 @@ function leadDoItem(leads, it, id) {
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(it.contato) ? it.contato : "";
   const novo = { id, nome: it.nome || it.contato || ("Contato " + nomeCanal(it.canal)), tel: email ? "" : it.contato, email, serv: "", msg: it.texto, data: hojeISO(), convertido: false, origem: origemNova };
   return { leads: [...leads, novo], leadId: id };
+}
+// Lead recebido por integração vira lead do CRM sozinho (6700): o
+// servidor já cria o lead na conta ao receber o aviso, e esta
+// sincronização traz o mesmo lead para a tela sem duplicar (mesma
+// referência estável nos dois lados). Aviso repetido atualiza o
+// último contato e o histórico, nunca cria outro lead.
+function leadDoItemExterno(leads, item) {
+  const ref = String(item.extId || "") || (String(item.origem || "") + ":" + chaveContato(item.contato));
+  const idExt = "ext-" + ref.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  const ch = chaveContato(item.contato);
+  const ex = leads.find(l => l && (String(l.extRef || "") === ref || String(l.id || "") === idExt || (ch && (chaveContato(l.tel) === ch || (l.email && String(l.email).toLowerCase() === ch)))));
+  const quando = item.ts || new Date().toISOString();
+  const data = String(quando).slice(0, 10);
+  const origemNova = origemDoCanalCaixa(item.origem, item.texto);
+  if (ex) {
+    return {
+      leads: leads.map(l => {
+        if (l !== ex) return l;
+        const msgNova = item.texto && item.texto !== String(l.msg || "") ? item.texto : String(l.msg || "");
+        const historico = Array.isArray(l.historico) ? l.historico : [];
+        const entrada = item.texto && item.texto !== String(l.msg || "") ? [{ data, texto: "Novo contato chegou pela integração: " + String(item.texto).slice(0, 200) }] : [];
+        return { ...l, nome: String(l.nome || "").trim() ? l.nome : (item.nome || l.nome), tel: String(l.tel || "").trim() ? l.tel : (item.contato || ""), msg: msgNova, origem: origemDoRegistro(l.origem) ? l.origem : origemNova, ultimaInteracao: quando > String(l.ultimaInteracao || "") ? quando : (l.ultimaInteracao || quando), chegouEm: l.chegouEm || quando, extRef: l.extRef || ref, historico: [...historico, ...entrada] };
+      }),
+      leadId: ex.id, criado: false,
+    };
+  }
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.contato || "") ? item.contato : "";
+  const novo = { id: idExt, nome: item.nome || item.contato || "Contato", tel: email ? "" : (item.contato || ""), email, serv: "", msg: item.texto || "", data, convertido: false, origem: origemNova, etapaGuiada: "novo", ultimaInteracao: quando, chegouEm: quando, extRef: ref, historico: [{ data, texto: "Lead chegou pela integração" + (origemNova ? " (" + origemNova + ")" : "") + "." }] };
+  return { leads: [...leads, novo], leadId: idExt, criado: true };
+}
+function useLeadsRecebidosSync(email, setD) {
+  React.useEffect(() => {
+    if (!email || ehDemo(email)) return;
+    let vivo = true, busy = false;
+    const ciclo = async () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        const tok = await tokenSessao(); if (!tok) return;
+        const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "listar" }) });
+        const j = await r.json().catch(() => ({}));
+        const itens = r.ok && Array.isArray(j.itens) ? j.itens.filter(i => i.virarLead && !i.processado) : [];
+        if (!vivo || !itens.length) return;
+        setD(x => {
+          let leads = x.leads;
+          itens.forEach(it => { leads = leadDoItemExterno(leads, it).leads; });
+          return { ...x, leads };
+        });
+        for (const it of itens) {
+          await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "processar", seq: it.seq, dono: it.dono || "" }) }).catch(() => {});
+        }
+      } catch (e) {} finally { busy = false; }
+    };
+    ciclo();
+    const t = setInterval(ciclo, 60000);
+    const vis = () => { if (!document.hidden) ciclo(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { vivo = false; clearInterval(t); document.removeEventListener("visibilitychange", vis); };
+  }, [email]);
 }
 function aplicarMensagens(x, msgs, demo, auto) {
   let leads = x.leads, inbox = x.inbox; const base = Date.now(); let n = 0;
@@ -21551,6 +21628,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
   const [origemFiltro, setOrigemFiltro] = useState("");
   const nuvem = useNuvem(email, d, setD);
   useEventosWebhook(email, setD);
+  useLeadsRecebidosSync(email, setD);
   const [nuvemOpen, setNuvemOpen] = useState(false);
   const [reaut, setReaut] = useState(true);
   const [aviso, setAviso] = useState("");

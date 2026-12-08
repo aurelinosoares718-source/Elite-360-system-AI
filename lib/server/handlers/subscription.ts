@@ -15,9 +15,10 @@ import type { Req, Res } from "../http";
 // - sem registro: liberado. - vitalício: liberado sempre. - mensal ativo: liberado.
 // - cancelada/expirada/inadimplente com o período fechado: bloqueado.
 // - trial com o prazo vencido: bloqueado (mesmo com status ativa).
-export function avaliarAssinatura(a: { plano: string; status: string; expira_em?: string | null } | null, agoraMs: number) {
+export function avaliarAssinatura(a: { plano: string; status: string; expira_em?: string | null; valor_contratado_centavos?: number | null } | null, agoraMs: number) {
   if (!a) return { bloqueado: false, sem_registro: true, estado: "sem_registro", dias_restantes: null };
-  if (a.plano === "vitalicio") return { bloqueado: false, plano: "vitalicio", status: a.status, estado: "vitalicia", expira_em: a.expira_em || null, dias_restantes: null };
+  // Vitalício é para sempre: nunca vence, nunca é cobrado de novo.
+  if (a.plano === "vitalicio") return { bloqueado: false, plano: "vitalicio", status: a.status, estado: "vitalicia", expira_em: a.expira_em || null, dias_restantes: null, valor_contratado_centavos: a.valor_contratado_centavos ?? null };
   const expira = a.expira_em ? new Date(a.expira_em).getTime() : NaN;
   const periodoAberto = !Number.isNaN(expira) && expira > agoraMs;
   const diasRestantes = Number.isNaN(expira) ? null : Math.max(0, Math.ceil((expira - agoraMs) / 86400000));
@@ -30,7 +31,10 @@ export function avaliarAssinatura(a: { plano: string; status: string; expira_em?
   const encerrada = a.status === "cancelada" || a.status === "expirada" || a.status === "inadimplente";
   const bloqueado = !periodoAberto && (!Number.isNaN(expira) || encerrada);
   const estado = bloqueado ? "encerrada" : encerrada ? "encerrada_com_acesso" : "ativa";
-  return { bloqueado, plano: a.plano, status: a.status, estado, expira_em: a.expira_em || null, dias_restantes: diasRestantes };
+  // Valor contratado guardado no registro: é o valor da pessoa enquanto a
+  // assinatura estiver ativa. Preço novo só vale para assinantes novos.
+  const valor = a.valor_contratado_centavos ?? null;
+  return { bloqueado, plano: a.plano, status: a.status, estado, expira_em: a.expira_em || null, dias_restantes: diasRestantes, valor_contratado_centavos: valor, preco_travado: valor != null };
 }
 
 export default async function handler(req: Req, res: Res) {
