@@ -136,8 +136,8 @@ function gerar(nichoK, sit, tom, nome, servico, terceiro) {
 }
 
 const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const field = "w-full rounded-xl bg-[#09090b] border border-[#27272a] px-4 py-3 text-sm leading-6 focus:outline-none focus:border-[#D4AF37]";
-const lbl = "block text-xs font-semibold uppercase tracking-wider text-[#D4AF37] mb-2 leading-snug";
+const field = "w-full rounded-xl bg-[#000000] border border-[#27272a] px-4 py-3 text-sm leading-6 focus:outline-none focus:border-[#D6BB6C]";
+const lbl = "block text-xs font-semibold uppercase tracking-wider text-[#D6BB6C] mb-2 leading-snug";
 
 // ===== Escrita confortável (7000): editor ampliado + campos que crescem =====
 // Padrão validado de escrita em celular: o campo inline cresce com o
@@ -172,21 +172,21 @@ function EditorAmpliado({ titulo, valorInicial, placeholder, maxLength, onConfir
   const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
   return (
     <div className="elite-editor-fundo fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-3 sm:items-center" role="dialog" aria-modal="true" aria-label={titulo} onClick={fecharPeloFundo}>
-      <div className="elite-editor-caixa w-full max-w-2xl rounded-2xl border border-[#D4AF37]/50 bg-[#0a0a0b] p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div className="elite-editor-caixa w-full max-w-2xl rounded-2xl border border-[#D6BB6C]/50 bg-[#050505] p-4 shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-extrabold text-[#D4AF37]">{titulo}</p>
+            <p className="text-sm font-extrabold text-[#D6BB6C]">{titulo}</p>
             <p className="mt-0.5 text-xs text-gray-400">Escreva com calma e veja tudo. Nada muda no campo até você confirmar.</p>
           </div>
           <button type="button" onClick={onCancelar} aria-label="Fechar o editor" className="min-h-[44px] shrink-0 whitespace-nowrap rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">Fechar</button>
         </div>
-        <textarea ref={ref} value={texto} onChange={e => setTexto(e.target.value)} placeholder={placeholder || "Escreva aqui"} maxLength={maxLength} rows={12} aria-label={titulo} className="mt-3 w-full rounded-xl border border-[#27272a] bg-[#09090b] px-4 py-3 text-base leading-7 text-gray-100 focus:border-[#D4AF37] focus:outline-none" style={{ minHeight: "min(52vh, 420px)", maxHeight: "62vh" }} />
+        <textarea ref={ref} value={texto} onChange={e => setTexto(e.target.value)} placeholder={placeholder || "Escreva aqui"} maxLength={maxLength} rows={12} aria-label={titulo} className="mt-3 w-full rounded-xl border border-[#27272a] bg-[#000000] px-4 py-3 text-base leading-7 text-gray-100 focus:border-[#D6BB6C] focus:outline-none" style={{ minHeight: "min(52vh, 420px)", maxHeight: "62vh" }} />
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
           <span>{texto.length} caracteres{maxLength ? " de " + maxLength : ""} · {palavras} palavra{palavras === 1 ? "" : "s"}</span>
           {maxLength && texto.length >= maxLength && <span className="font-bold text-[#f59e0b]">Limite do campo alcançado</span>}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => onConfirmar(texto)} className="min-h-[44px] flex-1 whitespace-nowrap rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-extrabold text-black sm:flex-none sm:px-6">Usar este texto</button>
+          <button type="button" onClick={() => onConfirmar(texto)} className="min-h-[44px] flex-1 whitespace-nowrap rounded-xl bg-[#D6BB6C] px-4 py-3 text-sm font-extrabold text-black sm:flex-none sm:px-6">Usar este texto</button>
           <button type="button" onClick={onCancelar} className="min-h-[44px] whitespace-nowrap rounded-xl border border-[#27272a] px-4 py-3 text-sm font-bold text-gray-200">Cancelar</button>
         </div>
       </div>
@@ -234,7 +234,7 @@ function CampoLongo(props) {
   return (
     <span className={"relative block w-full " + partes.layout}>
       <textarea {...resto} ref={ref} rows={props.rows || 3} className={partes.campo + " pr-24"} style={{ ...(props.style || {}), resize: "vertical" }} />
-      <button type="button" {...propsBotaoAmpliar(() => setAmpliado(true))} aria-label="Ampliar para escrever" className="absolute right-2 top-2 z-10 min-h-[44px] whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-3 py-2 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
+      <button type="button" {...propsBotaoAmpliar(() => setAmpliado(true))} aria-label="Ampliar para escrever" className="absolute right-2 top-2 z-10 min-h-[44px] whitespace-nowrap rounded-lg border border-[#D6BB6C]/50 bg-[#050505]/95 px-3 py-2 text-[11px] font-extrabold text-[#D6BB6C]">Ampliar</button>
       {ampliado && <EditorAmpliado titulo={tituloDoEditor(props)} valorInicial={valor} placeholder={props.placeholder} maxLength={props.maxLength} onConfirmar={confirmar} onCancelar={() => setAmpliado(false)} />}
     </span>
   );
@@ -250,7 +250,7 @@ function CampoTexto(props) {
   return (
     <span className={"relative block w-full " + partes.layout}>
       <input {...resto} className={partes.campo + " pr-24"} />
-      <button type="button" {...propsBotaoAmpliar(() => setAmpliado(true))} aria-label="Ampliar para escrever" className="absolute right-2 top-1/2 z-10 min-h-[44px] -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#D4AF37]/50 bg-[#0a0a0b]/95 px-3 py-2 text-[11px] font-extrabold text-[#D4AF37]">Ampliar</button>
+      <button type="button" {...propsBotaoAmpliar(() => setAmpliado(true))} aria-label="Ampliar para escrever" className="absolute right-2 top-1/2 z-10 min-h-[44px] -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#D6BB6C]/50 bg-[#050505]/95 px-3 py-2 text-[11px] font-extrabold text-[#D6BB6C]">Ampliar</button>
       {ampliado && <EditorAmpliado titulo={tituloDoEditor(props)} valorInicial={valor} placeholder={props.placeholder} maxLength={props.maxLength} onConfirmar={confirmar} onCancelar={() => setAmpliado(false)} />}
     </span>
   );
@@ -264,15 +264,15 @@ function Card({ r, i }) {
     setOk(true); setTimeout(() => setOk(false), 2000);
   };
   return (
-    <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-5 flex flex-col">
-      <div className="flex items-center gap-2 mb-3 text-[#D4AF37] text-sm font-semibold">
-        <span className="w-6 h-6 rounded-full bg-[#D4AF37]/15 flex items-center justify-center text-xs">{i + 1}</span>{r.titulo}
+    <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-5 flex flex-col">
+      <div className="flex items-center gap-2 mb-3 text-[#D6BB6C] text-sm font-semibold">
+        <span className="w-6 h-6 rounded-full bg-[#D6BB6C]/15 flex items-center justify-center text-xs">{i + 1}</span>{r.titulo}
       </div>
       <p className="whitespace-pre-line text-sm leading-relaxed text-gray-200 flex-1">{r.texto}</p>
-      <div className="mt-4 flex gap-2 rounded-lg bg-[#09090b] border border-[#27272a] p-3 text-xs text-gray-400">
-        <Icon d={I.bulb} size={14} className="text-[#D4AF37] shrink-0 mt-0.5" /><span><b className="text-gray-300">Nota da IA.</b> {r.dica}</span>
+      <div className="mt-4 flex gap-2 rounded-lg bg-[#000000] border border-[#27272a] p-3 text-xs text-gray-400">
+        <Icon d={I.bulb} size={14} className="text-[#D6BB6C] shrink-0 mt-0.5" /><span><b className="text-gray-300">Nota da IA.</b> {r.dica}</span>
       </div>
-      <button onClick={copy} className={"mt-4 w-full rounded-xl py-2.5 text-sm font-semibold flex items-center justify-center gap-2 transition " + (ok ? "bg-emerald-500 text-black" : "bg-[#D4AF37] text-black hover:bg-[#EAB308]")}>
+      <button onClick={copy} className={"mt-4 w-full rounded-xl py-2.5 text-sm font-semibold flex items-center justify-center gap-2 transition " + (ok ? "bg-emerald-500 text-black" : "bg-[#D6BB6C] text-black hover:bg-[#DAC16D]")}>
         <Icon d={ok ? I.check : I.copy} />{ok ? "Copiado!" : "Copiar Mensagem"}
       </button>
     </div>
@@ -418,7 +418,7 @@ function Motor() {
   };
   return (
     <div>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-5 sm:p-7 grid gap-6">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-5 sm:p-7 grid gap-6">
         <div>
           <label className={lbl}>Método A · Entrada inteligente por texto livre</label>
           <p className="text-sm text-gray-300 mb-2">Cole aqui a mensagem exata que o seu cliente mandou no WhatsApp (ou o contexto do que ele falou):</p>
@@ -442,30 +442,30 @@ function Motor() {
         <div>
           <label className={lbl}>Print da conversa (opcional)</label>
           {!img ? (
-            <label className="cursor-pointer flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#D4AF37]/50 bg-[#09090b] px-4 py-6 text-sm text-gray-300 hover:border-[#D4AF37] transition">
-              <Icon d={I.upload} size={22} className="text-[#D4AF37]" />
+            <label className="cursor-pointer flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#D6BB6C]/50 bg-[#000000] px-4 py-6 text-sm text-gray-300 hover:border-[#D6BB6C] transition">
+              <Icon d={I.upload} size={22} className="text-[#D6BB6C]" />
               <span>Toque para anexar o print do chat</span>
               <span className="text-xs text-gray-500">PNG, JPG ou WEBP</span>
               <input type="file" accept="image/*" className="sr-only" onChange={onFile} />
             </label>
           ) : (
-            <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 flex items-center gap-3">
+            <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 flex items-center gap-3">
               <img src={img.url} alt="Print anexado" className="h-20 w-20 rounded-lg object-cover border border-[#27272a]" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-gray-200">{img.name}</p>
                 <p className="text-xs text-gray-500">{ocr || "Anexado como referência visual."}</p>
               </div>
-              <button onClick={rmFile} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300 hover:border-[#D4AF37]/60">Remover</button>
+              <button onClick={rmFile} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Remover</button>
             </div>
           )}
         </div>
-        <button onClick={processar} className="rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-5 text-base sm:text-lg font-extrabold text-black flex items-center justify-center gap-2 hover:brightness-110 active:scale-[.99] transition">
+        <button onClick={processar} className="rounded-2xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-5 text-base sm:text-lg font-extrabold text-black flex items-center justify-center gap-2 hover:brightness-110 active:scale-[.99] transition">
           <Icon d={I.zap} size={22} />PROCESSAR COM INTELIGÊNCIA ARTIFICIAL
         </button>
       </div>
-      {load && <p className="mt-6 text-center text-sm text-[#D4AF37] pulse2">Analisando contexto e montando as respostas...</p>}
+      {load && <p className="mt-6 text-center text-sm text-[#D6BB6C] pulse2">Analisando contexto e montando as respostas...</p>}
       {res && <>
-        <p className="mt-6 text-xs text-gray-400 flex items-center gap-2"><Icon d={I.cpu} size={14} className="text-[#D4AF37]" />{info}</p>
+        <p className="mt-6 text-xs text-gray-400 flex items-center gap-2"><Icon d={I.cpu} size={14} className="text-[#D6BB6C]" />{info}</p>
         <div className="mt-3 grid gap-5 lg:grid-cols-3">{res.map((r, i) => <Card key={info + nicho + tom + nome + serv + i} r={r} i={i} />)}</div>
       </>}
     </div>
@@ -478,8 +478,8 @@ function Calc() {
   const l = parseFloat(leads) || 0, t = parseFloat(ticket) || 0;
   const perdido = l * 4.33 * t * 0.3;
   return (
-    <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-5 sm:p-7 max-w-2xl mx-auto">
-      <h2 className="text-lg font-bold text-[#D4AF37] mb-1">Calculadora de Perdidos</h2>
+    <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-5 sm:p-7 max-w-2xl mx-auto">
+      <h2 className="text-lg font-bold text-[#D6BB6C] mb-1">Calculadora de Perdidos</h2>
       <p className="text-xs text-gray-400 mb-5">Estimativa com 4,33 semanas por mês e 30% de conversão média dos leads recuperáveis.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className={lbl}>Leads sem resposta por semana</label><input type="number" min="0" className={field} placeholder="Ex: 15" value={leads} onChange={e => setLeads(e.target.value)} /></div>
@@ -488,7 +488,7 @@ function Calc() {
       <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-center">
         <Icon d={I.alert} size={26} className="mx-auto text-red-400 mb-2" />
         <p className="text-sm text-gray-300">Sua operação está deixando</p>
-        <p className="text-3xl sm:text-4xl font-extrabold text-[#EAB308] my-2">{brl(perdido)}</p>
+        <p className="text-3xl sm:text-4xl font-extrabold text-[#DAC16D] my-2">{brl(perdido)}</p>
         <p className="text-sm text-gray-300">por mês na mesa por falta de follow-up estruturado.</p>
       </div>
     </div>
@@ -519,10 +519,10 @@ function Viabilidade() {
       : CONV < 25 ? "Agilidade de resposta e follow-up: responda rápido e reative contatos para subir o fechamento."
       : "Base saudável: mantenha a consistência de atendimento e acompanhe CPL e fechamento antes de escalar.";
   }
-  const corNivel = nivel === "critico" ? "border-red-500/40 bg-red-500/10 text-red-200" : nivel === "aperto" ? "border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#EAB308]" : "border-[#34d399]/40 bg-[#34d399]/5 text-gray-100";
+  const corNivel = nivel === "critico" ? "border-red-500/40 bg-red-500/10 text-red-200" : nivel === "aperto" ? "border-[#D6BB6C]/50 bg-[#D6BB6C]/10 text-[#DAC16D]" : "border-[#34d399]/40 bg-[#34d399]/5 text-gray-100";
   return (
-    <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-5 sm:p-7 max-w-2xl mx-auto">
-      <h2 className="text-lg font-bold text-[#D4AF37] mb-1">Viabilidade de Anúncios</h2>
+    <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-5 sm:p-7 max-w-2xl mx-auto">
+      <h2 className="text-lg font-bold text-[#D6BB6C] mb-1">Viabilidade de Anúncios</h2>
       <p className="text-xs text-gray-400 mb-1">Simulação com os números que você informa. Não garante resultado de campanha.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div><label className={lbl}>Ticket médio (R$)</label><input inputMode="decimal" className={field} placeholder="Ex: 800" value={v.t} onChange={up("t")} /></div>
@@ -530,11 +530,11 @@ function Viabilidade() {
         <div><label className={lbl}>Custo por lead estimado (R$)</label><input inputMode="decimal" className={field} placeholder="Ex: 8" value={v.cpl} onChange={up("cpl")} /></div>
         <div><label className={lbl}>Taxa de fechamento (%)</label><input inputMode="decimal" className={field} placeholder="Ex: 20" value={v.conv} onChange={up("conv")} /></div>
       </div>
-      {avisoConv && <p className="mt-2 text-xs text-[#EAB308]">{avisoConv}</p>}
+      {avisoConv && <p className="mt-2 text-xs text-[#DAC16D]">{avisoConv}</p>}
       {pronto ? <>
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {kpi("Vendas necessárias", vendas)}{kpi("Leads necessários", leadsN)}{kpi("Investimento em anúncios", brl(invest))}
-          {kpi("CAC estimado", brl(cac))}{kpi("ROAS estimado", roas.toFixed(2).replace(".", ",") + "x", "", roas >= 2.5 ? VERDE_OK : roas >= 1 ? "#EAB308" : "#f87171")}{kpi("Saldo bruto pós-mídia", brl(saldo), "", saldo >= 0 ? "#fff" : "#f87171")}
+          {kpi("CAC estimado", brl(cac))}{kpi("ROAS estimado", roas.toFixed(2).replace(".", ",") + "x", "", roas >= 2.5 ? VERDE_OK : roas >= 1 ? "#f59e0b" : "#f87171")}{kpi("Saldo bruto pós-mídia", brl(saldo), "", saldo >= 0 ? "#fff" : "#f87171")}
         </div>
         <div className={"mt-4 rounded-xl border p-3 " + corNivel}><p className="text-xs font-extrabold uppercase tracking-wider">Diagnóstico</p><p className="mt-1 text-xs">{diag}</p>{gargalo && <><p className="mt-3 text-xs font-extrabold uppercase tracking-wider">Diagnóstico de Gargalo</p><p className="mt-1 text-xs">{gargalo}</p></>}<p className="mt-3 text-[11px] text-gray-500">Simulação baseada nas premissas informadas. Não é promessa de resultado.</p></div>
       </> : <p className="mt-4 text-xs text-gray-500">Preencha ticket, meta e taxa de fechamento (e o CPL) para ver a simulação.</p>}
@@ -548,7 +548,7 @@ const fmtData = (s) => { const t = String(s || ""); return /^\d{4}-\d{2}-\d{2}/.
 const nomeMes = (ym) => { const [y, m] = ym.split("-"); const n = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"]; return n[+m - 1] + " de " + y; };
 const parseValor = (v) => { const n = parseFloat(String(v).replace(/[^0-9,.-]/g, "").replace(/\./g, "").replace(",", ".")); return isNaN(n) ? 0 : n; };
 const STATUS = ["Fechada", "Perdida", "Em Follow-up"];
-const stCls = { "Fechada": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", "Perdida": "bg-red-500/15 text-red-300 border-red-500/40", "Em Follow-up": "bg-[#D4AF37]/15 text-[#EAB308] border-[#D4AF37]/40" };
+const stCls = { "Fechada": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", "Perdida": "bg-red-500/15 text-red-300 border-red-500/40", "Em Follow-up": "bg-[#D6BB6C]/15 text-[#DAC16D] border-[#D6BB6C]/40" };
 
 // Conversão do painel: uma única fórmula em todo o sistema — vendas fechadas ÷ vendas decididas (fechadas + perdidas).
 // Com menos de 3 vendas decididas a base é pequena demais para medir: devolve null e a tela mostra "base insuficiente".
@@ -595,15 +595,15 @@ function Crm({ rows, setRows, onFechada }) {
   };
   const del = (id) => setRows(rows.filter(r => r.id !== id));
   const kpi = (t, v, s, hi) => (
-    <div className={"rounded-2xl border p-4 " + (hi ? "border-[#D4AF37]/60 bg-[#D4AF37]/10" : "border-[#27272a] bg-[#18181b]")}>
+    <div className={"rounded-2xl border p-4 " + (hi ? "border-[#D6BB6C]/60 bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#0a0a0a]")}>
       <p className="text-xs uppercase tracking-wider text-gray-400">{t}</p>
-      <p className={"mt-1 text-xl sm:text-2xl font-extrabold break-words " + (hi ? "text-[#EAB308]" : "text-gray-100")}>{v}</p>
+      <p className={"mt-1 text-xl sm:text-2xl font-extrabold break-words " + (hi ? "text-[#DAC16D]" : "text-gray-100")}>{v}</p>
       {s && <p className="text-xs text-gray-500 mt-1">{s}</p>}
     </div>
   );
   return (
     <section className="mt-12">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Meu Painel de Vendas & Micro-CRM</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Meu Painel de Vendas & Micro-CRM</h2>
       <p className="text-xs text-gray-500 mb-5">Registre o resultado dos scripts. Os dados ficam salvos apenas neste navegador.</p>
       <div className="mb-4 max-w-xs">
         <label className={lbl}>Período</label>
@@ -618,7 +618,7 @@ function Crm({ rows, setRows, onFechada }) {
         {kpi("Taxa de Conversão", conv === null ? "base insuficiente" : conv.toFixed(1).replace(".", ",") + "%", decididas < 3 ? "Menos de 3 vendas decididas no período" : "Fechadas vs. perdidas")}
         {kpi("Taxa de Perda", perda === null ? "base insuficiente" : perda.toFixed(1).replace(".", ",") + "%", "Acumulado geral: " + brl(acumulado))}
       </div>
-      <div className="mt-5 w-full max-w-full min-w-0 box-border rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-5 w-full max-w-full min-w-0 box-border rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className={lbl}>Registrar Nova Venda</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <input type="date" className={field + " block w-full max-w-full min-w-0"} value={dataEf} onChange={e => setData(e.target.value)} />
@@ -628,9 +628,9 @@ function Crm({ rows, setRows, onFechada }) {
         </div>
         <div className="mt-3"><EscolhaOrigem valor={origem} onEscolher={setOrigem} /></div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
-        <button onClick={add} className="mt-4 w-full sm:w-auto rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Registrar Nova Venda</button>
+        <button onClick={add} className="mt-4 w-full sm:w-auto rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Registrar Nova Venda</button>
       </div>
-      <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] overflow-x-auto">
+      <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] overflow-x-auto">
         <table className="w-full text-sm min-w-[520px]">
           <thead><tr className="text-left text-xs uppercase tracking-wider text-gray-500 border-b border-[#27272a]"><th className="p-3">Data</th><th className="p-3">Cliente</th><th className="p-3">Origem</th><th className="p-3">Valor</th><th className="p-3">Status</th><th className="p-3"></th></tr></thead>
           <tbody>
@@ -699,9 +699,9 @@ function Ticker() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   return (
-    <div className="fixed z-20 left-2 right-2 sm:left-auto sm:right-4 sm:max-w-sm rounded-xl border border-[#D4AF37]/40 bg-[#121212]/95 shadow-lg backdrop-blur" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 8px)" }}>
+    <div className="fixed z-20 left-2 right-2 sm:left-auto sm:right-4 sm:max-w-sm rounded-xl border border-[#D6BB6C]/40 bg-[#121212]/95 shadow-lg backdrop-blur" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 8px)" }}>
       <div className="max-w-6xl mx-auto px-3 py-2 flex flex-col gap-1">
-        <span className="self-start text-[9px] font-semibold uppercase tracking-widest text-[#D4AF37]">{item.t}</span>
+        <span className="self-start text-[9px] font-semibold uppercase tracking-widest text-[#D6BB6C]">{item.t}</span>
         <p className="min-w-0 flex-1 whitespace-normal text-xs leading-snug text-gray-300 transition-opacity duration-500" style={{ opacity: vis ? 1 : 0, wordBreak: "break-word", whiteSpace: "normal" }}>{item.x}</p>
       </div>
     </div>
@@ -1224,30 +1224,30 @@ function Auth({ onLogin, onDemo }) {
   const rotulo = busy ? "Aguarde..." : recNuvem ? "Enviar e-mail de redefinição" : rec ? (perg ? "Redefinir Senha" : "Continuar") : modo === "login" ? "Entrar" : "Criar Conta";
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#27272a] bg-[#18181b] p-6 sm:p-8">
+      <div className="w-full max-w-md rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-6 sm:p-8">
         <div className="text-center mb-6">
-          <Icon d={I.cpu} size={30} className="mx-auto text-[#D4AF37] mb-2" />
-          <h1 className="text-xl font-extrabold text-[#D4AF37] tracking-wide">ELITE 360 SYSTEM AI</h1>
+          <Icon d={I.cpu} size={30} className="mx-auto text-[#D6BB6C] mb-2" />
+          <h1 className="text-xl font-extrabold text-[#D6BB6C] tracking-wide">ELITE 360 SYSTEM AI</h1>
           <p className="text-xs text-gray-500">Governança e vendas</p>
         </div>
         {!rec && <div className="grid grid-cols-2 gap-2 mb-5">
           {[["login", "Entrar"], ["criar", "Criar Conta"]].map(([k, t]) => (
-            <button key={k} onClick={() => troca(k)} className={"rounded-xl border py-2.5 text-sm font-semibold transition " + (modo === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}</button>
+            <button key={k} onClick={() => troca(k)} className={"rounded-xl border py-2.5 text-sm font-semibold transition " + (modo === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}</button>
           ))}
         </div>}
         {rec && <p className="mb-4 text-sm text-gray-300">{recNuvem ? "Informe o seu e-mail e enviaremos um link para você criar uma nova senha. Seus registros são mantidos." : "Informe seu e-mail, responda à sua pergunta secreta e crie uma nova senha. Seus registros são mantidos."}</p>}
         <div className="grid gap-4">
           <div><label className={lbl}>E-mail</label><input type="email" autoComplete="email" className={field + (erros.email ? " border-red-500" : "")} placeholder="voce@empresa.com" value={email} onChange={e => { setEmail(e.target.value); limpaErro("email"); if (rec) setPerg(""); }} />{erros.email && <p className="mt-1 text-xs text-red-400">{erros.email}</p>}</div>
-          {rec && perg && <div className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-3"><p className="text-xs text-gray-400">Sua pergunta</p><p className="text-sm font-semibold text-[#EAB308]">{perg}</p></div>}
+          {rec && perg && <div className="rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 p-3"><p className="text-xs text-gray-400">Sua pergunta</p><p className="text-sm font-semibold text-[#DAC16D]">{perg}</p></div>}
           {rec && perg && <div><label className={lbl}>Sua resposta</label><input className={field} type={perg === PERGUNTAS[0] ? "password" : "text"} autoComplete="off" inputMode={perg === PERGUNTAS[0] ? "numeric" : "text"} value={resp} onChange={e => setResp(perg === PERGUNTAS[0] ? limparPin(e.target.value) : e.target.value)} /></div>}
           {(!rec || perg) && <div>
             <label className={lbl}>{rec ? "Nova senha" : "Senha"}</label>
             <div className="relative">
               <input type={ver ? "text" : "password"} autoComplete={modo === "login" ? "current-password" : "new-password"} className={field + " pr-12" + (erros.senha ? " border-red-500" : "")} placeholder="Mínimo 6 caracteres" value={senha} onChange={e => { setSenha(e.target.value); limpaErro("senha"); }} onKeyDown={e => { if (e.key === "Enter") enviar(); }} />
-              <button type="button" aria-label={ver ? "Ocultar senha" : "Mostrar senha"} onClick={() => setVer(!ver)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#D4AF37]"><Icon d={ver ? I.eyeoff : I.eye} /></button>
+              <button type="button" aria-label={ver ? "Ocultar senha" : "Mostrar senha"} onClick={() => setVer(!ver)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#D6BB6C]"><Icon d={ver ? I.eyeoff : I.eye} /></button>
             </div>
             {erros.senha && <p className="mt-1 text-xs text-red-400">{erros.senha}</p>}
-            {modo !== "login" && senha && (() => { const f = forcaSenha(senha); return <div className="mt-2"><div className="h-1.5 rounded-full bg-[#27272a]"><div className="h-1.5 rounded-full bg-[#D4AF37]" style={{ width: f.pct + "%" }} /></div><p className="mt-1 text-xs text-gray-400">Força da senha: {f.rotulo}. Misture letras maiúsculas, números e um símbolo para ficar forte.</p></div>; })()}
+            {modo !== "login" && senha && (() => { const f = forcaSenha(senha); return <div className="mt-2"><div className="h-1.5 rounded-full bg-[#27272a]"><div className="h-1.5 rounded-full bg-[#D6BB6C]" style={{ width: f.pct + "%" }} /></div><p className="mt-1 text-xs text-gray-400">Força da senha: {f.rotulo}. Misture letras maiúsculas, números e um símbolo para ficar forte.</p></div>; })()}
           </div>}
           {modo === "criar" && <>
             <div><label className={lbl}>Seu nome</label><input className={field + (erros.nome ? " border-red-500" : "")} placeholder="Ex: Carlos Silva" value={nomeU} onChange={e => { setNomeU(e.target.value); limpaErro("nome"); }} />{erros.nome && <p className="mt-1 text-xs text-red-400">{erros.nome}</p>}</div>
@@ -1258,22 +1258,22 @@ function Auth({ onLogin, onDemo }) {
           {modo === "criar" && <PerguntaCampos sel={sel} setSel={setSel} custom={custom} setCustom={setCustom} resp={resp} setResp={(v) => { setResp(v); limpaErro("pergunta"); }} />}
           {erros.pergunta && <p className="text-xs text-red-400">{erros.pergunta}</p>}
           {modo === "criar" && <p className="text-xs text-gray-500">Se você esquecer a senha, é só responder essa pergunta para criar outra, sem perder seus dados.</p>}
-          {modo === "criar" && conviteTrial && <label className="flex items-start gap-2 cursor-pointer text-sm text-gray-200"><input type="checkbox" checked={trialQ} onChange={e => setTrialQ(e.target.checked)} className="accent-[#D4AF37] w-4 h-4 mt-0.5" /><span><b>Você foi convidado: 30 dias de acesso completo</b><br /><span className="text-xs text-gray-500">Convite pessoal da agência. Quando vencer, o sistema mostra como continuar. Sem cartão, sem cobrança automática.</span></span></label>}
-          {modo === "criar" && !conviteTrial && <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">A conta entra na <b>assinatura mensal com garantia de 7 dias</b>: se não servir para você, cancele dentro do prazo. Cancele quando quiser, sem multa. O valor e o pagamento ficam na <a className="text-[#D4AF37] underline" href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer">página de vendas</a>.</p>}
+          {modo === "criar" && conviteTrial && <label className="flex items-start gap-2 cursor-pointer text-sm text-gray-200"><input type="checkbox" checked={trialQ} onChange={e => setTrialQ(e.target.checked)} className="accent-[#D6BB6C] w-4 h-4 mt-0.5" /><span><b>Você foi convidado: 30 dias de acesso completo</b><br /><span className="text-xs text-gray-500">Convite pessoal da agência. Quando vencer, o sistema mostra como continuar. Sem cartão, sem cobrança automática.</span></span></label>}
+          {modo === "criar" && !conviteTrial && <p className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-xs text-gray-300">A conta entra na <b>assinatura mensal com garantia de 7 dias</b>: se não servir para você, cancele dentro do prazo. Cancele quando quiser, sem multa. O valor e o pagamento ficam na <a className="text-[#D6BB6C] underline" href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer">página de vendas</a>.</p>}
           {!rec && <div className="grid gap-2 text-sm text-gray-300">
-            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrarEmail} onChange={e => setLembrarEmail(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Lembrar e-mail</label>
-            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrar} onChange={e => setLembrar(e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Manter sessão 100% conectada neste aparelho</label>
-            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={!lembrar} onChange={e => setLembrar(!e.target.checked)} className="accent-[#D4AF37] w-4 h-4" />Deslogar ao fechar o app</label>
+            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrarEmail} onChange={e => setLembrarEmail(e.target.checked)} className="accent-[#D6BB6C] w-4 h-4" />Lembrar e-mail</label>
+            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={lembrar} onChange={e => setLembrar(e.target.checked)} className="accent-[#D6BB6C] w-4 h-4" />Manter sessão 100% conectada neste aparelho</label>
+            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={!lembrar} onChange={e => setLembrar(!e.target.checked)} className="accent-[#D6BB6C] w-4 h-4" />Deslogar ao fechar o app</label>
           </div>}
-          {info && <p className="text-xs text-[#EAB308]">{info}</p>}
+          {info && <p className="text-xs text-[#DAC16D]">{info}</p>}
           {err && <p className="text-xs text-red-400">{err}</p>}
-          <button onClick={enviar} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black hover:brightness-110 disabled:opacity-60">{rotulo}</button>
-          {modo === "criar" && <p className="text-center text-xs text-gray-500">Ao criar a conta, você concorda com os <a className="text-[#D4AF37] underline" href="https://elite-ai-vendas.vercel.app/termos.html" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a className="text-[#D4AF37] underline" href="https://elite-ai-vendas.vercel.app/privacidade.html" target="_blank" rel="noreferrer">Política de Privacidade</a>.</p>}
-          {onDemo && <button onClick={onDemo} className="rounded-xl border border-[#D4AF37]/60 py-3 text-sm font-bold text-[#D4AF37]">Explorar sem conta</button>}
+          <button onClick={enviar} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black hover:brightness-110 disabled:opacity-60">{rotulo}</button>
+          {modo === "criar" && <p className="text-center text-xs text-gray-500">Ao criar a conta, você concorda com os <a className="text-[#D6BB6C] underline" href="https://elite-ai-vendas.vercel.app/termos.html" target="_blank" rel="noreferrer">Termos de Uso</a> e a <a className="text-[#D6BB6C] underline" href="https://elite-ai-vendas.vercel.app/privacidade.html" target="_blank" rel="noreferrer">Política de Privacidade</a>.</p>}
+          {onDemo && <button onClick={onDemo} className="rounded-xl border border-[#D6BB6C]/60 py-3 text-sm font-bold text-[#D6BB6C]">Explorar sem conta</button>}
           {onDemo && <p className="-mt-2 text-center text-xs text-gray-500">Veja o sistema por dentro com dados de exemplo. Nada sai do seu aparelho.</p>}
-          {modo === "login" && <button onClick={() => troca("recuperar")} className="text-xs text-gray-400 hover:text-[#D4AF37]">Esqueci minha senha</button>}
-          {rec && <button onClick={() => troca("login")} className="text-xs text-gray-400 hover:text-[#D4AF37]">Voltar para Entrar</button>}
-          {rec && <button onClick={() => { setRecLocal(!recLocal); setPerg(""); setErr(""); setInfo(""); }} className="text-xs text-gray-500 hover:text-[#D4AF37]">{recLocal ? "Receber link por e-mail" : "Usar pergunta secreta (somente neste aparelho)"}</button>}
+          {modo === "login" && <button onClick={() => troca("recuperar")} className="text-xs text-gray-400 hover:text-[#D6BB6C]">Esqueci minha senha</button>}
+          {rec && <button onClick={() => troca("login")} className="text-xs text-gray-400 hover:text-[#D6BB6C]">Voltar para Entrar</button>}
+          {rec && <button onClick={() => { setRecLocal(!recLocal); setPerg(""); setErr(""); setInfo(""); }} className="text-xs text-gray-500 hover:text-[#D6BB6C]">{recLocal ? "Receber link por e-mail" : "Usar pergunta secreta (somente neste aparelho)"}</button>}
         </div>
         <p className="mt-5 text-center text-xs text-gray-600">Sua conta e seus dados ficam protegidos e sincronizados entre os seus aparelhos.</p>
       </div>
@@ -1285,7 +1285,7 @@ const diasDesde = (iso, ref) => { const [y, m, d] = String(iso || "").split("-")
 function statusLead(l) {
   if (l.convertido) return { txt: "✅ Convertido", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", ord: 3 };
   const t = temperaturaDoLead(l, []);
-  if (t.temp === "Quente") return { txt: "🔥 Lead Quente - Responder agora", cls: "bg-[#D4AF37]/15 text-[#EAB308] border-[#D4AF37]/50", ord: 0 };
+  if (t.temp === "Quente") return { txt: "🔥 Lead Quente - Responder agora", cls: "bg-[#D6BB6C]/15 text-[#DAC16D] border-[#D6BB6C]/50", ord: 0 };
   if (t.temp === "Morno") return { txt: "🟡 Lead Morno - Responder hoje", cls: "bg-amber-400/10 text-amber-300 border-amber-400/40", ord: 1 };
   if (t.temp === "Novo") return { txt: "🆕 Lead Novo - Dar boas-vindas", cls: "bg-[#27272a] text-gray-300 border-[#27272a]", ord: 1 };
   if (t.temp === "Social") return { txt: "💬 Contato social - Sem oferta de venda", cls: "bg-[#27272a] text-gray-400 border-[#27272a]", ord: 3 };
@@ -4277,7 +4277,7 @@ function gerarSiteHTML(spec) {
   const s = spec || {};
   const estilo = s.estilo || estiloSitePorId("classico");
   const cor = (s.cores && s.cores[0]) || estilo.cores[0] || "#111111";
-  const cor2 = (s.cores && s.cores[1]) || estilo.cores[1] || "#D4AF37";
+  const cor2 = (s.cores && s.cores[1]) || estilo.cores[1] || "#D6BB6C";
   const servicos = (s.servicos || []).map(n => "      <li>" + escaparHTML(n) + "</li>").join("\n");
   const faq = (s.faq || []).map(f => "      <details><summary>" + escaparHTML(f.p) + "</summary><p>" + escaparHTML(f.r) + "</p></details>").join("\n");
   const ld = { "@context": "https://schema.org", "@type": "LocalBusiness", name: s.empresa || "", description: s.descricao || "" };
@@ -4500,7 +4500,7 @@ function gerarSiteProHTML(spec, opcoes) {
   if (!receita.length || receita[0] !== "topo") receita.unshift("topo");
   if (!receita.includes("contato")) receita.push("contato");
   const marca = (s.cores && s.cores[0]) || ref.paleta[0] || "#111111";
-  const apoio = (s.cores && s.cores[1]) || ref.paleta[1] || "#D4AF37";
+  const apoio = (s.cores && s.cores[1]) || ref.paleta[1] || "#D6BB6C";
   const fundoClaro = "#ffffff";
   const textoPrincipal = "#1a1a1a";
   const corTitulo = corComContraste(marca, fundoClaro, 4.5);
@@ -5036,7 +5036,7 @@ function thumbnailLab(titulo, perfil) {
   return {
     fundoPrompt: "Bold YouTube thumbnail background, one clear subject with surprised expression, strong contrast, no text, no letters, no watermark, 16:9",
     textoSobreposto: textoSobreposto || "VEJA ISTO",
-    cores: cores.length ? cores : ["#111111", "#D4AF37"],
+    cores: cores.length ? cores : ["#111111", "#D6BB6C"],
     contraste: "texto claro sobre fundo escuro, ou o contrário: nunca os dois no mesmo tom",
     safeZone: "texto no terço esquerdo, longe das bordas e do canto inferior direito (onde fica o tempo do vídeo)",
     regra: "o fundo nasce sem texto; o texto entra no editor, grande e legível no celular",
@@ -5161,7 +5161,7 @@ function extrairMarca(perfil, materiais) {
 function logoSVG(empresa, cores, estilo) {
   const nome = String(empresa || "Empresa").trim() || "Empresa";
   const cor1 = (cores && cores[0]) || "#111111";
-  const cor2 = (cores && cores[1]) || "#D4AF37";
+  const cor2 = (cores && cores[1]) || "#D6BB6C";
   const iniciais = nome.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("");
   const fonte = estilo === "serifada clássica" ? "Georgia, serif" : "Arial, sans-serif";
   const horizontal = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="140" viewBox="0 0 480 140"><rect x="10" y="25" width="90" height="90" rx="18" fill="' + cor1 + '"/><text x="55" y="85" font-family="' + fonte + '" font-size="42" font-weight="bold" fill="#FFFFFF" text-anchor="middle">' + escaparHTML(iniciais) + '</text><text x="120" y="85" font-family="' + fonte + '" font-size="34" font-weight="bold" fill="' + cor1 + '">' + escaparHTML(nome) + "</text></svg>";
@@ -5256,8 +5256,8 @@ function passosDominioProprio(dominio) {
   ];
 }
 const ESTILOS_SITE = [
-  { id: "classico", nome: "Clássico", cores: ["#111111", "#D4AF37"], fonte: "Arial, sans-serif", raio: 8, fundo: "#ffffff", texto: "#1a1a1a" },
-  { id: "premium-escuro", nome: "Premium escuro", cores: ["#0A0A0A", "#C5AD72"], fonte: "Georgia, serif", raio: 18, fundo: "#0a0a0a", texto: "#f5f5f4" },
+  { id: "classico", nome: "Clássico", cores: ["#111111", "#D6BB6C"], fonte: "Arial, sans-serif", raio: 8, fundo: "#ffffff", texto: "#1a1a1a" },
+  { id: "premium-escuro", nome: "Premium escuro", cores: ["#0A0A0A", "#D6BB6C"], fonte: "Georgia, serif", raio: 18, fundo: "#0a0a0a", texto: "#f5f5f4" },
   { id: "minimalista", nome: "Minimalista claro", cores: ["#222222", "#888888"], fonte: "Verdana, sans-serif", raio: 4, fundo: "#fafafa", texto: "#222222" },
   { id: "natural", nome: "Natural terroso", cores: ["#3F6212", "#A16207"], fonte: "Georgia, serif", raio: 14, fundo: "#fefce8", texto: "#292524" },
   { id: "vibrante", nome: "Vibrante jovem", cores: ["#7C3AED", "#F59E0B"], fonte: "Arial, sans-serif", raio: 22, fundo: "#ffffff", texto: "#1e1b4b" },
@@ -5303,7 +5303,7 @@ function gerarPropostaHTML(proposta) {
   const p = proposta || {};
   const t = p.tema || {};
   const cor1 = (t.cores && t.cores[0]) || "#111111";
-  const cor2 = (t.cores && t.cores[1]) || "#D4AF37";
+  const cor2 = (t.cores && t.cores[1]) || "#D6BB6C";
   const fonte = (t.estilo && t.estilo.fonte) || "Arial, sans-serif";
   const secoes = (p.slides || []).map(s => "  <section>\n    <h2>" + escaparHTML(s.titulo) + "</h2>\n" + (s.linhas || []).map(l => "    <p>" + escaparHTML(l) + "</p>").join("\n") + "\n  </section>").join("\n");
   return [
@@ -5366,10 +5366,10 @@ function MsgRapidaLead({ l }) {
   const msg = txt === null ? MSG[est] : txt, zap = zapDe(l.tel);
   return (
     <div className="mt-2">
-      <button onClick={() => setOpen(o => !o)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">{open ? "Fechar mensagem" : "💬 Mensagem pronta · " + est}</button>
-      {open && <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      <button onClick={() => setOpen(o => !o)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">{open ? "Fechar mensagem" : "💬 Mensagem pronta · " + est}</button>
+      {open && <div className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
         <CampoLongo rows={3} className={field} value={msg} onChange={e => setTxt(e.target.value)} aria-label="Mensagem pronta" />
-        <div className="mt-2 flex flex-wrap items-center gap-2"><BotaoDitar rotulo="Ditar ajuste" onTexto={(t) => setTxt((txt === null ? msg : txt) + " " + t)} /><CopyBtn texto={msg} label="Copiar mensagem" />{zap ? <a href={zap + "?text=" + encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir WhatsApp</a> : <span className="text-[11px] text-gray-500">Sem telefone cadastrado: copie a mensagem para enviar.</span>}</div>
+        <div className="mt-2 flex flex-wrap items-center gap-2"><BotaoDitar rotulo="Ditar ajuste" onTexto={(t) => setTxt((txt === null ? msg : txt) + " " + t)} /><CopyBtn texto={msg} label="Copiar mensagem" />{zap ? <a href={zap + "?text=" + encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">Abrir WhatsApp</a> : <span className="text-[11px] text-gray-500">Sem telefone cadastrado: copie a mensagem para enviar.</span>}</div>
       </div>}
     </div>
   );
@@ -5389,16 +5389,16 @@ function BlocoProximaAcao({ l, setLeads, leads }) {
   };
   const concluir = () => setLeads(leads.map(x => x.id === l.id ? { ...x, proxAcao: "", proxAcaoData: "", ultimaInteracao: new Date().toISOString(), historico: [...(Array.isArray(x.historico) ? x.historico : []), { data: hojeISO(), texto: "Próxima ação feita: " + pa.acao }] } : x));
   return (
-    <div className={"mt-2 rounded-xl border p-3 " + (pa.vencida ? "border-red-500/50 bg-red-500/5" : "border-[#D4AF37]/30 bg-[#09090b]")}>
+    <div className={"mt-2 rounded-xl border p-3 " + (pa.vencida ? "border-red-500/50 bg-red-500/5" : "border-[#D6BB6C]/30 bg-[#000000]")}>
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Próxima ação</p>
-        {intRot && <span className="rounded-full border border-[#D4AF37]/50 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">{intRot}</span>}
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Próxima ação</p>
+        {intRot && <span className="rounded-full border border-[#D6BB6C]/50 px-2 py-0.5 text-[10px] font-bold text-[#D6BB6C]">{intRot}</span>}
         <span className={"text-[11px] font-bold " + (pa.vencida ? "text-red-300" : "text-gray-400")}>{pa.vencida ? "⏰ Vencida · " : "Prazo: "}{fmtData(pa.data)}</span>
       </div>
       <p className="mt-1 text-sm text-gray-100">{pa.acao}{pa.manual ? "" : " (sugerida pelo sistema)"}</p>
       {!editando ? <div className="mt-2 flex flex-wrap gap-2">
-        <button onClick={concluir} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Feita</button>
-        <button onClick={() => { setAcao(pa.acao); setData(pa.data); setEditando(true); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Editar próxima ação</button>
+        <button onClick={concluir} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">Feita</button>
+        <button onClick={() => { setAcao(pa.acao); setData(pa.data); setEditando(true); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Editar próxima ação</button>
         <select className={field + " !w-auto !py-1.5 text-xs"} value={l.intencao || ""} onChange={e => setLeads(leads.map(x => x.id === l.id ? { ...x, intencao: e.target.value } : x))} aria-label="Intenção do lead">
           <option value="">Intenção automática</option>
           {INTENCOES_LEAD.map(x => <option key={x[0]} value={x[0]}>{x[1]}</option>)}
@@ -5407,7 +5407,7 @@ function BlocoProximaAcao({ l, setLeads, leads }) {
         <div className="flex flex-wrap items-center gap-2"><input className={field + " !w-auto flex-1"} placeholder="O que fazer com este lead (escreva ou dite)" value={acao} onChange={e => setAcao(e.target.value)} /><BotaoDitar rotulo="Ditar" onTexto={(t) => setAcao(x => (x ? x + " " : "") + t)} /></div>
         <div className="flex flex-wrap items-center gap-2">
           <input type="date" className={field + " !w-auto"} value={data} onChange={e => setData(e.target.value)} aria-label="Prazo da próxima ação" />
-          <button onClick={salvar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Salvar</button>
+          <button onClick={salvar} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">Salvar</button>
           <button onClick={() => setEditando(false)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Cancelar</button>
         </div>
       </div>}
@@ -5422,7 +5422,7 @@ function TrilhaEtapaLead({ l, setLeads, leads }) {
   const proxima = ETAPAS_GUIADAS_LEAD[idx + 1];
   const avancar = () => { if (!proxima || proxima.id === "fechado") return; setLeads(leads.map(x => x.id === l.id ? { ...x, etapaGuiada: proxima.id, ultimaInteracao: new Date().toISOString() } : x)); };
   return (
-    <div className="mt-3 rounded-xl border border-[#26262a] bg-[#09090b] p-3">
+    <div className="mt-3 rounded-xl border border-[#26262a] bg-[#000000] p-3">
       <div className="trilha-etapa" aria-label={"Etapa do lead: " + atual.t}>
         {ETAPAS_GUIADAS_LEAD.map((e, i) => (
           <React.Fragment key={e.id}>
@@ -5435,7 +5435,7 @@ function TrilhaEtapaLead({ l, setLeads, leads }) {
         ))}
       </div>
       {atual.falta ? <p className="mt-2 text-[11px] leading-4 text-gray-400">Para avançar: {atual.falta}.</p> : <p className="mt-2 text-[11px] leading-4 text-gray-400">Etapa final: venda registrada no seu histórico.</p>}
-      {proxima && proxima.id !== "fechado" && <button onClick={avancar} className="elite-btn mt-2 rounded-lg border border-[#C5AD72]/60 px-3 py-1.5 text-xs font-bold text-[#E2C97A]">Já fiz: avançar para {proxima.t}</button>}
+      {proxima && proxima.id !== "fechado" && <button onClick={avancar} className="elite-btn mt-2 rounded-lg border border-[#D6BB6C]/60 px-3 py-1.5 text-xs font-bold text-[#DAC16D]">Já fiz: avançar para {proxima.t}</button>}
     </div>
   );
 }
@@ -5447,11 +5447,11 @@ function ClassificarOrigemLead({ l, leads, setLeads }) {
   const atual = origemDoRegistro(l.origem);
   const escolher = (o) => { setLeads(leads.map(x => x.id === l.id ? { ...x, origem: o } : x)); setAberto(false); };
   if (atual && !aberto) return (
-    <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-gray-400">Origem: <span className="rounded-full border border-[#27272a] px-2 py-0.5 font-bold text-gray-300">{atual}</span><button onClick={() => setAberto(true)} className="font-bold text-[#D4AF37] underline">trocar</button></p>
+    <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-gray-400">Origem: <span className="rounded-full border border-[#27272a] px-2 py-0.5 font-bold text-gray-300">{atual}</span><button onClick={() => setAberto(true)} className="font-bold text-[#D6BB6C] underline">trocar</button></p>
   );
   return (
     <div className="mt-2">
-      {!atual && <p className="text-[11px] font-bold text-[#EAB308]">Sem origem registrada</p>}
+      {!atual && <p className="text-[11px] font-bold text-[#DAC16D]">Sem origem registrada</p>}
       <EscolhaOrigem valor={atual} onEscolher={escolher} />
     </div>
   );
@@ -5502,10 +5502,10 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
   const totM = cm.reduce((a, x) => a + x[2], 0), topM = totM > 0 ? cm.slice().sort((a, b) => b[2] - a[2])[0] : null;
   return (
     <section id="sec-leads">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">CRM de Leads</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">CRM de Leads</h2>
       <p className="text-xs text-gray-500 mb-3">A temperatura do lead vem da intenção da mensagem: quente é quem perguntou preço, prazo ou quer agendar; mensagem social, como oração ou bom dia, fica como contato social e não recebe oferta de venda. Cada lead tem um lugar no funil: novo, em contato, com proposta, aguardando decisão, fechado ou perdido. O que sai do funil vira follow-up nos lembretes, e o histórico do contato fica no cartão do lead.</p>
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-[#D4AF37]/60 bg-[#D4AF37]/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Lead Quente · intenção de compra</p><p className="mt-1 text-xs text-gray-300">O que fazer: responda agora, enquanto o interesse está vivo.</p></div>
+        <div className="rounded-2xl border border-[#D6BB6C]/60 bg-[#D6BB6C]/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-[#DAC16D]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#DAC16D]">Lead Quente · intenção de compra</p><p className="mt-1 text-xs text-gray-300">O que fazer: responda agora, enquanto o interesse está vivo.</p></div>
         <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4"><p className="text-3xl sm:text-4xl font-extrabold text-red-300">❄️ {frios}</p><p className="mt-1 text-sm font-bold text-red-300">Lead Frio · esfriou ou sem interesse</p><p className="mt-1 text-xs text-gray-300">O que fazer: reative com o roteiro de resgate e uma pergunta simples.</p></div>
       </div>
       {(() => { const al = alertasLeads(leads); return (al.quentesSemResposta.length + al.vencidas.length + al.parados.length) > 0 ? (
@@ -5519,16 +5519,16 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
         </div>
       ) : null; })()}
       <div className="elite-cartao mb-4 p-4">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#E2C97A]">Seu funil por etapa</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">Seu funil por etapa</p>
         <p className="mt-1 text-[11px] leading-4 text-gray-500">Toque numa etapa para ver só quem está nela. Cada cartão mostra o sinal do momento e o que falta para avançar.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={() => setFiltroEtapa("todas")} aria-pressed={filtroEtapa === "todas"} className={"elite-btn rounded-full border px-3 py-1.5 text-xs font-bold " + (filtroEtapa === "todas" ? "border-[#C5AD72] bg-[#C5AD72]/15 text-[#E2C97A]" : "border-[#26262a] text-gray-400")}>Todas ({leads.length})</button>
+          <button onClick={() => setFiltroEtapa("todas")} aria-pressed={filtroEtapa === "todas"} className={"elite-btn rounded-full border px-3 py-1.5 text-xs font-bold " + (filtroEtapa === "todas" ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#26262a] text-gray-400")}>Todas ({leads.length})</button>
           {contagemEtapas.map(e => (
-            <button key={e.id} onClick={() => setFiltroEtapa(filtroEtapa === e.id ? "todas" : e.id)} aria-pressed={filtroEtapa === e.id} className={"elite-btn rounded-full border px-3 py-1.5 text-xs font-bold " + (filtroEtapa === e.id ? "border-[#C5AD72] bg-[#C5AD72]/15 text-[#E2C97A]" : "border-[#26262a] text-gray-400")}>{e.t} ({e.qtd})</button>
+            <button key={e.id} onClick={() => setFiltroEtapa(filtroEtapa === e.id ? "todas" : e.id)} aria-pressed={filtroEtapa === e.id} className={"elite-btn rounded-full border px-3 py-1.5 text-xs font-bold " + (filtroEtapa === e.id ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#26262a] text-gray-400")}>{e.t} ({e.qtd})</button>
           ))}
         </div>
       </div>
-      <div className="w-full min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="w-full min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className={lbl}>Cadastrar Lead</p>
         <ImportarLeadsMeta leads={leads} setLeads={setLeads} />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -5541,10 +5541,10 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
         </div>
         <div className="mt-3"><EscolhaOrigem valor={f.origem} onEscolher={(o) => setF({ ...f, origem: o })} /></div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
-        <button onClick={add} className="mt-4 w-full sm:w-auto rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Cadastrar Lead</button>
-        {ok && <div role="status" className="mt-3 rounded-xl border border-[#34d399]/40 bg-[#34d399]/5 p-3"><p className="text-sm font-bold" style={{ color: VERDE_OK }}>✓ Lead registrado: {ok.nome}</p><p className="mt-1 text-xs text-gray-200">Temperatura inicial: <b className="text-[#EAB308]">{ok.temp}</b></p><p className="mt-1 text-xs text-gray-200">Próxima ação: {ok.dica}</p><p className="mt-1 text-[11px] text-gray-500">Temperatura pela intenção da mensagem que você digitou. O painel não lê conversas do WhatsApp.</p></div>}
-        <details className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <summary className="cursor-pointer text-xs font-semibold text-[#D4AF37]">Tem uma lista de leads? Suba em 3 passos</summary>
+        <button onClick={add} className="mt-4 w-full sm:w-auto rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Cadastrar Lead</button>
+        {ok && <div role="status" className="mt-3 rounded-xl border border-[#34d399]/40 bg-[#34d399]/5 p-3"><p className="text-sm font-bold" style={{ color: VERDE_OK }}>✓ Lead registrado: {ok.nome}</p><p className="mt-1 text-xs text-gray-200">Temperatura inicial: <b className="text-[#DAC16D]">{ok.temp}</b></p><p className="mt-1 text-xs text-gray-200">Próxima ação: {ok.dica}</p><p className="mt-1 text-[11px] text-gray-500">Temperatura pela intenção da mensagem que você digitou. O painel não lê conversas do WhatsApp.</p></div>}
+        <details className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+          <summary className="cursor-pointer text-xs font-semibold text-[#D6BB6C]">Tem uma lista de leads? Suba em 3 passos</summary>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs text-gray-300">
             <li>Monte a lista com nome, contato e mensagem de cada lead.</li>
             <li>Abra a aba Integrações, expanda "Adicionar mensagem ou importar JSON" e cole a lista (JSON gerado pela sua planilha ou automação).</li>
@@ -5553,15 +5553,15 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
           <p className="mt-2 text-[11px] text-gray-500">Poucos leads? Cadastre direto no formulário acima.</p>
         </details>
       </div>
-      {origemFiltro && <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#C5AD72]/50 bg-[#C5AD72]/5 p-3"><p className="text-xs font-bold text-[#E2C97A]">Mostrando só os leads de: {origemFiltro}</p><span className="text-[11px] text-gray-400">{lista.length} lead(s) nesta origem{origemFiltro === SEM_ORIGEM ? ". Classifique cada um com um toque no cartão." : "."}</span><button onClick={() => aoLimparOrigem && aoLimparOrigem()} className="ml-auto rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300 hover:border-[#D4AF37]">Ver todos</button></div>}
+      {origemFiltro && <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#D6BB6C]/50 bg-[#D6BB6C]/5 p-3"><p className="text-xs font-bold text-[#DAC16D]">Mostrando só os leads de: {origemFiltro}</p><span className="text-[11px] text-gray-400">{lista.length} lead(s) nesta origem{origemFiltro === SEM_ORIGEM ? ". Classifique cada um com um toque no cartão." : "."}</span><button onClick={() => aoLimparOrigem && aoLimparOrigem()} className="ml-auto rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300 hover:border-[#D6BB6C]">Ver todos</button></div>}
       <LeadsTemperatura leads={leads} inbox={inbox || []} />
-      {topM && <div className="mt-5 rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">Gargalos de conversão · motivos registrados</p><div className="mt-2 flex flex-wrap gap-2">{cm.filter(x => x[2] > 0).map(x => <span key={x[0]} className="rounded-full border border-[#D4AF37]/40 px-2.5 py-1 text-xs text-gray-200">{x[0]}: <b className="text-[#EAB308]">{x[2]}</b></span>)}</div><p className="mt-2 text-xs text-gray-300">Mais frequente: <b className="text-[#EAB308]">{topM[0]}</b>. {topM[1]}</p></div>}
+      {topM && <div className="mt-5 rounded-2xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">Gargalos de conversão · motivos registrados</p><div className="mt-2 flex flex-wrap gap-2">{cm.filter(x => x[2] > 0).map(x => <span key={x[0]} className="rounded-full border border-[#D6BB6C]/40 px-2.5 py-1 text-xs text-gray-200">{x[0]}: <b className="text-[#DAC16D]">{x[2]}</b></span>)}</div><p className="mt-2 text-xs text-gray-300">Mais frequente: <b className="text-[#DAC16D]">{topM[0]}</b>. {topM[1]}</p></div>}
       <div className="mt-5 grid gap-3 lg:grid-cols-2">
         {lista.length === 0 && (leads.length === 0
           ? <EstadoVazioElite titulo="Nenhum lead ainda" texto="Cadastre o primeiro contato no formulário acima. Ele entra no funil com etapa, sinal do momento e próxima ação prontos." />
           : <EstadoVazioElite titulo="Ninguém nesta etapa" texto="Nenhum lead está nesta etapa agora. Toque em Todas para ver o funil inteiro." />)}
         {lista.map(l => { const st = statusLead(l); const sinal = sinalLead(l, inbox || []); return (
-          <div key={l.id} className="entrada-suave min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div key={l.id} className="entrada-suave min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="font-semibold text-gray-100">{l.nome}</p><p className="text-xs text-gray-500">{fmtData(l.data)}{l.serv ? " · " + l.serv : ""}</p></div>
               <span className={"shrink-0 max-w-[60%] rounded-full border px-2.5 py-1 text-[11px] leading-tight text-center " + st.cls}>{st.txt}</span>
@@ -5572,13 +5572,13 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
             {!l.convertido && <TrilhaEtapaLead l={l} setLeads={setLeads} leads={leads} />}
             {(l.tel || l.email) && <p className="mt-2 text-xs text-gray-400">{[l.tel, l.email].filter(Boolean).join(" · ")}</p>}
             {l.msg && <p className="mt-2 text-sm text-gray-300 whitespace-pre-line">{l.msg}</p>}
-            {!l.convertido && <div className="mt-2 flex flex-wrap items-center gap-2"><select className={field + " !w-auto !py-1.5 text-xs"} value={l.etapa || ""} onChange={e => marcarContato(l.id, { etapa: e.target.value })} aria-label="Etapa do lead"><option value="">Etapa automática</option><option value="Quente">Quente</option><option value="Morno">Morno</option><option value="Aguardando Pix">Aguardando Pix</option></select><button onClick={() => marcarContato(l.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Registrei contato</button>{l.ultimaInteracao && <span className="text-[11px] text-gray-500">Último contato: {fmtData(l.ultimaInteracao.slice(0, 10))}</span>}</div>}
+            {!l.convertido && <div className="mt-2 flex flex-wrap items-center gap-2"><select className={field + " !w-auto !py-1.5 text-xs"} value={l.etapa || ""} onChange={e => marcarContato(l.id, { etapa: e.target.value })} aria-label="Etapa do lead"><option value="">Etapa automática</option><option value="Quente">Quente</option><option value="Morno">Morno</option><option value="Aguardando Pix">Aguardando Pix</option></select><button onClick={() => marcarContato(l.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Registrei contato</button>{l.ultimaInteracao && <span className="text-[11px] text-gray-500">Último contato: {fmtData(l.ultimaInteracao.slice(0, 10))}</span>}</div>}
             {!l.convertido && <BlocoProximaAcao l={l} leads={leads} setLeads={setLeads} />}
             {!l.convertido && l.pensarEm && <p className={"mt-2 inline-block rounded-full border px-2.5 py-1 text-[11px] " + (diasDesde(l.pensarEm) >= 3 ? "border-[#f87171]/60 text-[#f87171]" : "border-[#27272a] text-gray-400")}>{diasDesde(l.pensarEm) >= 3 ? "⏰ Follow-up devido: pediu para pensar há " + diasDesde(l.pensarEm) + " dias" : "Pediu para pensar: follow-up em " + (3 - Math.max(0, diasDesde(l.pensarEm))) + " dia(s)"}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              {!l.convertido && <button onClick={() => { setConv(l); setVal(""); setConvOrigem(ORIGENS.includes(origemDoRegistro(l.origem)) ? origemDoRegistro(l.origem) : ""); }} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">✅ Converter Venda</button>}
-              {!l.convertido && !l.pensarEm && <button onClick={() => setLeads(leads.map(x => x.id === l.id ? { ...x, pensarEm: hojeISO(), ultimaInteracao: new Date().toISOString() } : x))} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">Pediu para pensar</button>}
-              {!l.convertido && l.pensarEm && <button onClick={() => setLeads(leads.map(x => x.id === l.id ? { ...x, pensarEm: hojeISO(), followups: (x.followups || 0) + 1, ultimaInteracao: new Date().toISOString() } : x))} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">Follow-up feito ({(l.followups || 0) + 1} de 3)</button>}
+              {!l.convertido && <button onClick={() => { setConv(l); setVal(""); setConvOrigem(ORIGENS.includes(origemDoRegistro(l.origem)) ? origemDoRegistro(l.origem) : ""); }} className="rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-bold text-black hover:bg-[#DAC16D]">✅ Converter Venda</button>}
+              {!l.convertido && !l.pensarEm && <button onClick={() => setLeads(leads.map(x => x.id === l.id ? { ...x, pensarEm: hojeISO(), ultimaInteracao: new Date().toISOString() } : x))} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs text-[#D6BB6C]">Pediu para pensar</button>}
+              {!l.convertido && l.pensarEm && <button onClick={() => setLeads(leads.map(x => x.id === l.id ? { ...x, pensarEm: hojeISO(), followups: (x.followups || 0) + 1, ultimaInteracao: new Date().toISOString() } : x))} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs text-[#D6BB6C]">Follow-up feito ({(l.followups || 0) + 1} de 3)</button>}
               <button onClick={() => setLeads(leads.filter(x => x.id !== l.id))} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-400 hover:text-red-400">Excluir</button>
             </div>
             {!l.convertido && <MsgRapidaLead l={l} />}
@@ -5589,14 +5589,14 @@ function Leads({ leads, setLeads, rows, setRows, onVenda, inbox, origemFiltro, a
       </div>
       {conv && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4" onClick={() => setConv(null)}>
-          <div className="w-full max-w-sm rounded-2xl border border-[#D4AF37]/50 bg-[#121212] p-5" onClick={e => e.stopPropagation()}>
-            <p className="text-sm font-bold text-[#D4AF37]">Converter venda: {conv.nome}</p>
+          <div className="w-full max-w-sm rounded-2xl border border-[#D6BB6C]/50 bg-[#121212] p-5" onClick={e => e.stopPropagation()}>
+            <p className="text-sm font-bold text-[#D6BB6C]">Converter venda: {conv.nome}</p>
             <label className={lbl + " mt-4"}>Valor da venda (R$)</label>
             <input autoFocus className={field} inputMode="decimal" placeholder="Ex: 450,00" value={val} onChange={e => setVal(e.target.value)} onKeyDown={e => { if (e.key === "Enter") confirmar(); }} />
             <div className="mt-3"><EscolhaOrigem valor={convOrigem} onEscolher={setConvOrigem} /></div>
             <div className="mt-4 flex gap-2">
               <button onClick={() => setConv(null)} className="flex-1 rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Cancelar</button>
-              <button onClick={confirmar} disabled={parseValor(val) <= 0} className="flex-1 rounded-xl bg-[#D4AF37] py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Confirmar</button>
+              <button onClick={confirmar} disabled={parseValor(val) <= 0} className="flex-1 rounded-xl bg-[#D6BB6C] py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Confirmar</button>
             </div>
           </div>
         </div>
@@ -5688,7 +5688,7 @@ function EscolhaOrigem({ valor, onEscolher }) {
       <p className="text-[11px] font-bold text-gray-400">De onde veio? <span className="font-normal text-gray-500">Um toque escolhe. Sem marcar, fica sem origem registrada.</span></p>
       <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Origem do contato">
         {ORIGENS.map(o => (
-          <button key={o} type="button" onClick={() => onEscolher(valor === o ? "" : o)} aria-pressed={valor === o} className={"elite-btn min-h-[36px] rounded-full border px-3 py-1.5 text-xs font-bold " + (valor === o ? "border-[#C5AD72] bg-[#C5AD72]/15 text-[#E2C97A]" : "border-[#26262a] text-gray-400")}>{o}</button>
+          <button key={o} type="button" onClick={() => onEscolher(valor === o ? "" : o)} aria-pressed={valor === o} className={"elite-btn min-h-[36px] rounded-full border px-3 py-1.5 text-xs font-bold " + (valor === o ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#26262a] text-gray-400")}>{o}</button>
         ))}
       </div>
     </div>
@@ -5924,7 +5924,7 @@ function NichoSelect({ tipo, texto, onChange, disabled }) {
 const SUP_URL = "https://wa.me/5519998936621?text=" + encodeURIComponent("Olá! Preciso de ajuda com o painel Elite 360 System AI.");
 function SuporteAviso() {
   return (
-    <div className="mt-4 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3 flex flex-wrap items-center gap-3">
+    <div className="mt-4 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3 flex flex-wrap items-center gap-3">
       <p className="flex-1 min-w-[170px] text-xs text-gray-300">Qualquer dúvida, pode chamar no suporte. Estamos sempre à disposição para te ajudar!</p>
       <a href={SUP_URL} target="_blank" rel="noopener noreferrer" className="btn-rodape rounded-lg px-3 py-1.5 text-xs">Chamar no suporte</a>
     </div>
@@ -5932,7 +5932,7 @@ function SuporteAviso() {
 }
 const Modal = ({ onClose, children, wide }) => (
   <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-3" onClick={onClose}>
-    <div className={"w-full " + (wide ? "max-w-xl" : "max-w-sm") + " max-h-[90vh] overflow-y-auto rounded-2xl border border-[#D4AF37]/50 bg-[#121212] p-5"} onClick={e => e.stopPropagation()}>{children}<SuporteAviso /></div>
+    <div className={"w-full " + (wide ? "max-w-xl" : "max-w-sm") + " max-h-[90vh] overflow-y-auto rounded-2xl border border-[#D6BB6C]/50 bg-[#121212] p-5"} onClick={e => e.stopPropagation()}>{children}<SuporteAviso /></div>
   </div>
 );
 
@@ -5960,16 +5960,16 @@ function BriefingDia({ perfil, vendas, leads, agHoje }) {
   else if (meta > 0 && restante > 0) prio = "Prospecte hoje para fechar " + brl(diario) + " e manter a meta no ritmo.";
   else if (meta > 0) prio = "Meta batida. Consolide o caixa e abra o próximo mês com novos leads.";
   else prio = "Defina sua meta do mês em Perfil para liberar o cálculo diário.";
-  const verde = "#34d399", ouro = "#EAB308", verm = "#f87171";
+  const verde = "#34d399", ouro = "#DAC16D", verm = "#f87171";
   const ritmo = meta > 0 ? Math.min(1, proj / meta) : 0;
   const hojeR = meta > 0 ? (diario > 0 ? Math.min(1, fatHoje / diario) : 1) : 0;
   const score = meta > 0 ? Math.round((ritmo * 0.6 + hojeR * 0.4) * 100) : null;
   const saude = score === null ? ["Sem meta", "#9ca3af"] : score >= 75 ? ["Saudável", verde] : score >= 45 ? ["Atenção", ouro] : ["Crítico", verm];
   const stat = (t, v, sub, c) => (<div className="min-w-0 rounded-xl border border-[#27272a] bg-[#0f0f10] p-3"><p className="text-[10px] uppercase tracking-wider text-gray-500">{t}</p><p className="mt-1 text-sm sm:text-lg font-extrabold break-words" style={{ color: c }}>{v}</p><p className="mt-0.5 text-[10px] sm:text-[11px] text-gray-500 break-words">{sub}</p></div>);
   return (
-    <div data-guia-nome="Briefing do Dia" data-guia-chave="briefing" className="mb-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+    <div data-guia-nome="Briefing do Dia" data-guia-chave="briefing" className="mb-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="text-sm font-extrabold text-[#D4AF37]">☀ Briefing do Dia</h3>
+        <h3 className="text-sm font-extrabold text-[#D6BB6C]">☀ Briefing do Dia</h3>
         <span className="text-[11px] text-gray-500">{ag.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -5978,7 +5978,7 @@ function BriefingDia({ perfil, vendas, leads, agHoje }) {
         {stat("Break-even", be > 0 ? (faltaBe > 0 ? brl(faltaBe) : "Atingido") : "-", be > 0 ? (faltaBe > 0 ? "falta de " + brl(be) : "custos cobertos") : "cadastre custos e margem", be > 0 ? (faltaBe > 0 ? verm : verde) : "#9ca3af")}
         {stat("Saúde do Dia", score === null ? "-" : score + "/100", score === null ? "defina a meta em Perfil" : saude[0] + " · hoje " + Math.round(hojeR * 100) + "%", saude[1])}
       </div>
-      <p className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3 text-xs sm:text-sm text-gray-200 break-words"><b className="text-[#D4AF37]">Prioridade de hoje:</b> {prio}</p>
+      <p className="mt-3 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3 text-xs sm:text-sm text-gray-200 break-words"><b className="text-[#D6BB6C]">Prioridade de hoje:</b> {prio}</p>
     </div>
   );
 }
@@ -6001,20 +6001,20 @@ function Cockpit({ perfil, vendas, leads, agHoje, onVenda, onPerfil, onNicho, on
   const quentes = leads.filter(l => !l.convertido && temperaturaDoLead(l, []).temp === "Quente").length;
   const exp = dentroExpediente(perfil);
   const nome = [perfil.trat, perfil.nome].filter(Boolean).join(" ");
-  const card = (t, v, c) => (<div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="mt-1 text-lg sm:text-xl font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>);
-  const alerta = quentes > 0 && exp && <p className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-3 text-sm text-[#EAB308]">🔥 {quentes} {quentes === 1 ? "lead quente espera" : "leads quentes esperam"} follow-up hoje. Abra a aba CRM de Leads.</p>;
+  const card = (t, v, c) => (<div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="mt-1 text-lg sm:text-xl font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>);
+  const alerta = quentes > 0 && exp && <p className="mt-3 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 p-3 text-sm text-[#DAC16D]">🔥 {quentes} {quentes === 1 ? "lead quente espera" : "leads quentes esperam"} follow-up hoje. Abra a aba CRM de Leads.</p>;
   return (
     <section className="mb-6" {...(!rec ? { "data-guia-nome": "Cockpit Financeiro", "data-guia-chave": "financeiro" } : {})}>
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <h2 className="text-base sm:text-lg font-extrabold text-white mr-auto">{nome ? "Olá, " + nome : "Cockpit Financeiro"}{perfil.empresa ? <span className="text-gray-500 font-medium"> · {perfil.empresa}</span> : null}</h2>
         <span className={"rounded-full border px-2.5 py-1 text-[11px] " + (exp ? "border-[#34d399]/50 text-[#34d399]" : "border-[#27272a] text-gray-500")}>{exp ? "Dentro do expediente" : "Fora do expediente"}</span>
         <span className="rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] text-gray-300">{rot.sessoes} hoje: <b style={{ color: VERDE_OK }}>{agHoje || 0}</b></span>
-        {!rec && onNicho && <button onClick={onNicho} className="rounded-xl border border-[#D4AF37]/60 px-3 py-2 text-xs font-bold text-[#D4AF37]">✎ Editar Nicho</button>}
+        {!rec && onNicho && <button onClick={onNicho} className="rounded-xl border border-[#D6BB6C]/60 px-3 py-2 text-xs font-bold text-[#D6BB6C]">✎ Editar Nicho</button>}
         {!rec && <button onClick={onRel} className="rounded-xl border border-[#34d399]/60 px-3 py-2 text-xs font-bold" style={{ color: VERDE_OK }}>Relatório Mensal</button>}
         <button onClick={onVenda} className="rounded-xl px-4 py-2 text-xs font-extrabold text-black" style={{ background: VERDE_OK }}>+ Registrar Venda</button>
       </div>
       {rec ? (<>
-        <p className="rounded-xl border border-[#27272a] bg-[#18181b] p-3 text-xs text-gray-400">Modo protegido ativo: lance vendas e atenda clientes. Faturamento, lucro, custos e relatórios ficam protegidos pela governança.</p>
+        <p className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3 text-xs text-gray-400">Modo protegido ativo: lance vendas e atenda clientes. Faturamento, lucro, custos e relatórios ficam protegidos pela governança.</p>
         {alerta}
       </>) : (<>
         <BriefingDia perfil={perfil} vendas={vendas} leads={leads} agHoje={agHoje} />
@@ -6024,15 +6024,15 @@ function Cockpit({ perfil, vendas, leads, agHoje, onVenda, onPerfil, onNicho, on
           {card("Faturado Hoje", brl(fatHoje))}
           {card("Lucro Operacional Real", brl(lucro), lucro < 0 ? "#f87171" : VERDE_OK)}
         </div>
-        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <div className="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Progresso da meta</span><span style={{ color: VERDE_OK }} className="font-bold">{meta > 0 ? pct.toFixed(0) + "%" : "defina sua meta"}</span></div>
           <div className="h-3 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full transition-all duration-700" style={{ width: pct + "%", background: VERDE_OK, boxShadow: "0 0 10px " + VERDE_OK + "99" }} /></div>
-          {meta <= 0 && <button onClick={onPerfil} className="mt-3 text-xs text-[#D4AF37] underline">Definir meta e perfil</button>}
+          {meta <= 0 && <button onClick={onPerfil} className="mt-3 text-xs text-[#D6BB6C] underline">Definir meta e perfil</button>}
           <p className="mt-3 text-xs text-gray-400 break-words">Margem das vendas {brl(margemV)} menos despesas fixas {brl(desp)} menos folha {brl(folha)} igual a lucro operacional real de {brl(lucro)}.</p>
           {pg.length > 0 && <p className="mt-2 text-xs text-gray-500 break-words">Por forma de pagamento: {pg.map(x => x[0] + " " + brl(x[1])).join(" · ")}</p>}
           <p className="mt-2 text-[11px] text-gray-600">O faturamento reinicia sozinho na virada do mês; a meta e os custos ficam salvos. O lucro usa a margem do serviço escolhido no registro.</p>
         </div>
-        <button onClick={onAud} className="mt-3 w-full rounded-xl border border-[#22d3ee]/40 bg-[#22d3ee]/5 py-3 text-sm font-bold text-[#EAB308] hover:bg-[#22d3ee]/10">📥 Baixar Relatório Executivo Completo para Análise da Elite</button>
+        <button onClick={onAud} className="mt-3 w-full rounded-xl border border-[#22d3ee]/40 bg-[#22d3ee]/5 py-3 text-sm font-bold text-[#DAC16D] hover:bg-[#22d3ee]/10">📥 Baixar Relatório Executivo Completo para Análise da Elite</button>
         {alerta}
       </>)}
     </section>
@@ -6073,7 +6073,7 @@ function VendaModal({ perfil, onSave, onClose, rec }) {
           {!rec && <option value="__novo">+ Cadastrar novo serviço</option>}
           <option value="outro">Outro (sem margem)</option>
         </select>
-        {novo && <div className="rounded-xl border border-[#D4AF37]/40 p-3 grid grid-cols-2 gap-2">
+        {novo && <div className="rounded-xl border border-[#D6BB6C]/40 p-3 grid grid-cols-2 gap-2">
           <input className={field + " col-span-2"} placeholder="Nome do novo serviço" value={nv.nome} onChange={e => setNv({ ...nv, nome: e.target.value })} />
           <input className={field} inputMode="decimal" placeholder="Preço base (R$)" value={nv.preco} onChange={e => setNv({ ...nv, preco: e.target.value })} />
           <input className={field} inputMode="decimal" placeholder="Margem (%)" value={nv.margem} onChange={e => setNv({ ...nv, margem: e.target.value })} />
@@ -6097,12 +6097,12 @@ function VendaModal({ perfil, onSave, onClose, rec }) {
 
 function Secao({ titulo, editando, onEdit, onSave, onCancel, view, children }) {
   return (
-    <div className="mt-4 rounded-xl border border-[#27272a] bg-[#18181b] p-4">
+    <div className="mt-4 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">{titulo}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">{titulo}</p>
         {editando
           ? <div className="flex gap-2"><button onClick={onCancel} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Cancelar</button><button onClick={onSave} className="rounded-lg px-3 py-1.5 text-xs font-bold text-black" style={{ background: VERDE_OK }}>Salvar</button></div>
-          : <button onClick={onEdit} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Editar / Ajustar</button>}
+          : <button onClick={onEdit} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Editar / Ajustar</button>}
       </div>
       {editando ? children : view}
     </div>
@@ -6139,7 +6139,7 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
   const sec = (k, titulo, view, salvar, children) => <Secao titulo={titulo} editando={ed === k} onEdit={() => abrir(k)} onSave={salvar} onCancel={fechar} view={view}>{children}</Secao>;
   return (
     <Modal onClose={onClose} wide>
-      <div className="flex items-center justify-between gap-2"><p className="text-sm font-bold text-[#D4AF37]">Perfil / Configurações</p><button onClick={onClose} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Fechar</button></div>
+      <div className="flex items-center justify-between gap-2"><p className="text-sm font-bold text-[#D6BB6C]">Perfil / Configurações</p><button onClick={onClose} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Fechar</button></div>
       <p className="mt-1 text-xs text-gray-500">Tudo fica travado. Toque em Editar / Ajustar, altere e salve para travar de novo.</p>
 
       {sec("pessoal", "Dados pessoais",
@@ -6157,7 +6157,7 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
           <div>
             <label className={lbl}>Nicho (travado)</label>
             <NichoSelect tipo={dr.tipo} texto={dr.nicho} disabled={!dr.destrava} onChange={(t, x) => setDr({ ...dr, tipo: t, nicho: x })} />
-            <label className="mt-2 flex items-center gap-2 text-xs text-gray-400 cursor-pointer"><input type="checkbox" className="accent-[#D4AF37]" checked={dr.destrava} onChange={e => setDr({ ...dr, destrava: e.target.checked })} />Entendo que mudar o nicho altera os rótulos do app e a Central de Conteúdo</label>
+            <label className="mt-2 flex items-center gap-2 text-xs text-gray-400 cursor-pointer"><input type="checkbox" className="accent-[#D6BB6C]" checked={dr.destrava} onChange={e => setDr({ ...dr, destrava: e.target.checked })} />Entendo que mudar o nicho altera os rótulos do app e a Central de Conteúdo</label>
           </div>
           <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><CampoLongo rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={dr.cliente} onChange={set("cliente")} /></div>
           {erroBox}
@@ -6167,20 +6167,20 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
         <div className="grid gap-1">{perfil.servicos.length === 0 && <p className="text-sm text-gray-600">Nenhum serviço cadastrado.</p>}{perfil.servicos.map(x => <p key={x.id} className="text-sm text-gray-300 break-words">{x.nome} · {brl(parseValor(x.preco))} · margem {Number(x.margem) || 0}% · lucro por venda <b style={{ color: VERDE_OK }}>{brl(parseValor(x.preco) * (Number(x.margem) || 0) / 100)}</b></p>)}</div>, salvarServ,
         dr && <div className="grid gap-2">
           {dr.servicos.map(x => { const lu = parseValor(x.preco) * (Math.max(0, Math.min(100, parseValor(x.margem))) / 100); return (
-            <div key={x.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 grid gap-2 grid-cols-2">
+            <div key={x.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 grid gap-2 grid-cols-2">
               <input className={field + " col-span-2"} placeholder="Nome do serviço" value={x.nome} onChange={e => setSv(x.id, "nome", e.target.value)} />
               <input className={field} inputMode="decimal" placeholder="Preço (R$)" value={x.preco} onChange={e => setSv(x.id, "preco", e.target.value)} />
               <input className={field} inputMode="decimal" placeholder="Margem (%)" value={x.margem} onChange={e => setSv(x.id, "margem", e.target.value)} />
               <p className="text-xs text-gray-400 self-center">Lucro por venda: <b style={{ color: VERDE_OK }}>{brl(lu)}</b></p>
               <button onClick={() => setDr({ ...dr, servicos: dr.servicos.filter(y => y.id !== x.id) })} className="justify-self-end text-xs text-gray-500 hover:text-red-400">Remover</button>
             </div>); })}
-          <button onClick={() => setDr({ ...dr, servicos: [...dr.servicos, { id: "s" + Date.now(), nome: "", preco: "", margem: "" }] })} className="rounded-xl border border-dashed border-[#D4AF37]/50 py-2.5 text-sm text-[#D4AF37]">+ Adicionar serviço</button>
+          <button onClick={() => setDr({ ...dr, servicos: [...dr.servicos, { id: "s" + Date.now(), nome: "", preco: "", margem: "" }] })} className="rounded-xl border border-dashed border-[#D6BB6C]/50 py-2.5 text-sm text-[#D6BB6C]">+ Adicionar serviço</button>
         </div>)}
 
       {sec("expediente", "Horário de Expediente",
         <div className="grid gap-1">{linha("Dias", perfil.expediente.dias.map(i => DIAS[i]).join(", "))}{linha("Turno", perfil.expediente.ini + " às " + perfil.expediente.fim)}<p className="text-xs text-gray-600 mt-1">Alertas de follow-up e metas só aparecem dentro desse horário.</p></div>, salvarExp,
         dr && <div>
-          <div className="flex flex-wrap gap-2">{DIAS.map((n, i) => <button key={n} onClick={() => toggleDia(i)} className={"rounded-lg border px-3 py-2 text-xs font-semibold " + (dr.expediente.dias.includes(i) ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-400")}>{n}</button>)}</div>
+          <div className="flex flex-wrap gap-2">{DIAS.map((n, i) => <button key={n} onClick={() => toggleDia(i)} className={"rounded-lg border px-3 py-2 text-xs font-semibold " + (dr.expediente.dias.includes(i) ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-400")}>{n}</button>)}</div>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div><label className={lbl}>Início</label><input type="time" className={field} value={dr.expediente.ini} onChange={e => setDr({ ...dr, expediente: { ...dr.expediente, ini: e.target.value } })} /></div>
             <div><label className={lbl}>Fim</label><input type="time" className={field} value={dr.expediente.fim} onChange={e => setDr({ ...dr, expediente: { ...dr.expediente, fim: e.target.value } })} /></div>
@@ -6195,7 +6195,7 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
           <div><label className={lbl}>Despesas fixas mensais (R$)</label><input className={field} inputMode="decimal" value={dr.despTxt} onChange={set("despTxt")} placeholder="Aluguel, internet, energia..." /></div>
           <div className="sm:col-span-2">
             <label className={lbl}>Possui funcionários / equipe?</label>
-            <div className="grid grid-cols-2 gap-2">{[[true, "Sim"], [false, "Não"]].map(([v, t]) => <button key={t} onClick={() => setDr({ ...dr, tem: v })} className={"rounded-xl border py-2.5 text-sm font-semibold " + (dr.tem === v ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
+            <div className="grid grid-cols-2 gap-2">{[[true, "Sim"], [false, "Não"]].map(([v, t]) => <button key={t} onClick={() => setDr({ ...dr, tem: v })} className={"rounded-xl border py-2.5 text-sm font-semibold " + (dr.tem === v ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
           </div>
           {dr.tem && <><div><label className={lbl}>Quantidade de pessoas</label><input className={field} inputMode="numeric" value={dr.qtdTxt} onChange={set("qtdTxt")} placeholder="Ex: 3" /></div>
           <div><label className={lbl}>Folha salarial total (R$/mês)</label><input className={field} inputMode="decimal" value={dr.folhaTxt} onChange={set("folhaTxt")} placeholder="Ex: 6000" /></div></>}
@@ -6203,8 +6203,8 @@ function PerfilModal({ perfil, onSave, onClose, onTour }) {
         </div>)}
 
       <label className="mt-4 flex items-center gap-2 text-sm text-gray-300 cursor-pointer"><input type="checkbox" className="accent-[#34d399] w-4 h-4" checked={perfil.som !== false} onChange={e => onSave({ som: e.target.checked })} />Som de venda (caixa registradora) ao registrar venda</label>
-      {onTour && <button onClick={onTour} className="mt-3 block text-xs text-[#D4AF37] underline">Rever tour de boas-vindas</button>}
-      {typeof window !== "undefined" && window.__eliteSW && <button onClick={(ev) => { const b = ev.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = "Verificando..."; setErr("Verificando atualização..."); try { const p = window.__eliteSW.update(); if (p && p.then) p.then(() => { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; }).catch(() => { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; }); } catch (e) { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; } }} className="mt-3 block text-xs text-[#D4AF37] underline disabled:opacity-60">Verificar atualização do app</button>}
+      {onTour && <button onClick={onTour} className="mt-3 block text-xs text-[#D6BB6C] underline">Rever tour de boas-vindas</button>}
+      {typeof window !== "undefined" && window.__eliteSW && <button onClick={(ev) => { const b = ev.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = "Verificando..."; setErr("Verificando atualização..."); try { const p = window.__eliteSW.update(); if (p && p.then) p.then(() => { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; }).catch(() => { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; }); } catch (e) { setErr("Verificação feita. Se houver versão nova, o aviso aparece no topo."); b.disabled = false; b.textContent = "Verificar atualização do app"; } }} className="mt-3 block text-xs text-[#D6BB6C] underline disabled:opacity-60">Verificar atualização do app</button>}
       {err && ed === null && <p className="mt-2 text-xs text-gray-400">{err}</p>}
     </Modal>
   );
@@ -6224,9 +6224,9 @@ function Notas({ notas: notasBrutas, setNotas }) {
   const fm = (iso) => { const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Bloco de Notas</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Bloco de Notas</h2>
       <p className="text-xs text-gray-500 mb-4">Anotações livres. Ficam salvas na sua conta, neste aparelho.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 grid gap-3">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 grid gap-3">
         <input className={field} placeholder="Título (opcional)" value={titulo} onChange={e => setTitulo(e.target.value)} />
         <CampoLongo rows={3} className={field} placeholder="Escreva ou dite sua anotação..." value={texto} onChange={e => setTexto(e.target.value)} />
         <div className="flex flex-wrap items-center gap-2"><button onClick={add} className="rounded-xl px-5 py-2.5 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>Adicionar Nota</button><BotaoDitar rotulo="Ditar a nota" onTexto={(t) => setTexto(x => (x ? x + " " : "") + t)} /></div>
@@ -6234,7 +6234,7 @@ function Notas({ notas: notasBrutas, setNotas }) {
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {lista.length === 0 && <p className="text-sm text-gray-500">Nenhuma nota ainda.</p>}
         {lista.map(n => (
-          <div key={n.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div key={n.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
             {edit && edit.id === n.id ? (
               <div className="grid gap-2">
                 <input className={field} value={edit.titulo} onChange={e => setEdit({ ...edit, titulo: e.target.value })} placeholder="Título" />
@@ -6246,7 +6246,7 @@ function Notas({ notas: notasBrutas, setNotas }) {
               {n.texto && <p className="mt-1 whitespace-pre-line text-sm text-gray-300">{n.texto}</p>}
               <p className="mt-2 text-[11px] text-gray-600">{n.editado ? "Editada em " + fm(n.editado) : n.criado ? "Criada em " + fm(n.criado) : "Nota guardada"}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => { setEdit({ id: n.id, titulo: n.titulo, texto: n.texto }); setConf(null); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Editar</button>
+                <button onClick={() => { setEdit({ id: n.id, titulo: n.titulo, texto: n.texto }); setConf(null); }} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Editar</button>
                 {conf === n.id
                   ? <><button onClick={() => { setNotas(notas.filter(x => x.id !== n.id)); setConf(null); }} className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-bold text-black">Confirmar exclusão</button><button onClick={() => setConf(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Cancelar</button></>
                   : <button onClick={() => setConf(n.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400 hover:text-red-400">Excluir</button>}
@@ -6528,8 +6528,8 @@ function formatoExportacao(id) {
 const ESTILOS_LEGENDA = [
   { id: "classica", nome: "Clássica", fontePct: 0.045, cor: "#ffffff", fundo: "rgba(0,0,0,0.55)", posicao: "baixo", maiusculas: false },
   { id: "grande", nome: "Grande", fontePct: 0.065, cor: "#ffffff", fundo: "rgba(0,0,0,0.55)", posicao: "baixo", maiusculas: false },
-  { id: "palavra", nome: "Palavra destacada", fontePct: 0.055, cor: "#ffffff", destaque: "#D4AF37", fundo: "rgba(0,0,0,0.45)", posicao: "baixo", maiusculas: true },
-  { id: "caixa", nome: "Caixa central", fontePct: 0.05, cor: "#09090b", fundo: "#D4AF37", posicao: "centro", maiusculas: false },
+  { id: "palavra", nome: "Palavra destacada", fontePct: 0.055, cor: "#ffffff", destaque: "#D6BB6C", fundo: "rgba(0,0,0,0.45)", posicao: "baixo", maiusculas: true },
+  { id: "caixa", nome: "Caixa central", fontePct: 0.05, cor: "#000000", fundo: "#D6BB6C", posicao: "centro", maiusculas: false },
 ];
 function estiloLegendaPorId(id) {
   return ESTILOS_LEGENDA.find(e => e.id === id) || ESTILOS_LEGENDA[0];
@@ -7042,7 +7042,7 @@ function estadoAgente(d, id, hoje) {
   if (id === "diretor") return { rotulo: "trabalhando", cor: "#34d399" };
   const ag = normAgentes(d && d.agentes);
   const pend = ag.aprovacoes.filter(x => x.agente === id && x.estado === "pendente").length;
-  if (pend > 0) return { rotulo: "aguardando sua aprovação", cor: "#D4AF37" };
+  if (pend > 0) return { rotulo: "aguardando sua aprovação", cor: "#D6BB6C" };
   if (orcamentoAgente(id, d).estourou) return { rotulo: "pausado", cor: "#f87171" };
   const ultima = ultimaTarefaAgente(d, id);
   if (proximaVarreduraAgente(id, d, h).devida || (ultima && String(ultima.criadoEm || "").slice(0, 10) === h)) return { rotulo: "trabalhando", cor: "#34d399" };
@@ -7075,7 +7075,7 @@ function AvatarAgente({ pessoa, tamanho }) {
   const cls = tamanho === "pequeno" ? "h-5 w-5" : tamanho === "grande" ? "h-10 w-10" : "h-8 w-8";
   const icone = ICONES_AGENTE[p.id];
   return (
-    <span className={"flex shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37] " + cls} aria-hidden="true" title={p.pessoa || ""}>
+    <span className={"flex shrink-0 items-center justify-center rounded-full border border-[#D6BB6C]/30 bg-[#D6BB6C]/10 text-[#D6BB6C] " + cls} aria-hidden="true" title={p.pessoa || ""}>
       {icone ? <svg viewBox="0 0 24 24" className={tamanho === "pequeno" ? "h-3 w-3" : tamanho === "grande" ? "h-6 w-6" : "h-5 w-5"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{icone}</svg> : <span className="text-[10px] font-extrabold">{p.monograma || p.inicial || "?"}</span>}
     </span>
   );
@@ -7655,6 +7655,7 @@ function registrarLeadPalavraChave(dados, entrada) {
 }
 
 const NOVIDADES = [
+  { id: 93, v: "2026.12.08.7900", t: "Explorar sem conta ficou seguro e guiado", x: "Quem conhece o sistema sem conta agora entra direto numa visita guiada e leve: quanto falta vender, quem precisa de retorno e uma aprovação para testar, com dados de exemplo coerentes em todas as telas. A demonstração ficou blindada: cadastrar, salvar e exportar pedem a sua conta, e os bastidores de configuração não aparecem para visitante. Também corrigimos o botão Segurança, que travava a tela: ele abre normalmente. Nada muda nos seus dados, acessos ou vendas." },
   { id: 92, v: "2026.12.08.7800", t: "Lead quente agora é quem quer comprar", x: "Corrigimos a temperatura dos leads: quente passa a ser só quem demonstrou intenção de compra na mensagem, como perguntar preço, prazo ou querer agendar. Mensagem de cortesia, como oração diária, bom dia ou parabéns, vira contato social: recebe resposta cordial, sem oferta de venda e sem insistência. Quem ainda não deu sinal claro fica como lead novo, para você perguntar o que a pessoa procura. Cada cartão mostra o motivo da temperatura, com o trecho da mensagem que decidiu. Nada muda nos seus dados, acessos ou vendas: só a leitura do sinal ficou mais esperta." },
   { id: 90, v: "2026.12.08.7800", t: "Conteúdo que viraliza, pronto para aprovar", x: "Chegou uma forma nova de criar conteúdo: em Conteúdo, ligue Receber conteúdos prontos do meu nicho e o sistema busca o que está provando no seu mercado, monta opções de post com legenda e pedido de imagem na língua do seu cliente ideal, e você só aprova, edita ou descarta. Cada legenda escrita com IA e cada imagem gerada contam uma ação da sua cota do mês, com o contador visível na tela: bateu o limite, a geração pausa e o restante do sistema continua. Aprovou, o pacote sai pronto para postar, com lembrete de horário. Nada é publicado sozinho. E o cérebro ganhou uma reserva gratuita e rápida: se um caminho de inteligência limitar, outro assume sem a conversa ficar muda. Nada muda nos seus dados, acessos ou vendas." },
   { id: 88, v: "2026.12.08.7800", t: "Conversa confortável no celular", x: "A área de escrever da conversa foi refeita para o celular: o campo de mensagem fica aberto em largura cheia e cresce conforme você escreve, para você ver tudo o que digitou. O botão Anexar virou um só e abre as opções do aparelho: foto da galeria, tirar foto ou gravar vídeo e arquivo. O botão Enviar aparece inteiro, sem corte, e nenhum nome quebra no meio da palavra. Nada muda nos seus dados, acessos ou vendas." },
@@ -7842,11 +7843,11 @@ function Tour({ onFim }) {
   return (
     <Modal onClose={() => {}}>
       <p className="text-[11px] uppercase tracking-wider text-gray-500">Passo {i + 1} de {passos.length}</p>
-      <p className="mt-1 text-base font-extrabold text-[#D4AF37]">{passos[i].t}</p>
+      <p className="mt-1 text-base font-extrabold text-[#D6BB6C]">{passos[i].t}</p>
       <p className="mt-3 text-sm text-gray-300 leading-relaxed">{passos[i].x}</p>
       <div className="mt-4 flex gap-1.5">{passos.map((_, k) => <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k <= i ? VERDE_OK : "#27272a" }} />)}</div>
       <div className="mt-4 flex items-center gap-2">
-        <button onClick={ouvirPasso} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">🔊 {!ouvindo ? "Ouvir este passo" : pausado ? "Continuar a voz" : "Pausar a voz"}</button>
+        <button onClick={ouvirPasso} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C]">🔊 {!ouvindo ? "Ouvir este passo" : pausado ? "Continuar a voz" : "Pausar a voz"}</button>
         {ouvindo && <button onClick={pararVoz} className="rounded-xl border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Parar</button>}
         {prog && prog.total > 1 && <span className="text-[11px] text-gray-400">parte {prog.atual} de {prog.total}{pausado ? " · pausado" : ""}</span>}
       </div>
@@ -7950,7 +7951,7 @@ function Conteudo({ perfil, onPerfil, rec }) {
   const [, setT] = useState(0);
   React.useEffect(() => { const f = () => setT(x => x + 1); const t = setInterval(f, 60000); document.addEventListener("visibilitychange", f); return () => { clearInterval(t); document.removeEventListener("visibilitychange", f); }; }, []);
   const temas = temasDe(perfil);
-  if (!temas) return (<section id="sec-conteudo"><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Central de Conteúdo Diária</h2><p className="mt-3 text-sm text-gray-400">Peça a quem tem a senha de governança para escolher o nicho no perfil e liberar o plano de postagens do dia.</p>{!rec && <button onClick={onPerfil} className="mt-3 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Abrir Perfil / Configurações</button>}</section>);
+  if (!temas) return (<section id="sec-conteudo"><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Central de Conteúdo Diária</h2><p className="mt-3 text-sm text-gray-400">Peça a quem tem a senha de governança para escolher o nicho no perfil e liberar o plano de postagens do dia.</p>{!rec && <button onClick={onPerfil} className="mt-3 rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black">Abrir Perfil / Configurações</button>}</section>);
   const L = leituraCliente(perfil.cliente);
   const hoje = new Date().getDay();
   const item = (i) => ({ ...BASE_SEMANA[i], tema: temas[i], dia: NOMES_DIA[i], gancho: GANCHOS[i](L.pub, vocabNicho(perfil)) });
@@ -7959,24 +7960,24 @@ function Conteudo({ perfil, onPerfil, rec }) {
   const saude = perfil.nichoTipo === "saude";
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Central de Conteúdo Diária</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Central de Conteúdo Diária</h2>
       <p className="text-xs text-gray-500 mb-3">Plano para {perfil.nicho}{L.tem ? ", sob medida para o seu cliente ideal" : ""}. Os horários são sugestões: ajuste pelos insights do seu Instagram.</p>
-      {!L.tem && !rec && <div className="mb-4 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-3 text-xs text-[#EAB308]">Descreva o seu Cliente Ideal no perfil para os ganchos, o tom e o formato ficarem personalizados. <button onClick={onPerfil} className="underline font-semibold">Preencher agora</button></div>}
-      {L.tem && <p className="mb-3 text-xs text-gray-400">Cliente ideal: <b className="text-gray-200">{perfil.cliente}</b>{!rec && <button onClick={onPerfil} className="ml-2 text-[#D4AF37] underline">editar</button>}</p>}
-      <div className="rounded-2xl border bg-[#18181b] p-5" style={{ borderColor: VERDE_OK + "88" }}>
+      {!L.tem && !rec && <div className="mb-4 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 p-3 text-xs text-[#DAC16D]">Descreva o seu Cliente Ideal no perfil para os ganchos, o tom e o formato ficarem personalizados. <button onClick={onPerfil} className="underline font-semibold">Preencher agora</button></div>}
+      {L.tem && <p className="mb-3 text-xs text-gray-400">Cliente ideal: <b className="text-gray-200">{perfil.cliente}</b>{!rec && <button onClick={onPerfil} className="ml-2 text-[#D6BB6C] underline">editar</button>}</p>}
+      <div className="rounded-2xl border bg-[#0a0a0a] p-5" style={{ borderColor: VERDE_OK + "88" }}>
         <div className="flex items-center justify-between gap-3"><p className="text-xs uppercase tracking-wider" style={{ color: VERDE_OK }}>Hoje, {h.dia}</p><CopyBtn texto={texto} label="Copiar plano" /></div>
         <p className="mt-2 text-lg font-extrabold text-white">{h.f} · {h.h}</p>
-        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D4AF37]">Abordagem:</b> {h.a}</p>
-        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D4AF37]">Tema:</b> {h.tema}</p>
-        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D4AF37]">Gancho do vídeo:</b> {h.gancho}</p>
-        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D4AF37]">Tom de voz:</b> {L.tom}</p>
-        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D4AF37]">Dica de formato:</b> {L.formato}</p>
+        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D6BB6C]">Abordagem:</b> {h.a}</p>
+        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D6BB6C]">Tema:</b> {h.tema}</p>
+        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D6BB6C]">Gancho do vídeo:</b> {h.gancho}</p>
+        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D6BB6C]">Tom de voz:</b> {L.tom}</p>
+        <p className="mt-1 text-sm text-gray-300"><b className="text-[#D6BB6C]">Dica de formato:</b> {L.formato}</p>
         <p className="mt-3 text-xs text-gray-500">Precisa do roteiro? Abra a aba Criativos e gere o roteiro e a legenda deste tema.</p>
       </div>
       <p className={lbl + " mt-6"}>Semana completa</p>
       <div className="grid gap-2 lg:grid-cols-2">
         {[1, 2, 3, 4, 5, 6, 0].map(i => { const x = item(i); return (
-          <div key={i} className={"min-w-0 rounded-xl border p-3 " + (i === hoje ? "border-[#34d399]/60 bg-[#34d399]/5" : "border-[#27272a] bg-[#18181b]")}>
+          <div key={i} className={"min-w-0 rounded-xl border p-3 " + (i === hoje ? "border-[#34d399]/60 bg-[#34d399]/5" : "border-[#27272a] bg-[#0a0a0a]")}>
             <p className="text-xs text-gray-400"><b className="text-gray-200">{x.dia}</b> · {x.f} · {x.h}</p>
             <p className="mt-1 text-sm text-gray-300">{x.a}: {x.tema}</p>
             <p className="mt-1 text-xs text-gray-500">Gancho: {x.gancho}</p>
@@ -8004,15 +8005,15 @@ function RespostasInteligentes({ perfil }) {
   const texto = atual.msg(n);
   return (
     <section id="sec-respostas" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Respostas Inteligentes · Neurovendas</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Respostas Inteligentes · Neurovendas</h2>
       <p className="text-xs text-gray-500 mb-3">Escolha a situação do cliente e copie a resposta pronta. São sugestões para revisar antes de enviar: nada é enviado automaticamente pelo sistema.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Situação do cliente</label><select className={field} value={sit} onChange={e => setSit(e.target.value)}>{SITUACOES_RESPOSTA.map(x => <option key={x.id} value={x.id}>{x.rotulo}</option>)}</select></div>
           <div><label className={lbl}>Nome do cliente (opcional)</label><input className={field} placeholder="Ex.: Maria" value={nome} onChange={e => setNome(e.target.value)} /></div>
         </div>
-        <p className="mt-4 text-xs text-gray-400"><b className="text-[#EAB308]">Técnica: </b>{atual.tecnica}</p>
-        <p className="mt-3 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{texto}</p>
+        <p className="mt-4 text-xs text-gray-400"><b className="text-[#DAC16D]">Técnica: </b>{atual.tecnica}</p>
+        <p className="mt-3 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{texto}</p>
         <div className="mt-3"><CopyBtn texto={texto} label="Copiar resposta" /></div>
         <p className="mt-3 text-[11px] text-gray-500">Revise o texto antes de enviar e ajuste para o seu jeito de falar. O sistema não envia mensagens sozinho.</p>
       </div>
@@ -8021,12 +8022,12 @@ function RespostasInteligentes({ perfil }) {
 }
 
 const MODELOS_ARTE = {
-  saude: { cor: "#D4AF37", fundo: "#09090b", chamada: "Agende sua avaliação e comece hoje." },
+  saude: { cor: "#D6BB6C", fundo: "#000000", chamada: "Agende sua avaliação e comece hoje." },
   imob: { cor: "#2DD4BF", fundo: "#06231f", chamada: "Fale com a gente e agende sua visita." },
   info: { cor: "#A78BFA", fundo: "#150f2e", chamada: "Garanta sua vaga e comece agora." },
   servicos: { cor: "#38BDF8", fundo: "#081826", chamada: "Chama no direct e vamos conversar." },
   produto: { cor: "#34D399", fundo: "#06231a", chamada: "Peça o seu hoje mesmo." },
-  outros: { cor: "#D4AF37", fundo: "#09090b", chamada: "Fale com a gente e saiba mais." },
+  outros: { cor: "#D6BB6C", fundo: "#000000", chamada: "Fale com a gente e saiba mais." },
 };
 const ITENS_EM_BREVE = [
   { id: "sdr", t: "Atendimento e qualificação no WhatsApp", x: "Responde dúvidas, qualifica o lead e agenda, sem operador." },
@@ -8233,7 +8234,7 @@ function dedupProspectosAuto(lista, existentes) {
   });
   return fora;
 }
-const COR_ROTULO = { forte: "#34d399", "médio": "#EAB308", fraco: "#f87171" };
+const COR_ROTULO = { forte: "#34d399", "médio": "#f59e0b", fraco: "#f87171" };
 // Diagnóstico do servidor (só booleans, sem valores): o que está
 // configurado no servidor. Usado para mostrar a mensagem certa quando uma
 // função da nuvem falha, em vez de um erro genérico.
@@ -9749,20 +9750,20 @@ function SegModal({ email, onClose, demo }) {
   };
   if (demo) return (
     <Modal onClose={onClose}>
-      <p className="text-sm font-bold text-[#D4AF37]">Segurança da sua conta</p>
+      <p className="text-sm font-bold text-[#D6BB6C]">Segurança da sua conta</p>
       <p className="mt-3 text-sm text-gray-300">Na sua conta, você protege o acesso com uma pergunta secreta ou um PIN de 4 números e redefine a senha em segundos, sem perder seus registros. Na demonstração não há conta para proteger.</p>
-      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-2.5 text-center text-sm font-extrabold text-black">Criar minha conta</a>
+      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-2.5 text-center text-sm font-extrabold text-black">Criar minha conta</a>
       <button onClick={onClose} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
     </Modal>
   );
   return (
     <Modal onClose={onClose}>
-      <p className="text-sm font-bold text-[#D4AF37]">Segurança: pergunta secreta</p>
+      <p className="text-sm font-bold text-[#D6BB6C]">Segurança: pergunta secreta</p>
       {ok ? <p className="mt-4 text-sm" style={{ color: VERDE_OK }}>Pronto! Sua pergunta secreta foi salva.</p> : <div className="mt-4 grid gap-3">
         <input type="password" className={field} placeholder="Sua senha atual" value={senha} onChange={e => setSenha(e.target.value)} />
         <PerguntaCampos sel={sel} setSel={setSel} custom={custom} setCustom={setCustom} resp={resp} setResp={setResp} />
         {msg && <p className="text-xs text-red-400">{msg}</p>}
-        <button onClick={salvar} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-2.5 text-sm font-extrabold text-black">Salvar</button>
+        <button onClick={salvar} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-2.5 text-sm font-extrabold text-black">Salvar</button>
       </div>}
       <button onClick={onClose} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
     </Modal>
@@ -9833,8 +9834,8 @@ function BibliotecaAnuncios({ perfil, email }) {
   const blocoEstrutura = (g) => {
     const est = g.estrutura || extrairEstruturaOferta(g);
     return (
-      <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-        <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Estrutura da oferta</p>
+      <div className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+        <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Estrutura da oferta</p>
         <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Gancho:</b> {est.gancho || "não identificado"}</p>
         <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Promessa:</b> {est.promessa || "não identificada"}</p>
         <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Ângulo:</b> {ROTULO_ANGULO[est.angulo] || est.angulo}{" · "}<b className="text-gray-100">CTA:</b> {ROTULO_CTA[est.cta] || est.cta}{" · "}<b className="text-gray-100">Destino:</b> {ROTULO_DESTINO[est.destino] || est.destino}{" · "}<b className="text-gray-100">Oferta:</b> {est.oferta === "com valor" ? "com valor no anúncio" : est.oferta === "gratuita" ? "gratuita" : "sem valor no anúncio"}</p>
@@ -9842,18 +9843,18 @@ function BibliotecaAnuncios({ perfil, email }) {
     );
   };
   const cartaoModelo = (g, i, salvo) => (
-    <div key={i} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div key={i} className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-100">{g.pagina || "Anunciante"}<span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: COR_ROTULO[g.rotulo] + "22", color: COR_ROTULO[g.rotulo] }}>{g.rotulo}</span></p>
       <p className="mt-1 text-xs text-gray-400">{g.motivo}. {g.primeira ? "Primeira cópia em " + new Date(g.primeira).toLocaleDateString("pt-BR") + ". " : ""}{g.ultima ? "Última cópia em " + new Date(g.ultima).toLocaleDateString("pt-BR") + "." : ""}</p>
       {g.texto ? <p className="mt-2 text-xs text-gray-300 line-clamp-3">{g.texto}</p> : null}
-      <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Destino: </b>{notaFunil(g.link)}</p>
-      {g.potencial ? <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs text-gray-300"><b className="text-[#D4AF37]">Potencial de compra: {g.potencial.nota}/100 · {g.potencial.faixa}{g.potencial.descoberta ? " · descoberta" : ""}</b></p><p className="mt-1 text-[11px] text-gray-500">{g.potencial.motivos.slice(0, 3).join(" · ")}</p></div> : null}
+      <p className="mt-2 text-xs text-gray-400"><b className="text-[#DAC16D]">Destino: </b>{notaFunil(g.link)}</p>
+      {g.potencial ? <div className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs text-gray-300"><b className="text-[#D6BB6C]">Potencial de compra: {g.potencial.nota}/100 · {g.potencial.faixa}{g.potencial.descoberta ? " · descoberta" : ""}</b></p><p className="mt-1 text-[11px] text-gray-500">{g.potencial.motivos.slice(0, 3).join(" · ")}</p></div> : null}
       {blocoEstrutura(g)}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={() => modelar(g)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Modelar essa oferta</button>
+        <button onClick={() => modelar(g)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">Modelar essa oferta</button>
         {salvo
           ? <button onClick={() => removerSalvo(g)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover dos salvos</button>
-          : <button onClick={() => salvarModelo(g)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar modelo</button>}
+          : <button onClick={() => salvarModelo(g)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Salvar modelo</button>}
       </div>
     </div>
   );
@@ -9863,22 +9864,22 @@ function BibliotecaAnuncios({ perfil, email }) {
   const salvosOcultos = salvos.length - salvosVisiveis.length;
   return (
     <section id="sec-biblioteca" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Biblioteca de Anúncios</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Biblioteca de Anúncios</h2>
       <p className="text-xs text-gray-500 mb-3">Busque anúncios validados do seu nicho e modele o que já funciona. A prova forte é o mesmo modelo com várias cópias no ar por muito tempo: um anúncio sozinho por muito tempo pode ser só um post turbinado. Um anúncio no ar prova só que ele rodou, nunca que deu lucro. {perfil.nicho ? "Mostrando só o seu nicho: " + perfil.nicho + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a biblioteca no seu mercado."}</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2"><label className={lbl}>Palavra-chave dentro do seu nicho (opcional)</label><input className={field} placeholder="Ex.: harmonização, botox, limpeza de pele" value={q} onChange={e => setQ(e.target.value)} /></div>
           <div><label className={lbl}>País</label><select className={field} value={pais} onChange={e => setPais(e.target.value)}><option value="BR">Brasil</option><option value="US">Estados Unidos</option><option value="PT">Portugal</option></select></div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar anúncios"}</button>
+          <button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar anúncios"}</button>
         </div>
         {erro && (codigoErro === "permissao" || codigoErro === "token") ? (
-          <div className="mt-3 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 p-3">
-            <p className="text-sm font-bold text-[#D4AF37]">Busca ao vivo ligando</p>
+          <div className="mt-3 rounded-xl border border-[#D6BB6C]/50 bg-[#D6BB6C]/10 p-3">
+            <p className="text-sm font-bold text-[#D6BB6C]">Busca ao vivo ligando</p>
             <p className="mt-1 text-xs leading-5 text-gray-200">{erro}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button onClick={buscar} disabled={buscando} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">{buscando ? "Buscando..." : "Tentar a busca de novo"}</button>
+              <button onClick={buscar} disabled={buscando} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">{buscando ? "Buscando..." : "Tentar a busca de novo"}</button>
               <span className="text-[11px] text-gray-400">Isto não é "zero anúncios": é a permissão ligando. O modo manual aqui embaixo já classifica com a mesma regra.</span>
             </div>
           </div>
@@ -9886,7 +9887,7 @@ function BibliotecaAnuncios({ perfil, email }) {
         {resultados && resultados.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum anúncio ativo encontrado para essa busca. Tente outra palavra-chave.</p> : null}
         {resultados && resultados.length > 0 ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{resultados.map((g, i) => cartaoModelo(g, i, false))}</div> : null}
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Classificar um anúncio que você viu</p>
         <p className="text-xs text-gray-500">Viu um anúncio rodando? Cole os dados dele aqui e o sistema classifica com a mesma regra.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -9896,12 +9897,12 @@ function BibliotecaAnuncios({ perfil, email }) {
           <div><label className={lbl}>Última cópia vista em</label><input className={field} type="date" value={manUltima} onChange={e => setManUltima(e.target.value)} /></div>
           <div className="sm:col-span-2"><label className={lbl}>Para onde o anúncio manda</label><input className={field} placeholder="Ex.: WhatsApp direto, página, link na bio" value={manDestino} onChange={e => setManDestino(e.target.value)} /></div>
         </div>
-        <div className="mt-3"><button onClick={classificarManual} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Classificar anúncio</button></div>
+        <div className="mt-3"><button onClick={classificarManual} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Classificar anúncio</button></div>
         {manResultado ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{cartaoModelo(manResultado, 0, false)}</div> : null}
       </div>
       {salvos.length > 0 ? <div className="mt-4"><p className={lbl}>Modelos salvos do seu nicho ({salvosVisiveis.length}{salvosOcultos > 0 ? " · " + salvosOcultos + " de outro nicho ocultos" : ""})</p><div className="grid gap-3 sm:grid-cols-2">{salvosVisiveis.map((g, i) => cartaoModelo(g, i, true))}</div>{salvosVisiveis.length === 0 ? <p className="mt-2 text-xs text-gray-500">Você tem modelos salvos, mas nenhum do seu nicho atual. Troque o nicho no Perfil para vê-los.</p> : null}</div> : null}
-      {modelando ? <div className="mt-4 rounded-2xl border border-[#D4AF37]/50 bg-[#18181b] p-4 sm:p-5">
-        <p className="text-sm font-bold text-gray-100">Sua versão modelada <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Modelo · revise antes de usar</span></p>
+      {modelando ? <div className="mt-4 rounded-2xl border border-[#D6BB6C]/50 bg-[#0a0a0a] p-4 sm:p-5">
+        <p className="text-sm font-bold text-gray-100">Sua versão modelada <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Modelo · revise antes de usar</span></p>
         <p className="mt-1 text-xs text-gray-500">Modelada a partir do anúncio de {modelando.fonte.pagina || "Anunciante"} ({ROTULO_ANGULO[modelando.oferta.angulo] || modelando.oferta.angulo}), para {modelando.oferta.empresa}{modelando.oferta.nicho ? " · " + modelando.oferta.nicho : ""}. É um modelo por nicho: a versão personalizada, com as palavras do anúncio original, você revisa e ajusta com as suas palavras antes de usar.</p>
         <div className="mt-3 grid gap-2 text-xs text-gray-300">
           <p><b className="text-gray-100">Gancho:</b> {modelando.oferta.gancho}</p>
@@ -9909,14 +9910,14 @@ function BibliotecaAnuncios({ perfil, email }) {
           <p><b className="text-gray-100">Ângulo:</b> {ROTULO_ANGULO[modelando.oferta.angulo] || modelando.oferta.angulo}{" · "}<b className="text-gray-100">CTA:</b> {modelando.oferta.cta}{" · "}<b className="text-gray-100">Destino sugerido:</b> {modelando.oferta.destino}</p>
           <p><b className="text-gray-100">Oferta:</b> {modelando.oferta.oferta}</p>
         </div>
-        <p className="mt-3 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{modelando.oferta.texto}</p>
+        <p className="mt-3 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{modelando.oferta.texto}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <CopyBtn texto={modelando.oferta.texto} label="Copiar oferta modelada" />
-          <button onClick={salvarModelada} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar oferta modelada</button>
+          <button onClick={salvarModelada} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Salvar oferta modelada</button>
           <button onClick={() => setModelando(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Fechar</button>
         </div>
       </div> : null}
-      {modeladas.length > 0 ? <div className="mt-4"><p className={lbl}>Ofertas modeladas ({modeladas.filter(m => nichoPertence(m.nicho, perfil)).length})</p><div className="grid gap-3 sm:grid-cols-2">{modeladas.filter(m => nichoPertence(m.nicho, perfil)).map((m, i) => <div key={i} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4"><p className="text-xs font-bold text-gray-100">{m.empresa}{m.fonte ? <span className="ml-2 text-xs font-normal text-gray-500">a partir de {m.fonte}</span> : null}</p><p className="mt-2 whitespace-pre-wrap text-xs text-gray-300">{m.texto}</p><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={m.texto} label="Copiar oferta" /><button onClick={() => removerModelada(m.texto)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover</button></div></div>)}</div></div> : null}
+      {modeladas.length > 0 ? <div className="mt-4"><p className={lbl}>Ofertas modeladas ({modeladas.filter(m => nichoPertence(m.nicho, perfil)).length})</p><div className="grid gap-3 sm:grid-cols-2">{modeladas.filter(m => nichoPertence(m.nicho, perfil)).map((m, i) => <div key={i} className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4"><p className="text-xs font-bold text-gray-100">{m.empresa}{m.fonte ? <span className="ml-2 text-xs font-normal text-gray-500">a partir de {m.fonte}</span> : null}</p><p className="mt-2 whitespace-pre-wrap text-xs text-gray-300">{m.texto}</p><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={m.texto} label="Copiar oferta" /><button onClick={() => removerModelada(m.texto)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover</button></div></div>)}</div></div> : null}
     </section>
   );
 }
@@ -10209,41 +10210,41 @@ function ProspeccaoAtiva({ perfil, email }) {
   const ocultos = lista.length - visiveis.length;
   return (
     <section id="sec-prospeccao" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Prospecção Ativa</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Prospecção Ativa</h2>
       <p className="text-xs text-gray-500 mb-3">Digite o tipo de cliente e o sistema busca no Brasil inteiro e traz os anunciantes ativos com a mensagem pronta para aprovar, ou monte a lista manualmente com o funil auditado. A lista é ordenada pelo potencial de fechamento: ticket alto, margem e caixa para investir em setup e recorrência. A caça é aberta: médicos, clínicas, harmonização e estética avançada seguem fortes, mas qualquer nicho com sinais de ticket e estrutura sobe na lista marcado como descoberta; produto barato, bijuteria e varejo sem margem e salão de baixo orçamento ficam no fim, marcados. Nada é enviado sozinho: revise a mensagem e envie pelo seu Instagram. A abordagem é sempre consultiva: reconhecimento do posicionamento e da trajetória, a falha exata do funil e a sugestão na medida do que a empresa já usa. {nichoAtual ? "A lista mostra só o seu nicho: " + nichoAtual + ". Para trocar de nicho, altere nas configurações do Perfil." : "Você ainda não escolheu um nicho no Perfil: escolha um para travar a prospecção no seu mercado."}</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Buscar clientes automaticamente</p>
         <p className="text-xs text-gray-500">Digite o tipo de cliente: o sistema busca os anunciantes ativos no Brasil inteiro pelo termo, sem filtro de cidade, e traz a lista ordenada pelo potencial de compra, com a auditoria do funil e a mensagem pronta para cada um. A cidade só é registrada quando aparece no próprio anúncio. Só entram empresas reais encontradas na busca, com o anúncio ativo confirmado quando possível. Nada é enviado sozinho: revise a mensagem, edite se quiser, e mande pelo seu Instagram.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Tipo de cliente (nicho)</label><input className={field} placeholder={nichoAtual ? "Seu nicho: " + nichoAtual : "Ex.: harmonização facial"} value={buscaNicho} onChange={e => setBuscaNicho(e.target.value)} /></div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">{vocabNicho(perfil).prospeccao.alvos.map(a => <button key={a} onClick={() => setBuscaNicho(a)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-[11px] font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">{a}</button>)}</div>
+        <div className="mt-3 flex flex-wrap gap-2">{vocabNicho(perfil).prospeccao.alvos.map(a => <button key={a} onClick={() => setBuscaNicho(a)} className="rounded-full border border-[#D6BB6C]/50 px-3 py-1 text-[11px] font-bold text-[#D6BB6C] hover:bg-[#D6BB6C]/10">{a}</button>)}</div>
         <p className="mt-2 text-xs text-gray-500">No seu nicho, os sinais que importam: {vocabNicho(perfil).prospeccao.sinais}.</p>
-        <div className="mt-3"><button onClick={buscarEmpresas} disabled={buscandoAuto} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscandoAuto ? "Buscando..." : "Buscar empresas"}</button></div>
+        <div className="mt-3"><button onClick={buscarEmpresas} disabled={buscandoAuto} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{buscandoAuto ? "Buscando..." : "Buscar empresas"}</button></div>
         {erroAuto ? <p className="mt-3 text-xs font-semibold text-red-400">{erroAuto}</p> : null}
         {achados.length > 0 ? <div className="mt-4 grid gap-3">{achados.map((a, i) => (
-          <div key={a.nome + i} className="rounded-2xl border border-[#27272a] bg-[#09090b] p-4">
-            <p className="text-sm font-bold text-gray-100">{a.nome}<span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.ativoConfirmado ? "#34d39922" : "#EAB30822", color: a.ativoConfirmado ? "#34d399" : "#EAB308" }}>{a.ativoConfirmado ? "Anúncio ativo confirmado" : "Atividade não confirmada"}</span></p>
+          <div key={a.nome + i} className="rounded-2xl border border-[#27272a] bg-[#000000] p-4">
+            <p className="text-sm font-bold text-gray-100">{a.nome}<span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.ativoConfirmado ? "#34d39922" : "#DAC16D22", color: a.ativoConfirmado ? "#34d399" : "#DAC16D" }}>{a.ativoConfirmado ? "Anúncio ativo confirmado" : "Atividade não confirmada"}</span></p>
             <p className="mt-1 text-xs text-gray-400">{[a.nicho, a.cidade].filter(Boolean).join(" · ")}{" · "}{a.copias} cópias no ar{a.primeira ? " · primeira cópia em " + new Date(a.primeira).toLocaleDateString("pt-BR") : ""}{a.ultima ? " · última cópia em " + new Date(a.ultima).toLocaleDateString("pt-BR") : ""}{" · "}{DESTINOS_PROSP.find(([v]) => v === a.destino)?.[1] || ""}</p>
-            <p className="mt-2 text-xs text-gray-400"><b className="text-[#EAB308]">Funil: </b>{notaFunil(a.link)}</p>
-            {a.potencial ? <p className="mt-2 text-xs text-gray-300"><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.potencial.nota >= 65 ? "#34d39922" : a.potencial.nota >= 40 ? "#EAB30822" : "#f8717122", color: a.potencial.nota >= 65 ? "#34d399" : a.potencial.nota >= 40 ? "#EAB308" : "#f87171" }}>Potencial {a.potencial.nota}/100 · {a.potencial.faixa}{a.potencial.descoberta ? " · descoberta" : ""}</span></p> : null}
+            <p className="mt-2 text-xs text-gray-400"><b className="text-[#DAC16D]">Funil: </b>{notaFunil(a.link)}</p>
+            {a.potencial ? <p className="mt-2 text-xs text-gray-300"><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: a.potencial.nota >= 65 ? "#34d39922" : a.potencial.nota >= 40 ? "#DAC16D22" : "#f8717122", color: a.potencial.nota >= 65 ? "#34d399" : a.potencial.nota >= 40 ? "#DAC16D" : "#f87171" }}>Potencial {a.potencial.nota}/100 · {a.potencial.faixa}{a.potencial.descoberta ? " · descoberta" : ""}</span></p> : null}
             {a.potencial ? <p className="mt-1 text-[11px] text-gray-500">{a.potencial.motivos.slice(0, 3).join(" · ")}</p> : null}
             <CampoLongo className={field + " mt-3"} rows={4} value={a.dm || ""} onChange={e => setAchados(achados.map((x, j) => j === i ? { ...x, dm: e.target.value } : x))} />
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => adicionarAchado(a)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button>
+              <button onClick={() => adicionarAchado(a)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">Adicionar à lista</button>
               <button onClick={() => setAchados(achados.filter((x, j) => j !== i))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Descartar</button>
             </div>
           </div>
         ))}</div> : null}
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Adicionar manualmente</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
           <div><label className={lbl}>CNPJ da empresa (opcional)</label><input className={field} placeholder="Ex.: 12.345.678/0001-95" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
-          <div className="flex items-end"><button onClick={buscarCnpj} disabled={buscandoCnpj} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2.5 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{buscandoCnpj ? "Consultando..." : "Buscar empresa"}</button></div>
+          <div className="flex items-end"><button onClick={buscarCnpj} disabled={buscandoCnpj} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2.5 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{buscandoCnpj ? "Consultando..." : "Buscar empresa"}</button></div>
         </div>
         <p className="mt-2 text-[11px] text-gray-500">Com o CNPJ, o sistema consulta o cadastro público da empresa e preenche nome, cidade e atividade. Você confere e completa o Instagram antes de adicionar.</p>
-        {msgCnpj ? <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msgCnpj}</p> : null}
+        {msgCnpj ? <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{msgCnpj}</p> : null}
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Nome ou empresa</label><input className={field} placeholder="Ex.: Dra. Claudia" value={nome} onChange={e => setNome(e.target.value)} /></div>
           <div><label className={lbl}>Tipo</label><select className={field} value={tipo} onChange={e => setTipo(e.target.value)}><option value="pessoa">Pessoa</option><option value="empresa">Empresa / equipe</option></select></div>
@@ -10255,31 +10256,31 @@ function ProspeccaoAtiva({ perfil, email }) {
           <div><label className={lbl}>Destaque (opcional)</label><input className={field} placeholder="Ex.: mais de vinte anos de experiência" value={destaque} onChange={e => setDestaque(e.target.value)} /></div>
           <div><label className={lbl}>Cópias do anúncio no ar (opcional)</label><input className={field} type="number" min="0" placeholder="Ex.: 5" value={copiasManual} onChange={e => setCopiasManual(e.target.value)} /></div>
         </div>
-        <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-gray-200"><input type="checkbox" checked={temEquipe} onChange={e => setTemEquipe(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#D4AF37]" /><span>Tem equipe e volume de atendimento (vale falar de CRM integrado e área de atendimento)</span></label>
-        <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adicionar à lista</button></div>
+        <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-gray-200"><input type="checkbox" checked={temEquipe} onChange={e => setTemEquipe(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#D6BB6C]" /><span>Tem equipe e volume de atendimento (vale falar de CRM integrado e área de atendimento)</span></label>
+        <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Adicionar à lista</button></div>
         <p className="mt-3 text-[11px] text-gray-500">Se a campanha for turbinada, a mensagem sugere migrar para o gerenciador. Se já for gerenciador, a mensagem não fala em migrar: fala só da página, dos filtros e do rastreamento. Se não der para saber de fora, a mensagem usa a versão neutra.</p>
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Roteiro por nicho</p>
         <p className="text-xs text-gray-500">Cada nicho tem o seu roteiro de abordagem, com a dor do mercado e o detalhe da sugestão. O gerador já usa o roteiro do nicho de cada prospecto; escolha um nicho abaixo para ver como fica a mensagem.</p>
         <div className="mt-3"><label className={lbl}>Ver roteiro de outro nicho</label><select className={field} value={roteiroPrev} onChange={e => setRoteiroPrev(e.target.value)}><option value="">Selecione um nicho</option>{ROTEIROS_PREVIEW.map(n => <option key={n} value={n}>{n}</option>)}</select></div>
-        {roteiroPrev ? <div className="mt-3"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerarDMProspeccao({ nome: "Exemplo", tipo: "pessoa", nicho: roteiroPrev, cidade: "Indaiatuba", insta: "", destino: "whatsapp", leitura: "indefinido", temEquipe: false, destaque: "" }, perfil.nicho)}</p><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={gerarDMProspeccao({ nome: "Exemplo", tipo: "pessoa", nicho: roteiroPrev, cidade: "Indaiatuba", insta: "", destino: "whatsapp", leitura: "indefinido", temEquipe: false, destaque: "" }, perfil.nicho)} label="Copiar roteiro" /></div><p className="mt-2 text-[11px] text-gray-500">Exemplo gerado com o roteiro de {roteiroPrev}. Na lista, cada prospecto usa o roteiro do próprio nicho.</p></div> : null}
+        {roteiroPrev ? <div className="mt-3"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{gerarDMProspeccao({ nome: "Exemplo", tipo: "pessoa", nicho: roteiroPrev, cidade: "Indaiatuba", insta: "", destino: "whatsapp", leitura: "indefinido", temEquipe: false, destaque: "" }, perfil.nicho)}</p><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={gerarDMProspeccao({ nome: "Exemplo", tipo: "pessoa", nicho: roteiroPrev, cidade: "Indaiatuba", insta: "", destino: "whatsapp", leitura: "indefinido", temEquipe: false, destaque: "" }, perfil.nicho)} label="Copiar roteiro" /></div><p className="mt-2 text-[11px] text-gray-500">Exemplo gerado com o roteiro de {roteiroPrev}. Na lista, cada prospecto usa o roteiro do próprio nicho.</p></div> : null}
       </div>
       {visiveis.length === 0 ? <p className="mt-3 text-sm text-gray-400">{lista.length === 0 ? "Nenhum prospecto na lista ainda. Adicione o primeiro acima." : "Você tem " + lista.length + " prospectos, mas nenhum do seu nicho atual (" + (nichoAtual || "sem nicho") + "). Troque o nicho no Perfil para vê-los."}</p> : (
         <div className="mt-4 grid gap-3">
           {ocultos > 0 ? <p className="text-[11px] text-gray-500">{ocultos} prospecto(s) de outro nicho estão ocultos. Troque o nicho no Perfil para vê-los.</p> : null}
           {visiveis.map(p => (
-            <div key={p.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+            <div key={p.id} className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-bold text-gray-100">{p.nome}{p.insta ? <span className="ml-2 text-xs font-normal text-[#D4AF37]">@{p.insta}</span> : null}</p>
-                <select className="rounded-lg bg-[#09090b] border border-[#27272a] px-2 py-1.5 text-xs text-gray-200" value={p.status} onChange={e => mudarStatus(p.id, e.target.value)}>{STATUS_PROSP.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+                <p className="text-sm font-bold text-gray-100">{p.nome}{p.insta ? <span className="ml-2 text-xs font-normal text-[#D6BB6C]">@{p.insta}</span> : null}</p>
+                <select className="rounded-lg bg-[#000000] border border-[#27272a] px-2 py-1.5 text-xs text-gray-200" value={p.status} onChange={e => mudarStatus(p.id, e.target.value)}>{STATUS_PROSP.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
               </div>
               <p className="mt-1 text-xs text-gray-400">{[p.nicho, p.cidade].filter(Boolean).join(" · ")}{p.nicho || p.cidade ? " · " : ""}{DESTINOS_PROSP.find(([v]) => v === p.destino)?.[1] || ""} · {LEITURAS_PROSP.find(([v]) => v === p.leitura)?.[1] || ""}{p.temEquipe ? " · com equipe" : ""}</p>
-              {p.potencial ? <p className="mt-1 text-xs text-gray-300"><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: p.potencial.nota >= 65 ? "#34d39922" : p.potencial.nota >= 40 ? "#EAB30822" : "#f8717122", color: p.potencial.nota >= 65 ? "#34d399" : p.potencial.nota >= 40 ? "#EAB308" : "#f87171" }}>Potencial {p.potencial.nota}/100 · {p.potencial.faixa}{p.potencial.descoberta ? " · descoberta" : ""}</span></p> : null}
+              {p.potencial ? <p className="mt-1 text-xs text-gray-300"><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ background: p.potencial.nota >= 65 ? "#34d39922" : p.potencial.nota >= 40 ? "#DAC16D22" : "#f8717122", color: p.potencial.nota >= 65 ? "#34d399" : p.potencial.nota >= 40 ? "#DAC16D" : "#f87171" }}>Potencial {p.potencial.nota}/100 · {p.potencial.faixa}{p.potencial.descoberta ? " · descoberta" : ""}</span></p> : null}
               {p.potencial ? <p className="mt-1 text-[11px] text-gray-500">{p.potencial.motivos.slice(0, 3).join(" · ")}</p> : null}
               {p.copias ? <p className="mt-1 text-xs text-gray-400">{p.copias} cópias no ar{p.ultima ? " · última cópia em " + new Date(p.ultima).toLocaleDateString("pt-BR") : ""}{" · "}{p.ativoConfirmado ? "anúncio ativo confirmado" : "atividade não confirmada, confira antes de abordar"}</p> : null}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => abrirDM(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">{dmAberta && dmAberta.id === p.id ? "Fechar mensagem" : "Gerar mensagem"}</button>
+                <button onClick={() => abrirDM(p)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">{dmAberta && dmAberta.id === p.id ? "Fechar mensagem" : "Gerar mensagem"}</button>
                 <button onClick={() => remover(p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Remover</button>
               </div>
               {dmAberta && dmAberta.id === p.id ? <div className="mt-3"><CampoLongo className={field} rows={5} value={dmTexto} onChange={e => setDmTexto(e.target.value)} /><div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={dmTexto} label="Copiar mensagem" onCopiar={() => { guardar(lista.map(x => x.id === p.id ? { ...x, dm: dmTexto, status: x.status === "novo" ? "contatado" : x.status } : x)); }} /></div><p className="mt-2 text-[11px] text-gray-500">Edite a mensagem antes de copiar, se quiser. Ao copiar, o status vira "Contatado". Atualize para "Respondeu" ou "Fechou" conforme a conversa andar.</p></div> : null}
@@ -10344,7 +10345,7 @@ function trialExpirado(expiraISO, agoraMs) {
 function textoAssinatura(info, agoraMs) {
   const dataBR = (iso) => { const t = iso ? new Date(iso).getTime() : NaN; return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("pt-BR"); };
   const valorBR = (centavos) => centavos == null || !(Number(centavos) > 0) ? "" : (Number(centavos) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  if (!info || info.sem_registro) return { titulo: "Sua conta está liberada", texto: "Seu acesso continua como está. Quando uma assinatura mensal estiver ligada a esta conta, o estado dela aparece aqui.", selo: "Liberada", renovar: false };
+  if (!info || info.sem_registro) return { titulo: "Assinatura pendente", texto: "Ative a assinatura mensal para liberar o sistema completo. Garantia de 7 dias, cancele quando quiser.", selo: "Pendente", renovar: true };
   if (info.plano === "vitalicio" || info.estado === "vitalicia") return { titulo: "Assinatura vitalícia", texto: "Seu acesso é para sempre: não vence, não precisa renovar e não é cobrado de novo. O sistema fica todo liberado para você.", selo: "Vitalícia", renovar: false };
   const ate = dataBR(info.expira_em);
   if (info.plano === "trial" || info.estado === "teste") {
@@ -10551,27 +10552,27 @@ function RespostasAvaliacoes({ perfil, email }) {
   const respondidas = lista.filter(a => a.respondida).length;
   return (
     <section id="sec-avaliacoes" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Avaliações do Google · painel e respostas</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Avaliações do Google · painel e respostas</h2>
       <p className="text-xs text-gray-500 mb-3">Painel de reputação da sua empresa: nota média, total de avaliações e as que ainda precisam de resposta. Avaliação nova entra como pendente, você escolhe uma das 3 opções de resposta e aprova antes de publicar. Nada é publicado sozinho. Tudo aqui é só da sua conta: as avaliações de uma empresa nunca aparecem no sistema de outra.</p>
       <div className="mb-3 grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-3 text-center"><p className="text-xl font-extrabold text-[#D4AF37]">{lista.length ? media.toFixed(1).replace(".", ",") + " ★" : "—"}</p><p className="text-[11px] text-gray-500">Nota média</p></div>
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{lista.length}</p><p className="text-[11px] text-gray-500">Avaliações</p></div>
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-3 text-center"><p className="text-xl font-extrabold text-[#EAB308]">{pendentes}</p><p className="text-[11px] text-gray-500">Pendentes · {respondidas} respondidas</p></div>
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-3 text-center"><p className="text-xl font-extrabold text-[#D6BB6C]">{lista.length ? media.toFixed(1).replace(".", ",") + " ★" : "—"}</p><p className="text-[11px] text-gray-500">Nota média</p></div>
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{lista.length}</p><p className="text-[11px] text-gray-500">Avaliações</p></div>
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-3 text-center"><p className="text-xl font-extrabold text-[#DAC16D]">{pendentes}</p><p className="text-[11px] text-gray-500">Pendentes · {respondidas} respondidas</p></div>
       </div>
-      <div className="mb-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mb-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Conectar o Google (leitura e resposta ao vivo)</p>
         <p className="mt-1 text-xs text-gray-400">Sem chave para colar: toque em Conectar Google, entre com a conta Google que administra o perfil da empresa e autorize. O e-mail identifica a conta, mas é o login no Google que autoriza. Depois toque em Procurar meus perfis e escolha o perfil da empresa: com o perfil escolhido, avaliação nova entra na caixa de leads e avisa no celular. Toque em Buscar para conferir as avaliações novas.</p>
         <p className="mt-3 text-xs font-semibold text-gray-200">{conn.oauth ? "Conta Google conectada" + (conn.oauthEmail ? ": " + conn.oauthEmail : "") + "." : "Conta Google não conectada."}{conn.locationTitle ? " Perfil escolhido: " + conn.locationTitle + "." : ""}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={conectarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{conn.oauth ? "Trocar conta Google" : "Conectar Google"}</button>
-          <button onClick={descobrirLocais} disabled={buscando || !conn.oauth} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Procurar meus perfis</button>
+          <button onClick={conectarGoogle} disabled={buscando} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{conn.oauth ? "Trocar conta Google" : "Conectar Google"}</button>
+          <button onClick={descobrirLocais} disabled={buscando || !conn.oauth} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">Procurar meus perfis</button>
           {conn.oauth ? <button onClick={desconectarGoogle} disabled={buscando} className="rounded-xl border border-[#27272a] px-4 py-2 text-sm font-bold text-gray-300 disabled:opacity-50">Desconectar</button> : null}
         </div>
         {locais.length > 0 ? <div className="mt-3"><label className={lbl}>Perfil da empresa</label><select className={field} value={conn.locationId || ""} onChange={e => { const l = locais.find(x => x.locationId === e.target.value); guardarConn({ ...conn, accountId: l ? l.accountId : "", locationId: e.target.value, locationTitle: l ? l.titulo : "" }); if (l) { tokenSessao().then(tok => { if (tok) fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ action: "salvar-google-local", accountId: l.accountId, locationId: l.locationId, titulo: l.titulo }) }).catch(() => {}); }); } }}><option value="">Escolha o perfil</option>{locais.map(l => <option key={l.accountId + "/" + l.locationId} value={l.locationId}>{l.titulo}{l.conta ? " (" + l.conta + ")" : ""}</option>)}</select></div> : null}
-        <div className="mt-3"><button onClick={buscarGoogle} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar avaliações do Google"}</button></div>
+        <div className="mt-3"><button onClick={buscarGoogle} disabled={buscando} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar avaliações do Google"}</button></div>
         <p className="mt-3 text-[11px] text-gray-500">Passo a passo para você: 1. Toque em Conectar Google. 2. Entre com a conta Google que administra o perfil da empresa. 3. Autorize o acesso. 4. Toque em Procurar meus perfis e escolha o perfil. A conexão com o Google está a caminho: enquanto isso, cole a avaliação aqui embaixo e o sistema escreve 3 opções de resposta para você aprovar e publicar.</p>
         <div className="mt-4 border-t border-[#27272a] pt-4">
-          <button onClick={() => setMostrarAvancado(!mostrarAvancado)} className="text-xs font-bold text-[#D4AF37]">{mostrarAvancado ? "Fechar opção avançada" : "Opção avançada: colar token manualmente"}</button>
+          <button onClick={() => setMostrarAvancado(!mostrarAvancado)} className="text-xs font-bold text-[#D6BB6C]">{mostrarAvancado ? "Fechar opção avançada" : "Opção avançada: colar token manualmente"}</button>
           {mostrarAvancado ? <div>
             <p className="mt-2 text-[11px] text-gray-500">Só use se já tiver um token de acesso válido. O normal é conectar a conta pelo botão acima. O token fica só neste navegador, na sua conta.</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -10588,39 +10589,39 @@ function RespostasAvaliacoes({ perfil, email }) {
             <div><label className={lbl}>Chave do Places (opcional, avançado)</label><input className={field} placeholder="Só se quiser usar a sua própria chave" value={conn.placesKey || ""} onChange={e => guardarConn({ ...conn, placesKey: e.target.value })} /><p className="mt-1 text-[11px] text-gray-500">Por padrão o sistema usa a chave do servidor, se o dono tiver configurado. Cole a sua só se quiser usar a sua própria.</p></div>
             <div><label className={lbl}>ID do local (Place ID)</label><input className={field} placeholder="Ex.: ChIJ..." value={conn.placeId || ""} onChange={e => guardarConn({ ...conn, placeId: e.target.value })} /></div>
           </div>
-          <div className="mt-3"><button onClick={buscarPlaces} disabled={buscando} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar 5 mais recentes"}</button></div>
+          <div className="mt-3"><button onClick={buscarPlaces} disabled={buscando} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar 5 mais recentes"}</button></div>
         </div>
       </div>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-bold text-gray-100">Adicionar avaliação manualmente</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Quem avaliou (opcional)</label><input className={field} placeholder="Ex.: Maria" value={nome} onChange={e => setNome(e.target.value)} /></div>
           <div><label className={lbl}>Estrelas</label><select className={field} value={estrelas} onChange={e => setEstrelas(parseInt(e.target.value, 10))}>{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} {n === 1 ? "estrela" : "estrelas"}</option>)}</select></div>
           <div className="sm:col-span-2"><label className={lbl}>Texto da avaliação</label><CampoLongo className={field} rows={3} placeholder="Cole aqui o que a pessoa escreveu" value={texto} onChange={e => setTexto(e.target.value)} /></div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Escrever resposta</button><button onClick={adicionar} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37]">Adicionar à lista como pendente</button></div>
-        {resposta ? <div className="mt-4"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{resposta}</p><div className="mt-3"><CopyBtn texto={resposta} label="Copiar resposta" /></div><p className="mt-2 text-[11px] text-gray-500">Avaliação negativa: a resposta agradece, lamenta e chama para resolver no direto, sem discutir em público. Avaliação positiva: agradece e convida a voltar.</p></div> : null}
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Escrever resposta</button><button onClick={adicionar} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C]">Adicionar à lista como pendente</button></div>
+        {resposta ? <div className="mt-4"><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{resposta}</p><div className="mt-3"><CopyBtn texto={resposta} label="Copiar resposta" /></div><p className="mt-2 text-[11px] text-gray-500">Avaliação negativa: a resposta agradece, lamenta e chama para resolver no direto, sem discutir em público. Avaliação positiva: agradece e convida a voltar.</p></div> : null}
       </div>
-      {msg && <p className="mt-3 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-3 text-xs text-[#DAC16D]">{msg}</p>}
       {lista.length > 0 && <div className="mt-4 grid gap-3">
         {lista.map(av => { const ops = gerarOpcoesRespostaAvaliacao(av, perfil); const idx = escolhida[av.id] || 0; return (
-          <div key={av.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div key={av.id} className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0"><p className="text-sm font-bold text-gray-100 break-words">{av.nome || "Avaliação"} · {"★".repeat(av.estrelas | 0)}{"☆".repeat(5 - (av.estrelas | 0))}</p><p className="mt-1 text-sm text-gray-300 break-words">{av.texto}</p><p className="mt-1 text-[11px] text-gray-500">{av.data ? new Date(av.data + "T00:00:00").toLocaleDateString("pt-BR") : ""}{av.fonte && av.fonte !== "manual" ? " · via " + (av.fonte === "google" ? "Google Business" : "Places") : ""}</p></div>
-              <span className={"shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (av.status === "publicada" ? "bg-emerald-500/15 text-emerald-300" : av.status === "aprovada" ? "bg-[#D4AF37]/15 text-[#D4AF37]" : "bg-[#EAB308]/15 text-[#EAB308]")}>{av.status === "publicada" ? "Publicada" : av.status === "aprovada" ? "Aprovada" : "Pendente"}</span>
+              <span className={"shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (av.status === "publicada" ? "bg-emerald-500/15 text-emerald-300" : av.status === "aprovada" ? "bg-[#D6BB6C]/15 text-[#D6BB6C]" : "bg-[#DAC16D]/15 text-[#DAC16D]")}>{av.status === "publicada" ? "Publicada" : av.status === "aprovada" ? "Aprovada" : "Pendente"}</span>
             </div>
             {av.status === "pendente" && <>
               <p className="mt-3 text-xs font-bold text-gray-200">Escolha uma das 3 opções (modelo fixo por enquanto, a resposta personalizada chega com a chave de IA):</p>
               <div className="mt-2 grid gap-2">
-                {ops.map((op, i) => <button key={i} onClick={() => { setEscolhida({ ...escolhida, [av.id]: i }); setEditada({ ...editada, [av.id]: op.texto }); }} className={"rounded-xl border p-3 text-left text-xs text-gray-200 " + (idx === i ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}><b className="text-[#D4AF37]">{op.rotulo}.</b> {op.texto}</button>)}
+                {ops.map((op, i) => <button key={i} onClick={() => { setEscolhida({ ...escolhida, [av.id]: i }); setEditada({ ...editada, [av.id]: op.texto }); }} className={"rounded-xl border p-3 text-left text-xs text-gray-200 " + (idx === i ? "border-[#D6BB6C] bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#000000]")}><b className="text-[#D6BB6C]">{op.rotulo}.</b> {op.texto}</button>)}
               </div>
               <CampoLongo className={field + " mt-2"} rows={3} value={textoEscolhido(av)} onChange={e => setEditada({ ...editada, [av.id]: e.target.value })} />
               <div className="mt-2 flex flex-wrap gap-2">
-                <button onClick={() => aprovar(av)} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Aprovar e copiar resposta</button>
-                {av.fonte === "google" && av.idGoogle && <button onClick={() => publicarGoogle(av)} disabled={buscando} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Publicar no Google</button>}
+                <button onClick={() => aprovar(av)} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Aprovar e copiar resposta</button>
+                {av.fonte === "google" && av.idGoogle && <button onClick={() => publicarGoogle(av)} disabled={buscando} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">Publicar no Google</button>}
               </div>
             </>}
-            {av.status !== "pendente" && av.respostaPublicada && <div className="mt-3"><p className="text-xs font-bold text-gray-200">Resposta {av.status === "publicada" ? "publicada" : "aprovada"}:</p><p className="mt-1 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{av.respostaPublicada}</p><div className="mt-2"><CopyBtn texto={av.respostaPublicada} label="Copiar resposta" /></div></div>}
+            {av.status !== "pendente" && av.respostaPublicada && <div className="mt-3"><p className="text-xs font-bold text-gray-200">Resposta {av.status === "publicada" ? "publicada" : "aprovada"}:</p><p className="mt-1 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{av.respostaPublicada}</p><div className="mt-2"><CopyBtn texto={av.respostaPublicada} label="Copiar resposta" /></div></div>}
           </div>
         ); })}
       </div>}
@@ -10673,30 +10674,30 @@ function TranscricaoReunioes({ perfil, email }) {
   };
   return (
     <section id="sec-transcricao" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Transcrição de reuniões</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Transcrição de reuniões</h2>
       <p className="text-xs text-gray-500 mb-3">Suba o áudio da reunião ou do atendimento e receba o texto em português, com as tarefas sugeridas. Áudio de até 4 MB. Nada é publicado ou enviado sozinho.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="cursor-pointer rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200 hover:border-[#D4AF37]/60">Escolher áudio<input type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm" className="hidden" onChange={escolher} /></label>
+          <label className="cursor-pointer rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200 hover:border-[#D6BB6C]/60">Escolher áudio<input type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm" className="hidden" onChange={escolher} /></label>
           {nomeArquivo && <span className="text-xs text-gray-300">{nomeArquivo}</span>}
-          <button onClick={transcrever} disabled={transcrevendo || !arquivo} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{transcrevendo ? "Transcrevendo..." : "Transcrever"}</button>
+          <button onClick={transcrever} disabled={transcrevendo || !arquivo} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{transcrevendo ? "Transcrevendo..." : "Transcrever"}</button>
         </div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
         <div className="mt-4 border-t border-[#27272a] pt-4">
           <p className={lbl}>Sem áudio? Cole o texto da reunião</p>
           <CampoLongo className={field} rows={4} placeholder="Cole aqui o texto da reunião ou do atendimento e o sistema organiza as tarefas." value={textoColado} onChange={e => setTextoColado(e.target.value)} />
-          <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => { const t = textoColado.trim(); if (t.length < 20) { setErro("Cole um texto um pouco maior para o sistema organizar as tarefas."); return; } setErro(""); setTexto(t); setNomeArquivo("Texto colado"); setTarefas(sugerirTarefasTranscricao(t)); }} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Organizar tarefas do texto</button></div>
+          <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => { const t = textoColado.trim(); if (t.length < 20) { setErro("Cole um texto um pouco maior para o sistema organizar as tarefas."); return; } setErro(""); setTexto(t); setNomeArquivo("Texto colado"); setTarefas(sugerirTarefasTranscricao(t)); }} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Organizar tarefas do texto</button></div>
         </div>
         {texto && <div className="mt-4">
           <p className={lbl}>Transcrição</p>
-          <p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{texto}</p>
-          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={texto} label="Copiar transcrição" /><button onClick={() => { if (!salvas.some(s => s.texto === texto)) guardar([{ id: Date.now(), arquivo: nomeArquivo, texto, tarefas, data: hojeISO() }, ...salvas].slice(0, 20)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar transcrição</button></div>
+          <p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{texto}</p>
+          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={texto} label="Copiar transcrição" /><button onClick={() => { if (!salvas.some(s => s.texto === texto)) guardar([{ id: Date.now(), arquivo: nomeArquivo, texto, tarefas, data: hojeISO() }, ...salvas].slice(0, 20)); }} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Salvar transcrição</button></div>
         </div>}
         {tarefas.length > 0 && <div className="mt-4">
           <p className={lbl}>Tarefas sugeridas (só sugestão · revise antes de usar)</p>
-          <div className="grid gap-2">{tarefas.map((t, i) => <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{t}</p><CopyBtn texto={t} label="Copiar" /></div>)}</div>
+          <div className="grid gap-2">{tarefas.map((t, i) => <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm text-gray-200">{t}</p><CopyBtn texto={t} label="Copiar" /></div>)}</div>
         </div>}
-        {salvas.length > 0 && <div className="mt-4"><p className={lbl}>Transcrições salvas ({salvas.length})</p><div className="grid gap-2">{salvas.map((s, i) => <div key={s.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{s.arquivo || "Áudio"}{s.data ? <span className="ml-2 text-xs text-gray-500">{s.data}</span> : null}</p><div className="flex gap-2"><CopyBtn texto={s.texto} label="Copiar" /><button onClick={() => guardar(salvas.filter(x => x !== s))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+        {salvas.length > 0 && <div className="mt-4"><p className={lbl}>Transcrições salvas ({salvas.length})</p><div className="grid gap-2">{salvas.map((s, i) => <div key={s.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm text-gray-200">{s.arquivo || "Áudio"}{s.data ? <span className="ml-2 text-xs text-gray-500">{s.data}</span> : null}</p><div className="flex gap-2"><CopyBtn texto={s.texto} label="Copiar" /><button onClick={() => guardar(salvas.filter(x => x !== s))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
       </div>
     </section>
   );
@@ -10706,13 +10707,13 @@ function EmBreve() {
   const marcar = (id) => setInteresse(a => { const n = a.includes(id) ? a.filter(x => x !== id) : [...a, id]; try { localStorage.setItem("elite_embreve_interesse", JSON.stringify(n)); } catch (e) {} return n; });
   return (
     <section id="sec-embreve" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Em breve</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Em breve</h2>
       <p className="text-xs text-gray-500 mb-3">Próximas funções do sistema, em preparação.</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        {ITENS_EM_BREVE.map(it => <div key={it.id} className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-100">{it.t}<span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></p>
+        {ITENS_EM_BREVE.map(it => <div key={it.id} className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-gray-100">{it.t}<span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span></p>
           <p className="mt-1 text-xs text-gray-400">{it.x}</p>
-          <button onClick={() => marcar(it.id)} className="mt-3 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">{interesse.includes(it.id) ? "✓ Quero quando lançar" : "Avise-me quando lançar"}</button>
+          <button onClick={() => marcar(it.id)} className="mt-3 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">{interesse.includes(it.id) ? "✓ Quero quando lançar" : "Avise-me quando lançar"}</button>
         </div>)}
       </div>
     </section>
@@ -11091,9 +11092,9 @@ function BriefingPreReuniao({ perfil, email }) {
   };
   return (
     <section id="sec-briefing" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Briefing pré-reunião</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Briefing pré-reunião</h2>
       <p className="text-xs text-gray-500 mb-3">Antes da ligação, monte o resumo de uma página da empresa: o que ela vende, o que foi observado no site e as perguntas certas. Só informação pública do negócio, com a fonte. Nada é enviado sozinho.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Empresa</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={empresa} onChange={e => setEmpresa(e.target.value)} /></div>
           <div><label className={lbl}>Site (ou Instagram)</label><input className={field} placeholder="Ex.: clinicasorriso.com.br" value={site} onChange={e => setSite(e.target.value)} /></div>
@@ -11102,23 +11103,23 @@ function BriefingPreReuniao({ perfil, email }) {
           <div><label className={lbl}>Tempo de mercado (opcional)</label><input className={field} placeholder="Ex.: 5 anos" value={anos} onChange={e => setAnos(e.target.value)} /></div>
           <div className="sm:col-span-2"><label className={lbl}>O que você observou no site (perguntar, não afirmar)</label><input className={field} placeholder="Ex.: não vi agendamento online no site" value={gap} onChange={e => setGap(e.target.value)} /></div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2"><button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar briefing</button><button onClick={escreverComIA} disabled={ocupadoIA} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{ocupadoIA ? "Escrevendo..." : "Escrever com IA"}</button></div>
-        {textoIA && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(origemIA)}</p>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={montar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Montar briefing</button><button onClick={escreverComIA} disabled={ocupadoIA} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{ocupadoIA ? "Escrevendo..." : "Escrever com IA"}</button></div>
+        {textoIA && <div className="mt-4 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-3">
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">{seloIA(origemIA)}</p>
           <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{textoIA}</p>
-          {avisoIA && <p className="mt-2 text-[11px] text-[#EAB308]">{avisoIA}</p>}
+          {avisoIA && <p className="mt-2 text-[11px] text-[#DAC16D]">{avisoIA}</p>}
           <div className="mt-2"><CopyBtn texto={textoIA} label="Copiar briefing com IA" /></div>
         </div>}
-        {brief && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        {brief && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">{brief.empresa}</p>
           {brief.sobre && <p className="mt-1 text-xs text-gray-300">{brief.sobre}</p>}
           {brief.pontos.map((p, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {p}</p>)}
-          <p className="mt-2 text-xs font-bold text-[#EAB308]">Perguntas para a ligação:</p>
+          <p className="mt-2 text-xs font-bold text-[#DAC16D]">Perguntas para a ligação:</p>
           {brief.perguntas.map((p, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {p}</p>)}
           {brief.fontes.length > 0 && <p className="mt-2 text-[11px] text-gray-500">Fonte: {brief.fontes.join(", ")}</p>}
-          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoBrief(brief)} label="Copiar briefing" /><button onClick={() => { if (!salvos.some(s => s.empresa === brief.empresa)) guardar([{ ...brief, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar briefing</button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoBrief(brief)} label="Copiar briefing" /><button onClick={() => { if (!salvos.some(s => s.empresa === brief.empresa)) guardar([{ ...brief, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Salvar briefing</button></div>
         </div>}
-        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Briefings salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((b, i) => <div key={b.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{b.empresa}{b.site ? <span className="ml-2 text-xs text-gray-500">{b.site}</span> : null}</p><div className="flex gap-2"><CopyBtn texto={textoBrief(b)} label="Copiar" /><button onClick={() => guardar(salvos.filter(x => x !== b))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Briefings salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((b, i) => <div key={b.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm text-gray-200">{b.empresa}{b.site ? <span className="ml-2 text-xs text-gray-500">{b.site}</span> : null}</p><div className="flex gap-2"><CopyBtn texto={textoBrief(b)} label="Copiar" /><button onClick={() => guardar(salvos.filter(x => x !== b))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
       </div>
     </section>
   );
@@ -11136,14 +11137,14 @@ function PropostaComercial({ perfil, email }) {
   const textoProp = (p) => "Proposta para " + p.cliente + (p.problema ? "\nProblema: " + p.problema : "") + "\n" + p.opcoes.map(o => "- " + o.nome + (o.recomendada ? " (recomendada)" : "") + (o.entrada ? " | entrada: " + o.entrada : "") + (o.mensal ? " | mensal: " + o.mensal : "") + (o.inclui ? " | inclui: " + o.inclui : "")).join("\n") + "\nVálida por " + p.validaAteDias + " dias. Responda com a opção que você quer e eu mando o contrato no mesmo dia.";
   return (
     <section id="sec-proposta" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Proposta comercial</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Proposta comercial</h2>
       <p className="text-xs text-gray-500 mb-3">Transforme a conversa numa proposta com 2 ou 3 opções, nas palavras do cliente, com uma recomendada. Os valores são os que você cobra: o sistema nunca inventa preço. Nada é enviado sem a sua aprovação.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Cliente</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
           <div><label className={lbl}>Problema dele (nas palavras dele)</label><input className={field} placeholder="Ex.: não consegue agendar fora do horário" value={problema} onChange={e => setProblema(e.target.value)} /></div>
         </div>
-        {opcoes.map((o, i) => <div key={i} className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        {opcoes.map((o, i) => <div key={i} className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold text-gray-100">Opção {i + 1}</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <div><label className={lbl}>Nome</label><input className={field} value={o.nome} onChange={e => mudarOpcao(i, "nome", e.target.value)} /></div>
@@ -11151,23 +11152,23 @@ function PropostaComercial({ perfil, email }) {
             <div><label className={lbl}>Mensal (como você cobra)</label><input className={field} placeholder="Ex.: 399 por mês" value={o.mensal} onChange={e => mudarOpcao(i, "mensal", e.target.value)} /></div>
             <div><label className={lbl}>Inclui</label><input className={field} placeholder="Ex.: site + anúncios" value={o.inclui} onChange={e => mudarOpcao(i, "inclui", e.target.value)} /></div>
           </div>
-          <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={o.recomendada} onChange={e => mudarOpcao(i, "recomendada", e.target.checked)} className="accent-[#D4AF37]" />Recomendada</label>
+          <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={o.recomendada} onChange={e => mudarOpcao(i, "recomendada", e.target.checked)} className="accent-[#D6BB6C]" />Recomendada</label>
         </div>)}
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={() => opcoes.length < 3 && setOpcoes([...opcoes, { nome: "", entrada: "", mensal: "", inclui: "", recomendada: false }])} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">+ Adicionar opção</button>
-          <button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar proposta</button>
+          <button onClick={montar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Montar proposta</button>
         </div>
         {prop && prop.erros.length > 0 && <div className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-3">{prop.erros.map((e, i) => <p key={i} className="text-xs text-red-300">{e}</p>)}</div>}
-        {prop && prop.pronta && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        {prop && prop.pronta && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">Proposta para {prop.cliente}</p>
           {prop.problema && <p className="mt-1 text-xs text-gray-300">Problema: {prop.problema}</p>}
           {prop.opcoes.map((o, i) => <p key={i} className="mt-2 text-xs text-gray-300"><b className="text-gray-100">{o.nome}{o.recomendada ? " (recomendada)" : ""}:</b>{o.entrada ? " entrada: " + o.entrada + "." : ""}{o.mensal ? " mensal: " + o.mensal + "." : ""}{o.inclui ? " Inclui: " + o.inclui + "." : ""}</p>)}
           <p className="mt-2 text-xs text-gray-400">Válida por {prop.validaAteDias} dias. Responda com a opção que você quer e eu mando o contrato no mesmo dia.</p>
-          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoHum || textoProp(prop)} label="Copiar proposta" /><button onClick={() => { if (!salvas.some(s => s.cliente === prop.cliente)) guardar([{ ...prop, id: Date.now() }, ...salvas].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar proposta</button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoHum || textoProp(prop)} label="Copiar proposta" /><button onClick={() => { if (!salvas.some(s => s.cliente === prop.cliente)) guardar([{ ...prop, id: Date.now() }, ...salvas].slice(0, 50)); }} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Salvar proposta</button></div>
           <BotaoHumanizar texto={textoProp(prop)} voz={perfilVozDNA(null, perfil.negocio)} onAplicar={(t) => setTextoHum(t)} />
-          {textoHum && <p className="mt-2 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#18181b] p-3 text-sm text-gray-200">{textoHum}</p>}
+          {textoHum && <p className="mt-2 whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3 text-sm text-gray-200">{textoHum}</p>}
         </div>}
-        {salvas.length > 0 && <div className="mt-4"><p className={lbl}>Propostas salvas ({salvas.length})</p><div className="grid gap-2">{salvas.map((p, i) => <div key={p.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{p.cliente}</p><div className="flex gap-2"><CopyBtn texto={textoProp(p)} label="Copiar" /><button onClick={() => guardar(salvas.filter(x => x !== p))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+        {salvas.length > 0 && <div className="mt-4"><p className={lbl}>Propostas salvas ({salvas.length})</p><div className="grid gap-2">{salvas.map((p, i) => <div key={p.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm text-gray-200">{p.cliente}</p><div className="flex gap-2"><CopyBtn texto={textoProp(p)} label="Copiar" /><button onClick={() => guardar(salvas.filter(x => x !== p))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
       </div>
     </section>
   );
@@ -11186,9 +11187,9 @@ function ContratoServico({ perfil, email }) {
   const textoCont = (c) => "Contrato de prestação de serviço\nEmpresa: " + c.empresa + "\nCliente: " + c.cliente + "\n" + c.secoes.map(s => s[0] + ": " + s[1]).join("\n") + "\n\nPagamento, propriedade, confidencialidade, responsabilidade e mudanças seguem os termos padrão revisados. Contrato modelo: um advogado deve ler os termos padrão uma vez.";
   return (
     <section id="sec-contrato" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Contrato de prestação de serviço</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Contrato de prestação de serviço</h2>
       <p className="text-xs text-gray-500 mb-3">Transforme o que foi combinado em contrato, com as seções padrão e as linhas de assinatura. O valor precisa ser o que foi combinado na ligação ou na proposta. Contrato modelo: um advogado deve ler os termos padrão uma vez. Nada é enviado sem a sua aprovação.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Cliente</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
           <div><label className={lbl}>Serviços combinados</label><input className={field} placeholder="Ex.: site com agendamento + anúncios" value={servicos} onChange={e => setServicos(e.target.value)} /></div>
@@ -11197,16 +11198,16 @@ function ContratoServico({ perfil, email }) {
           <div><label className={lbl}>Prazo</label><input className={field} placeholder="Ex.: mês a mês, cancele quando quiser" value={prazo} onChange={e => setPrazo(e.target.value)} /></div>
           <div><label className={lbl}>Início</label><input className={field} placeholder="Ex.: site no ar em até 14 dias" value={inicio} onChange={e => setInicio(e.target.value)} /></div>
         </div>
-        <div className="mt-3"><button onClick={montar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Montar contrato</button></div>
-        {cont && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <p className="text-sm font-bold text-gray-100">Contrato: {cont.empresa} e {cont.cliente} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Modelo · revise antes de enviar</span></p>
+        <div className="mt-3"><button onClick={montar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Montar contrato</button></div>
+        {cont && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+          <p className="text-sm font-bold text-gray-100">Contrato: {cont.empresa} e {cont.cliente} <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Modelo · revise antes de enviar</span></p>
           {cont.check && !cont.check.ok && <p className="mt-2 rounded-lg border border-red-500/40 bg-red-500/10 p-2 text-xs font-bold text-red-300">{cont.check.aviso}</p>}
-          {cont.faltando.length > 0 && <p className="mt-2 text-xs text-[#EAB308]">Faltando preencher: {cont.faltando.join(", ")}.</p>}
+          {cont.faltando.length > 0 && <p className="mt-2 text-xs text-[#DAC16D]">Faltando preencher: {cont.faltando.join(", ")}.</p>}
           {cont.secoes.map((s, i) => <p key={i} className="mt-1 text-xs text-gray-300"><b className="text-gray-100">{s[0]}:</b> {s[1] || "não informado"}</p>)}
           <p className="mt-2 text-[11px] text-gray-500">Pagamento, propriedade, confidencialidade, responsabilidade e mudanças seguem os termos padrão revisados. O sistema nunca assina por ninguém.</p>
-          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoCont(cont)} label="Copiar contrato" /><button onClick={() => window.print()} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Imprimir / salvar PDF</button><button onClick={() => { if (cont.check.ok && !salvos.some(s => s.cliente === cont.cliente)) guardar([{ ...cont, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Salvar contrato</button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><CopyBtn texto={textoCont(cont)} label="Copiar contrato" /><button onClick={() => window.print()} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Imprimir / salvar PDF</button><button onClick={() => { if (cont.check.ok && !salvos.some(s => s.cliente === cont.cliente)) guardar([{ ...cont, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Salvar contrato</button></div>
         </div>}
-        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Contratos salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((c, i) => <div key={c.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{c.cliente}</p><div className="flex gap-2"><CopyBtn texto={textoCont(c)} label="Copiar" /><button onClick={() => guardar(salvos.filter(x => x !== c))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
+        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Contratos salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((c, i) => <div key={c.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm text-gray-200">{c.cliente}</p><div className="flex gap-2"><CopyBtn texto={textoCont(c)} label="Copiar" /><button onClick={() => guardar(salvos.filter(x => x !== c))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div></div>)}</div></div>}
       </div>
     </section>
   );
@@ -11227,9 +11228,9 @@ function RetomarNegociacao({ perfil, email }) {
   const hoje = hojeISO();
   return (
     <section id="sec-retomar" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Retomar negociação</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Retomar negociação</h2>
       <p className="text-xs text-gray-500 mb-3">Uma tentativa, na hora certa, para a negociação que esfriou. Nunca para quem disse não, cancelou ou pediu para não contatar. Nunca duas vezes sem resposta. Nada é enviado sem a sua aprovação.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Empresa</label><input className={field} placeholder="Ex.: Clínica Sorriso" value={empresa} onChange={e => setEmpresa(e.target.value)} /></div>
           <div><label className={lbl}>Por que esfriou</label><select className={field} value={motivo} onChange={e => setMotivo(e.target.value)}><option value="prazo">Prazo não era o ideal</option><option value="orcamento">Valor não cabia</option><option value="pensando">Ainda pensando</option><option value="sem-decisao">Sem decisão</option><option value="concorrente">Fechou com outro</option><option value="silencio">Silêncio depois dos follow-ups</option></select></div>
@@ -11237,15 +11238,15 @@ function RetomarNegociacao({ perfil, email }) {
           <div><label className={lbl}>Data combinada para voltar (se combinou)</label><input type="date" className={field} value={revisitarEm} onChange={e => setRevisitarEm(e.target.value)} /></div>
           <div className="sm:col-span-2"><label className={lbl}>Novidade verdadeira para citar (opcional)</label><input className={field} placeholder="Ex.: lançamos um plano novo para clínicas" value={novidade} onChange={e => setNovidade(e.target.value)} /></div>
         </div>
-        <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adicionar negociação</button></div>
+        <div className="mt-3"><button onClick={adicionar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Adicionar negociação</button></div>
         {lista.length > 0 && <div className="mt-4 grid gap-2">{lista.map(n => {
           const el = elegivelWinBack(n, hoje);
           const msg = gerarWinBack(n, novidade);
-          return (<div key={n.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          return (<div key={n.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-sm font-bold text-gray-100">{n.empresa} <span className={"ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase " + (el.elegivel ? "bg-[#34d399]/15 text-[#34d399]" : "bg-[#27272a] text-gray-400")}>{el.elegivel ? "Pronta para retomar" : "Ainda não"}</span></p>
             <p className="mt-1 text-xs text-gray-400">{el.motivo}</p>
             {el.elegivel && <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{msg}</p>}
-            {el.elegivel && <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={msg} label="Copiar mensagem" /><button onClick={() => guardar(lista.map(x => x.id === n.id ? { ...x, winbacks: (x.winbacks || 0) + 1 } : x))} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Marcar retomada feita</button></div>}
+            {el.elegivel && <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={msg} label="Copiar mensagem" /><button onClick={() => guardar(lista.map(x => x.id === n.id ? { ...x, winbacks: (x.winbacks || 0) + 1 } : x))} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Marcar retomada feita</button></div>}
             <div className="mt-2"><button onClick={() => guardar(lista.filter(x => x.id !== n.id))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>
           </div>);
         })}</div>}
@@ -11287,30 +11288,30 @@ function CoachObjecao({ perfil }) {
   const revisar = () => setRevisao(revisarChamada({ falouMin: parseInt(falouMin, 10) || 0, clienteMin: parseInt(clienteMin, 10) || 0, perguntas: parseInt(perguntas, 10) || 0, proximoPasso }));
   return (
     <section id="sec-coach" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Coach de objeção</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Coach de objeção</h2>
       <p className="text-xs text-gray-500 mb-3">Cole o que o cliente disse e receba a resposta na hora. A versão ao vivo por legenda não roda dentro do sistema: aqui você cola a frase. Avise a todos na chamada que as anotações estão ligadas. Nada é enviado sozinho.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2"><label className={lbl}>O que o cliente disse (cole a frase exata)</label><input className={field} placeholder="Ex.: está caro para mim agora" value={fala} onChange={e => setFala(e.target.value)} /></div>
           <div><label className={lbl}>Sua linha de valor (uma frase verdadeira)</label><input className={field} placeholder="Ex.: a maioria recupera o valor com 2 clientes novos por mês" value={linhaValor} onChange={e => setLinhaValor(e.target.value)} /></div>
           <div><label className={lbl}>Plano B (opção mais leve)</label><input className={field} placeholder="Ex.: plano mensal, sem taxa de entrada" value={planoB} onChange={e => setPlanoB(e.target.value)} /></div>
           <div className="sm:col-span-2"><label className={lbl}>Prova (um fato verdadeiro, sem prometer resultado)</label><input className={field} placeholder="Ex.: clínicas parecidas com a sua usam o mesmo fluxo" value={prova} onChange={e => setProva(e.target.value)} /></div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2"><button onClick={responder} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">O que eu digo agora?</button><button onClick={reescreverComIA} disabled={ocupadoIA} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{ocupadoIA ? "Escrevendo..." : "Reescrever com IA"}</button></div>
-        {respostaIA && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(origemIA)}</p>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={responder} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">O que eu digo agora?</button><button onClick={reescreverComIA} disabled={ocupadoIA} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{ocupadoIA ? "Escrevendo..." : "Reescrever com IA"}</button></div>
+        {respostaIA && <div className="mt-4 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-3">
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">{seloIA(origemIA)}</p>
           <p className="mt-2 text-sm text-gray-100">{respostaIA}</p>
-          {avisoIA && <p className="mt-2 text-[11px] text-[#EAB308]">{avisoIA}</p>}
+          {avisoIA && <p className="mt-2 text-[11px] text-[#DAC16D]">{avisoIA}</p>}
           <div className="mt-2"><CopyBtn texto={respostaIA} label="Copiar resposta com IA" /></div>
         </div>}
-        {resposta && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
-          <p className="text-xs font-extrabold uppercase tracking-wide text-[#D4AF37]">Objeção: {resposta.objecao}</p>
+        {resposta && <div className="mt-4 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-3">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-[#D6BB6C]">Objeção: {resposta.objecao}</p>
           <p className="mt-2 text-sm text-gray-100">Diga: {resposta.dizer}</p>
           {resposta.porQue && <p className="mt-1 text-xs text-gray-400">Por que funciona: {resposta.porQue}</p>}
-          {resposta.falta && <p className="mt-1 text-xs text-[#EAB308]">{resposta.falta}</p>}
+          {resposta.falta && <p className="mt-1 text-xs text-[#DAC16D]">{resposta.falta}</p>}
           <div className="mt-2"><CopyBtn texto={resposta.dizer} label="Copiar resposta" /></div>
         </div>}
-        <div className="mt-5 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-5 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">Revisão da ligação</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <div><label className={lbl}>Minutos que você falou</label><input className={field} type="number" min="0" value={falouMin} onChange={e => setFalouMin(e.target.value)} /></div>
@@ -11318,11 +11319,11 @@ function CoachObjecao({ perfil }) {
             <div><label className={lbl}>Perguntas que você fez</label><input className={field} type="number" min="0" value={perguntas} onChange={e => setPerguntas(e.target.value)} /></div>
             <div><label className={lbl}>Próximo passo combinado</label><input className={field} placeholder="Ex.: enviar a proposta hoje" value={proximoPasso} onChange={e => setProximoPasso(e.target.value)} /></div>
           </div>
-          <div className="mt-3"><button onClick={revisar} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Revisar a ligação</button></div>
+          <div className="mt-3"><button onClick={revisar} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Revisar a ligação</button></div>
           {revisao && <div className="mt-3">
             <p className="text-xs text-gray-300">Você falou {revisao.falouPct}% da ligação. Perguntas feitas: {revisao.perguntas}.</p>
             <p className="mt-1 text-xs text-gray-300">{revisao.resumo}</p>
-            {revisao.proximoPasso ? <p className="mt-1 text-xs text-gray-300">Próximo passo: {revisao.proximoPasso}</p> : <p className="mt-1 text-xs text-[#EAB308]">Nenhum próximo passo combinado: combine um antes de desligar na próxima.</p>}
+            {revisao.proximoPasso ? <p className="mt-1 text-xs text-gray-300">Próximo passo: {revisao.proximoPasso}</p> : <p className="mt-1 text-xs text-[#DAC16D]">Nenhum próximo passo combinado: combine um antes de desligar na próxima.</p>}
           </div>}
         </div>
       </div>
@@ -11365,9 +11366,9 @@ function VozIA({ perfil }) {
   };
   return (
     <section id="sec-voz" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Voz com IA · narração e mascote</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Voz com IA · narração e mascote</h2>
       <p className="text-xs text-gray-500 mb-3">Escreva o texto e ouça a narração em português, com a voz escolhida ou a sua voz clonada. Use para o mascote falar, narrar vídeos e áudios de resposta. O link do áudio vale por 24 horas: baixe o áudio se for usar depois.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3">
           <div><label className={lbl}>Texto para narrar (no máximo 600 caracteres)</label><CampoLongo className={field} rows={3} placeholder="Ex.: Olá, tudo bem? Eu sou o sistema de governança comercial. Eu organizo a sua empresa e mostro quanto falta vender." value={texto} onChange={e => setTexto(e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -11376,13 +11377,13 @@ function VozIA({ perfil }) {
           </div>
           <p className="text-[11px] text-gray-500">A voz clonada nasce de um áudio curto de referência. Sem o id da voz clonada, vale a voz escolhida acima.</p>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerar} disabled={gerando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{gerando ? "Gerando narração..." : "Gerar narração"}</button></div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerar} disabled={gerando} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{gerando ? "Gerando narração..." : "Gerar narração"}</button></div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
-        {aviso && <p className="mt-3 text-[11px] text-[#EAB308]">{aviso}</p>}
-        {audioUrl && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        {aviso && <p className="mt-3 text-[11px] text-[#DAC16D]">{aviso}</p>}
+        {audioUrl && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold text-gray-100">Narração pronta</p>
           <audio className="mt-2 w-full" controls src={audioUrl} />
-          <div className="mt-2 flex flex-wrap gap-2"><a href={audioUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar o áudio</a><CopyBtn texto={audioUrl} label="Copiar link do áudio" /></div>
+          <div className="mt-2 flex flex-wrap gap-2"><a href={audioUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Baixar o áudio</a><CopyBtn texto={audioUrl} label="Copiar link do áudio" /></div>
         </div>}
       </div>
     </section>
@@ -11819,15 +11820,15 @@ function MercadoDoDia({ d, setD, email, irParaSec }) {
     setBusy(false);
   };
   return (
-    <section id="sec-mercado-dia" className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+    <section id="sec-mercado-dia" className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-baseline gap-2">
-        <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Mercado do seu nicho hoje</h2>
+        <h2 className="text-base sm:text-lg font-extrabold text-[#D6BB6C]">Mercado do seu nicho hoje</h2>
         <span className="text-[11px] text-gray-500">sinais ao vivo com fonte, cruzados com os seus números</span>
       </div>
       {deHoje ? (
         <div className="mt-3">
           <p className="whitespace-pre-wrap text-sm leading-6 text-gray-200">{deHoje.texto}</p>
-          {deHoje.sinais.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(deHoje.sinais.map(x => x.fonte))].map(f => <span key={f} className="rounded-full border border-[#D4AF37]/40 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">{f}</span>)}</div>}
+          {deHoje.sinais.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{[...new Set(deHoje.sinais.map(x => x.fonte))].map(f => <span key={f} className="rounded-full border border-[#D6BB6C]/40 px-2 py-0.5 text-[10px] font-bold text-[#D6BB6C]">{f}</span>)}</div>}
           <div className="mt-3 flex flex-wrap gap-2">
             <BotaoOuvir texto={deHoje.texto} rotulo="Ouvir a leitura" />
             <button onClick={gerar} disabled={busy} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200 disabled:opacity-50">{busy ? "Lendo o mercado..." : "Atualizar a leitura"}</button>
@@ -11837,7 +11838,7 @@ function MercadoDoDia({ d, setD, email, irParaSec }) {
       ) : (
         <div className="mt-3">
           <p className="text-sm leading-6 text-gray-300">O cérebro lê os anúncios validados do seu nicho, os vídeos que viralizaram e os seus números do Google, e entrega o ângulo do dia com a fonte de cada sinal. Sem fonte ao vivo, ele diz isso com honestidade em vez de inventar tendência.</p>
-          <button onClick={gerar} disabled={busy} className="mt-3 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Lendo o mercado..." : "Gerar a leitura de mercado de hoje"}</button>
+          <button onClick={gerar} disabled={busy} className="mt-3 rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Lendo o mercado..." : "Gerar a leitura de mercado de hoje"}</button>
         </div>
       )}
       {erro && <p className="mt-2 text-xs font-semibold text-red-400">{erro}</p>}
@@ -11849,7 +11850,7 @@ function ContextoMarketing({ d, setD }) {
   const [posicionamento, setPosicionamento] = useState(c.posicionamento);
   const [prova, setProva] = useState(c.prova);
   const [msg, setMsg] = useState("");
-  const inp = "w-full rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D4AF37]/70";
+  const inp = "w-full rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D6BB6C]/70";
   const salvar = () => {
     setD(x => {
       const pf = x.perfil || {};
@@ -11858,10 +11859,10 @@ function ContextoMarketing({ d, setD }) {
     });
     setMsg("Contexto salvo. Todo agente lê este contexto antes de gerar qualquer coisa.");
   };
-  const linha = (rotulo, valor) => <p className="text-xs text-gray-400"><b className="text-gray-200">{rotulo}:</b> {valor || <span className="text-[#EAB308]">não registrado ainda</span>}</p>;
+  const linha = (rotulo, valor) => <p className="text-xs text-gray-400"><b className="text-gray-200">{rotulo}:</b> {valor || <span className="text-[#DAC16D]">não registrado ainda</span>}</p>;
   return (
-    <section id="sec-contexto-marketing" className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Contexto de marketing da sua conta</h2>
+    <section id="sec-contexto-marketing" className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <h2 className="text-base sm:text-lg font-extrabold text-[#D6BB6C]">Contexto de marketing da sua conta</h2>
       <p className="mt-1 text-xs text-gray-500">Um lugar só com produto, público, posicionamento, oferta e prova. Todo agente e toda escrita do sistema leem este contexto antes de gerar, para nada sair genérico nem inventado.</p>
       <div className="mt-3 grid gap-1.5">
         {linha("Produto", c.produto)}
@@ -11872,7 +11873,7 @@ function ContextoMarketing({ d, setD }) {
         <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Posicionamento</label><CampoLongo value={posicionamento} onChange={e => setPosicionamento(e.target.value)} rows={2} placeholder="Ex.: implante com acompanhamento completo, sem surpresa no valor" className={inp + " mt-2"} /></div>
         <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Prova real</label><CampoLongo value={prova} onChange={e => setProva(e.target.value)} rows={2} placeholder="Ex.: 12 anos de clínica, 800 implantes acompanhados" className={inp + " mt-2"} /></div>
       </div>
-      <button onClick={salvar} className="mt-3 rounded-xl px-4 py-2 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Salvar o contexto</button>
+      <button onClick={salvar} className="mt-3 rounded-xl px-4 py-2 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Salvar o contexto</button>
       {msg && <p className="mt-2 text-xs font-semibold text-gray-300">{msg}</p>}
     </section>
   );
@@ -11882,7 +11883,7 @@ function AuditoriaCaraIA({ d }) {
   const [auditoria, setAuditoria] = useState(null);
   const [corrigido, setCorrigido] = useState(null);
   const [copiado, setCopiado] = useState(false);
-  const inp = "w-full rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D4AF37]/70";
+  const inp = "w-full rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D6BB6C]/70";
   const corMarca = (() => { try { const m = normMarca(d && d.marca); return (m.cores && m.cores[0]) || ""; } catch (e) { return ""; } })();
   const auditar = () => { setCorrigido(null); setAuditoria(auditarCaraDeIA(entrada, { corMarca })); };
   const corrigir = () => {
@@ -11894,27 +11895,27 @@ function AuditoriaCaraIA({ d }) {
     setEntrada([site.titulo || "", site.descricao || "", site.chamada || ""].filter(Boolean).join("\n"));
   };
   return (
-    <section id="sec-auditoria-cara-ia" className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+    <section id="sec-auditoria-cara-ia" className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
       <h3 className="text-base font-extrabold text-gray-100">Auditoria anti cara de IA</h3>
       <p className="mt-1 text-sm text-gray-400">Cole o texto ou o código de uma página, arte ou tela e o sistema lista o que entrega cara de IA genérica (degradê genérico, emoji em tudo, espaçamento fora da grade, texto que serve para qualquer negócio), propõe a direção e corrige em etapas seguras. O construtor de sites já usa esta auditoria no portão anti-amador.</p>
       <CampoLongo value={entrada} onChange={e => setEntrada(e.target.value)} rows={6} placeholder="Cole aqui o texto ou o código para auditar" className={inp + " mt-3"} />
       <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={auditar} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Auditar</button>
+        <button onClick={auditar} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Auditar</button>
         <button onClick={usarSite} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200">Usar o texto do meu site</button>
       </div>
       {auditoria && (
-        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">Nota {auditoria.nota}/100 · {auditoria.ok ? "sem cara de IA genérica" : "precisa de correção"}</p>
-          {auditoria.problemas.length === 0 ? <p className="mt-1 text-xs text-gray-400">Nenhum problema encontrado nesta auditoria.</p> : <div className="mt-2 grid gap-1.5">{auditoria.problemas.map((x, k) => <p key={k} className="text-xs text-gray-300"><span className={x.grave ? "text-red-400" : "text-[#EAB308]"}>{x.grave ? "✕" : "!"}</span> <b>{x.rotulo}:</b> {x.detalhe}. Correção: {x.correcao}.</p>)}</div>}
-          <p className="mt-2 text-xs text-[#D4AF37]">{auditoria.direcao}</p>
-          {auditoria.problemas.length > 0 && <button onClick={corrigir} className="mt-3 rounded-lg border border-[#D4AF37]/60 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Corrigir em etapas</button>}
+          {auditoria.problemas.length === 0 ? <p className="mt-1 text-xs text-gray-400">Nenhum problema encontrado nesta auditoria.</p> : <div className="mt-2 grid gap-1.5">{auditoria.problemas.map((x, k) => <p key={k} className="text-xs text-gray-300"><span className={x.grave ? "text-red-400" : "text-[#DAC16D]"}>{x.grave ? "✕" : "!"}</span> <b>{x.rotulo}:</b> {x.detalhe}. Correção: {x.correcao}.</p>)}</div>}
+          <p className="mt-2 text-xs text-[#D6BB6C]">{auditoria.direcao}</p>
+          {auditoria.problemas.length > 0 && <button onClick={corrigir} className="mt-3 rounded-lg border border-[#D6BB6C]/60 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Corrigir em etapas</button>}
         </div>
       )}
       {corrigido && (
-        <div className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#D6BB6C]/40 bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">Depois da correção: nota {corrigido.depois.nota}/100</p>
           <p className="mt-1 text-xs text-gray-400">Etapas aplicadas: {corrigido.aplicadas.length ? corrigido.aplicadas.join(", ") : "nenhuma etapa automática se aplicou"}.</p>
-          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-[#18181b] p-2 text-[11px] text-gray-300">{corrigido.texto}</pre>
+          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-[#0a0a0a] p-2 text-[11px] text-gray-300">{corrigido.texto}</pre>
           <button onClick={async () => { try { await navigator.clipboard.writeText(corrigido.texto); setCopiado(true); setTimeout(() => setCopiado(false), 2500); } catch (e) {} }} className="mt-2 rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado ? "Copiado" : "Copiar o texto corrigido"}</button>
         </div>
       )}
@@ -11939,21 +11940,21 @@ function NumerosDoDia({ d, rec, irPara, setD, valoresProtegidos }) {
       ? pctTxt(v.margemPct) + " em " + v.margemConhecidas + " de " + v.qtd + " vendas"
       : pctTxt(v.margemPct) + " das vendas do mês";
   const cartaoVenda = (rotulo, valor, detalhe) => (
-    <button onClick={() => irPara("motor")} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]">
+    <button onClick={() => irPara("motor")} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]">
       <p className="text-xl font-extrabold text-gray-50 sm:text-2xl">{valor}</p>
-      <p className="mt-0.5 text-[11px] font-bold text-[#D4AF37]">{rotulo}</p>
+      <p className="mt-0.5 text-[11px] font-bold text-[#D6BB6C]">{rotulo}</p>
       <p className="mt-0.5 text-[10px] text-gray-500">{detalhe}</p>
     </button>
   );
   return (
-    <section id="sec-numeros-dia" className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+    <section id="sec-numeros-dia" className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Seu dia em números</h2>
+        <h2 className="text-base sm:text-lg font-extrabold text-[#D6BB6C]">Seu dia em números</h2>
         <span className="text-[11px] text-gray-500">direto dos seus registros · toque num número para abrir</span>
         <span className="ml-auto">
           {protegido
             ? <span className="inline-flex items-center gap-1.5 rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] font-bold text-gray-400"><Icon d={I.eyeoff} size={14} />Valores protegidos pela Governança</span>
-            : setD && <button onClick={alternarOlho} aria-label={ocultar ? "Mostrar valores" : "Ocultar valores"} aria-pressed={ocultar} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] font-bold text-gray-300 hover:border-[#D4AF37]"><Icon d={ocultar ? I.eyeoff : I.eye} size={14} />{ocultar ? "Mostrar valores" : "Ocultar valores"}</button>}
+            : setD && <button onClick={alternarOlho} aria-label={ocultar ? "Mostrar valores" : "Ocultar valores"} aria-pressed={ocultar} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#27272a] px-2.5 py-1 text-[11px] font-bold text-gray-300 hover:border-[#D6BB6C]"><Icon d={ocultar ? I.eyeoff : I.eye} size={14} />{ocultar ? "Mostrar valores" : "Ocultar valores"}</button>}
         </span>
       </div>
       {n.leadsNovosHoje + n.vendasMes + n.avaliacoesSemResposta + n.tarefasHoje + n.aprovacoes === 0 && <p className="mt-2 text-xs text-gray-400">Comece pela conversa aqui embaixo: anexe uma foto para editar, peça uma arte ou toque em uma sugestão. Os números nascem dos seus registros.</p>}
@@ -11966,9 +11967,9 @@ function NumerosDoDia({ d, rec, irPara, setD, valoresProtegidos }) {
       {v.qtd === 0 && <p className="mt-2 text-xs text-gray-400">Registre a primeira venda do mês para o valor, a margem e o ticket nascerem aqui. A margem aparece quando o serviço da venda tem margem registrada ou a venda tem custo.</p>}
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {n.cartoes.filter(c => c.id !== "vendas").map(c => (
-          <button key={c.id} onClick={() => irPara(c.tab)} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]">
+          <button key={c.id} onClick={() => irPara(c.tab)} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]">
             <p className="text-2xl font-extrabold text-gray-50">{c.valor}</p>
-            <p className="mt-0.5 text-[11px] font-bold text-[#D4AF37]">{c.rotulo}</p>
+            <p className="mt-0.5 text-[11px] font-bold text-[#D6BB6C]">{c.rotulo}</p>
             <p className="mt-0.5 text-[10px] text-gray-500">{c.detalhe}</p>
           </button>
         ))}
@@ -11988,27 +11989,27 @@ function OrigensDoMes({ d, irPara, valoresProtegidos, aoAbrirOrigem }) {
   const ocultar = !!valoresProtegidos || !!(d && d.ocultarValores);
   const abrir = (o) => { if (aoAbrirOrigem) aoAbrirOrigem(o); else irPara("leads"); };
   return (
-    <section id="sec-origens-mes" className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <section id="sec-origens-mes" className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">De onde vieram</h2>
+        <h2 className="text-base sm:text-lg font-extrabold text-[#D6BB6C]">De onde vieram</h2>
         <span className="text-[11px] text-gray-500">leads e vendas deste mês por origem · toque para ver os leads</span>
       </div>
       {!r.temClassificado && (
-        <div className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3">
+        <div className="mt-3 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-3">
           <p className="text-sm font-bold text-gray-100">{r.temMovimento ? "Falta dizer de onde vieram" : "Descubra de onde vêm os seus clientes"}</p>
           <p className="mt-1 text-xs text-gray-300">Marque a origem de cada lead e venda com um toque e este painel mostra qual canal traz cliente de verdade.</p>
-          <button onClick={() => abrir(SEM_ORIGEM)} className="elite-btn mt-2 rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black hover:bg-[#EAB308]">{r.temMovimento ? "Classificar os leads" : "Cadastrar o primeiro lead"}</button>
+          <button onClick={() => abrir(SEM_ORIGEM)} className="elite-btn mt-2 rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black hover:bg-[#DAC16D]">{r.temMovimento ? "Classificar os leads" : "Cadastrar o primeiro lead"}</button>
         </div>
       )}
       {r.grupos.length > 0 && (
         <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Leads e vendas do mês por origem">
           {r.grupos.map(g => (
-            <button key={g.origem} onClick={() => abrir(g.origem)} aria-label={"Ver os leads de " + g.origem} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]">
-              <p className="text-sm font-extrabold text-[#E2C97A]">{g.origem}</p>
+            <button key={g.origem} onClick={() => abrir(g.origem)} aria-label={"Ver os leads de " + g.origem} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]">
+              <p className="text-sm font-extrabold text-[#DAC16D]">{g.origem}</p>
               <p className="mt-1 text-xl font-extrabold text-gray-50">{g.leads} <span className="text-[11px] font-bold text-gray-400">leads</span> · {g.vendas} <span className="text-[11px] font-bold text-gray-400">vendas</span></p>
               <p className="mt-0.5 text-[11px] text-gray-400">{g.conversao === null ? "sem lead para medir a conversão" : "conversão de " + g.conversao + "%"}</p>
               <p className="mt-0.5 text-[11px] text-gray-500">{ocultar ? "valores ocultos" : g.vendas ? brl(g.valor) + " vendidos" : "nenhuma venda ainda"}</p>
-              {g.origem === SEM_ORIGEM && <p className="mt-1 text-[11px] font-bold text-[#EAB308]">Toque para classificar</p>}
+              {g.origem === SEM_ORIGEM && <p className="mt-1 text-[11px] font-bold text-[#DAC16D]">Toque para classificar</p>}
             </button>
           ))}
         </div>
@@ -12027,7 +12028,7 @@ function classificarLeadsHome(leads, inbox, agoraMs) {
   const agora = Number(agoraMs) || Date.now();
   const tempoDe = (v) => { const t = new Date(v || "").getTime(); return isNaN(t) ? 0 : t; };
   const itensInbox = Array.isArray(inbox) ? inbox : [];
-  const quentes = [], frios = [];
+  const quentes = [], frios = [], novos = [];
   (Array.isArray(leads) ? leads : []).forEach(l => {
     if (!l || l.convertido === true || l.status === "Fechado" || l.status === "Perdido") return;
     const t = temperaturaDoLead(l, itensInbox);
@@ -12035,18 +12036,19 @@ function classificarLeadsHome(leads, inbox, agoraMs) {
     const ultima = tempoDe(l.ultimaInteracao) || tempoDe(l.data);
     const etapa = String(l.etapa || "");
     const item = { tipo: "lead", id: l.id, nome: l.nome || "Contato sem nome", origem: l.origem || "", etapa, msg: String(l.msg || "").slice(0, 90), quando: ultima || tempoDe(l.data), lead: l };
-    (t.temp === "Quente" ? quentes : frios).push(item);
+    // Lead novo sem intenção conhecida é Novo nas duas telas, nunca frio.
+    (t.temp === "Quente" ? quentes : t.temp === "Novo" ? novos : frios).push(item);
   });
   itensInbox.forEach(i => {
     if (!i || i.leadId || i.lido || i.demo) return;
     const a = analisarIntencaoMensagem(i.texto);
     if (a.nivel === "social" || a.nivel === "desinteresse") return;
     const item = { tipo: "inbox", id: "inbox-" + i.id, nome: i.nome || i.contato || "Contato novo", origem: i.canal || "", etapa: "", msg: String(i.texto || "").slice(0, 90), quando: tempoDe(i.quando), inbox: i };
-    (a.nivel === "compra" ? quentes : frios).push(item);
+    (a.nivel === "compra" ? quentes : novos).push(item);
   });
   const porRecencia = (a, b) => (b.quando || 0) - (a.quando || 0);
-  quentes.sort(porRecencia); frios.sort(porRecencia);
-  return { quentes, frios, totalQuentes: quentes.length, totalFrios: frios.length };
+  quentes.sort(porRecencia); frios.sort(porRecencia); novos.sort(porRecencia);
+  return { quentes, frios, novos, totalQuentes: quentes.length, totalFrios: frios.length, totalNovos: novos.length };
 }
 function tempoRelativoLead(ms, agoraMs) {
   const agora = Number(agoraMs) || Date.now();
@@ -12059,32 +12061,33 @@ function tempoRelativoLead(ms, agoraMs) {
 function LeadsQuentesFrios({ d, irPara }) {
   const r = classificarLeadsHome(d && d.leads, d && d.inbox, Date.now());
   const linha = (it) => { const sinal = it.tipo === "lead" && it.lead ? sinalLead(it.lead, d && d.inbox) : { txt: "respondeu " + tempoCurtoDesde(it.quando), tom: "atencao" }; return (
-    <button key={it.tipo + "-" + it.id} onClick={() => irPara(it.tipo === "inbox" ? "integ" : "leads")} className="flex w-full items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-left hover:border-[#D4AF37]">
+    <button key={it.tipo + "-" + it.id} onClick={() => irPara(it.tipo === "inbox" ? "integ" : "leads")} className="flex w-full items-center gap-2 rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2 text-left hover:border-[#D6BB6C]">
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-bold text-gray-100">{it.nome}</span>
         <span className="block truncate text-[11px] text-gray-500">{[origemDoRegistro(it.origem), tempoRelativoLead(it.quando), it.msg].filter(Boolean).join(" · ")}</span>
         <span className="mt-1 block"><span className="elite-sinal" data-tom={sinal.tom}>{sinal.txt}</span></span>
       </span>
-      {it.etapa && <span className="shrink-0 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">{it.etapa}</span>}
+      {it.etapa && <span className="shrink-0 rounded-full border border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-2 py-0.5 text-[10px] font-bold text-[#D6BB6C]">{it.etapa}</span>}
     </button>
   ); };
   const bloco = (titulo, itens, total, vazio, cor) => (
     <div className="min-w-0">
       <p className="text-xs font-extrabold uppercase tracking-wide" style={{ color: cor }}>{titulo} <span className="text-gray-500">({total})</span></p>
       <div className="mt-2 grid gap-1.5">
-        {itens.length ? itens.slice(0, 5).map(linha) : <p className="rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-[11px] text-gray-500">{vazio}</p>}
+        {itens.length ? itens.slice(0, 5).map(linha) : <p className="rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2 text-[11px] text-gray-500">{vazio}</p>}
       </div>
-      {total > 5 && <button onClick={() => irPara("leads")} className="mt-2 text-[11px] font-bold text-[#D4AF37]">Ver todos ({total})</button>}
+      {total > 5 && <button onClick={() => irPara("leads")} className="mt-2 text-[11px] font-bold text-[#D6BB6C]">Ver todos ({total})</button>}
     </div>
   );
   return (
-    <section id="sec-leads-quentes-frios" className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <section id="sec-leads-quentes-frios" className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-baseline gap-2">
-        <h2 className="text-base sm:text-lg font-extrabold text-[#D4AF37]">Seus leads agora</h2>
+        <h2 className="text-base sm:text-lg font-extrabold text-[#D6BB6C]">Seus leads agora</h2>
         <span className="text-[11px] text-gray-500">quente pede atendimento agora · frio pede retorno</span>
       </div>
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-3 grid gap-4 md:grid-cols-3">
         {bloco("Leads quentes", r.quentes, r.totalQuentes, "Nenhum lead quente agora. Quente é quem perguntou preço, prazo ou quer agendar.", "#f59e0b")}
+        {bloco("Leads novos", r.novos, r.totalNovos, "Nenhum lead novo esperando boas-vindas.", "#D6BB6C")}
         {bloco("Leads frios", r.frios, r.totalFrios, "Nenhum lead frio esperando. Sua base está em dia.", "#60a5fa")}
       </div>
     </section>
@@ -12307,9 +12310,9 @@ async function montarArteInline(pedido, perfil, postTexto) {
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, 1080, 1350);
-    ctx.fillStyle = "#09090b";
+    ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, 1080, 1350);
-    ctx.strokeStyle = "#D4AF37";
+    ctx.strokeStyle = "#D6BB6C";
     ctx.lineWidth = 4;
     ctx.strokeRect(36, 36, 1008, 1278);
     const fp = fotoUtilizavelNaArte(lerFotoPendente());
@@ -12322,7 +12325,7 @@ async function montarArteInline(pedido, perfil, postTexto) {
         topo = 780;
       }
     }
-    ctx.fillStyle = "#D4AF37";
+    ctx.fillStyle = "#D6BB6C";
     ctx.fillRect(90, topo, 120, 6);
     // Texto medido de verdade: quebra por largura real e fonte que
     // encolhe até caber. Contar caracteres cortava a arte no meio
@@ -12376,7 +12379,7 @@ async function montarArteInline(pedido, perfil, postTexto) {
       if (linhasRodape.length <= 2) break;
       tamRodape -= 2;
     }
-    ctx.fillStyle = "#D4AF37";
+    ctx.fillStyle = "#D6BB6C";
     const yRodape = 1240 - (linhasRodape.length - 1) * Math.round(tamRodape * 1.25);
     linhasRodape.slice(0, 2).forEach((l, i) => { ctx.fillText(l, 90, yRodape + i * Math.round(tamRodape * 1.25)); });
     const urlArte = canvas.toDataURL("image/jpeg", 0.9);
@@ -12810,7 +12813,7 @@ function BotaoOuvir({ texto, perfil, diag, rotulo }) {
   };
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <button onClick={ouvir} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-semibold text-gray-200 hover:border-[#D4AF37]">🔊 {estado === "falando" ? "Pausar" : estado === "pausado" ? "Continuar" : (rotulo || "Ouvir")}</button>
+      <button onClick={ouvir} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-semibold text-gray-200 hover:border-[#D6BB6C]">🔊 {estado === "falando" ? "Pausar" : estado === "pausado" ? "Continuar" : (rotulo || "Ouvir")}</button>
       {estado !== "parado" && <button onClick={() => { pararFalaUnificada(); setEstado("parado"); setProg(null); }} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-300">Parar</button>}
       {prog && prog.total > 1 && <span className="text-[10px] text-gray-400">parte {prog.atual} de {prog.total}</span>}
       {nota && <span className={"text-[10px] " + (nota === "voz do aparelho" ? "text-gray-500" : "text-amber-300")}>{nota}</span>}
@@ -12958,16 +12961,16 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
     try { await chamarApiElite("/api/ugc", { action: "remover", id: projeto.id }); } catch (e) {}
   };
   const palavras = contarPalavrasUGC(fraseAtual);
-  const inp = "w-full rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D4AF37]/70";
-  const chip = (ativo) => "rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (ativo ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-[#27272a] text-gray-300 hover:border-[#D4AF37]/60");
+  const inp = "w-full rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D6BB6C]/70";
+  const chip = (ativo) => "rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (ativo ? "border-[#D6BB6C] bg-[#D6BB6C] text-black" : "border-[#27272a] text-gray-300 hover:border-[#D6BB6C]/60");
   return (
-    <section id="sec-ugc" className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+    <section id="sec-ugc" className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-extrabold text-gray-100">Construtor de UGC</h3>
           <p className="mt-1 text-sm text-gray-400">Vídeo com cara de pessoa comum gravando no celular, falando do seu {String(vocabNicho(perfil).servico || "serviço").toLowerCase()}. Você escolhe quem aparece, o que ela fala e o sistema monta o vídeo com portão de autenticidade e governança.</p>
         </div>
-        <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-bold text-[#D4AF37]">Portão {portao.nota}/100</span>
+        <span className="rounded-full border border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-3 py-1 text-[11px] font-bold text-[#D6BB6C]">Portão {portao.nota}/100</span>
       </div>
 
       <div className="mt-4 grid gap-4">
@@ -12988,7 +12991,7 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Sua oferta entra só como contexto</p>
           <p className="mt-1 text-sm text-gray-200">{ctx.produto}{ctx.entrega ? " · entrega " + ctx.entrega : ""}</p>
           <p className="mt-1 text-xs text-gray-500">{ctx.temProva ? "Promessa com prova registrada: a fala pode usar a promessa." : "Sem prova registrada na oferta, a fala fica na experiência e no próximo passo. Registre provas reais na sua oferta para liberar a promessa."}</p>
@@ -12998,8 +13001,8 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
           <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Frases prontas para falar (até 18 palavras)</p>
           <div className="mt-2 grid gap-2">
             {ganchos.map(g => (
-              <button key={g.estilo} onClick={() => escolher({ estilo: g.estilo, frase: g.frase })} className={"rounded-xl border p-3 text-left transition " + (fraseAtual === g.frase ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b] hover:border-[#D4AF37]/50")}>
-                <span className="flex flex-wrap items-center gap-2"><span className="text-xs font-extrabold text-[#D4AF37]">{(ESTILOS_UGC.find(e => e.id === g.estilo) || {}).rotulo}</span><span className="text-[11px] text-gray-500">{g.palavras} palavras · cerca de {g.tempoSeg}s</span></span>
+              <button key={g.estilo} onClick={() => escolher({ estilo: g.estilo, frase: g.frase })} className={"rounded-xl border p-3 text-left transition " + (fraseAtual === g.frase ? "border-[#D6BB6C] bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#000000] hover:border-[#D6BB6C]/50")}>
+                <span className="flex flex-wrap items-center gap-2"><span className="text-xs font-extrabold text-[#D6BB6C]">{(ESTILOS_UGC.find(e => e.id === g.estilo) || {}).rotulo}</span><span className="text-[11px] text-gray-500">{g.palavras} palavras · cerca de {g.tempoSeg}s</span></span>
                 <span className="mt-1 block text-sm text-gray-100">“{g.frase}”</span>
                 <span className="mt-1 block text-[11px] text-gray-500">{g.angulo}{g.evidencia ? " · evidência do radar: " + g.evidencia.prova : ""}</span>
               </button>
@@ -13021,7 +13024,7 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
           <p className="mt-1 text-xs text-gray-500">Prompts estruturados em blocos (produto, público, cena, falas, legendas de gancho e CTA), montados com as dores, os ângulos e as objeções do seu mercado. Um toque preenche o construtor.</p>
           <div className="mt-2 grid gap-2">
             {biblioteca.map(b => (
-              <div key={b.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <div key={b.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
                 <p className="text-sm font-bold text-gray-100">{b.titulo}</p>
                 <div className="mt-2 grid gap-1 text-xs text-gray-400">
                   <p><b className="text-gray-200">Produto:</b> {b.blocos.produto}</p>
@@ -13030,10 +13033,10 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
                   <p><b className="text-gray-200">Falas:</b> {b.blocos.falas.map(f => "\"" + f + "\"").join(" · ")}</p>
                   <p><b className="text-gray-200">CTA:</b> {b.blocos.cta}</p>
                 </div>
-                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[#D4AF37]">Legendas de gancho</p>
+                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[#D6BB6C]">Legendas de gancho</p>
                 <div className="mt-1 grid gap-0.5">{b.legendas.map((l, k) => <p key={k} className="text-[11px] text-gray-400">{fmtTempoLegendaUGC(l.inicio)} a {fmtTempoLegendaUGC(l.fim)} · {l.texto}</p>)}</div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button onClick={() => escolher({ personaId: b.personaId, estilo: b.estilo, frase: b.frase, acao: b.acao })} className="rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Usar no construtor</button>
+                  <button onClick={() => escolher({ personaId: b.personaId, estilo: b.estilo, frase: b.frase, acao: b.acao })} className="rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Usar no construtor</button>
                   <button onClick={() => copiar(b.promptTexto, b.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === b.id ? "Prompt copiado" : "Copiar prompt estruturado"}</button>
                 </div>
               </div>
@@ -13041,14 +13044,14 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Legendas de gancho do vídeo atual (entram na edição)</p>
-          <div className="mt-2 grid gap-1">{(montado.legendas || []).map((l, k) => <p key={k} className="text-xs text-gray-300"><span className="font-bold text-[#D4AF37]">{fmtTempoLegendaUGC(l.inicio)} a {fmtTempoLegendaUGC(l.fim)}</span> · {l.texto}</p>)}</div>
+          <div className="mt-2 grid gap-1">{(montado.legendas || []).map((l, k) => <p key={k} className="text-xs text-gray-300"><span className="font-bold text-[#D6BB6C]">{fmtTempoLegendaUGC(l.inicio)} a {fmtTempoLegendaUGC(l.fim)}</span> · {l.texto}</p>)}</div>
           <p className="mt-2 text-[11px] text-gray-500">Frases curtas de dor, fala, prova e chamada, com o tempo de cada uma. Elas entram na edição do vídeo pronto; a geração continua sem legenda queimada para manter a cara caseira.</p>
           <button onClick={() => copiar(textoLegendasGanchoUGC(montado.legendas), "legendas")} className="mt-2 rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === "legendas" ? "Legendas copiadas" : "Copiar legendas de gancho"}</button>
         </div>
 
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Portão de autenticidade · {portao.nota}/100 {portao.ok ? "· liberado" : "· barrado"}</p>
           <div className="mt-2 grid gap-1.5">
             {portao.itens.map(i => <p key={i.id} className="flex items-start gap-2 text-xs"><span className={i.ok ? "text-emerald-400" : "text-red-400"}>{i.ok ? "✓" : "✕"}</span><span className="text-gray-300">{i.rotulo}{i.ok ? "" : " · ajuste: " + i.correcao}</span></p>)}
@@ -13056,7 +13059,7 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
           {!gov.ok && <div className="mt-2 rounded-lg border border-red-500/40 bg-red-500/10 p-2">{gov.bloqueios.map((b, k) => <p key={k} className="text-xs text-red-300">{b}</p>)}</div>}
         </div>
 
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Como o vídeo é gerado</p>
           <p className="mt-1 text-sm text-gray-200">{rota.nome}{rota.custoUSD ? " · custo estimado US$ " + rota.custoUSD.toFixed(2) + " por vídeo" : " · sem custo aqui"}</p>
           <p className="mt-1 text-xs text-gray-500">{rota.limite}. Nada é publicado sem você assistir e aprovar.</p>
@@ -13065,19 +13068,19 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
         {erro && <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3"><p className="text-sm text-red-300">{erro}</p>{ajustes.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-red-200">{ajustes.map((a, k) => <li key={k}>{a}</li>)}</ul>}</div>}
 
         <div className="flex flex-wrap gap-2">
-          <button onClick={gerar} disabled={ocupado || !portao.ok || !gov.ok} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-40" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>{ocupado ? "Gerando..." : rota.rota === "guiado" ? "Montar pacote pronto para gerar" : "Gerar o vídeo UGC"}</button>
-          <button onClick={() => copiar(montado.prompt, "prompt")} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200 hover:border-[#D4AF37]/60">{copiado === "prompt" ? "Prompt copiado" : "Copiar o prompt pronto"}</button>
-          <button onClick={() => copiar(montado.roteiro, "roteiro")} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200 hover:border-[#D4AF37]/60">{copiado === "roteiro" ? "Roteiro copiado" : "Copiar o roteiro"}</button>
+          <button onClick={gerar} disabled={ocupado || !portao.ok || !gov.ok} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-40" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>{ocupado ? "Gerando..." : rota.rota === "guiado" ? "Montar pacote pronto para gerar" : "Gerar o vídeo UGC"}</button>
+          <button onClick={() => copiar(montado.prompt, "prompt")} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200 hover:border-[#D6BB6C]/60">{copiado === "prompt" ? "Prompt copiado" : "Copiar o prompt pronto"}</button>
+          <button onClick={() => copiar(montado.roteiro, "roteiro")} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm font-semibold text-gray-200 hover:border-[#D6BB6C]/60">{copiado === "roteiro" ? "Roteiro copiado" : "Copiar o roteiro"}</button>
         </div>
 
         {resultado && (
-          <div className="rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+          <div className="rounded-xl border border-[#D6BB6C]/40 bg-[#000000] p-3">
             {resultado.url && <video src={resultado.url} controls playsInline className="mx-auto w-full max-w-[280px] rounded-xl" />}
             {resultado.pendente && <p className="text-sm text-gray-200">O vídeo ainda está sendo gerado. Use o botão Verificar vídeo no projeto abaixo, sem gerar de novo.</p>}
             {resultado.guiado && <div><p className="text-sm font-bold text-gray-100">Pacote pronto para gerar</p><ol className="mt-1 list-decimal pl-5 text-xs text-gray-400">{(resultado.passos || []).map((p, k) => <li key={k}>{p}</li>)}</ol></div>}
             {resultado.aviso && <p className="mt-2 text-xs text-gray-400">{resultado.aviso}</p>}
             <p className="mt-2 text-xs text-gray-500">{gov.divulgacao}</p>
-            <details className="mt-2"><summary className="cursor-pointer text-xs font-bold text-[#D4AF37]">Ver o prompt e o roteiro usados</summary><pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#18181b] p-2 text-[11px] text-gray-300">{resultado.prompt || montado.prompt}</pre><pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#18181b] p-2 text-[11px] text-gray-300">{resultado.roteiro || montado.roteiro}</pre></details>
+            <details className="mt-2"><summary className="cursor-pointer text-xs font-bold text-[#D6BB6C]">Ver o prompt e o roteiro usados</summary><pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#0a0a0a] p-2 text-[11px] text-gray-300">{resultado.prompt || montado.prompt}</pre><pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#0a0a0a] p-2 text-[11px] text-gray-300">{resultado.roteiro || montado.roteiro}</pre></details>
           </div>
         )}
 
@@ -13086,18 +13089,18 @@ function ConstrutorUGC({ d, setD, email, irParaSec }) {
             <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Seus UGCs (recibo de cada vídeo)</p>
             <div className="mt-2 grid gap-2">
               {projetos.map(p => (
-                <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+                <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-bold text-gray-100">{p.titulo}</p>
                     <span className="rounded-full border border-[#27272a] px-2 py-0.5 text-[11px] text-gray-400">{p.estado === "aprovado" ? "Aprovado por você" : p.estado === "pronto" ? "Pronto para conferir" : p.estado === "gerando" ? "Gerando" : p.estado === "guiado" ? "Pacote pronto" : "Rascunho"} · portão {p.notaPortao}/100</span>
                   </div>
                   <p className="mt-1 text-xs text-gray-400">“{p.frase}”</p>
                   {p.evidencia && <p className="mt-1 text-[11px] text-gray-500">Evidência usada: {p.evidencia}</p>}
-                  {p.legendas && <div className="mt-2 rounded-lg bg-[#18181b] p-2"><p className="text-[11px] font-bold uppercase tracking-wide text-[#D4AF37]">Legendas de gancho</p><pre className="mt-1 whitespace-pre-wrap text-[11px] text-gray-300">{p.legendas}</pre><button onClick={() => copiar(p.legendas, "lg-" + p.id)} className="mt-1 rounded-lg border border-[#27272a] px-2 py-1 text-[11px] text-gray-300">{copiado === "lg-" + p.id ? "Copiado" : "Copiar legendas"}</button></div>}
+                  {p.legendas && <div className="mt-2 rounded-lg bg-[#0a0a0a] p-2"><p className="text-[11px] font-bold uppercase tracking-wide text-[#D6BB6C]">Legendas de gancho</p><pre className="mt-1 whitespace-pre-wrap text-[11px] text-gray-300">{p.legendas}</pre><button onClick={() => copiar(p.legendas, "lg-" + p.id)} className="mt-1 rounded-lg border border-[#27272a] px-2 py-1 text-[11px] text-gray-300">{copiado === "lg-" + p.id ? "Copiado" : "Copiar legendas"}</button></div>}
                   {p.videoUrl && <video src={p.videoUrl} controls playsInline className="mt-2 w-full max-w-[240px] rounded-xl" />}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {p.estado === "gerando" && p.consulta && <button onClick={() => verificar(p)} disabled={ocupado} className="rounded-lg border border-[#D4AF37]/60 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-40">Verificar vídeo</button>}
-                    {p.videoUrl && p.estado !== "aprovado" && <button onClick={() => aprovar(p)} className="rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Conferi: aprovar e levar ao Planejador</button>}
+                    {p.estado === "gerando" && p.consulta && <button onClick={() => verificar(p)} disabled={ocupado} className="rounded-lg border border-[#D6BB6C]/60 px-3 py-1.5 text-xs font-bold text-[#D6BB6C] disabled:opacity-40">Verificar vídeo</button>}
+                    {p.videoUrl && p.estado !== "aprovado" && <button onClick={() => aprovar(p)} className="rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Conferi: aprovar e levar ao Planejador</button>}
                     <button onClick={() => copiar(p.prompt, "p-" + p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === "p-" + p.id ? "Copiado" : "Copiar prompt"}</button>
                     {p.videoUrl && <a href={p.videoUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Abrir o vídeo</a>}
                     <button onClick={() => remover(p)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-500">Excluir</button>
@@ -13125,7 +13128,7 @@ function FunilPalavraChave({ d, setD, irParaSec }) {
   const [copiado, setCopiado] = useState("");
   const [msg, setMsg] = useState("");
   const funilAtual = { palavra, materialTitulo: titulo, materialTexto: texto, ativo: true };
-  const inp = "w-full rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D4AF37]/70";
+  const inp = "w-full rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2 text-sm text-gray-100 outline-none focus:border-[#D6BB6C]/70";
   const copiar = async (t, rotulo) => { try { await navigator.clipboard.writeText(t); setCopiado(rotulo); setTimeout(() => setCopiado(""), 2500); } catch (e) { setMsg("Não consegui copiar automaticamente. Selecione o texto e copie."); } };
   const salvar = () => { setD(x => ({ ...x, funilPalavraChave: normFunilPalavraChave(funilAtual) })); setMsg("Funil salvo. A palavra-chave e o material ficam guardados na sua conta."); };
   const preparar = () => {
@@ -13140,7 +13143,7 @@ function FunilPalavraChave({ d, setD, irParaSec }) {
     setMsg("Lead registrado na caixa de leads, com a resposta preparada guardada junto. Copie a resposta e cole no Instagram: o envio continua sendo seu, com a sua aprovação.");
   };
   return (
-    <section id="sec-funil-palavra" className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+    <section id="sec-funil-palavra" className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
       <h3 className="text-base font-extrabold text-gray-100">Funil de palavra-chave nos comentários</h3>
       <p className="mt-1 text-sm text-gray-400">Você define a palavra (ex.: comente UGC) e o material. Quando o comentário chega, o sistema prepara a resposta pública e a mensagem com o material para você aprovar, e registra a pessoa na caixa de leads. Nada é enviado sem a sua aprovação: com a automação do Instagram conectada, o envio segue o mesmo portão; até lá, o modo guiado entrega tudo pronto para colar.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -13148,20 +13151,20 @@ function FunilPalavraChave({ d, setD, irParaSec }) {
         <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Nome do material</label><input value={titulo} onChange={e => setTitulo(e.target.value)} placeholder="Ex.: prompt UGC pronto" className={inp + " mt-2"} /></div>
         <div className="sm:col-span-2"><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Material (link ou texto que a pessoa recebe)</label><CampoLongo value={texto} onChange={e => setTexto(e.target.value)} rows={3} placeholder="Cole o link ou o texto do material gratuito" className={inp + " mt-2"} /></div>
       </div>
-      <button onClick={salvar} className="mt-3 rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Salvar o funil</button>
-      <div className="mt-5 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      <button onClick={salvar} className="mt-3 rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Salvar o funil</button>
+      <div className="mt-5 rounded-xl border border-[#27272a] bg-[#000000] p-3">
         <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Testar com um comentário</p>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Nome de quem comentou</label><input value={nomeTeste} onChange={e => setNomeTeste(e.target.value)} placeholder="Ex.: Maria" className={inp + " mt-2"} /></div>
           <div><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Contato (opcional)</label><input value={contatoTeste} onChange={e => setContatoTeste(e.target.value)} placeholder="Arroba, e-mail ou telefone" className={inp + " mt-2"} /></div>
           <div className="sm:col-span-2"><label className="text-xs font-bold uppercase tracking-wide text-gray-400">Comentário</label><input value={comentarioTeste} onChange={e => setComentarioTeste(e.target.value)} placeholder="Cole o comentário aqui" className={inp + " mt-2"} /></div>
         </div>
-        <button onClick={preparar} className="mt-3 rounded-xl border border-[#D4AF37]/60 px-4 py-2 text-sm font-bold text-[#D4AF37]">Preparar a resposta</button>
+        <button onClick={preparar} className="mt-3 rounded-xl border border-[#D6BB6C]/60 px-4 py-2 text-sm font-bold text-[#D6BB6C]">Preparar a resposta</button>
         {preparo && preparo.detectou && (
           <div className="mt-3 grid gap-3">
-            <div className="rounded-lg bg-[#18181b] p-3"><p className="text-[11px] font-bold uppercase tracking-wide text-[#D4AF37]">Resposta pública preparada</p><p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{preparo.respostaPublica}</p><button onClick={() => copiar(preparo.respostaPublica, "publica")} className="mt-2 rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === "publica" ? "Copiado" : "Copiar resposta pública"}</button></div>
-            <div className="rounded-lg bg-[#18181b] p-3"><p className="text-[11px] font-bold uppercase tracking-wide text-[#D4AF37]">Mensagem com o material (direct)</p><p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{preparo.dm}</p><button onClick={() => copiar(preparo.dm, "dm")} className="mt-2 rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === "dm" ? "Copiado" : "Copiar mensagem com o material"}</button></div>
-            {!registrado ? <button onClick={aprovar} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Aprovar e registrar na caixa de leads</button> : <div className="flex flex-wrap gap-2"><span className="rounded-lg border border-emerald-500/50 px-3 py-2 text-xs font-bold text-emerald-300">Lead registrado com a resposta preparada</span>{irParaSec && <button onClick={() => irParaSec("leads", "sec-leads")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-200">Abrir a caixa de leads</button>}</div>}
+            <div className="rounded-lg bg-[#0a0a0a] p-3"><p className="text-[11px] font-bold uppercase tracking-wide text-[#D6BB6C]">Resposta pública preparada</p><p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{preparo.respostaPublica}</p><button onClick={() => copiar(preparo.respostaPublica, "publica")} className="mt-2 rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === "publica" ? "Copiado" : "Copiar resposta pública"}</button></div>
+            <div className="rounded-lg bg-[#0a0a0a] p-3"><p className="text-[11px] font-bold uppercase tracking-wide text-[#D6BB6C]">Mensagem com o material (direct)</p><p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{preparo.dm}</p><button onClick={() => copiar(preparo.dm, "dm")} className="mt-2 rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{copiado === "dm" ? "Copiado" : "Copiar mensagem com o material"}</button></div>
+            {!registrado ? <button onClick={aprovar} className="rounded-xl px-4 py-2.5 text-sm font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Aprovar e registrar na caixa de leads</button> : <div className="flex flex-wrap gap-2"><span className="rounded-lg border border-emerald-500/50 px-3 py-2 text-xs font-bold text-emerald-300">Lead registrado com a resposta preparada</span>{irParaSec && <button onClick={() => irParaSec("leads", "sec-leads")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-200">Abrir a caixa de leads</button>}</div>}
           </div>
         )}
       </div>
@@ -13602,13 +13605,13 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
   };
   return (
     <section id="sec-estudio-voz" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Estúdio de Voz e Vídeo com IA</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Estúdio de Voz e Vídeo com IA</h2>
       <p className="text-xs text-gray-500 mb-3">Fale com o sistema e ele responde falando, instrui e cria foto e vídeo pelo seu pedido. No editor, envie ou grave um vídeo de até 5 minutos: a legenda nasce automática, os cortes de silêncio vêm sugeridos, a trilha gratuita abaixa sozinha sob a sua voz e a exportação sai pronta para Reels, TikTok, Shorts e feed. Custo declarado antes de gerar e nada publica sem a sua aprovação.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-extrabold text-gray-100">Converse por voz</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button onClick={gravarAudio} aria-label="Falar com o sistema" className={"rounded-full px-5 py-3 text-sm font-extrabold " + (ouvindo ? "gravando-anel border" : "bg-[#D4AF37] text-black hover:bg-[#EAB308]")}>{ouvindo ? <span className="inline-flex items-center gap-2"><OndasGravacao nivel={nivelAudio} /> Gravando... {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")} · toque para parar</span> : "🎙 Falar com o sistema"}</button>
-          {audioPronto && <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-2"><span className="text-xs font-bold text-[#D4AF37]">Áudio pronto · {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")}</span><button onClick={enviarAudioEstudio} disabled={pensando} className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">Enviar</button><button onClick={() => setAudioPronto(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button></span>}
+          <button onClick={gravarAudio} aria-label="Falar com o sistema" className={"rounded-full px-5 py-3 text-sm font-extrabold " + (ouvindo ? "gravando-anel border" : "bg-[#D6BB6C] text-black hover:bg-[#DAC16D]")}>{ouvindo ? <span className="inline-flex items-center gap-2"><OndasGravacao nivel={nivelAudio} /> Gravando... {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")} · toque para parar</span> : "🎙 Falar com o sistema"}</button>
+          {audioPronto && <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-2"><span className="text-xs font-bold text-[#D6BB6C]">Áudio pronto · {Math.floor(tempoAudio / 60)}:{String(tempoAudio % 60).padStart(2, "0")}</span><button onClick={enviarAudioEstudio} disabled={pensando} className="rounded-lg bg-[#D6BB6C] px-4 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">Enviar</button><button onClick={() => setAudioPronto(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button></span>}
           <label className="flex items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={responderFalando} onChange={e => { setResponderFalando(e.target.checked); guardarCfg({ responderFalando: e.target.checked }); }} /> Responder falando</label>
           <span className="text-[11px] text-gray-500">{diagVoz ? (diagVoz.premium ? "Voz premium ligada: " + diagVoz.nomeProvedor + "." : "Voz do navegador ativa. A voz premium com IA está a caminho.") : "Conferindo a voz..."}</span>
         </div>
@@ -13617,7 +13620,7 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
           <div className="flex flex-wrap gap-2">
             {ESTILOS_VOZ_FRONT.map(e => (
               <span key={e.id} className="inline-flex items-center gap-1">
-                <button onClick={() => escolherEstilo(e.id)} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (estiloVoz === e.id ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{e.nome}</button>
+                <button onClick={() => escolherEstilo(e.id)} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (estiloVoz === e.id ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{e.nome}</button>
                 <button onClick={() => ouvirPrevia(e.id)} aria-label={"Ouvir prévia " + e.nome} className="rounded-full border border-[#27272a] px-2 py-1.5 text-[10px] font-bold text-gray-400">▶ prévia</button>
               </span>
             ))}
@@ -13626,41 +13629,41 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <CampoTexto className={field + " min-w-[220px] flex-1"} placeholder="Ou escreva: cria uma foto de..., faz um vídeo de..., quanto falta vender?" value={pedidoTexto} onChange={e => setPedidoTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { processarPedido(pedidoTexto); setPedidoTexto(""); } }} />
-          <button onClick={() => { processarPedido(pedidoTexto); setPedidoTexto(""); }} disabled={!pedidoTexto.trim() || pensando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black disabled:opacity-50">Pedir</button>
+          <button onClick={() => { processarPedido(pedidoTexto); setPedidoTexto(""); }} disabled={!pedidoTexto.trim() || pensando} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black disabled:opacity-50">Pedir</button>
         </div>
         {conversa.length > 0 && <div className="mt-3 grid gap-2">
           {conversa.map((m, i) => (
-            <div key={i} className={"rounded-xl border p-3 " + (m.quem === "voce" ? "border-[#27272a] bg-[#09090b]" : "border-[#D4AF37]/40 bg-[#09090b]")}>
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{m.quem === "voce" ? "Você" : "Sistema"}</p>
+            <div key={i} className={"rounded-xl border p-3 " + (m.quem === "voce" ? "border-[#27272a] bg-[#000000]" : "border-[#D6BB6C]/40 bg-[#000000]")}>
+              <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">{m.quem === "voce" ? "Você" : "Sistema"}</p>
               <p className="mt-1 text-sm text-gray-100">{m.texto}</p>
-              {m.rota && <button onClick={() => irParaSec(m.rota.tab, m.rota.sec)} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir a ferramenta</button>}
+              {m.rota && <button onClick={() => irParaSec(m.rota.tab, m.rota.sec)} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir a ferramenta</button>}
             </div>
           ))}
         </div>}
         {pensando && <p className="mt-2 text-xs text-gray-400">Pensando...</p>}
-        {aprovacao && <div className="mt-3 rounded-xl border border-[#D4AF37]/60 bg-[#09090b] p-3">
+        {aprovacao && <div className="mt-3 rounded-xl border border-[#D6BB6C]/60 bg-[#000000] p-3">
           <p className="text-sm font-extrabold text-gray-100">Aprovar geração?</p>
           <p className="mt-1 text-xs text-gray-300">Pedido: {aprovacao.pedido}</p>
           <p className="mt-1 text-[11px] text-gray-400">Custo declarado antes de gerar: {fmtUSD(aprovacao.custoUSD)} ({aprovacao.detalhe}). O custo realizado aparece no painel de custo.</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button onClick={aprovarCriacao} disabled={pensando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Aprovar e gerar</button>
+            <button onClick={aprovarCriacao} disabled={pensando} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Aprovar e gerar</button>
             <button onClick={() => setAprovacao(null)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Agora não</button>
           </div>
         </div>}
-        {criado && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        {criado && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold text-gray-100">{criado.tipo === "video-pendente" ? "Vídeo sendo gerado" : criado.tipo === "video" ? "Vídeo pronto" : "Foto pronta"}{criado.modelo ? " · " + criado.modelo : ""}</p>
           {criado.tipo === "foto" && criado.url && <img src={criado.url} alt="Foto gerada pelo pedido" className="mt-2 max-h-80 rounded-lg" />}
           {criado.tipo === "video" && criado.url && <video src={criado.url} controls className="mt-2 max-h-80 rounded-lg" />}
-          {criado.tipo === "video-pendente" && <button onClick={verificarVideo} disabled={pensando} className="mt-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Verificar vídeo</button>}
-          {criado.url && <div className="mt-2"><a href={criado.url} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar</a></div>}
+          {criado.tipo === "video-pendente" && <button onClick={verificarVideo} disabled={pensando} className="mt-2 rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Verificar vídeo</button>}
+          {criado.url && <div className="mt-2"><a href={criado.url} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Baixar</a></div>}
         </div>}
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-sm font-extrabold text-gray-100">Editor de vídeo por pedido</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <label className="cursor-pointer rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Enviar vídeo (até 5 min)<input type="file" accept="video/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) carregarVideo(f, f.name); }} /></label>
-          <button onClick={gravarVideo} className={"rounded-xl px-4 py-2 text-sm font-bold " + (gravando ? "gravando-anel border" : "border border-[#D4AF37]/50 text-[#D4AF37]")}>{gravando ? "Gravando " + tempoGravacao + "s · toque para parar" : "Gravar com a câmera"}</button>
-          {videoUrl && <button onClick={transcreverVideo} disabled={transcrevendo > 0} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{transcrevendo > 0 ? "Transcrevendo... " + transcrevendo + "%" : "Transcrever e legendar"}</button>}
+          <label className="cursor-pointer rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black">Enviar vídeo (até 5 min)<input type="file" accept="video/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) carregarVideo(f, f.name); }} /></label>
+          <button onClick={gravarVideo} className={"rounded-xl px-4 py-2 text-sm font-bold " + (gravando ? "gravando-anel border" : "border border-[#D6BB6C]/50 text-[#D6BB6C]")}>{gravando ? "Gravando " + tempoGravacao + "s · toque para parar" : "Gravar com a câmera"}</button>
+          {videoUrl && <button onClick={transcreverVideo} disabled={transcrevendo > 0} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{transcrevendo > 0 ? "Transcrevendo... " + transcrevendo + "%" : "Transcrever e legendar"}</button>}
         </div>
         {videoUrl && <div className="mt-3">
           <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-xl bg-black" style={{ aspectRatio: fmt.largura + " / " + fmt.altura }}>
@@ -13679,7 +13682,7 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
         {palavras.length > 0 && <div className="mt-3 grid gap-3">
           <div>
             <label className={lbl}>Estilo da legenda</label>
-            <div className="flex flex-wrap gap-2">{ESTILOS_LEGENDA.map(e => <button key={e.id} onClick={() => { setEstiloLegenda(e.id); setLegendaLigada(true); }} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (estiloLegenda === e.id && legendaLigada ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{e.nome}</button>)}
+            <div className="flex flex-wrap gap-2">{ESTILOS_LEGENDA.map(e => <button key={e.id} onClick={() => { setEstiloLegenda(e.id); setLegendaLigada(true); }} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (estiloLegenda === e.id && legendaLigada ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{e.nome}</button>)}
               <button onClick={() => setLegendaLigada(!legendaLigada)} className="rounded-full border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{legendaLigada ? "Desligar legenda" : "Ligar legenda"}</button></div>
             <div className="mt-2 flex flex-wrap gap-2">
               <button onClick={() => baixarTexto("legenda.srt", gerarSRT(legendas))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Baixar legenda .srt</button>
@@ -13690,49 +13693,49 @@ function EstudioVozVideo({ d, setD, email, irParaSec }) {
             <label className={lbl}>Cortes sugeridos ({cortesSugeridos.length})</label>
             <div className="grid gap-1.5">{cortesSugeridos.slice(0, 12).map((c, i) => {
               const aplicado = cortesAplicados.some(x => x.inicio === c.inicio && x.fim === c.fim);
-              return <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2"><span className="flex-1 text-xs text-gray-300">{c.motivo} · {c.inicio.toFixed(1)}s a {c.fim.toFixed(1)}s</span><button onClick={() => setCortesAplicados(a => aplicado ? a.filter(x => !(x.inicio === c.inicio && x.fim === c.fim)) : [...a, c])} className={"rounded-lg px-3 py-1 text-xs font-bold " + (aplicado ? "border border-[#27272a] text-gray-300" : "bg-[#D4AF37] text-black")}>{aplicado ? "Desfazer" : "Aplicar corte"}</button></div>;
+              return <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#000000] px-3 py-2"><span className="flex-1 text-xs text-gray-300">{c.motivo} · {c.inicio.toFixed(1)}s a {c.fim.toFixed(1)}s</span><button onClick={() => setCortesAplicados(a => aplicado ? a.filter(x => !(x.inicio === c.inicio && x.fim === c.fim)) : [...a, c])} className={"rounded-lg px-3 py-1 text-xs font-bold " + (aplicado ? "border border-[#27272a] text-gray-300" : "bg-[#D6BB6C] text-black")}>{aplicado ? "Desfazer" : "Aplicar corte"}</button></div>;
             })}</div>
-            <button onClick={() => setCortesAplicados(cortesSugeridos)} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Aplicar todos os cortes</button>
+            <button onClick={() => setCortesAplicados(cortesSugeridos)} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Aplicar todos os cortes</button>
           </div>}
           <div>
             <label className={lbl}>Trilha gratuita de fundo</label>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => buscarMusicas("background music")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Buscar trilhas</button>
+              <button onClick={() => buscarMusicas("background music")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Buscar trilhas</button>
               {musica && <span className="text-xs text-gray-300">Tocando: {musica.titulo} · {musica.autor} (volume cai sozinho sob a sua voz)</span>}
               {musica && <button onClick={() => aplicarComando({ acao: "musica-off", resposta: "Trilha removida." })} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover trilha</button>}
             </div>
             {musicas.length > 0 && <div className="mt-2 grid gap-1.5">{musicas.map((m, i) => (
-              <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2">
+              <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#000000] px-3 py-2">
                 <span className="min-w-0 flex-1 text-xs text-gray-300">{m.titulo} · {m.autor} · {m.fonte}</span>
                 <audio controls src={m.url} className="h-8 max-w-[180px]" preload="none" />
-                <button onClick={() => { setMusica(m); setMsgEditor("Trilha escolhida: " + m.titulo + ". Na exportação ela entra com volume automático sob a sua voz."); }} className="rounded-lg bg-[#D4AF37] px-3 py-1 text-xs font-bold text-black">Usar esta</button>
+                <button onClick={() => { setMusica(m); setMsgEditor("Trilha escolhida: " + m.titulo + ". Na exportação ela entra com volume automático sob a sua voz."); }} className="rounded-lg bg-[#D6BB6C] px-3 py-1 text-xs font-bold text-black">Usar esta</button>
               </div>))}</div>}
           </div>
           <div>
             <label className={lbl}>Formato de exportação</label>
-            <div className="flex flex-wrap gap-2">{FORMATOS_EXPORTACAO.map(f => <button key={f.id} onClick={() => setFormato(f.id)} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (formato === f.id ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{f.nome}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{FORMATOS_EXPORTACAO.map(f => <button key={f.id} onClick={() => setFormato(f.id)} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (formato === f.id ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{f.nome}</button>)}</div>
           </div>
         </div>}
         <div className="mt-3 flex flex-wrap gap-2">
           <CampoTexto className={field + " min-w-[220px] flex-1"} placeholder="Comando: legenda grande, troca a música, corta os silêncios, exporta..." value={comando} onChange={e => setComando(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executarComando(); }} />
           <BotaoDitar onTexto={t => { setComando(t); const cmd = interpretarComandoEditor(t); if (cmd) aplicarComando(cmd); }} rotulo="Ditar comando" />
-          <button onClick={executarComando} disabled={!comando.trim()} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">Executar</button>
+          <button onClick={executarComando} disabled={!comando.trim()} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">Executar</button>
         </div>
         {videoUrl && <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={gerarCapa} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Gerar capa do quadro atual</button>
-          <button onClick={exportarVideo} disabled={exportando > 0} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{exportando > 0 ? "Exportando... " + exportando + "%" : "Exportar vídeo pronto"}</button>
-          <button onClick={salvarProjeto} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Guardar projeto</button>
+          <button onClick={exportarVideo} disabled={exportando > 0} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{exportando > 0 ? "Exportando... " + exportando + "%" : "Exportar vídeo pronto"}</button>
+          <button onClick={salvarProjeto} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Guardar projeto</button>
         </div>}
         {exportando > 0 && <p className="mt-2 text-[11px] text-gray-400">A exportação roda em tempo real neste aparelho: mantenha esta tela aberta e o vídeo tocando até terminar.</p>}
-        {capaUrl && <div className="mt-3"><img src={capaUrl} alt="Capa do vídeo" className="max-h-64 rounded-lg" /><div className="mt-2"><a href={capaUrl} download="capa-video.png" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar capa</a></div></div>}
-        {exportado && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Vídeo exportado ({exportado.tamanhoMB} MB)</p><video src={exportado.url} controls className="mt-2 max-h-80 rounded-lg" /><div className="mt-2"><a href={exportado.url} download={"video-pronto." + exportado.ext} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Baixar vídeo pronto</a></div></div>}
+        {capaUrl && <div className="mt-3"><img src={capaUrl} alt="Capa do vídeo" className="max-h-64 rounded-lg" /><div className="mt-2"><a href={capaUrl} download="capa-video.png" className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Baixar capa</a></div></div>}
+        {exportado && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Vídeo exportado ({exportado.tamanhoMB} MB)</p><video src={exportado.url} controls className="mt-2 max-h-80 rounded-lg" /><div className="mt-2"><a href={exportado.url} download={"video-pronto." + exportado.ext} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Baixar vídeo pronto</a></div></div>}
         {msgEditor && <p className="mt-3 text-xs text-gray-300">{msgEditor}</p>}
         {cfg.projetos.length > 0 && <div className="mt-3">
           <label className={lbl}>Projetos guardados</label>
           <div className="grid gap-1.5">{cfg.projetos.map(p => (
-            <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2">
+            <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#27272a] bg-[#000000] px-3 py-2">
               <span className="min-w-0 flex-1 text-xs text-gray-300">{p.titulo} · {Math.round(p.duracaoSeg)}s · {p.formato} · {p.cortes.length} corte(s)</span>
-              <button onClick={() => abrirProjeto(p)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1 text-xs font-bold text-[#D4AF37]">Abrir</button>
+              <button onClick={() => abrirProjeto(p)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1 text-xs font-bold text-[#D6BB6C]">Abrir</button>
             </div>))}</div>
         </div>}
       </div>
@@ -13764,27 +13767,27 @@ function TribunalIdeias({ perfil }) {
     } catch (e) { setJulgamento(julgarIdeiaGuiada(ideia, perfil.nicho)); setOrigem("guiado"); setAviso("Não foi possível falar com o servidor agora: vale o modelo guiado."); }
     setOcupado(false);
   };
-  const corVeredito = julgamento && julgamento.veredito === "CONSTRUIR" ? "text-[#34d399]" : julgamento && julgamento.veredito === "DESISTIR" ? "text-red-400" : "text-[#EAB308]";
+  const corVeredito = julgamento && julgamento.veredito === "CONSTRUIR" ? "text-[#34d399]" : julgamento && julgamento.veredito === "DESISTIR" ? "text-red-400" : "text-[#DAC16D]";
   return (
     <section id="sec-tribunal" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Tribunal de IAs · julgar ideia e oferta</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Tribunal de IAs · julgar ideia e oferta</h2>
       <p className="text-xs text-gray-500 mb-3">Cole a sua ideia ou oferta e receba o veredito de quatro vozes: o que acredita, o cético, o investidor e o juiz. O veredito é construir, corrigir ou desistir, sempre com 3 próximos passos. É só um julgamento para revisar: nada é enviado ou publicado.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div><label className={lbl}>Sua ideia ou oferta (público, problema e o que você entrega)</label><CampoLongo className={field} rows={4} placeholder="Ex.: oferecer um pacote mensal de posts e anúncios para clínicas de estética de Indaiatuba que já anunciam no Instagram mas não têm página de vendas." value={ideia} onChange={e => setIdeia(e.target.value)} /></div>
-        <div className="mt-3 flex flex-wrap gap-2"><button onClick={julgar} disabled={ocupado} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{ocupado ? "Julgando..." : "Julgar minha ideia"}</button></div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={julgar} disabled={ocupado} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{ocupado ? "Julgando..." : "Julgar minha ideia"}</button></div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
-        {origem && <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(origem)}</p>}
-        {aviso && <p className="mt-1 text-[11px] text-[#EAB308]">{aviso}</p>}
-        {julgamento && <div className="mt-4 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+        {origem && <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">{seloIA(origem)}</p>}
+        {aviso && <p className="mt-1 text-[11px] text-[#DAC16D]">{aviso}</p>}
+        {julgamento && <div className="mt-4 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-3">
           <p className={"text-sm font-extrabold uppercase tracking-wide " + corVeredito}>Veredito: {julgamento.veredito}</p>
-          <p className="mt-2 text-sm text-gray-100"><b className="text-[#D4AF37]">O juiz:</b> {julgamento.juiz}</p>
+          <p className="mt-2 text-sm text-gray-100"><b className="text-[#D6BB6C]">O juiz:</b> {julgamento.juiz}</p>
           <div className="mt-3 grid gap-2">
             <p className="text-sm text-gray-200"><b className="text-gray-100">O que acredita:</b> {julgamento.acredita}</p>
             <p className="text-sm text-gray-200"><b className="text-gray-100">O cético:</b> {julgamento.cetico}</p>
             <p className="text-sm text-gray-200"><b className="text-gray-100">O investidor:</b> {julgamento.investidor}</p>
           </div>
           {julgamento.proximosPassos && julgamento.proximosPassos.length > 0 && <div className="mt-3">
-            <p className="text-xs font-extrabold uppercase tracking-wide text-[#D4AF37]">Próximos passos</p>
+            <p className="text-xs font-extrabold uppercase tracking-wide text-[#D6BB6C]">Próximos passos</p>
             <ol className="mt-1 list-decimal pl-5 text-sm text-gray-200">{julgamento.proximosPassos.map((p, i) => <li key={i}>{p}</li>)}</ol>
           </div>}
           <div className="mt-3"><CopyBtn texto={"Veredito: " + julgamento.veredito + "\nJuiz: " + julgamento.juiz + "\nPróximos passos:\n" + (julgamento.proximosPassos || []).map((p, i) => (i + 1) + ". " + p).join("\n")} label="Copiar veredito" /></div>
@@ -13883,15 +13886,15 @@ function ContaAnuncios({ perfil, email }) {
   const sugestoes = analise ? sugerirMudancaVerba(analise) : [];
   return (
     <section id="sec-conta-anuncios" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Conta de anúncios · leitura e verba</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Conta de anúncios · leitura e verba</h2>
       <p className="text-xs text-gray-500 mb-3">Leia o que está funcionando, o que está cansando e onde a verba está presa, e receba no máximo 3 sugestões de onde mover a verba. Só sugere, nunca muda nada na sua conta: quem decide e aplica é você, no Gerenciador de Anúncios.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="flex flex-wrap gap-2">
-          <button onClick={verificarStatus} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Verificar conexão</button>
+          <button onClick={verificarStatus} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Verificar conexão</button>
           <button onClick={conectar} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Conectar conta de anúncios</button>
           <button onClick={lerConta} disabled={ocupado || !conectado} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200 disabled:opacity-50">Ler minha conta</button>
         </div>
-        {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+        {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
         <p className="mt-2 text-[11px] text-gray-500">Sem conexão, cole os números do Gerenciador de Anúncios abaixo (últimos 30 dias) e a análise usa só eles.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <div><label className={lbl}>Campanha / anúncio</label><input className={field} placeholder="Ex.: Harmonização - vídeo 1" value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} /></div>
@@ -13902,15 +13905,15 @@ function ContaAnuncios({ perfil, email }) {
           <div><label className={lbl}>Frequência (30 dias)</label><input className={field} inputMode="decimal" placeholder="Ex.: 2,1" value={f.frequencia} onChange={e => setF({ ...f, frequencia: e.target.value })} /></div>
           <div><label className={lbl}>Orçamento diário</label><input className={field} inputMode="decimal" placeholder="Ex.: 30" value={f.orcamento} onChange={e => setF({ ...f, orcamento: e.target.value })} /></div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2"><button onClick={adicionar} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Adicionar linha</button><button onClick={analisar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Analisar conta</button></div>
-        {linhas.length > 0 && <div className="mt-3 grid gap-2">{linhas.map((l, i) => <div key={i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs text-gray-200"><b>{l.nome}</b> · gasto {l.gasto} · {l.resultados} resultados · custo {l.custoPorResultado} · CTR {l.ctr}% · freq. {l.frequencia}</p><button onClick={() => guardar(linhas.filter(x => x !== l))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>)}</div>}
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={adicionar} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Adicionar linha</button><button onClick={analisar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Analisar conta</button></div>
+        {linhas.length > 0 && <div className="mt-3 grid gap-2">{linhas.map((l, i) => <div key={i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs text-gray-200"><b>{l.nome}</b> · gasto {l.gasto} · {l.resultados} resultados · custo {l.custoPorResultado} · CTR {l.ctr}% · freq. {l.frequencia}</p><button onClick={() => guardar(linhas.filter(x => x !== l))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>)}</div>}
         {analise && <div className="mt-4 grid gap-3">
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">O que está funcionando</p>{analise.funcionando.length ? analise.funcionando.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: custo por resultado abaixo da média da conta e gasto relevante.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhum anúncio com custo abaixo da média e gasto relevante.</p>}</div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">O que está cansando</p>{analise.cansando.length ? analise.cansando.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: frequência alta (acima de 3 em 30 dias é um sinal comum) com CTR abaixo da mediana ou custo subindo.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhum anúncio com frequência alta e desempenho caindo.</p>}</div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">Onde a verba está presa</p>{analise.verbaPresa.length ? analise.verbaPresa.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: gasto alto e custo por resultado bem acima da média.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhuma campanha com gasto alto e custo bem acima da média.</p>}</div>
-          {sugestoes.length > 0 && <div className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3"><p className="text-sm font-bold text-[#EAB308]">Para onde mover a verba (no máximo 3)</p>{sugestoes.map((s, i) => <div key={i} className="mt-2"><p className="text-xs text-gray-200"><b>{i + 1}. De {s.de} para {s.para}: {s.valorDia} por dia.</b></p><p className="mt-1 text-xs text-gray-300">{s.motivo}</p><p className="mt-1 text-xs text-gray-400">Risco: {s.risco}</p><p className="mt-1 text-xs text-gray-400">Passo a passo: {s.passos}</p></div>)}<p className="mt-3 text-xs font-bold text-[#EAB308]">Nada foi alterado na sua conta. Quem decide e aplica é você.</p></div>}
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm font-bold text-gray-100">O que está funcionando</p>{analise.funcionando.length ? analise.funcionando.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: custo por resultado abaixo da média da conta e gasto relevante.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhum anúncio com custo abaixo da média e gasto relevante.</p>}</div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm font-bold text-gray-100">O que está cansando</p>{analise.cansando.length ? analise.cansando.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: frequência alta (acima de 3 em 30 dias é um sinal comum) com CTR abaixo da mediana ou custo subindo.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhum anúncio com frequência alta e desempenho caindo.</p>}</div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm font-bold text-gray-100">Onde a verba está presa</p>{analise.verbaPresa.length ? analise.verbaPresa.map((l, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {l.nome}: gasto alto e custo por resultado bem acima da média.</p>) : <p className="mt-1 text-xs text-gray-400">Nenhuma campanha com gasto alto e custo bem acima da média.</p>}</div>
+          {sugestoes.length > 0 && <div className="rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-3"><p className="text-sm font-bold text-[#DAC16D]">Para onde mover a verba (no máximo 3)</p>{sugestoes.map((s, i) => <div key={i} className="mt-2"><p className="text-xs text-gray-200"><b>{i + 1}. De {s.de} para {s.para}: {s.valorDia} por dia.</b></p><p className="mt-1 text-xs text-gray-300">{s.motivo}</p><p className="mt-1 text-xs text-gray-400">Risco: {s.risco}</p><p className="mt-1 text-xs text-gray-400">Passo a passo: {s.passos}</p></div>)}<p className="mt-3 text-xs font-bold text-[#DAC16D]">Nada foi alterado na sua conta. Quem decide e aplica é você.</p></div>}
         </div>}
-        <div className="mt-5 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-5 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">3 anúncios novos</p>
           <p className="mt-1 text-xs text-gray-500">A partir da concorrência, das brechas ou do anúncio que já funciona na sua conta. Copie a estrutura do que funciona, nunca as palavras do concorrente. Sem inventar preço, prazo, garantia, cliente ou resultado.</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -13921,8 +13924,8 @@ function ContaAnuncios({ perfil, email }) {
             <div><label className={lbl}>Chamada</label><select className={field} value={ficha.cta} onChange={e => setFicha({ ...ficha, cta: e.target.value })}><option value="Saiba mais">Saiba mais</option><option value="Enviar mensagem">Enviar mensagem</option><option value="Agendar">Agendar</option><option value="Comprar agora">Comprar agora</option></select></div>
             <div><label className={lbl}>Destino</label><select className={field} value={ficha.destino} onChange={e => setFicha({ ...ficha, destino: e.target.value })}><option value="WhatsApp">WhatsApp</option><option value="Página">Página</option><option value="Formulário">Formulário</option><option value="Instagram">Instagram</option></select></div>
           </div>
-          <div className="mt-3"><button onClick={gerar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Gerar 3 anúncios</button></div>
-          {anuncios && <div className="mt-3 grid gap-2">{anuncios.map((a, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+          <div className="mt-3"><button onClick={gerar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Gerar 3 anúncios</button></div>
+          {anuncios && <div className="mt-3 grid gap-2">{anuncios.map((a, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
             <p className="text-xs font-bold text-gray-100">Anúncio {i + 1}: {a.ideia}</p>
             <p className="mt-1 text-[11px] text-gray-500">Origem: {a.origem} · Chamada: {a.cta} · Destino: {a.destino}</p>
             {a.textos.map((t, j) => <p key={j} className="mt-1 text-xs text-gray-300">• {t}</p>)}
@@ -14054,17 +14057,17 @@ function ConteudoViral({ perfil, d, setD, email }) {
   const aprovar = (op) => salvar({ fila: cv.fila.filter(x => x.id !== op.id), aprovados: [op, ...cv.aprovados].slice(0, 24) });
   const descartar = (op, lista) => salvar(lista === "aprovados" ? { aprovados: cv.aprovados.filter(x => x.id !== op.id) } : { fila: cv.fila.filter(x => x.id !== op.id) });
   const cartao = (op, lista) => (
-    <div key={op.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+    <div key={op.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
       <p className="text-sm font-bold text-gray-100">{op.gancho || op.tema}</p>
       <p className="mt-1 text-xs text-gray-400">{op.formato} · {op.objetivo} · padrão: {op.padrao || "do nicho"}</p>
-      <p className="mt-1 text-xs text-gray-500">Referência: {op.referencia}{op.referenciaUrl ? <> · <a className="text-[#D4AF37] underline" href={op.referenciaUrl} target="_blank" rel="noreferrer">ver a referência</a></> : null}</p>
-      <p className="mt-2 text-xs font-bold text-[#EAB308]">Legenda {op.origemLegenda === "ia" ? "escrita com IA" : "do modelo guiado do nicho"} (edite se quiser):</p>
+      <p className="mt-1 text-xs text-gray-500">Referência: {op.referencia}{op.referenciaUrl ? <> · <a className="text-[#D6BB6C] underline" href={op.referenciaUrl} target="_blank" rel="noreferrer">ver a referência</a></> : null}</p>
+      <p className="mt-2 text-xs font-bold text-[#DAC16D]">Legenda {op.origemLegenda === "ia" ? "escrita com IA" : "do modelo guiado do nicho"} (edite se quiser):</p>
       <CampoLongo className={field + " mt-1"} rows={5} value={op.legenda} onChange={e => editarOpcao(op.id, "legenda", e.target.value, lista)} />
-      <p className="mt-2 text-xs font-bold text-[#EAB308]">Pedido de imagem:</p>
+      <p className="mt-2 text-xs font-bold text-[#DAC16D]">Pedido de imagem:</p>
       <p className="mt-1 whitespace-pre-wrap rounded-lg border border-[#27272a] bg-[#050505] p-2 text-xs text-gray-300">{op.promptImagem}</p>
       {op.imagemUrl ? <img src={op.imagemUrl} alt="Imagem gerada para o post" className="mt-2 w-full max-w-sm rounded-xl border border-[#27272a]" /> : null}
       <div className="mt-2 flex flex-wrap gap-2">
-        <button onClick={() => gerarImagem(op, lista)} disabled={!!gerandoImg} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50">{gerandoImg === op.id ? "Gerando imagem..." : op.imagemUrl ? "Gerar outra imagem (1 ação)" : "Gerar imagem (1 ação)"}</button>
+        <button onClick={() => gerarImagem(op, lista)} disabled={!!gerandoImg} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50">{gerandoImg === op.id ? "Gerando imagem..." : op.imagemUrl ? "Gerar outra imagem (1 ação)" : "Gerar imagem (1 ação)"}</button>
         <CopyBtn texto={op.promptImagem} label="Copiar pedido de imagem" />
         {lista === "fila" ? <button onClick={() => aprovar(op)} className="rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: VERDE_OK }}>Aprovar</button> : null}
         <button onClick={() => descartar(op, lista)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Descartar</button>
@@ -14075,7 +14078,7 @@ function ConteudoViral({ perfil, d, setD, email }) {
           <input type="datetime-local" className={field} value={op.lembrete || ""} onChange={e => editarOpcao(op.id, "lembrete", e.target.value, "aprovados")} />
           <div className="mt-2 flex flex-wrap gap-2">
             <CopyBtn texto={pacoteProntoTexto(op)} label="Copiar pacote pronto" />
-            {op.imagemUrl ? <a className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]" href={op.imagemUrl} target="_blank" rel="noreferrer">Baixar imagem</a> : null}
+            {op.imagemUrl ? <a className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]" href={op.imagemUrl} target="_blank" rel="noreferrer">Baixar imagem</a> : null}
           </div>
           <p className="mt-2 text-[11px] text-gray-500">Pacote pronto para postar: copie a legenda, baixe a imagem e poste no horário do lembrete. A publicação direta pelo sistema chega com a aprovação da Meta.</p>
         </div>
@@ -14084,12 +14087,12 @@ function ConteudoViral({ perfil, d, setD, email }) {
   );
   return (
     <section id="sec-virais-prontos" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Conteúdo que viraliza, pronto para aprovar</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Conteúdo que viraliza, pronto para aprovar</h2>
       <p className="text-xs text-gray-500 mb-3">Ligado, o sistema busca o que está provando no seu nicho, monta opções de post com legenda e pedido de imagem, e você só aprova, edita ou descarta. Nada é publicado sozinho.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={() => salvar({ ativo: !cv.ativo })} className="rounded-xl px-4 py-2 text-sm font-extrabold" style={cv.ativo ? { background: VERDE_OK, color: "#000" } : { border: "1px solid #f87171", color: "#f87171" }}>{cv.ativo ? "Recebendo conteúdos prontos: ligado" : "Receber conteúdos prontos do meu nicho: desligado"}</button>
-          {cv.ativo ? <button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando no seu nicho..." : "Buscar conteúdos do meu nicho"}</button> : null}
+          {cv.ativo ? <button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{buscando ? "Buscando no seu nicho..." : "Buscar conteúdos do meu nicho"}</button> : null}
         </div>
         {cota ? <p className="mt-3 text-xs text-gray-300">Você usou <b className="text-gray-100">{cota.usado} de {cota.limite}</b> ações de IA neste mês{cota.chavePropria ? " (com a sua chave própria, sem teto da cota central)" : ""}. Buscar usa até {custoAcoesViral(3, 0)} ações, uma por legenda escrita com IA; gerar uma imagem usa 1 ação. Bateu o limite, a geração pausa e o restante do sistema continua funcionando.</p> : <p className="mt-3 text-xs text-gray-500">Cada legenda escrita com IA e cada imagem gerada contam 1 ação da sua cota mensal. Bateu o limite, a geração pausa e o restante do sistema continua funcionando.</p>}
         {falLigado === false ? <p className="mt-2 text-xs text-gray-400">A geração de imagem está a caminho: por enquanto cada opção já sai com o pedido de imagem pronto, e o botão de gerar ativa sozinho quando a geração ligar.</p> : null}
@@ -14132,14 +14135,14 @@ function VideosViralizaram({ perfil, email }) {
   };
   return (
     <section id="sec-virais" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Vídeos que viralizaram</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Vídeos que viralizaram</h2>
       <p className="text-xs text-gray-500 mb-3">Digite um assunto e veja os vídeos recentes que fizeram muito mais views que o normal do próprio canal, com 3 títulos novos adaptados ao seu nicho. A busca cobre só vídeos em inglês no YouTube dos Estados Unidos: serve para achar o que viralizou lá fora antes de chegar aqui, com os títulos em português. Nada é publicado sozinho.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Assunto (em inglês, ex.: personal finance)</label><input className={field} placeholder="Ex.: skincare routine" value={tema} onChange={e => setTema(e.target.value)} /></div>
           <div><label className={lbl}>Seu nicho</label><input className={field} value={perfil.nicho || ""} disabled /></div>
         </div>
-        <div className="mt-3"><button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar vídeos"}</button></div>
+        <div className="mt-3"><button onClick={buscar} disabled={buscando} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{buscando ? "Buscando..." : "Buscar vídeos"}</button></div>
         {erro && <p className="mt-3 text-xs font-semibold text-red-400">{erro}</p>}
         <div className="mt-4 border-t border-[#27272a] pt-4">
           <p className={lbl}>Viu um vídeo bom? Cole o título e o link</p>
@@ -14147,22 +14150,22 @@ function VideosViralizaram({ perfil, email }) {
             <div><label className={lbl}>Título do vídeo</label><input className={field} placeholder="Ex.: I tried the 5am routine for 30 days" value={tituloManual} onChange={e => setTituloManual(e.target.value)} /></div>
             <div><label className={lbl}>Link do vídeo</label><input className={field} placeholder="Cole o link do vídeo" value={linkManual} onChange={e => setLinkManual(e.target.value)} /></div>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => { const t = tituloManual.trim(); if (t.length < 5) { setErro("Cole o título do vídeo para adaptar os títulos ao seu nicho."); return; } setErro(""); setManual({ titulo: t, url: linkManual.trim(), titulos: variantesTituloOutlier({ titulo: t }, perfil.nicho) }); }} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Adaptar títulos ao meu nicho</button></div>
-          {manual && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-            <p className="text-sm font-bold text-gray-100">{manual.titulo}{manual.url ? <span className="ml-2 text-xs font-normal"><a className="text-[#D4AF37] underline" href={manual.url} target="_blank" rel="noreferrer">ver o vídeo</a></span> : null}</p>
-            <p className="mt-2 text-xs font-bold text-[#EAB308]">3 títulos para o seu nicho:</p>
+          <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => { const t = tituloManual.trim(); if (t.length < 5) { setErro("Cole o título do vídeo para adaptar os títulos ao seu nicho."); return; } setErro(""); setManual({ titulo: t, url: linkManual.trim(), titulos: variantesTituloOutlier({ titulo: t }, perfil.nicho) }); }} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Adaptar títulos ao meu nicho</button></div>
+          {manual && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+            <p className="text-sm font-bold text-gray-100">{manual.titulo}{manual.url ? <span className="ml-2 text-xs font-normal"><a className="text-[#D6BB6C] underline" href={manual.url} target="_blank" rel="noreferrer">ver o vídeo</a></span> : null}</p>
+            <p className="mt-2 text-xs font-bold text-[#DAC16D]">3 títulos para o seu nicho:</p>
             {manual.titulos.map((t, j) => <p key={j} className="mt-1 text-xs text-gray-200">• {t}</p>)}
-            <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={manual.titulos.join("\n")} label="Copiar títulos" /><button onClick={() => { if (!salvos.some(s => s.titulo === manual.titulo)) guardar([{ id: Date.now(), titulo: manual.titulo, url: manual.url || "", canal: "Colado por você", views: "", dias: "" }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar vídeo</button></div>
+            <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={manual.titulos.join("\n")} label="Copiar títulos" /><button onClick={() => { if (!salvos.some(s => s.titulo === manual.titulo)) guardar([{ id: Date.now(), titulo: manual.titulo, url: manual.url || "", canal: "Colado por você", views: "", dias: "" }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Salvar vídeo</button></div>
           </div>}
         </div>
-        {videos.length > 0 && <div className="mt-4 grid gap-3">{videos.map((v, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <p className="text-sm font-bold text-gray-100">#{i + 1} · {v.titulo} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">{pontuacaoOutlier(v.views, v.mediana)}x</span></p>
-          <p className="mt-1 text-xs text-gray-400">{v.canal} · {v.views} views · há {v.dias} dias · <a className="text-[#D4AF37] underline" href={v.url} target="_blank" rel="noreferrer">ver no YouTube</a></p>
-          <p className="mt-2 text-xs font-bold text-[#EAB308]">3 títulos para o seu nicho:</p>
+        {videos.length > 0 && <div className="mt-4 grid gap-3">{videos.map((v, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
+          <p className="text-sm font-bold text-gray-100">#{i + 1} · {v.titulo} <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D6BB6C]">{pontuacaoOutlier(v.views, v.mediana)}x</span></p>
+          <p className="mt-1 text-xs text-gray-400">{v.canal} · {v.views} views · há {v.dias} dias · <a className="text-[#D6BB6C] underline" href={v.url} target="_blank" rel="noreferrer">ver no YouTube</a></p>
+          <p className="mt-2 text-xs font-bold text-[#DAC16D]">3 títulos para o seu nicho:</p>
           {variantesTituloOutlier(v, perfil.nicho).map((t, j) => <p key={j} className="mt-1 text-xs text-gray-200">• {t}</p>)}
-          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={variantesTituloOutlier(v, perfil.nicho).join("\n")} label="Copiar títulos" /><button onClick={() => { if (!salvos.some(s => s.url === v.url)) guardar([{ ...v, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Salvar vídeo</button></div>
+          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={variantesTituloOutlier(v, perfil.nicho).join("\n")} label="Copiar títulos" /><button onClick={() => { if (!salvos.some(s => s.url === v.url)) guardar([{ ...v, id: Date.now() }, ...salvos].slice(0, 50)); }} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Salvar vídeo</button></div>
         </div>)}</div>}
-        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Vídeos salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((v, i) => <div key={v.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{v.titulo}</p><button onClick={() => guardar(salvos.filter(x => x !== v))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>)}</div></div>}
+        {salvos.length > 0 && <div className="mt-4"><p className={lbl}>Vídeos salvos ({salvos.length})</p><div className="grid gap-2">{salvos.map((v, i) => <div key={v.id || i} className="flex items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm text-gray-200">{v.titulo}</p><button onClick={() => guardar(salvos.filter(x => x !== v))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>)}</div></div>}
       </div>
     </section>
   );
@@ -14201,16 +14204,16 @@ function BuscaPorDor({ perfil, email }) {
   const mudarNota = (k, v) => setNotas({ ...notas, [k]: Math.max(0, Math.min(100, parseInt(v, 10) || 0)) });
   return (
     <section id="sec-busca-dor" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Busca por dor</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Busca por dor</h2>
       <p className="text-xs text-gray-500 mb-3">Descreva o problema que o seu negócio resolve e ache quem está reclamando dele em fóruns, redes sociais, avaliações e vagas. Só pesquisa: nunca manda mensagem, comenta ou segue ninguém. Cada nome é alguém que falou publicamente de um problema, não um comprador.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={lbl}>Problema que o seu negócio resolve</label><input className={field} placeholder="Ex.: não consegue agendar cliente fora do horário" value={problema} onChange={e => setProblema(e.target.value)} /></div>
           <div><label className={lbl}>Modo</label><select className={field} value={modo} onChange={e => setModo(e.target.value)}><option value="quick">Rápido (até 5)</option><option value="standard">Padrão (até 10)</option><option value="deep">Profundo (até 20)</option><option value="b2b">Empresas (B2B)</option><option value="community">Comunidades</option></select></div>
         </div>
         <p className="mt-3 text-xs font-bold text-gray-100">5 frentes de busca (abrem na nova aba, a pesquisa roda no seu navegador):</p>
-        <div className="mt-2 grid gap-2">{BUCKETS_BUSCA_DOR.map(b => <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><div><p className="text-xs font-bold text-gray-100">{b.rotulo}</p><p className="text-[11px] text-gray-500">{b.termos.join(" · ")}</p></div><a className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]" href={linkBusca(b)} target="_blank" rel="noreferrer">Buscar</a></div>)}</div>
-        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-2 grid gap-2">{BUCKETS_BUSCA_DOR.map(b => <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3"><div><p className="text-xs font-bold text-gray-100">{b.rotulo}</p><p className="text-[11px] text-gray-500">{b.termos.join(" · ")}</p></div><a className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]" href={linkBusca(b)} target="_blank" rel="noreferrer">Buscar</a></div>)}</div>
+        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">Adicionar um sinal encontrado</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <div><label className={lbl}>Nome (pessoa ou empresa)</label><input className={field} value={nome} onChange={e => setNome(e.target.value)} /></div>
@@ -14218,12 +14221,12 @@ function BuscaPorDor({ perfil, email }) {
             <div className="sm:col-span-2"><label className={lbl}>O que a pessoa disse (resuma com as palavras dela)</label><CampoTexto className={field} value={contexto} onChange={e => setContexto(e.target.value)} /></div>
             {[["dor", "Dor (0-100)"], ["encaixe", "Encaixe (0-100)"], ["momento", "Momento (0-100)"], ["contato", "Facilidade de contato (0-100)"], ["prova", "Qualidade da prova (0-100)"]].map(([k, t]) => <div key={k}><label className={lbl}>{t}</label><input className={field} type="number" min="0" max="100" value={notas[k]} onChange={e => mudarNota(k, e.target.value)} /></div>)}
           </div>
-          <div className="mt-3 flex flex-wrap gap-2"><button onClick={verificarFonte} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Verificar fonte</button><button onClick={adicionar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Pontuar e adicionar</button></div>
-          {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={verificarFonte} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Verificar fonte</button><button onClick={adicionar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Pontuar e adicionar</button></div>
+          {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
         </div>
-        {lista.length > 0 && <div className="mt-4 grid gap-2">{lista.map(p => <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <p className="text-sm font-bold text-gray-100">{p.nome} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">nota {p.nota}</span></p>
-          <p className="mt-1 text-xs text-gray-400"><a className="text-[#D4AF37] underline" href={p.fonte} target="_blank" rel="noreferrer">fonte original</a>{p.contexto ? " · " + p.contexto : ""}</p>
+        {lista.length > 0 && <div className="mt-4 grid gap-2">{lista.map(p => <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
+          <p className="text-sm font-bold text-gray-100">{p.nome} <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D6BB6C]">nota {p.nota}</span></p>
+          <p className="mt-1 text-xs text-gray-400"><a className="text-[#D6BB6C] underline" href={p.fonte} target="_blank" rel="noreferrer">fonte original</a>{p.contexto ? " · " + p.contexto : ""}</p>
           <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{gerarAberturaDor(p)}</p>
           <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={gerarAberturaDor(p)} label="Copiar abordagem" /><button onClick={() => guardar(lista.filter(x => x !== p))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover</button></div>
         </div>)}</div>}
@@ -14239,12 +14242,12 @@ function HistoricoLead({ l, onAnotar }) {
   const [txt, setTxt] = useState("");
   const hist = Array.isArray(l.historico) ? l.historico : [];
   return (
-    <details className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-      <summary className="cursor-pointer text-xs font-semibold text-[#D4AF37]">Histórico do contato ({hist.length})</summary>
+    <details className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+      <summary className="cursor-pointer text-xs font-semibold text-[#D6BB6C]">Histórico do contato ({hist.length})</summary>
       {hist.length > 0 && <div className="mt-2 grid gap-1">{hist.slice(-10).map((h, i) => <p key={i} className="text-xs text-gray-300"><span className="text-gray-500">{fmtData(String(h.data || "").slice(0, 10))} · </span>{h.texto}</p>)}</div>}
       <div className="mt-2 flex gap-2">
         <input className={field + " !py-1.5 text-xs"} placeholder="Ex.: liguei, pediu para pensar até quinta" value={txt} onChange={e => setTxt(e.target.value)} />
-        <button onClick={() => { if (txt.trim().length < 2) return; onAnotar(l.id, txt.trim()); setTxt(""); }} className="shrink-0 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Anotar</button>
+        <button onClick={() => { if (txt.trim().length < 2) return; onAnotar(l.id, txt.trim()); setTxt(""); }} className="shrink-0 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Anotar</button>
       </div>
     </details>
   );
@@ -14255,17 +14258,17 @@ function CartaoFuncionalidades({ irPara }) {
   const irSecao = (sec) => { irPara("conteudo"); setTimeout(() => { const el = document.getElementById(sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); };
   const irSecaoTab = (tab, sec) => { irPara(tab); setTimeout(() => { const el = document.getElementById(sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); };
   return (
-    <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-4">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">✨ O que tem de novo · Funcionalidades</p>
+    <div className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">✨ O que tem de novo · Funcionalidades</p>
       <p className="mt-1.5 text-xs text-gray-300">{novas.length ? novas[0].t + "." : "Veja tudo que o sistema faz."} Atalhos diretos para as funções novas:</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={() => irSecaoTab("pedir", "sec-pedir")} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">Peça ao sistema</button>
-        <button onClick={() => irSecaoTab("crescer", "sec-site")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Construtor de site</button>
-        <button onClick={() => irSecaoTab("crescer", "sec-video")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Estúdio de vídeo</button>
-        <button onClick={() => irSecao("sec-respostas")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Respostas Inteligentes</button>
-        <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Agentes & Automações</button>
-        <button onClick={() => irSecao("sec-planejador")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Planejador de Conteúdo e arte</button>
-        <button onClick={() => irSecao("sec-embreve")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300 hover:border-[#D4AF37]/60">Ver o que vem por aí</button>
+        <button onClick={() => irSecaoTab("pedir", "sec-pedir")} className="rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-bold text-black hover:bg-[#DAC16D]">Peça ao sistema</button>
+        <button onClick={() => irSecaoTab("crescer", "sec-site")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Construtor de site</button>
+        <button onClick={() => irSecaoTab("crescer", "sec-video")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Estúdio de vídeo</button>
+        <button onClick={() => irSecao("sec-respostas")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Respostas Inteligentes</button>
+        <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Agentes & Automações</button>
+        <button onClick={() => irSecao("sec-planejador")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Planejador de Conteúdo e arte</button>
+        <button onClick={() => irSecao("sec-embreve")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Ver o que vem por aí</button>
       </div>
     </div>
   );
@@ -14386,7 +14389,7 @@ function CalendarioConteudo({ perfil, temas, onUsar }) {
     <div id="sec-calendario" className="mt-8 scroll-mt-24">
       <p className={lbl}>Calendário de Conteúdo · {MESES[mes]} de {ano}</p>
       <p className="mb-3 text-xs text-gray-500">Cada dia já vem com uma sugestão de tema do seu nicho e as datas comemorativas do mês. Toque em Usar para levar o tema ao planejador.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wide text-gray-500">{["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(d => <div key={d} className="py-1">{d}</div>)}</div>
         <div className="grid grid-cols-7 gap-1">
           {celulas.map((d, i) => {
@@ -14395,11 +14398,11 @@ function CalendarioConteudo({ perfil, temas, onUsar }) {
             const sug = dc ? "Saudação de " + dc.t + " (sem chamada de venda)" : (temas && temas.length ? temas[(d - 1) % temas.length] : "");
             const ehHoje = d === hoje.getDate();
             return (
-              <div key={d} className={"min-w-0 rounded-lg border p-1.5 text-left " + (ehHoje ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
-                <p className="text-xs font-bold text-gray-100">{d}{dc && <span className="ml-1 text-[9px] text-[#EAB308]">★</span>}</p>
-                {dc && <p className="mt-0.5 text-[9px] leading-tight text-[#EAB308]">{dc.t}</p>}
+              <div key={d} className={"min-w-0 rounded-lg border p-1.5 text-left " + (ehHoje ? "border-[#D6BB6C] bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#000000]")}>
+                <p className="text-xs font-bold text-gray-100">{d}{dc && <span className="ml-1 text-[9px] text-[#DAC16D]">★</span>}</p>
+                {dc && <p className="mt-0.5 text-[9px] leading-tight text-[#DAC16D]">{dc.t}</p>}
                 <p className="mt-0.5 hidden text-[9px] leading-tight text-gray-400 sm:block">{sug}</p>
-                <button onClick={() => onUsar(sug)} className="mt-1 rounded border border-[#D4AF37]/50 px-1.5 py-0.5 text-[9px] font-bold text-[#D4AF37]">Usar</button>
+                <button onClick={() => onUsar(sug)} className="mt-1 rounded border border-[#D6BB6C]/50 px-1.5 py-0.5 text-[9px] font-bold text-[#D6BB6C]">Usar</button>
               </div>);
           })}
         </div>
@@ -14805,16 +14808,16 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
   };
   const alternar = (id) => { const n = agenda.map(a => a.id === id ? { ...a, publicado: !a.publicado } : a); setAgenda(n); salvarAgendaConteudo(n); };
   const remover = (id) => { const n = agenda.filter(a => a.id !== id); setAgenda(n); salvarAgendaConteudo(n); };
-  if (!temas) return (<section className="mt-8"><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2><p className="mt-3 text-sm text-gray-400">Escolha o nicho no perfil para liberar o planejador de posts.</p></section>);
+  if (!temas) return (<section className="mt-8"><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Planejador de Conteúdo</h2><p className="mt-3 text-sm text-gray-400">Escolha o nicho no perfil para liberar o planejador de posts.</p></section>);
   const marcaEmpresa = (perfil.empresa || "").trim();
   const camadaAtiva = camadas.find(c => c.id === camadaSel) || null;
   return (
     <section id="sec-planejador" className="mt-8 scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Planejador de Conteúdo</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Planejador de Conteúdo</h2>
       <p className="text-xs text-gray-500 mb-3">Escreva o que você quer postar, escolha o dia e a hora e gere a legenda e a arte com a marca da sua empresa, no modelo do seu nicho ({perfil.nicho || "nicho não definido"}). Sem ideia? Escolha uma ocasião abaixo e receba 3 sugestões prontas. Tom: {L.tom}.</p>
-      {!marcaEmpresa && <p className="mb-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3 text-xs text-gray-300">Para a arte sair com a marca da sua empresa, complete o nome da empresa no Perfil. {onPerfil && <button onClick={onPerfil} className="font-bold text-[#D4AF37] underline">Abrir Perfil</button>}</p>}
+      {!marcaEmpresa && <p className="mb-3 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-3 text-xs text-gray-300">Para a arte sair com a marca da sua empresa, complete o nome da empresa no Perfil. {onPerfil && <button onClick={onPerfil} className="font-bold text-[#D6BB6C] underline">Abrir Perfil</button>}</p>}
       <RadarModelos perfil={perfil} d={d || { perfil }} setD={setD} onUsarPauta={usarPauta} onUsarTexto={usarTextoModelo} />
-      <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2"><label className={lbl}>O que você quer postar? Escreva ou dite como um pedido</label><div className="flex flex-wrap items-center gap-2"><CampoTexto className={field + " !w-auto flex-1"} placeholder="Ex.: promoção de limpeza de pele com 20% off nesta semana" value={prompt} onChange={e => setPrompt(e.target.value)} /><BotaoDitar rotulo="Ditar o pedido" onTexto={(t) => setPrompt(x => (x ? x + " " : "") + t)} /></div></div>
           <div><label className={lbl}>Tema (ou deixe o pedido acima mandar)</label><select className={field} value={tema} onChange={e => setTema(e.target.value)}><option value="">Escolha um tema…</option>{temas.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
@@ -14822,31 +14825,31 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
           <div><label className={lbl}>Dia</label><input type="date" className={field} value={dia} onChange={e => setDia(e.target.value)} /></div>
           <div><label className={lbl}>Hora sugerida</label><select className={field} value={hora} onChange={e => setHora(e.target.value)}>{HORAS.map(h => <option key={h} value={h}>{h}</option>)}</select></div>
         </div>
-        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className={lbl}>Sem ideia do que postar? Escolha uma ocasião e receba sugestões prontas</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <select className={field + " !w-auto"} value={ocasiao} onChange={e => setOcasiao(e.target.value)}>{OCASIOES_ARTE.map(o => <option key={o.id} value={o.id}>{o.rotulo}</option>)}</select>
-            <button onClick={sugerirArtes} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Sugerir 3 artes</button>
+            <button onClick={sugerirArtes} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Sugerir 3 artes</button>
           </div>
           <p className="mt-2 text-[11px] text-gray-500">As sugestões seguem o seu nicho ({perfil.nicho || "nicho não definido"}) e o seu cliente ideal. Você escolhe uma, revisa e edita antes de publicar.</p>
           {sugestoes && <div className="mt-3 grid gap-2">{sugestoes.map((s, i) => (
-            <div key={i} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+            <div key={i} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
               <p className="text-sm font-bold text-gray-100">{s.tit}</p>
-              <p className="mt-1 text-sm text-[#D4AF37]">Arte: {s.arte}</p>
+              <p className="mt-1 text-sm text-[#D6BB6C]">Arte: {s.arte}</p>
               <p className="mt-1 whitespace-pre-wrap text-xs text-gray-400">{s.leg}</p>
-              <button onClick={() => usarSugestao(s)} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Usar esta sugestão</button>
+              <button onClick={() => usarSugestao(s)} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Usar esta sugestão</button>
             </div>))}</div>}
         </div>
-        <button onClick={() => gerar()} className="mt-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Gerar plano do post</button>
+        <button onClick={() => gerar()} className="mt-4 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-6 py-3 text-sm font-extrabold text-black hover:brightness-110">Gerar plano do post</button>
         {gerado && <div className="mt-4 grid gap-3">
-          <div><p className={lbl}>Legenda</p><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.leg}</p><div className="mt-2"><CopyBtn texto={gerado.leg} label="Copiar legenda" /></div><BotaoHumanizar texto={gerado.leg} voz={perfilVozDNA(d ? d.clone : null, perfil.negocio)} onAplicar={(t) => setGerado({ ...gerado, leg: t })} /></div>
-          <div><p className={lbl}>Texto da arte</p><p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{gerado.art}</p><div className="mt-2"><CopyBtn texto={gerado.art} label="Copiar texto da arte" /></div></div>
+          <div><p className={lbl}>Legenda</p><p className="whitespace-pre-wrap rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{gerado.leg}</p><div className="mt-2"><CopyBtn texto={gerado.leg} label="Copiar legenda" /></div><BotaoHumanizar texto={gerado.leg} voz={perfilVozDNA(d ? d.clone : null, perfil.negocio)} onAplicar={(t) => setGerado({ ...gerado, leg: t })} /></div>
+          <div><p className={lbl}>Texto da arte</p><p className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{gerado.art}</p><div className="mt-2"><CopyBtn texto={gerado.art} label="Copiar texto da arte" /></div></div>
           <div><p className={lbl}>Editor de arte</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button onClick={() => setFormatoArte("feed")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "feed" ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Feed · quadrado (1080×1080)</button>
-              <button onClick={() => setFormatoArte("stories")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "stories" ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Stories · vertical (1080×1920)</button>
+              <button onClick={() => setFormatoArte("feed")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "feed" ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>Feed · quadrado (1080×1080)</button>
+              <button onClick={() => setFormatoArte("stories")} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (formatoArte === "stories" ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>Stories · vertical (1080×1920)</button>
             </div>
-            <div className="mt-3 grid gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3 sm:grid-cols-3">
+            <div className="mt-3 grid gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3 sm:grid-cols-3">
               <div><label className={lbl}>Cor de fundo da arte</label><input type="color" className={field} value={corFundo} onChange={e => setCorFundo(e.target.value)} /></div>
               <div><label className={lbl}>Cor 2 (só com degradê)</label><input type="color" className={field} value={corFundo2} onChange={e => setCorFundo2(e.target.value)} /></div>
               <div className="flex items-end gap-2">
@@ -14858,12 +14861,12 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
             <canvas ref={arteRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp} className="mt-3 w-full max-w-[300px] cursor-move rounded-xl border border-[#27272a]" style={{ touchAction: "none" }} />
             <p className="mt-1 text-[11px] text-gray-500">Arraste o texto na prévia para mover. Toque num texto para selecionar e editar abaixo.</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <label className="cursor-pointer rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200 hover:border-[#D4AF37]/60">Subir foto de fundo<input type="file" accept="image/*" className="hidden" onChange={subirImagem} /></label>
+              <label className="cursor-pointer rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200 hover:border-[#D6BB6C]/60">Subir foto de fundo<input type="file" accept="image/*" className="hidden" onChange={subirImagem} /></label>
               {imgFundo && <button onClick={() => setImgFundo(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Remover foto</button>}
-              <button onClick={adicionarTexto} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">+ Adicionar texto</button>
+              <button onClick={adicionarTexto} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">+ Adicionar texto</button>
             </div>
-            {camadas.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{camadas.map((c, i) => <button key={c.id} onClick={() => setCamadaSel(c.id)} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (c.id === camadaSel ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>Texto {i + 1}</button>)}</div>}
-            {camadaAtiva && <div className="mt-3 grid gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            {camadas.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{camadas.map((c, i) => <button key={c.id} onClick={() => setCamadaSel(c.id)} className={"rounded-lg border px-3 py-1.5 text-xs font-bold " + (c.id === camadaSel ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>Texto {i + 1}</button>)}</div>}
+            {camadaAtiva && <div className="mt-3 grid gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <div><label className={lbl}>Texto</label><CampoTexto className={field} value={camadaAtiva.texto} onChange={e => editarCamada({ texto: e.target.value })} /></div>
               <div className="grid grid-cols-2 gap-2">
                 <div><label className={lbl}>Fonte</label><select className={field} value={camadaAtiva.fonte} onChange={e => editarCamada({ fonte: e.target.value })}>{FONTES_ARTE.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
@@ -14877,36 +14880,36 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
                 <button onClick={removerCamada} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300">Excluir texto</button>
               </div>
             </div>}
-            <div className="mt-2"><button onClick={baixarArte} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Baixar arte (PNG)</button></div>
+            <div className="mt-2"><button onClick={baixarArte} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C]">Baixar arte (PNG)</button></div>
           </div>
-          <div><button onClick={salvar} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Salvar na agenda ({gerado.dia} às {gerado.hora})</button></div>
+          <div><button onClick={salvar} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C]">Salvar na agenda ({gerado.dia} às {gerado.hora})</button></div>
         </div>}
         <p className="mt-4 text-[11px] text-gray-500">A postagem é manual: o sistema prepara o texto e a arte, você publica no Instagram ou no WhatsApp. A publicação automática está a caminho.</p>
         <p className="mt-2 text-[11px] text-gray-500">O editor de arte é todo local: você sobe uma foto, move os textos e baixa o PNG, sem chave e sem enviar nada para lugar nenhum. A marca da arte é sempre o nome da sua empresa.</p>
-        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className={lbl}>Arte por IA, fotos e Canva</p>
           <p className="text-[11px] text-gray-500">Gere a imagem da arte por IA, busque uma foto de fundo gratuita ou crie o design no Canva. A marca da arte é sempre o nome da sua empresa, nunca a do sistema.</p>
           <div className="mt-3 grid gap-2">
             <div><label className={lbl}>Descreva a imagem (ou deixe o texto da arte mandar)</label><CampoTexto className={field} placeholder="Ex.: pote de creme facial em fundo dourado, luz suave" value={falPrompt} onChange={e => setFalPrompt(e.target.value)} /></div>
             <div>
               <p className={lbl}>Modelos de foto (toque para aplicar no pedido)</p>
-              <div className="flex flex-wrap gap-2">{CODIGOS_FOTO.map(c => <button key={c.id} onClick={() => setFalPrompt(aplicarCodigoFoto(c.id, falPrompt))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">{c.t}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{CODIGOS_FOTO.map(c => <button key={c.id} onClick={() => setFalPrompt(aplicarCodigoFoto(c.id, falPrompt))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">{c.t}</button>)}</div>
               <p className="mt-1 text-[11px] text-gray-500">Travar o rosto não muda o rosto da pessoa; cara de estúdio dá luz de estúdio; nitidez, limpeza e pose arrumam a foto; 8K pede a foto em alta definição.</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={gerarImagemIA} disabled={falGerando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{falGerando ? "Gerando imagem..." : "Gerar imagem com IA"}</button>
+              <button onClick={gerarImagemIA} disabled={falGerando} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{falGerando ? "Gerando imagem..." : "Gerar imagem com IA"}</button>
               <p className="text-[11px] text-gray-500">O pedido é montado com composição, luz e as cores da sua marca antes de gerar. Custo estimado no provedor: cerca de US$ 0,003 por imagem.</p>
-              {falImagem && <button onClick={() => usarFotoFundo(falImagem)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Usar como fundo da arte</button>}
+              {falImagem && <button onClick={() => usarFotoFundo(falImagem)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Usar como fundo da arte</button>}
               {falImagem && <a href={falImagem} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Abrir imagem</a>}
             </div>
             {falImagem && <div><img src={falImagem} alt="Imagem gerada por IA" className="w-full max-w-[300px] rounded-xl border border-[#27272a]" /><p className="mt-1 text-[11px] text-gray-500">O rodapé com o nome da sua empresa entra quando você baixar a arte.</p></div>}
             {falErro && <p className="text-xs font-semibold text-red-400">{falErro}</p>}
           </div>
           <div className="mt-4 grid gap-2 border-t border-[#27272a] pt-3">
-            <div><label className={lbl}>Buscar foto de fundo gratuita</label><div className="flex flex-wrap gap-2"><input className={field + " !w-auto flex-1"} placeholder="Ex.: massagem relaxante" value={stockQ} onChange={e => setStockQ(e.target.value)} /><select className={field + " !w-auto"} value={stockFonte} onChange={e => setStockFonte(e.target.value)}><option value="auto">Todas as fontes</option><option value="unsplash">Unsplash</option><option value="pixabay">Pixabay</option><option value="openverse">Openverse</option></select><button onClick={buscarFotosStock} disabled={stockBuscando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{stockBuscando ? "Buscando..." : "Buscar fotos"}</button></div></div>
+            <div><label className={lbl}>Buscar foto de fundo gratuita</label><div className="flex flex-wrap gap-2"><input className={field + " !w-auto flex-1"} placeholder="Ex.: massagem relaxante" value={stockQ} onChange={e => setStockQ(e.target.value)} /><select className={field + " !w-auto"} value={stockFonte} onChange={e => setStockFonte(e.target.value)}><option value="auto">Todas as fontes</option><option value="unsplash">Unsplash</option><option value="pixabay">Pixabay</option><option value="openverse">Openverse</option></select><button onClick={buscarFotosStock} disabled={stockBuscando} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{stockBuscando ? "Buscando..." : "Buscar fotos"}</button></div></div>
             {stockErro && <p className="text-xs font-semibold text-red-400">{stockErro}</p>}
-            {stockAviso && <p className="text-[11px] text-[#EAB308]">{stockAviso}</p>}
-            {stockFotos.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{stockFotos.map((f, i) => <button key={i} onClick={() => usarFotoFundo(f.url)} className="overflow-hidden rounded-xl border border-[#27272a] text-left hover:border-[#D4AF37]/60"><img src={f.thumb} alt={f.autor || "Foto de banco de imagem"} className="h-24 w-full object-cover" /><span className="block px-2 py-1 text-[10px] text-gray-400">{f.fonte} · {f.autor || "sem autor"}</span></button>)}</div>}
+            {stockAviso && <p className="text-[11px] text-[#DAC16D]">{stockAviso}</p>}
+            {stockFotos.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{stockFotos.map((f, i) => <button key={i} onClick={() => usarFotoFundo(f.url)} className="overflow-hidden rounded-xl border border-[#27272a] text-left hover:border-[#D6BB6C]/60"><img src={f.thumb} alt={f.autor || "Foto de banco de imagem"} className="h-24 w-full object-cover" /><span className="block px-2 py-1 text-[10px] text-gray-400">{f.fonte} · {f.autor || "sem autor"}</span></button>)}</div>}
             {imgErro && <p className="text-xs font-semibold text-red-400">{imgErro}</p>}
           </div>
           <div className="mt-4 grid gap-2 border-t border-[#27272a] pt-3">
@@ -14915,54 +14918,54 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
             <div><label className={lbl}>Descreva o vídeo e o diálogo (ou deixe o texto da arte mandar)</label><CampoTexto className={field} placeholder="Ex.: dona da clínica sorrindo e dizendo: aqui você sai renovada" value={videoPrompt} onChange={e => setVideoPrompt(e.target.value)} /></div>
             <div className="flex flex-wrap gap-2 items-end">
               <div><label className={lbl}>Duração</label><select className={field + " !w-auto"} value={videoDuracao} onChange={e => setVideoDuracao(e.target.value)}><option value="5">5 segundos</option><option value="10">10 segundos</option></select></div>
-              <button onClick={gerarVideoAudio} disabled={videoGerando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{videoGerando ? "Gerando vídeo..." : "Gerar vídeo com áudio"}</button>
+              <button onClick={gerarVideoAudio} disabled={videoGerando} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{videoGerando ? "Gerando vídeo..." : "Gerar vídeo com áudio"}</button>
               <p className="text-[11px] text-gray-500">O pedido sai com direção de câmera, som e fala sincronizada. Custo estimado no provedor: cerca de US$ 0,40 no vídeo de 5 segundos e US$ 0,80 no de 10.</p>
-              {videoStatusUrl && <button onClick={verificarVideo} disabled={videoGerando} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">Verificar vídeo</button>}
+              {videoStatusUrl && <button onClick={verificarVideo} disabled={videoGerando} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">Verificar vídeo</button>}
               {videoUrl && <a href={videoUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Abrir vídeo</a>}
             </div>
             {videoErro && <p className="text-xs font-semibold text-red-400">{videoErro}</p>}
-            {videoAviso && <p className="text-[11px] text-[#EAB308]">{videoAviso}</p>}
+            {videoAviso && <p className="text-[11px] text-[#DAC16D]">{videoAviso}</p>}
             {videoUrl && <div><video className="w-full max-w-[300px] rounded-xl border border-[#27272a]" controls src={videoUrl} /><p className="mt-1 text-[11px] text-gray-500">Vídeo com áudio gerado por IA: revise antes de publicar.</p></div>}
           </div>
           <div className="mt-4 grid gap-2 border-t border-[#27272a] pt-3">
             <p className={lbl}>Sons e efeitos para os vídeos</p>
             <p className="text-[11px] text-gray-500">Busque efeitos sonoros gratuitos para os vídeos e posts. Ouça antes de usar; cada som traz o autor e a licença.</p>
-            <div><label className={lbl}>Buscar som</label><div className="flex flex-wrap gap-2"><input className={field + " !w-auto flex-1"} placeholder="Ex.: aplauso, sino, clique" value={somQ} onChange={e => setSomQ(e.target.value)} /><button onClick={buscarSons} disabled={somBuscando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{somBuscando ? "Buscando..." : "Buscar sons"}</button></div></div>
+            <div><label className={lbl}>Buscar som</label><div className="flex flex-wrap gap-2"><input className={field + " !w-auto flex-1"} placeholder="Ex.: aplauso, sino, clique" value={somQ} onChange={e => setSomQ(e.target.value)} /><button onClick={buscarSons} disabled={somBuscando} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{somBuscando ? "Buscando..." : "Buscar sons"}</button></div></div>
             {somErro && <p className="text-xs font-semibold text-red-400">{somErro}</p>}
-            {sons.length > 0 && <div className="grid gap-2">{sons.map((s, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm text-gray-200">{s.titulo} <span className="text-xs text-gray-500">· {Math.floor((s.duracaoSeg || 0) / 60)}:{String((s.duracaoSeg || 0) % 60).padStart(2, "0")} · {s.autor || "sem autor"}</span></p><audio className="mt-2 w-full" controls src={s.url} /><div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={s.url} label="Copiar link do som" /><a href={s.pagina} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Ver a fonte ({s.licenca})</a></div></div>)}</div>}
+            {sons.length > 0 && <div className="grid gap-2">{sons.map((s, i) => <div key={i} className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm text-gray-200">{s.titulo} <span className="text-xs text-gray-500">· {Math.floor((s.duracaoSeg || 0) / 60)}:{String((s.duracaoSeg || 0) % 60).padStart(2, "0")} · {s.autor || "sem autor"}</span></p><audio className="mt-2 w-full" controls src={s.url} /><div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={s.url} label="Copiar link do som" /><a href={s.pagina} target="_blank" rel="noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Ver a fonte ({s.licenca})</a></div></div>)}</div>}
           </div>
           <div className="mt-4 grid gap-2 border-t border-[#27272a] pt-3">
             <p className={lbl}>Canva</p>
             <p className="text-[11px] text-gray-500">Crie o design no Canva e finalize a arte lá, editável. O texto pronto está no planejador para copiar.</p>
             <div className="flex flex-wrap gap-2">
               <button onClick={verificarCanva} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Verificar conexão</button>
-              {!canvaConectado && <button onClick={conectarCanva} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Conectar Canva</button>}
-              {canvaConectado && <button onClick={criarDesignCanva} disabled={canvaCriando} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{canvaCriando ? "Criando..." : "Criar design no Canva"}</button>}
+              {!canvaConectado && <button onClick={conectarCanva} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Conectar Canva</button>}
+              {canvaConectado && <button onClick={criarDesignCanva} disabled={canvaCriando} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{canvaCriando ? "Criando..." : "Criar design no Canva"}</button>}
             </div>
             {canvaMsg && <p className="text-xs text-gray-300">{canvaMsg}</p>}
           </div>
         </div>
       </div>
-      {agenda.length > 0 && <div className="mt-4"><p className={lbl}>Agenda de posts</p><div className="grid gap-2">{agenda.map(a => (<div key={a.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm text-gray-200"><b>{a.tema}</b> <span className="text-gray-500">· {fmtData(a.data)} às {a.hora}</span></p><p className="mt-1 text-xs text-gray-400">{a.publicado ? "Publicado" : "Agendado"}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => alternar(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">{a.publicado ? "Marcar como não publicado" : "Marcar como publicado"}</button><button onClick={() => remover(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300 hover:border-red-500/60">Remover</button></div></div>))}</div></div>}
+      {agenda.length > 0 && <div className="mt-4"><p className={lbl}>Agenda de posts</p><div className="grid gap-2">{agenda.map(a => (<div key={a.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm text-gray-200"><b>{a.tema}</b> <span className="text-gray-500">· {fmtData(a.data)} às {a.hora}</span></p><p className="mt-1 text-xs text-gray-400">{a.publicado ? "Publicado" : "Agendado"}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => alternar(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">{a.publicado ? "Marcar como não publicado" : "Marcar como publicado"}</button><button onClick={() => remover(a.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-red-300 hover:border-red-500/60">Remover</button></div></div>))}</div></div>}
       <div id="sec-legendas" className="mt-8 scroll-mt-24">
         <p className={lbl}>Gerador de Legendas</p>
         <p className="mb-3 text-xs text-gray-500">Escolha o objetivo e o tema e receba 3 legendas prontas, no tom do seu nicho. Copie, revise e adapte.</p>
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div><label className={lbl}>Objetivo da legenda</label><select className={field} value={legObj} onChange={e => setLegObj(e.target.value)}>{OBJETIVOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
             <div><label className={lbl}>Tema (ou deixe vazio para usar o tema do planejador)</label><input className={field} placeholder="Ex.: cuidados no inverno" value={legTema} onChange={e => setLegTema(e.target.value)} /></div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerarLegendas} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Gerar 3 legendas</button><button onClick={gerarLegendasIA} disabled={legOcupado} className="rounded-xl border border-[#D4AF37]/50 px-5 py-2.5 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{legOcupado ? "Escrevendo..." : "Gerar com IA"}</button></div>
-          {legOrigem && <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(legOrigem)}</p>}
-          {legAviso && <p className="mt-1 text-[11px] text-[#EAB308]">{legAviso}</p>}
-          {legGeradas && <div className="mt-3 grid gap-2">{legGeradas.map((lg, i) => (<div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="whitespace-pre-wrap text-sm text-gray-200">{lg}</p><div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={lg} label="Copiar legenda" /><button onClick={() => { setGerado(g => g ? { ...g, leg: lg } : g); if (setD) setD(x => ({ ...x, clone: registrarGosto(x.clone, { tipo: "legenda", angulo: ["direta", "pergunta", "historia"][i % 3], texto: lg, feedback: "" }) })); }} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Usar esta legenda</button></div><BotaoHumanizar texto={lg} voz={perfilVozDNA(d ? d.clone : null, perfil.negocio)} onAplicar={(t) => setLegGeradas(legGeradas.map((y, j) => j === i ? t : y))} /></div>))}</div>}
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={gerarLegendas} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-sm font-extrabold text-black">Gerar 3 legendas</button><button onClick={gerarLegendasIA} disabled={legOcupado} className="rounded-xl border border-[#D6BB6C]/50 px-5 py-2.5 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{legOcupado ? "Escrevendo..." : "Gerar com IA"}</button></div>
+          {legOrigem && <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">{seloIA(legOrigem)}</p>}
+          {legAviso && <p className="mt-1 text-[11px] text-[#DAC16D]">{legAviso}</p>}
+          {legGeradas && <div className="mt-3 grid gap-2">{legGeradas.map((lg, i) => (<div key={i} className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="whitespace-pre-wrap text-sm text-gray-200">{lg}</p><div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={lg} label="Copiar legenda" /><button onClick={() => { setGerado(g => g ? { ...g, leg: lg } : g); if (setD) setD(x => ({ ...x, clone: registrarGosto(x.clone, { tipo: "legenda", angulo: ["direta", "pergunta", "historia"][i % 3], texto: lg, feedback: "" }) })); }} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Usar esta legenda</button></div><BotaoHumanizar texto={lg} voz={perfilVozDNA(d ? d.clone : null, perfil.negocio)} onAplicar={(t) => setLegGeradas(legGeradas.map((y, j) => j === i ? t : y))} /></div>))}</div>}
         </div>
       </div>
       <div id="sec-hashtags" className="mt-8 scroll-mt-24">
         <p className={lbl}>Hashtags do seu nicho</p>
         <p className="mb-3 text-xs text-gray-500">Sugestões para o seu nicho ({perfil.nicho || "nicho não definido"}). Copie todas ou escolha as que combinam com o post.</p>
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-          <div className="flex flex-wrap gap-2">{(HASHTAGS_NICHO[perfil.nichoTipo] || HASHTAGS_NICHO.outros).map(h => <span key={h} className="rounded-full border border-[#27272a] bg-[#09090b] px-3 py-1 text-xs text-gray-200">{h}</span>)}</div>
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+          <div className="flex flex-wrap gap-2">{(HASHTAGS_NICHO[perfil.nichoTipo] || HASHTAGS_NICHO.outros).map(h => <span key={h} className="rounded-full border border-[#27272a] bg-[#000000] px-3 py-1 text-xs text-gray-200">{h}</span>)}</div>
           <div className="mt-3"><CopyBtn texto={(HASHTAGS_NICHO[perfil.nichoTipo] || HASHTAGS_NICHO.outros).join(" ")} label="Copiar todas as hashtags" /></div>
         </div>
       </div>
@@ -14970,7 +14973,7 @@ function PlanejadorConteudo({ perfil, onPerfil, email, d, setD }) {
       <div id="sec-frases" className="mt-8 scroll-mt-24">
         <p className={lbl}>Banco de Frases · {perfil.nicho || "seu nicho"}</p>
         <p className="mb-3 text-xs text-gray-500">Frases prontas do seu nicho para usar na arte, na legenda ou nos stories. Copie e adapte para o seu jeito de falar.</p>
-        <div className="grid gap-2">{(FRASES_NICHO[perfil.nichoTipo] || FRASES_NICHO.outros).map((f, i) => (<div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm text-gray-200">{f}</p><CopyBtn texto={f} label="Copiar" /></div>))}</div>
+        <div className="grid gap-2">{(FRASES_NICHO[perfil.nichoTipo] || FRASES_NICHO.outros).map((f, i) => (<div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm text-gray-200">{f}</p><CopyBtn texto={f} label="Copiar" /></div>))}</div>
       </div>
     </section>
   );
@@ -14985,9 +14988,9 @@ function GuiaCrescimento({ perfil, irPara }) {
   const PADRAO = ["Oi! Para te atender melhor: o que fez você nos procurar agora? Existe algum prazo ou data importante?", "Qual " + sv + " você procura e qual resultado gostaria de alcançar?", "Para eu indicar o melhor caminho: me conta um pouco da sua situação hoje e se mais alguém participa da decisão?"];
   const [qs, setQs] = useState(PADRAO);
   const TQ = ["Urgência e contexto", "Objetivo e interesse", "Viabilidade e perfil"];
-  const det = "rounded-xl border border-[#27272a] bg-[#18181b] p-4";
-  const sum = "cursor-pointer text-sm font-bold text-[#D4AF37]";
-  const btn = "rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]";
+  const det = "rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4";
+  const sum = "cursor-pointer text-sm font-bold text-[#D6BB6C]";
+  const btn = "rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]";
   const li = "text-xs text-gray-300";
   return (
     <div id="sec-guia-crescimento" className="mt-8 scroll-mt-24">
@@ -14998,11 +15001,11 @@ function GuiaCrescimento({ perfil, irPara }) {
           <summary className={sum}>🌐 Checklist do Site & Bio do Instagram</summary>
           <p className="mt-2 text-xs text-gray-400">Um site ou página na bio organiza o caminho do cliente: explica a oferta, mostra credibilidade e ajuda a qualificar quem chega ao atendimento, sem substituir o contato humano.</p>
           <div className="mt-3 grid gap-2">{CK_SITE.map(([k, t, dsc]) => { const on = ck.includes(k); return (
-            <button key={k} type="button" aria-pressed={on} onClick={() => marca(k)} className={"flex items-start gap-3 rounded-lg border p-2.5 text-left " + (on ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
-              <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-extrabold " + (on ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-[#52525b]")}>{on ? "✓" : ""}</span>
+            <button key={k} type="button" aria-pressed={on} onClick={() => marca(k)} className={"flex items-start gap-3 rounded-lg border p-2.5 text-left " + (on ? "border-[#D6BB6C] bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#000000]")}>
+              <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-extrabold " + (on ? "border-[#D6BB6C] bg-[#D6BB6C] text-black" : "border-[#52525b]")}>{on ? "✓" : ""}</span>
               <span className="min-w-0"><span className="block text-sm font-semibold text-gray-100">{t}</span><span className="block text-xs text-gray-400">{dsc}</span></span>
             </button>); })}</div>
-          <div className="mt-3 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3"><p className="text-xs font-bold text-[#EAB308]">Resumo: {n} de {CK_SITE.length} itens</p><p className="mt-1 text-xs text-gray-300">{resumo}</p>{prox && <p className="mt-1 text-xs text-gray-400">Próximo ajuste sugerido: <b className="text-gray-200">{prox[1]}</b>.</p>}</div>
+          <div className="mt-3 rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3"><p className="text-xs font-bold text-[#DAC16D]">Resumo: {n} de {CK_SITE.length} itens</p><p className="mt-1 text-xs text-gray-300">{resumo}</p>{prox && <p className="mt-1 text-xs text-gray-400">Próximo ajuste sugerido: <b className="text-gray-200">{prox[1]}</b>.</p>}</div>
         </details>
         <details className={det}>
           <summary className={sum}>🎯 Filtro de Entrada & Triagem de Leads</summary>
@@ -15027,8 +15030,8 @@ function GuiaCrescimento({ perfil, irPara }) {
         <details className={det}>
           <summary className={sum}>📣 Anúncios de Intenção vs. Anúncios de Atenção</summary>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <div className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3"><p className="text-xs font-extrabold text-[#EAB308]">Intenção</p><p className="mt-1 text-xs text-gray-300">A pessoa já está buscando, como em uma pesquisa no Google. O caminho é curto: página alinhada ao que ela procurou, chamada para ação clara e filtro rápido antes do atendimento.</p></div>
-            <div className="rounded-lg border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-extrabold text-gray-200">Atenção</p><p className="mt-1 text-xs text-gray-300">Vídeos e imagens interceptam a atenção e geram desejo, consciência e contexto. A pessoa ainda precisa de aquecimento: conteúdo que explica, prova social e uma página que conduza ao filtro.</p></div>
+            <div className="rounded-lg border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-3"><p className="text-xs font-extrabold text-[#DAC16D]">Intenção</p><p className="mt-1 text-xs text-gray-300">A pessoa já está buscando, como em uma pesquisa no Google. O caminho é curto: página alinhada ao que ela procurou, chamada para ação clara e filtro rápido antes do atendimento.</p></div>
+            <div className="rounded-lg border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-extrabold text-gray-200">Atenção</p><p className="mt-1 text-xs text-gray-300">Vídeos e imagens interceptam a atenção e geram desejo, consciência e contexto. A pessoa ainda precisa de aquecimento: conteúdo que explica, prova social e uma página que conduza ao filtro.</p></div>
           </div>
           <p className="mt-2 text-xs text-gray-400">Nos dois casos, o filtro e a página clara protegem o tempo da equipe. Comece com orçamento pequeno e acompanhe os números.</p>
           <button onClick={() => irPara && irPara("calc")} className={btn + " mt-3"}>Simular viabilidade</button>
@@ -15115,9 +15118,9 @@ function PlaybookNicho({ perfil, irPara }) {
   const t0 = String(perfil.nichoTipo || "").toLowerCase(), t1 = tipoDeNicho((perfil.nicho || "") + " " + t0);
   const k = PB[t0] && t0 !== "outros" ? t0 : (PB[t1] ? t1 : "outros");
   const pb = { ...PB.outros, ...PB[k] }, nomeN = k === "outros" && (perfil.nicho || "").trim() ? "Outros · " + perfil.nicho.trim() : pb.nome;
-  const det = "rounded-xl border border-[#27272a] bg-[#18181b] p-4", sum = "cursor-pointer text-sm font-bold text-[#D4AF37]";
-  const btn = "rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]";
-  const sec = (t, a) => (<div className="rounded-lg border border-[#27272a] bg-[#09090b] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">{t}</p><ul className="mt-1.5 grid gap-1">{a.map(x => <li key={x} className="text-xs text-gray-300">• {x}</li>)}</ul></div>);
+  const det = "rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4", sum = "cursor-pointer text-sm font-bold text-[#D6BB6C]";
+  const btn = "rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]";
+  const sec = (t, a) => (<div className="rounded-lg border border-[#27272a] bg-[#000000] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">{t}</p><ul className="mt-1.5 grid gap-1">{a.map(x => <li key={x} className="text-xs text-gray-300">• {x}</li>)}</ul></div>);
   return (
     <div id="sec-playbook" className="mt-8 scroll-mt-24">
       <p className={lbl}>Playbook & Rotina do seu Nicho</p>
@@ -15125,7 +15128,7 @@ function PlaybookNicho({ perfil, irPara }) {
       <div className="grid gap-3">
         <details className={det}>
           <summary className={sum}>📘 Playbook do Nicho · {nomeN}</summary>
-          {pb.conf && <p className="mt-2 rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-3 text-xs text-[#EAB308]">Conformidade: {pb.conf}</p>}
+          {pb.conf && <p className="mt-2 rounded-lg border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 p-3 text-xs text-[#DAC16D]">Conformidade: {pb.conf}</p>}
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {sec("Ofertas e ganchos que costumam funcionar", pb.ofertas)}
             {sec("Prova social ideal", pb.prova)}
@@ -15133,16 +15136,16 @@ function PlaybookNicho({ perfil, irPara }) {
             {sec("Erros comuns", pb.erros)}
             {sec("Métricas para acompanhar", pb.metricas)}
           </div>
-          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Objeções comuns e como quebrar</p>
-          <div className="mt-1.5 grid gap-2">{pb.objecoes.map(([o, r]) => <div key={o} className="rounded-lg border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-semibold text-gray-100">“{o}”</p><p className="mt-1 text-xs text-gray-400">{r}</p></div>)}</div>
+          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Objeções comuns e como quebrar</p>
+          <div className="mt-1.5 grid gap-2">{pb.objecoes.map(([o, r]) => <div key={o} className="rounded-lg border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-semibold text-gray-100">“{o}”</p><p className="mt-1 text-xs text-gray-400">{r}</p></div>)}</div>
         </details>
         <details className={det}>
           <summary className={sum}>💡 Banco de Ideias de Criativos & Triagem</summary>
           <p className="mt-2 text-xs text-gray-400">Ideias práticas de conteúdo e anúncio para o seu nicho. Copie, adapte e leve para a aba Criativos para gerar o roteiro.</p>
-          <div className="mt-3 grid gap-2">{pb.ideias.map(x => <div key={x} className="flex items-center justify-between gap-2 rounded-lg border border-[#27272a] bg-[#09090b] p-2.5"><p className="min-w-0 text-xs text-gray-200">{x}</p><CopyBtn texto={x} label="Copiar" /></div>)}</div>
+          <div className="mt-3 grid gap-2">{pb.ideias.map(x => <div key={x} className="flex items-center justify-between gap-2 rounded-lg border border-[#27272a] bg-[#000000] p-2.5"><p className="min-w-0 text-xs text-gray-200">{x}</p><CopyBtn texto={x} label="Copiar" /></div>)}</div>
           <button onClick={() => irPara && irPara("criativos")} className={btn + " mt-3"}>Abrir Criativos</button>
-          <p className="mt-4 text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Perguntas de triagem para este nicho</p>
-          <div className="mt-1.5 grid gap-2">{pb.triagem.map((x, i) => <div key={x} className="flex items-center justify-between gap-2 rounded-lg border border-[#27272a] bg-[#09090b] p-2.5"><p className="min-w-0 text-xs text-gray-200">{i + 1}. {x}</p><CopyBtn texto={x} label="Copiar" /></div>)}</div>
+          <p className="mt-4 text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Perguntas de triagem para este nicho</p>
+          <div className="mt-1.5 grid gap-2">{pb.triagem.map((x, i) => <div key={x} className="flex items-center justify-between gap-2 rounded-lg border border-[#27272a] bg-[#000000] p-2.5"><p className="min-w-0 text-xs text-gray-200">{i + 1}. {x}</p><CopyBtn texto={x} label="Copiar" /></div>)}</div>
           <div className="mt-2"><CopyBtn texto={pb.triagem.join("\n")} label="Copiar todas as perguntas" /></div>
         </details>
       </div>
@@ -15158,17 +15161,17 @@ function ChecklistsOperacao({ leads, vendas, irPara }) {
   const tagDe = (p) => p === "d" ? hojeISO() : p === "s" ? semanaDe()[0] : p === "m" ? hojeISO().slice(0, 7) : "perm";
   const on = (id, p) => ops[id] === tagDe(p);
   const alterna = (id, p) => setOps(o => { const n = { ...o }; if (n[id] === tagDe(p)) delete n[id]; else n[id] = tagDe(p); try { localStorage.setItem("elite_ck_ops_v1", JSON.stringify(n)); } catch (e) {} return n; });
-  const det = "rounded-xl border border-[#27272a] bg-[#18181b] p-4", sum = "cursor-pointer text-sm font-bold text-[#D4AF37]";
+  const det = "rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4", sum = "cursor-pointer text-sm font-bold text-[#D6BB6C]";
   const linha = (id, t, p, extra) => { const ok = on(id, p); return (
-    <button key={id} type="button" aria-pressed={ok} onClick={() => alterna(id, p)} className={"flex items-start gap-3 rounded-lg border p-2.5 text-left " + (ok ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
-      <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-extrabold " + (ok ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-[#52525b]")}>{ok ? "✓" : ""}</span>
+    <button key={id} type="button" aria-pressed={ok} onClick={() => alterna(id, p)} className={"flex items-start gap-3 rounded-lg border p-2.5 text-left " + (ok ? "border-[#D6BB6C] bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#000000]")}>
+      <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-extrabold " + (ok ? "border-[#D6BB6C] bg-[#D6BB6C] text-black" : "border-[#52525b]")}>{ok ? "✓" : ""}</span>
       <span className="min-w-0"><span className="block text-sm text-gray-100">{t}</span>{extra && <span className="block text-xs text-gray-400">{extra}</span>}</span>
     </button>); };
   const cont = (a, p) => a.filter(x => on(x[0], p)).length;
   const lc = (c) => leads.filter(l => origemDoRegistro(l.origem) === c).length, vc = (o) => vendas.filter(v => origemDoRegistro(v.origem) === o).length;
   const CAN = [["a_g", "Google (busca e Google Meu Negócio)", lc("Google") + vc("Google")], ["a_i", "Instagram", lc("Instagram") + vc("Instagram")], ["a_w", "WhatsApp com filtro de entrada", lc("WhatsApp") + vc("WhatsApp")], ["a_r", "Indicações de clientes", lc("Indicação") + vc("Indicação")], ["a_t", "Anúncios", lc("Anúncio no Instagram/Facebook") + lc("Anúncio no Google") + lc("Anúncio no TikTok") + vc("Anúncio no Instagram/Facebook") + vc("Anúncio no Google") + vc("Anúncio no TikTok") + vc("Tráfego pago")]];
   const ativos = CAN.filter(x => on(x[0], "p")).length, semReg = CAN.filter(x => on(x[0], "p") && x[2] === 0).length, naoMarc = CAN.filter(x => !on(x[0], "p") && x[2] > 0).length;
-  const resumo = (n, t, msg) => <div className="mt-3 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3"><p className="text-xs font-bold text-[#EAB308]">Resumo: {n} de {t}</p><p className="mt-1 text-xs text-gray-300">{msg}</p></div>;
+  const resumo = (n, t, msg) => <div className="mt-3 rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3"><p className="text-xs font-bold text-[#DAC16D]">Resumo: {n} de {t}</p><p className="mt-1 text-xs text-gray-300">{msg}</p></div>;
   const nd = cont(OPS_DIA, "d"), ns = cont(OPS_SEM, "s"), nm = cont(OPS_MES, "m"), nc = cont(OPS_CONF, "p");
   return (
     <div id="sec-checklists" className="mt-8 scroll-mt-24">
@@ -15178,11 +15181,11 @@ function ChecklistsOperacao({ leads, vendas, irPara }) {
         <details className={det}>
           <summary className={sum}>✅ Rotina Operacional · diária, semanal e mensal</summary>
           <p className="mt-2 text-xs text-gray-400">Os itens diários zeram a cada dia, os semanais a cada semana e os mensais a cada mês.</p>
-          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Diária</p><div className="mt-1.5 grid gap-2">{OPS_DIA.map(x => linha(x[0], x[1], "d"))}</div>
-          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Semanal</p><div className="mt-1.5 grid gap-2">{OPS_SEM.map(x => linha(x[0], x[1], "s"))}</div>
-          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Mensal</p><div className="mt-1.5 grid gap-2">{OPS_MES.map(x => linha(x[0], x[1], "m"))}</div>
+          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Diária</p><div className="mt-1.5 grid gap-2">{OPS_DIA.map(x => linha(x[0], x[1], "d"))}</div>
+          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Semanal</p><div className="mt-1.5 grid gap-2">{OPS_SEM.map(x => linha(x[0], x[1], "s"))}</div>
+          <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Mensal</p><div className="mt-1.5 grid gap-2">{OPS_MES.map(x => linha(x[0], x[1], "m"))}</div>
           {resumo(nd + ns + nm, OPS_DIA.length + OPS_SEM.length + OPS_MES.length, nd === OPS_DIA.length ? "Rotina de hoje em dia. Siga o ritmo nos próximos ciclos." : "Faltam " + (OPS_DIA.length - nd) + " item(ns) da rotina de hoje.")}
-          <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => irPara && irPara("leads")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Abrir CRM de Leads</button><button onClick={() => irPara && irPara("agenda")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Abrir Agenda</button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => irPara && irPara("leads")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Abrir CRM de Leads</button><button onClick={() => irPara && irPara("agenda")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Abrir Agenda</button></div>
         </details>
         <details className={det}>
           <summary className={sum}>🛡️ Confiança & Credibilidade</summary>
@@ -15248,15 +15251,15 @@ function Relatorio({ d, onClose }) {
         <CopyBtn texto={resumo} label="Copiar resumo" />
         <button onClick={onClose} className="ml-auto rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Fechar</button>
       </div>
-      {msg && <p className="mb-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mb-2 text-xs text-[#DAC16D]">{msg}</p>}
       <div id="relatorio" className="rounded-xl border border-[#27272a] bg-[#121212] p-5">
         <div className="flex items-start justify-between gap-3 border-b border-[#27272a] pb-3">
-          <div><p className="text-lg font-extrabold text-[#D4AF37]">ELITE 360 SYSTEM AI</p><p className="text-xs text-gray-500">Relatório Mensal Executivo</p></div>
+          <div><p className="text-lg font-extrabold text-[#D6BB6C]">ELITE 360 SYSTEM AI</p><p className="text-xs text-gray-500">Relatório Mensal Executivo</p></div>
           <div className="text-right"><p className="text-sm font-bold text-white">{nomeMes(mes)}</p><p className="text-xs text-gray-500">{d.perfil.empresa || nome}</p></div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
           {[["Faturamento", brl(fat), VERDE_OK], ["Lucro operacional real", brl(lucro), lucro < 0 ? "#f87171" : VERDE_OK], ["Custos fixos (despesas + folha)", brl(custos)], ["Vendas fechadas", String(fech.length)], ["Ticket médio", brl(ticket)], ["Taxa de conversão", fmtConversao(fech.length, dec)], ["Meta do mês", meta > 0 ? brl(meta) : "Não definida"]].map(([t, v, c]) => (
-            <div key={t} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="text-base font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>))}
+            <div key={t} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="text-base font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>))}
         </div>
         {meta > 0 && <div className="mt-4"><div className="flex justify-between text-xs text-gray-400 mb-1"><span>Progresso da meta</span><span style={{ color: VERDE_OK }} className="font-bold">{pct.toFixed(0)}%</span></div><div className="h-3 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: pct + "%", background: VERDE_OK }} /></div></div>}
         <div className="mt-4 grid gap-4 sm:grid-cols-3">{lista("Pagamento", pg)}{lista("Origem do lead", og)}{lista((ROT[d.perfil.nichoTipo] || ROT.outros).servicos, sv)}</div>
@@ -15267,7 +15270,7 @@ function Relatorio({ d, onClose }) {
     </Modal>
     {ReactDOM.createPortal(
       <div id="relatorio-print" style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "12px", lineHeight: 1.45 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderBottom: "3px solid #D4AF37", paddingBottom: "10px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderBottom: "3px solid #D6BB6C", paddingBottom: "10px" }}>
           <div><div style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "1px" }}>ELITE 360 SYSTEM AI</div><div style={{ color: "#555" }}>Relatório Executivo Mensal</div></div>
           <div style={{ textAlign: "right" }}><div style={{ fontWeight: 700, fontSize: "14px" }}>{nomeMes(mes)}</div><div style={{ color: "#555" }}>{d.perfil.empresa || nome}</div></div>
         </div>
@@ -15303,7 +15306,7 @@ function PerfilObrigatorio({ perfil, onSave }) {
   const ok = () => { if (nome.trim().length < 2) { setErr("Informe seu nome."); return; } if (!tipo || nicho.trim().length < 3) { setErr("Escolha ou digite seu nicho."); return; } onSave({ nome: nome.trim(), trat, nicho: nicho.trim(), nichoTipo: tipo, cliente: cliente.trim() }); };
   return (
     <Modal onClose={() => {}}>
-      <p className="text-base font-extrabold text-[#D4AF37]">Complete seu perfil</p>
+      <p className="text-base font-extrabold text-[#D6BB6C]">Complete seu perfil</p>
       <p className="mt-1 text-xs text-gray-400">Precisamos de 3 informações para personalizar o painel e a central de conteúdo.</p>
       <div className="mt-4 grid gap-3">
         <div><label className={lbl}>Seu nome</label><input className={field} value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: Carlos Silva" /></div>
@@ -15311,7 +15314,7 @@ function PerfilObrigatorio({ perfil, onSave }) {
         <div><label className={lbl}>Nicho</label><NichoSelect tipo={tipo} texto={nicho} onChange={(t, x) => { setTipo(t); setNicho(x); }} /></div>
         <div><label className={lbl}>Quem é o seu Cliente Ideal?</label><CampoLongo rows={2} className={field} maxLength={160} placeholder="Ex: Mulheres de 30 a 50 anos buscando procedimentos faciais premium" value={cliente} onChange={e => setCliente(e.target.value)} /></div>
         {err && <p className="text-xs text-red-400">{err}</p>}
-        <button onClick={ok} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black">Salvar e entrar</button>
+        <button onClick={ok} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black">Salvar e entrar</button>
       </div>
     </Modal>
   );
@@ -15325,7 +15328,7 @@ function NichoModal({ perfil, onClose, onSave }) {
   const ok = () => { if (!tipo || nicho.trim().length < 3) { setErr("Escolha ou digite seu nicho."); return; } onSave({ nicho: nicho.trim(), nichoTipo: tipo, cliente: cliente.trim() }); };
   return (
     <Modal onClose={onClose}>
-      <p className="text-base font-extrabold text-[#D4AF37]">Editar Nicho e Cliente Ideal</p>
+      <p className="text-base font-extrabold text-[#D6BB6C]">Editar Nicho e Cliente Ideal</p>
       <p className="mt-1 text-xs text-gray-400">Ajuste seu segmento e público-alvo quando quiser. Suas vendas, leads, metas e registros continuam intactos; muda só a linguagem do app, a Central de Conteúdo e a IA.</p>
       <div className="mt-4 grid gap-3">
         <div><label className={lbl}>Nicho</label><NichoSelect tipo={tipo} texto={nicho} onChange={(t, x) => { setTipo(t); setNicho(x); }} /></div>
@@ -15333,7 +15336,7 @@ function NichoModal({ perfil, onClose, onSave }) {
         {err && <p className="text-xs text-red-400">{err}</p>}
         <div className="grid grid-cols-2 gap-2">
           <button onClick={onClose} className="rounded-xl border border-[#27272a] py-3 text-sm text-gray-300">Cancelar</button>
-          <button onClick={ok} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black">Salvar</button>
+          <button onClick={ok} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black">Salvar</button>
         </div>
       </div>
     </Modal>
@@ -15384,13 +15387,13 @@ function AlertaResgate({ leads, perfil, setLeads }) {
   const contato = (id) => { setLeads(leads.map(x => x.id === id ? { ...x, ultimaInteracao: new Date().toISOString() } : x)); setAberto(null); };
   return (
     <>
-      {!oculto && <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 px-3 py-2">
-        <span className="mr-auto min-w-0 break-words text-xs text-[#EAB308]">⏰ {pend.length === 1 ? "1 lead sem resposta" : pend.length + " leads sem resposta"}: <b>{p0.l.nome}</b> ({p0.etapa}, {fmtTempo(p0.h)} sem contato){pend.length > 1 ? " e mais " + (pend.length - 1) : ""}</span>
-        <button onClick={() => setAberto(p0.l.id)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black hover:bg-[#EAB308]">Gerar resgate com IA</button>
+      {!oculto && <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 px-3 py-2">
+        <span className="mr-auto min-w-0 break-words text-xs text-[#DAC16D]">⏰ {pend.length === 1 ? "1 lead sem resposta" : pend.length + " leads sem resposta"}: <b>{p0.l.nome}</b> ({p0.etapa}, {fmtTempo(p0.h)} sem contato){pend.length > 1 ? " e mais " + (pend.length - 1) : ""}</span>
+        <button onClick={() => setAberto(p0.l.id)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black hover:bg-[#DAC16D]">Gerar resgate com IA</button>
         <button onClick={() => setOculto(true)} aria-label="Dispensar aviso" className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-400">✕</button>
       </div>}
       {sel && <Modal wide onClose={() => setAberto(null)}>
-        <p className="text-sm font-bold text-[#D4AF37]">Resgate para {sel.l.nome}</p>
+        <p className="text-sm font-bold text-[#D6BB6C]">Resgate para {sel.l.nome}</p>
         <p className="mt-1 text-xs text-gray-400">{sel.etapa} · {fmtTempo(sel.h)} sem contato</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {pend.length > 1 && <select className={field + " !w-auto !py-1.5 text-xs"} value={sel.l.id} onChange={e => setAberto(Number(e.target.value))} aria-label="Escolher lead">{pend.slice(0, 20).map(x => <option key={x.l.id} value={x.l.id}>{x.l.nome} ({x.etapa})</option>)}</select>}
@@ -15399,7 +15402,7 @@ function AlertaResgate({ leads, perfil, setLeads }) {
         <div className="mt-3 grid gap-3">{gerarResgate(sel.l, sel.etapa, perfil, tom).map((r, i) => <Card key={sel.l.id + tom + i} r={r} i={i} />)}</div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={() => setAberto(null)} className="rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Fechar</button>
-          <button onClick={() => contato(sel.l.id)} className="rounded-xl border border-[#D4AF37]/50 py-2.5 text-sm font-semibold text-[#D4AF37]">Registrei contato</button>
+          <button onClick={() => contato(sel.l.id)} className="rounded-xl border border-[#D6BB6C]/50 py-2.5 text-sm font-semibold text-[#D6BB6C]">Registrei contato</button>
         </div>
       </Modal>}
     </>
@@ -15544,7 +15547,7 @@ function useNuvem(email, d, setD) {
   return { st, sync };
 }
 function NuvemChip({ st, onClick }) {
-  const M = { off: ["☁ Sem conexão", "#9ca3af"], checando: ["☁ Verificando nuvem…", "#9ca3af"], deslogado: ["☁ Conectar à nuvem", "#EAB308"], sincronizando: ["☁ Sincronizando…", "#EAB308"], ok: ["☁ Sincronizado" + (st.quando ? " às " + st.quando : ""), VERDE_OK], erro: ["☁ Erro de sincronização", "#f87171"] }[st.fase] || ["☁ Nuvem", "#9ca3af"];
+  const M = { off: ["☁ Sem conexão", "#9ca3af"], checando: ["☁ Verificando nuvem…", "#9ca3af"], deslogado: ["☁ Conectar à nuvem", "#f59e0b"], sincronizando: ["☁ Sincronizando…", "#f59e0b"], ok: ["☁ Sincronizado" + (st.quando ? " às " + st.quando : ""), VERDE_OK], erro: ["☁ Erro de sincronização", "#f87171"] }[st.fase] || ["☁ Nuvem", "#9ca3af"];
   return <div className="mb-3 flex justify-end"><button onClick={onClick} className="rounded-full border px-3 py-1 text-[11px]" style={{ borderColor: M[1] + "88", color: M[1] }}>{M[0]}</button></div>;
 }
 function NuvemModal({ email, d, setD, nuvem, onClose }) {
@@ -15559,22 +15562,22 @@ function NuvemModal({ email, d, setD, nuvem, onClose }) {
   const voltar = (h) => { if (!window.confirm("Restaurar a versão de " + new Date(h.saved_at).toLocaleString("pt-BR") + "? A versão atual fica guardada no histórico.")) return; try { const raw = localStorage.getItem(chaveDados(email)); if (raw) localStorage.setItem(chaveDados(email) + "_bak_antes_restaurar", raw); } catch (e) {} setD(normDados(desembrulhar(h.payload, email))); setMsg("Versão restaurada. Ela será enviada à nuvem em instantes."); };
   return (
     <Modal onClose={onClose}>
-      <p className="text-base font-extrabold text-[#D4AF37]">☁ Nuvem: sincronização e recuperação</p>
+      <p className="text-base font-extrabold text-[#D6BB6C]">☁ Nuvem: sincronização e recuperação</p>
       <p className="mt-2 text-xs text-gray-400">Seus dados continuam salvos neste aparelho. Com a nuvem ligada, eles também são copiados para a sua conta, para você abrir em outro aparelho ou recuperar uma versão anterior. Nada é apagado: em caso de conflito, os registros dos dois lados são unidos.</p>
-      {configurada && (fase === "deslogado" || fase === "erro" || fase === "checando") && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      {configurada && (fase === "deslogado" || fase === "erro" || fase === "checando") && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
         <p className="text-sm text-gray-300">Conectar como <b>{email}</b></p>
         <p className="mt-1 text-[11px] text-gray-500">Use a mesma senha que você usa para entrar no painel. Na primeira vez, a conta da nuvem é criada automaticamente.</p>
         <input className={field + " mt-2"} type="password" autoComplete="current-password" placeholder="Senha" value={senha} onChange={e => setSenha(e.target.value)} />
-        <div className="mt-2 flex flex-wrap gap-2"><button onClick={conectar} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-2 text-xs font-extrabold text-black">Conectar à nuvem</button><button onClick={recuperar} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Esqueci a senha da nuvem</button></div>
+        <div className="mt-2 flex flex-wrap gap-2"><button onClick={conectar} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-2 text-xs font-extrabold text-black">Conectar à nuvem</button><button onClick={recuperar} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Esqueci a senha da nuvem</button></div>
       </div>}
-      {configurada && (fase === "ok" || fase === "sincronizando") && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      {configurada && (fase === "ok" || fase === "sincronizando") && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3">
         <p className="text-sm" style={{ color: VERDE_OK }}>{fase === "ok" ? "Sincronizado" + (nuvem.st.quando ? " às " + nuvem.st.quando : "") : "Sincronizando..."}</p>
         <p className="text-[11px] text-gray-500">Conta: {nuvem.st.user || email}</p>
-        <div className="mt-2 flex flex-wrap gap-2"><button onClick={nuvem.sync} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">Sincronizar agora</button><button onClick={carregarHist} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Histórico de versões</button><button onClick={sair} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-500">Desconectar</button></div>
-        {hist && <div className="mt-3 grid gap-2">{hist.length === 0 && <p className="text-xs text-gray-500">Ainda não há versões anteriores guardadas.</p>}{hist.map(h => <div key={h.id} className="flex items-center justify-between gap-2 rounded-lg border border-[#27272a] p-2"><span className="text-xs text-gray-300">{new Date(h.saved_at).toLocaleString("pt-BR")}</span><button onClick={() => voltar(h)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Restaurar</button></div>)}</div>}
+        <div className="mt-2 flex flex-wrap gap-2"><button onClick={nuvem.sync} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs text-[#D6BB6C]">Sincronizar agora</button><button onClick={carregarHist} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Histórico de versões</button><button onClick={sair} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-500">Desconectar</button></div>
+        {hist && <div className="mt-3 grid gap-2">{hist.length === 0 && <p className="text-xs text-gray-500">Ainda não há versões anteriores guardadas.</p>}{hist.map(h => <div key={h.id} className="flex items-center justify-between gap-2 rounded-lg border border-[#27272a] p-2"><span className="text-xs text-gray-300">{new Date(h.saved_at).toLocaleString("pt-BR")}</span><button onClick={() => voltar(h)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Restaurar</button></div>)}</div>}
       </div>}
       {nuvem.st.msg && <p className="mt-3 text-xs text-red-400">{nuvem.st.msg}</p>}
-      {msg && <p className="mt-3 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-3 text-xs text-[#DAC16D]">{msg}</p>}
       <button onClick={onClose} className="mt-4 w-full rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Fechar</button>
     </Modal>
   );
@@ -15598,17 +15601,17 @@ function RadarExecucao({ d, rec, irPara, onPerfil }) {
   const go = (t) => () => irPara && irPara(t);
   const box = "min-w-0 rounded-xl border p-4 text-left transition hover:brightness-110";
   return (
-    <div className="mb-4 rounded-2xl border border-[#D4AF37]/60 bg-[#0a0a0b] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Foco de Hoje · Radar de Execução</p>
+    <div className="mb-4 rounded-2xl border border-[#D6BB6C]/60 bg-[#050505] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Foco de Hoje · Radar de Execução</p>
       <p className="mt-0.5 text-xs text-gray-500">O que merece a sua atenção agora, com base nos dados registrados no painel.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <button onClick={go("leads")} className={box + " border-[#D4AF37]/60 bg-[#D4AF37]/10"}><p className="text-3xl font-extrabold text-[#EAB308]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#EAB308]">Leads quentes para abordar hoje</p><p className="mt-1 text-xs text-gray-300">Perguntaram preço, prazo ou querem agendar.</p><p className="mt-2 text-[11px] text-gray-400">Abrir CRM de Leads →</p></button>
+        <button onClick={go("leads")} className={box + " border-[#D6BB6C]/60 bg-[#D6BB6C]/10"}><p className="text-3xl font-extrabold text-[#DAC16D]">🔥 {quentes}</p><p className="mt-1 text-sm font-bold text-[#DAC16D]">Leads quentes para abordar hoje</p><p className="mt-1 text-xs text-gray-300">Perguntaram preço, prazo ou querem agendar.</p><p className="mt-2 text-[11px] text-gray-400">Abrir CRM de Leads →</p></button>
         <button onClick={go("leads")} className={box + " border-red-500/40 bg-red-500/10"}><p className="text-3xl font-extrabold text-red-300">❄️ {frios}</p><p className="mt-1 text-sm font-bold text-red-300">Leads frios para resgatar</p><p className="mt-1 text-xs text-gray-300">4 dias ou mais sem conversão.</p><p className="mt-2 text-[11px] text-gray-400">Abrir CRM de Leads →</p></button>
-        <button onClick={go("agenda")} className={box + " border-[#D4AF37]/50 bg-[#D4AF37]/5"}><p className="text-3xl font-extrabold text-[#f4f4f5]">📅 {agHoje}</p><p className="mt-1 text-sm font-bold text-[#E2C97A]">{agHoje === 1 ? "Atendimento na agenda hoje" : "Atendimentos na agenda hoje"}</p><p className="mt-1 text-xs text-gray-300">{meta > 0 ? (falta > 0 ? "Meta: faltam " + brl(falta) + " (" + pct + "% atingido)." : "Meta do mês batida. 🎯") : "Meta do mês ainda não definida."}</p><p className="mt-2 text-[11px] text-gray-400">Abrir Agenda →</p></button>
+        <button onClick={go("agenda")} className={box + " border-[#D6BB6C]/50 bg-[#D6BB6C]/5"}><p className="text-3xl font-extrabold text-[#f4f4f5]">📅 {agHoje}</p><p className="mt-1 text-sm font-bold text-[#DAC16D]">{agHoje === 1 ? "Atendimento na agenda hoje" : "Atendimentos na agenda hoje"}</p><p className="mt-1 text-xs text-gray-300">{meta > 0 ? (falta > 0 ? "Meta: faltam " + brl(falta) + " (" + pct + "% atingido)." : "Meta do mês batida. 🎯") : "Meta do mês ainda não definida."}</p><p className="mt-2 text-[11px] text-gray-400">Abrir Agenda →</p></button>
       </div>
-      {!rec && meta > 0 && <p className="mt-3 rounded-lg border border-[#27272a] bg-[#09090b] p-2.5 text-xs text-gray-300">{falta > 0 ? <>Ritmo da meta: faltam <b className="text-[#EAB308]">{brl(falta)}</b>. Para fechar o mês, o ritmo necessário é de <b className="text-[#EAB308]">{brl(isFinite(ritmo) ? ritmo : 0)}</b> por dia nos {diasRest} {diasRest === 1 ? "dia restante" : "dias restantes"} (contando hoje).</> : "Meta do mês batida. Mantenha o ritmo e registre as vendas para acompanhar o excedente."}</p>}
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1"><button onClick={go("equipe")} className="text-[11px] text-gray-500 hover:text-[#D4AF37]">Ver Indicadores da equipe →</button>{!rec && meta <= 0 && onPerfil && <button onClick={onPerfil} className="text-[11px] text-[#EAB308] hover:text-[#D4AF37]">Definir meta no Perfil →</button>}</div>
-      {vazio && <div className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3"><p className="text-xs font-bold text-[#EAB308]">Tudo zerado por aqui. Comece com um passo simples:</p><p className="mt-1 text-xs text-gray-300">Cadastre o primeiro lead no CRM{meta > 0 ? " ou marque um atendimento na Agenda." : ", marque um atendimento na Agenda ou defina a meta do mês no Perfil."}</p><button onClick={go("leads")} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">Cadastrar primeiro lead</button></div>}
+      {!rec && meta > 0 && <p className="mt-3 rounded-lg border border-[#27272a] bg-[#000000] p-2.5 text-xs text-gray-300">{falta > 0 ? <>Ritmo da meta: faltam <b className="text-[#DAC16D]">{brl(falta)}</b>. Para fechar o mês, o ritmo necessário é de <b className="text-[#DAC16D]">{brl(isFinite(ritmo) ? ritmo : 0)}</b> por dia nos {diasRest} {diasRest === 1 ? "dia restante" : "dias restantes"} (contando hoje).</> : "Meta do mês batida. Mantenha o ritmo e registre as vendas para acompanhar o excedente."}</p>}
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1"><button onClick={go("equipe")} className="text-[11px] text-gray-500 hover:text-[#D6BB6C]">Ver Indicadores da equipe →</button>{!rec && meta <= 0 && onPerfil && <button onClick={onPerfil} className="text-[11px] text-[#DAC16D] hover:text-[#D6BB6C]">Definir meta no Perfil →</button>}</div>
+      {vazio && <div className="mt-3 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3"><p className="text-xs font-bold text-[#DAC16D]">Tudo zerado por aqui. Comece com um passo simples:</p><p className="mt-1 text-xs text-gray-300">Cadastre o primeiro lead no CRM{meta > 0 ? " ou marque um atendimento na Agenda." : ", marque um atendimento na Agenda ou defina a meta do mês no Perfil."}</p><button onClick={go("leads")} className="mt-2 rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-bold text-black hover:bg-[#DAC16D]">Cadastrar primeiro lead</button></div>}
     </div>
   );
 }
@@ -15642,57 +15645,57 @@ function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
     if (p.id === "automacoes") { irPara("agentes"); return; }
   };
   return (
-    <div id="sec-checklist" data-guia-nome="Checklist de configuração" data-guia-chave="checklist" data-desc="O caminho completo para deixar o negócio rodando, com o percentual de cada passo e o comece por uma só: você diz qual tarefa mais toma o seu tempo e o sistema coloca a função certa na frente, com teste de uma semana." className="mb-4 scroll-mt-24 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-      <div className="flex items-center justify-between gap-2"><p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Checklist de configuração</p><p className="text-xs font-bold text-[#EAB308]">{est.feitos} de {est.total} · {est.pct}%</p></div>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]" role="progressbar" aria-valuenow={est.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: est.pct + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div>
+    <div id="sec-checklist" data-guia-nome="Checklist de configuração" data-guia-chave="checklist" data-desc="O caminho completo para deixar o negócio rodando, com o percentual de cada passo e o comece por uma só: você diz qual tarefa mais toma o seu tempo e o sistema coloca a função certa na frente, com teste de uma semana." className="mb-4 scroll-mt-24 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
+      <div className="flex items-center justify-between gap-2"><p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Checklist de configuração</p><p className="text-xs font-bold text-[#DAC16D]">{est.feitos} de {est.total} · {est.pct}%</p></div>
+      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]" role="progressbar" aria-valuenow={est.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: est.pct + "%", background: "linear-gradient(90deg,#DAC16D,#C9A959)" }} /></div>
       {est.pct < 100 ? <p className="mt-2 text-xs text-gray-300">Configuração em andamento: faltam {est.total - est.feitos} passo(s).{est.proximo ? " O próximo é: " + est.proximo.t.toLowerCase() + "." : ""} Nenhuma área fica bloqueada: tudo já está liberado para você usar na ordem que preferir.</p>
       : <p className="mt-2 text-xs text-gray-200">Configuração completa. A máquina está montada: agora é manter a rotina diária e registrar tudo.</p>}
       {est.vitoria && <p className="mt-2 rounded-xl border border-[#34d399]/40 bg-[#34d399]/5 p-3 text-xs text-gray-200">🏆 <b>Primeira vitória alcançada:</b> já existe venda registrada ou atendimento concluído. É a prova de que a máquina anda. Continue registrando cada contato e cada venda.</p>}
       {!foco ? (
-        <div className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#D6BB6C]/40 bg-[#000000] p-3">
           <p className="text-sm font-bold text-gray-100">Comece por uma só</p>
           <p className="mt-1 text-xs text-gray-400">Qual tarefa mais toma o seu tempo hoje? Escolha uma: o sistema coloca a função certa na frente do checklist e você testa por uma semana antes de ativar a próxima.</p>
-          <div className="mt-2 flex flex-wrap gap-2">{FOCOS_CHECKLIST.map(f => <button key={f.id} onClick={() => escolherFoco(f.id)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">{f.t}</button>)}</div>
+          <div className="mt-2 flex flex-wrap gap-2">{FOCOS_CHECKLIST.map(f => <button key={f.id} onClick={() => escolherFoco(f.id)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C] hover:bg-[#D6BB6C]/10">{f.t}</button>)}</div>
         </div>
       ) : (
-        <div className="mt-3 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/5 p-3">
-          <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-gray-100">Comece por uma só: {foco.funcao}</p><span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Teste de uma semana</span></div>
+        <div className="mt-3 rounded-xl border border-[#D6BB6C]/50 bg-[#D6BB6C]/5 p-3">
+          <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-gray-100">Comece por uma só: {foco.funcao}</p><span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Teste de uma semana</span></div>
           <p className="mt-1 text-xs text-gray-300">{foco.semana}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button onClick={abrirFoco} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir {foco.funcao}</button>
+            <button onClick={abrirFoco} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">Abrir {foco.funcao}</button>
             <button onClick={() => escolherFoco("")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400 hover:text-gray-200">Trocar a resposta</button>
           </div>
         </div>
       )}
       <div className="mt-3 grid gap-2">
         {passosOrdenados.map(p => (
-          <div key={p.id} className={"rounded-xl border p-3 " + (p.feito ? "border-[#34d399]/30 bg-[#09090b]" : "border-[#27272a] bg-[#09090b]")}>
+          <div key={p.id} className={"rounded-xl border p-3 " + (p.feito ? "border-[#34d399]/30 bg-[#000000]" : "border-[#27272a] bg-[#000000]")}>
             <div className="flex flex-wrap items-center gap-2">
               <span style={p.feito ? { color: VERDE_OK } : undefined} className={p.feito ? "" : "text-gray-500"}>{p.feito ? "✓" : "○"}</span>
               <p className={"text-sm font-bold " + (p.feito ? "text-gray-200" : "text-gray-100")}>{p.t}</p>
-              {foco && p.id === foco.passo && !p.feito && <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Comece por aqui</span>}
-              {p.breve && !p.feito && <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
+              {foco && p.id === foco.passo && !p.feito && <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Comece por aqui</span>}
+              {p.breve && !p.feito && <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span>}
               {p.id === "perfil" && <span className="text-[11px] text-gray-500">perfil {est.perfilPct}% preenchido</span>}
             </div>
             {p.id === "automacoes" && <ConfiraFuncionou tipo="automacao" d={d} />}
             <p className="mt-1 text-xs text-gray-400">{p.x}</p>
             {!p.feito && <div className="mt-2 flex flex-wrap gap-2">
-              {p.acao && <button onClick={() => irPasso(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">{p.acao}</button>}
-              {!p.automatico && <button onClick={() => marcar(p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Já fiz</button>}
+              {p.acao && <button onClick={() => irPasso(p)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">{p.acao}</button>}
+              {!p.automatico && <button onClick={() => marcar(p.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Já fiz</button>}
             </div>}
           </div>
         ))}
       </div>
-      <div className="mt-3 rounded-xl border border-[#D4AF37]/25 bg-[#09090b] p-3">
+      <div className="mt-3 rounded-xl border border-[#D6BB6C]/25 bg-[#000000] p-3">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-bold text-gray-100">Perfil permanente do negócio</p>
           <span className="text-[11px] text-gray-500">{pn.pct}% preenchido{pn.faltantes.length ? " · falta: " + pn.faltantes.join(", ") : " · completo"}</span>
-          <button onClick={() => setAbrirPerfil(o => !o)} className="ml-auto rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">{abrirPerfil ? "Fechar" : "Preencher o perfil"}</button>
+          <button onClick={() => setAbrirPerfil(o => !o)} className="ml-auto rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">{abrirPerfil ? "Fechar" : "Preencher o perfil"}</button>
         </div>
         <p className="mt-1 text-xs text-gray-400">É a memória do seu negócio dentro do sistema, organizada como uma biblioteca de contexto: cada bloco guarda um tipo de conhecimento, com a fonte e a última revisão. Tudo que o sistema escreve sai daqui, no seu nicho e com a sua cara, carregando só o bloco necessário para cada tarefa.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {blocosContexto(d.perfil).map(b => (
-            <div key={b.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+            <div key={b.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
               <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-bold text-gray-100">{b.t}</p><span className={"text-[10px] font-extrabold uppercase tracking-wide " + (b.preenchido ? "text-[#34d399]" : "text-gray-500")}>{b.preenchido ? "✓ Preenchido" : "○ Pronto para preencher"}</span></div>
               <p className="mt-1 text-[11px] text-gray-400">{b.preenchido ? b.resumo : b.x}</p>
               <p className="mt-1.5 text-[10px] text-gray-500">Fonte: {b.fonte} · Última revisão: {b.revisao ? fmtData(b.revisao) : "ainda não revisado"}</p>
@@ -15727,7 +15730,7 @@ function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
                   <button onClick={() => setNg({ ...ng, servicosPreco: ng.servicosPreco.filter((x, j) => j !== i) })} className="rounded-lg border border-[#27272a] px-3 text-xs text-gray-400 hover:text-red-400">Remover</button>
                 </div>
               ))}
-              <button onClick={() => setNg({ ...ng, servicosPreco: [...ng.servicosPreco, { nome: "", preco: "" }] })} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Adicionar serviço</button>
+              <button onClick={() => setNg({ ...ng, servicosPreco: [...ng.servicosPreco, { nome: "", preco: "" }] })} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Adicionar serviço</button>
             </div>
           </div>
           <div>
@@ -15735,13 +15738,13 @@ function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
             <p className="mb-2 text-[11px] text-gray-500">Os agentes leem o POP certo antes de executar cada tarefa. Ex.: POP de atendimento, POP de cobrança, POP de postagem.</p>
             <div className="grid gap-2">
               {(ng.pops || []).map((p, i) => (
-                <div key={i} className="grid gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+                <div key={i} className="grid gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
                   <input className={field} placeholder="Título do POP (ex.: POP de atendimento)" value={p.titulo} onChange={e => setNg({ ...ng, pops: ng.pops.map((x, j) => j === i ? { ...x, titulo: e.target.value } : x) })} />
                   <CampoLongo className={field} rows={3} placeholder={"Passo a passo. Ex.:\n1. Responder em até 1 hora.\n2. Registrar no CRM com próxima ação.\n3. Confirmar no dia anterior."} value={p.texto} onChange={e => setNg({ ...ng, pops: ng.pops.map((x, j) => j === i ? { ...x, texto: e.target.value } : x) })} />
                   <button onClick={() => setNg({ ...ng, pops: ng.pops.filter((x, j) => j !== i) })} className="justify-self-start rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400 hover:text-red-400">Remover POP</button>
                 </div>
               ))}
-              <button onClick={() => setNg({ ...ng, pops: [...(ng.pops || []), { titulo: "", texto: "" }] })} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Adicionar POP</button>
+              <button onClick={() => setNg({ ...ng, pops: [...(ng.pops || []), { titulo: "", texto: "" }] })} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Adicionar POP</button>
             </div>
           </div>
           <div>
@@ -15753,7 +15756,7 @@ function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
               <div><label className="mb-1 block text-[11px] text-gray-500">Materiais que você tem</label><input className={field} value={(ng.capacidade || {}).materiais || ""} onChange={e => setNg({ ...ng, capacidade: { ...(ng.capacidade || {}), materiais: e.target.value } })} placeholder="Ex.: celular, tripé, fotos da clínica" /></div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2"><button onClick={salvarPerfil} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Salvar perfil do negócio</button>{salvo && <span className="text-xs font-semibold" style={{ color: VERDE_OK }}>{salvo}</span>}</div>
+          <div className="flex flex-wrap items-center gap-2"><button onClick={salvarPerfil} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Salvar perfil do negócio</button>{salvo && <span className="text-xs font-semibold" style={{ color: VERDE_OK }}>{salvo}</span>}</div>
         </div>}
       </div>
     </div>
@@ -15761,24 +15764,24 @@ function ChecklistGuiado({ d, setD, irPara, onPerfil }) {
 }
 function IndiceSaude({ d, rec }) {
   const s = indiceSaude(d);
-  const cor = s.nota >= 80 ? VERDE_OK : s.nota >= 50 ? "#EAB308" : "#f87171";
+  const cor = s.nota >= 80 ? VERDE_OK : s.nota >= 50 ? "#f59e0b" : "#f87171";
   return (
-    <div id="sec-saude" data-guia-nome="Índice de saúde do negócio" data-guia-chave="saude-indice" data-desc="Uma nota de 0 a 100 que resume meta, resposta aos leads, movimento do funil e rotina da semana, mostrando o que puxa a nota para cima." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div id="sec-saude" data-guia-nome="Índice de saúde do negócio" data-guia-chave="saude-indice" data-desc="Uma nota de 0 a 100 que resume meta, resposta aos leads, movimento do funil e rotina da semana, mostrando o que puxa a nota para cima." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2" style={{ borderColor: cor }}>
           <span className="text-xl font-extrabold" style={{ color: cor }}>{s.nota}</span>
         </div>
         <div className="min-w-[180px] flex-1">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Índice de saúde do negócio</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Índice de saúde do negócio</p>
           <p className="mt-0.5 text-sm font-bold text-gray-100">{s.faixa}</p>
           <p className="text-xs text-gray-400">Calculado dos seus registros: meta, resposta aos leads, movimento do funil e rotina da semana.</p>
         </div>
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {s.componentes.map(c => (
-          <div key={c.nome} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-            <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold text-gray-100">{c.nome}</p><p className="text-xs font-extrabold text-[#EAB308]">{c.pontos} de {c.max}</p></div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.round(c.pontos / c.max * 100) + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div>
+          <div key={c.nome} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
+            <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold text-gray-100">{c.nome}</p><p className="text-xs font-extrabold text-[#DAC16D]">{c.pontos} de {c.max}</p></div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.round(c.pontos / c.max * 100) + "%", background: "linear-gradient(90deg,#DAC16D,#C9A959)" }} /></div>
             <p className="mt-1.5 text-[11px] text-gray-400">{c.dica}</p>
           </div>
         ))}
@@ -15825,12 +15828,12 @@ function RelatorioMensal({ d, rec }) {
     if (!r.ok) { setErroVoz("Não foi possível falar neste aparelho. O resumo escrito está logo abaixo e o PDF já está pronto para baixar."); setGerandoVoz(false); }
   };
   return (
-    <div id="sec-relatorio" data-guia-nome="Relatório de governança" data-guia-chave="relatorio" data-desc="Leads, agendamentos, vendas, conversão e receita do mês comparados com o mês anterior, com PDF para baixar, resumo falado e o resumo da semana com bloqueios, próximas ações, metas e riscos." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div id="sec-relatorio" data-guia-nome="Relatório de governança" data-guia-chave="relatorio" data-desc="Leads, agendamentos, vendas, conversão e receita do mês comparados com o mês anterior, com PDF para baixar, resumo falado e o resumo da semana com bloqueios, próximas ações, metas e riscos." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Relatório de governança</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Relatório de governança</p>
         <div className="ml-auto flex gap-1.5">
-          <button onClick={() => { setVisao("semanal"); setAudioUrl(""); setErroVoz(""); }} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (visao === "semanal" ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>Semanal</button>
-          <button onClick={() => { setVisao("mensal"); setAudioUrl(""); setErroVoz(""); }} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (visao === "mensal" ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>Mensal</button>
+          <button onClick={() => { setVisao("semanal"); setAudioUrl(""); setErroVoz(""); }} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (visao === "semanal" ? "bg-[#D6BB6C] text-black" : "border border-[#27272a] text-gray-300")}>Semanal</button>
+          <button onClick={() => { setVisao("mensal"); setAudioUrl(""); setErroVoz(""); }} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (visao === "mensal" ? "bg-[#D6BB6C] text-black" : "border border-[#27272a] text-gray-300")}>Mensal</button>
         </div>
         {visao === "mensal" && <select className={field + " !w-auto !py-1.5 text-xs"} value={mes} onChange={e => { setMes(e.target.value); setAudioUrl(""); setErroVoz(""); }} aria-label="Mês do relatório">
           {meses.map(m => <option key={m} value={m}>{nomeMesPT(m)}</option>)}
@@ -15839,46 +15842,46 @@ function RelatorioMensal({ d, rec }) {
       {visao === "semanal" ? (
         <div>
           <p className="mt-1 text-xs text-gray-400">Resumo da semana · {fmtData(sem.inicio)} a {fmtData(sem.fim)}. Gerado dos seus registros: quando um dado não existe, o resumo diz o que registrar em vez de inventar número.</p>
-          <p className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200"><b className="text-gray-100">Resumo executivo.</b> {sem.executivo}</p>
-          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Concluído na semana</p>
+          <p className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200"><b className="text-gray-100">Resumo executivo.</b> {sem.executivo}</p>
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Concluído na semana</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
             {[["Leads novos", sem.atual.leads], ["Atendimentos concluídos", sem.atual.concluidos], ["Vendas fechadas", sem.atual.vendas], ["Receita", rec ? "protegida" : brl(sem.atual.receita)], ["Próximas ações feitas", sem.atual.acoesFeitas]].map(x => (
-              <div key={x[0]} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-base font-extrabold text-gray-100">{x[1]}</p><p className="text-[11px] text-gray-400">{x[0]}</p></div>
+              <div key={x[0]} className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-base font-extrabold text-gray-100">{x[1]}</p><p className="text-[11px] text-gray-400">{x[0]}</p></div>
             ))}
           </div>
-          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Bloqueios</p>
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Bloqueios</p>
           {sem.bloqueios.length ? <div className="mt-2 grid gap-1.5">{sem.bloqueios.map((b, i) => <p key={i} className="rounded-lg border border-red-500/30 bg-red-500/5 p-2.5 text-xs text-gray-200">⚠️ {b}</p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhum bloqueio registrado nesta semana.</p>}
-          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Próximas ações</p>
-          {sem.proximasAcoes.length ? <div className="mt-2 grid gap-1.5">{sem.proximasAcoes.map((p, i) => <p key={i} className="rounded-lg border border-[#27272a] bg-[#09090b] p-2.5 text-xs text-gray-200"><b className="text-gray-100">{p.lead}:</b> {p.acao} <span className={p.vencida ? "font-bold text-red-300" : "text-gray-400"}>· {p.vencida ? "vencida · " : "prazo "}{fmtData(p.data)}</span></p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhuma próxima ação pendente.</p>}
-          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Comparação com as metas</p>
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Próximas ações</p>
+          {sem.proximasAcoes.length ? <div className="mt-2 grid gap-1.5">{sem.proximasAcoes.map((p, i) => <p key={i} className="rounded-lg border border-[#27272a] bg-[#000000] p-2.5 text-xs text-gray-200"><b className="text-gray-100">{p.lead}:</b> {p.acao} <span className={p.vencida ? "font-bold text-red-300" : "text-gray-400"}>· {p.vencida ? "vencida · " : "prazo "}{fmtData(p.data)}</span></p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhuma próxima ação pendente.</p>}
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Comparação com as metas</p>
           {sem.meta.definida ? (
-            <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><p className="text-gray-200">Meta do mês: <b className="text-gray-100">{sem.meta.pctMeta}%</b> alcançada{rec ? "" : " (" + brl(sem.meta.fatMes) + " de " + brl(sem.meta.meta) + ")"}</p><p className="font-bold text-[#EAB308]">{sem.meta.ritmo}</p></div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.min(100, sem.meta.pctMeta) + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div>
+            <div className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><p className="text-gray-200">Meta do mês: <b className="text-gray-100">{sem.meta.pctMeta}%</b> alcançada{rec ? "" : " (" + brl(sem.meta.fatMes) + " de " + brl(sem.meta.meta) + ")"}</p><p className="font-bold text-[#DAC16D]">{sem.meta.ritmo}</p></div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.min(100, sem.meta.pctMeta) + "%", background: "linear-gradient(90deg,#DAC16D,#C9A959)" }} /></div>
               <p className="mt-1.5 text-[11px] text-gray-400">{sem.meta.pctMes}% do mês já passou. {sem.meta.pctMeta >= sem.meta.pctMes ? "Você está no ritmo ou acima dele: mantenha as próximas ações em dia." : "Para recuperar o ritmo, priorize os leads quentes e os follow-ups vencidos."}</p>
             </div>
           ) : <p className="mt-2 text-xs text-gray-400">Meta do mês não definida: defina no perfil para a comparação aparecer aqui.</p>}
-          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Riscos</p>
-          {sem.riscos.length ? <div className="mt-2 grid gap-1.5">{sem.riscos.map((r, i) => <p key={i} className="rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">⚠️ {r}</p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhum risco identificado com os dados atuais.</p>}
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Riscos</p>
+          {sem.riscos.length ? <div className="mt-2 grid gap-1.5">{sem.riscos.map((r, i) => <p key={i} className="rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-2.5 text-xs text-gray-200">⚠️ {r}</p>)}</div> : <p className="mt-2 text-xs text-gray-400">Nenhum risco identificado com os dados atuais.</p>}
           {(() => { const rev = revisaoSemanalCanais(d); return (
             <div>
-              <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Revisão semanal de canais · veredito do Diretor</p>
+              <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Revisão semanal de canais · veredito do Diretor</p>
               <div className="mt-2 grid gap-1.5">
                 {rev.canais.map(c => (
-                  <p key={c.canal} className="rounded-lg border border-[#27272a] bg-[#09090b] p-2.5 text-xs text-gray-200"><span className={"mr-1 rounded px-1 py-0.5 text-[9px] font-extrabold " + (c.veredito === "continuar" ? "bg-emerald-500/20 text-emerald-300" : c.veredito === "corrigir" ? "bg-[#EAB308]/20 text-[#EAB308]" : "bg-red-500/20 text-red-300")}>{c.veredito.toUpperCase()}</span><b className="text-gray-100">{c.canal}</b> · {c.numero}. {c.proxima}</p>
+                  <p key={c.canal} className="rounded-lg border border-[#27272a] bg-[#000000] p-2.5 text-xs text-gray-200"><span className={"mr-1 rounded px-1 py-0.5 text-[9px] font-extrabold " + (c.veredito === "continuar" ? "bg-emerald-500/20 text-emerald-300" : c.veredito === "corrigir" ? "bg-[#DAC16D]/20 text-[#DAC16D]" : "bg-red-500/20 text-red-300")}>{c.veredito.toUpperCase()}</span><b className="text-gray-100">{c.canal}</b> · {c.numero}. {c.proxima}</p>
                 ))}
               </div>
-              <p className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">{rev.aposta}</p>
+              <p className="mt-2 rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-2.5 text-xs text-gray-200">{rev.aposta}</p>
             </div>
           ); })()}
           {sem.faltam.length > 0 && (
-            <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <p className="text-xs font-bold text-gray-100">Para o resumo ficar completo</p>
               <div className="mt-1.5 grid gap-1">{sem.faltam.map((f, i) => <p key={i} className="text-[11px] text-gray-400">• {f}</p>)}</div>
             </div>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button onClick={() => ouvirResumo(textoResumoSemanal(sem, d.perfil))} disabled={gerandoVoz} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{gerandoVoz ? "Gerando áudio..." : "Ouvir o resumo da semana"}</button>
+            <button onClick={() => ouvirResumo(textoResumoSemanal(sem, d.perfil))} disabled={gerandoVoz} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{gerandoVoz ? "Gerando áudio..." : "Ouvir o resumo da semana"}</button>
             <CopyBtn texto={textoResumoSemanal(sem, d.perfil)} label="Copiar resumo da semana" />
           </div>
         </div>
@@ -15887,21 +15890,21 @@ function RelatorioMensal({ d, rec }) {
       <p className="mt-1 text-xs text-gray-400">Leads, agendamentos, vendas, conversão e receita do mês, comparados com o mês anterior. Tudo dos seus registros.</p>
       <div className="mt-3 overflow-x-auto rounded-xl border border-[#27272a]">
         <table className="w-full text-left text-xs">
-          <thead><tr className="bg-[#09090b] text-gray-400"><th className="p-2.5 font-semibold">Indicador</th><th className="p-2.5 text-right font-semibold">Este mês</th><th className="p-2.5 text-right font-semibold">Mês anterior</th><th className="p-2.5 text-right font-semibold">Variação</th></tr></thead>
-          <tbody>{linhas.map(l => <tr key={l[0]} className="border-t border-[#27272a]"><td className="p-2.5 text-gray-200">{l[0]}</td><td className="p-2.5 text-right font-bold text-gray-100">{l[1]}</td><td className="p-2.5 text-right text-gray-400">{l[2]}</td><td className="p-2.5 text-right font-bold text-[#EAB308]">{l[3]}</td></tr>)}</tbody>
+          <thead><tr className="bg-[#000000] text-gray-400"><th className="p-2.5 font-semibold">Indicador</th><th className="p-2.5 text-right font-semibold">Este mês</th><th className="p-2.5 text-right font-semibold">Mês anterior</th><th className="p-2.5 text-right font-semibold">Variação</th></tr></thead>
+          <tbody>{linhas.map(l => <tr key={l[0]} className="border-t border-[#27272a]"><td className="p-2.5 text-gray-200">{l[0]}</td><td className="p-2.5 text-right font-bold text-gray-100">{l[1]}</td><td className="p-2.5 text-right text-gray-400">{l[2]}</td><td className="p-2.5 text-right font-bold text-[#DAC16D]">{l[3]}</td></tr>)}</tbody>
         </table>
       </div>
-      <p className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-sm text-gray-200">{textoResumoRelatorio(rel, d.perfil)}</p>
+      <p className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3 text-sm text-gray-200">{textoResumoRelatorio(rel, d.perfil)}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={baixarPDF} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308]">Baixar relatório (PDF)</button>
-        <button onClick={() => ouvirResumo(textoResumoRelatorio(rel, d.perfil))} disabled={gerandoVoz} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37] disabled:opacity-50">{gerandoVoz ? "Gerando áudio..." : "Ouvir o resumo"}</button>
+        <button onClick={baixarPDF} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D]">Baixar relatório (PDF)</button>
+        <button onClick={() => ouvirResumo(textoResumoRelatorio(rel, d.perfil))} disabled={gerandoVoz} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C] disabled:opacity-50">{gerandoVoz ? "Gerando áudio..." : "Ouvir o resumo"}</button>
         <CopyBtn texto={textoResumoRelatorio(rel, d.perfil)} label="Copiar resumo" />
       </div>
       <p className="mt-2 text-[11px] text-gray-500">O botão do PDF abre a impressão: escolha "Salvar como PDF".</p>
         </div>
       )}
-      {erroVoz && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{erroVoz}</p>}
-      {audioUrl && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Resumo falado</p><audio className="mt-2 w-full" controls src={audioUrl} /><div className="mt-2"><a href={audioUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar o áudio</a></div></div>}
+      {erroVoz && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{erroVoz}</p>}
+      {audioUrl && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Resumo falado</p><audio className="mt-2 w-full" controls src={audioUrl} /><div className="mt-2"><a href={audioUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Baixar o áudio</a></div></div>}
     </div>
   );
 }
@@ -15912,18 +15915,18 @@ function BotaoHumanizar({ texto, voz, onAplicar }) {
   const rodar = () => { const r = humanizarTexto(texto, voz); setRes(r); setQual(qualidadeTexto(r.texto, voz)); };
   return (
     <div className="mt-2">
-      <button onClick={rodar} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Humanizar na minha voz</button>
+      <button onClick={rodar} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Humanizar na minha voz</button>
       {res && (
-        <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <p className="text-xs text-gray-300">Qualidade do texto: <b className="text-[#EAB308]">{qual ? qual.nota : "-"}/10</b>{qual && qual.sugestoes.length ? " · " + qual.sugestoes.join(" ") : " · texto redondo, sem marcas de IA."}</p>
+        <div className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+          <p className="text-xs text-gray-300">Qualidade do texto: <b className="text-[#DAC16D]">{qual ? qual.nota : "-"}/10</b>{qual && qual.sugestoes.length ? " · " + qual.sugestoes.join(" ") : " · texto redondo, sem marcas de IA."}</p>
           {res.mudancas.length > 0 && <div className="mt-2 grid gap-1">{res.mudancas.slice(0, 5).map((m, i) => <p key={i} className="text-[11px] text-gray-400">• {m.motivo}</p>)}</div>}
           <p className="mt-2 text-xs font-bold text-gray-100">Versão humanizada</p>
           <p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{res.texto}</p>
           <p className="mt-2 text-xs font-bold text-gray-100">Versão direta (curta)</p>
           <p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{res.versaoDireta}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button onClick={() => { onAplicar(res.texto); setRes(null); }} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Usar a humanizada</button>
-            <button onClick={() => { onAplicar(res.versaoDireta); setRes(null); }} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Usar a direta</button>
+            <button onClick={() => { onAplicar(res.texto); setRes(null); }} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Usar a humanizada</button>
+            <button onClick={() => { onAplicar(res.versaoDireta); setRes(null); }} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Usar a direta</button>
             <button onClick={() => setRes(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Manter o original</button>
           </div>
         </div>
@@ -15957,8 +15960,8 @@ function EstadoVazioElite({ titulo, texto, children }) {
   return (
     <div className="estado-vazio-elite entrada-suave">
       <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" className="mx-auto block">
-        <g className="orbita"><circle cx="22" cy="22" r="16" fill="none" stroke="rgba(197,173,114,.35)" strokeWidth="1.2" strokeDasharray="3 5" /><circle cx="38" cy="22" r="2.4" fill="#C5AD72" /></g>
-        <circle cx="22" cy="22" r="4" fill="#C5AD72" />
+        <g className="orbita"><circle cx="22" cy="22" r="16" fill="none" stroke="rgba(214,187,108,.35)" strokeWidth="1.2" strokeDasharray="3 5" /><circle cx="38" cy="22" r="2.4" fill="#D6BB6C" /></g>
+        <circle cx="22" cy="22" r="4" fill="#D6BB6C" />
       </svg>
       <p className="mt-2 text-sm font-extrabold text-gray-100">{titulo}</p>
       <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-gray-400">{texto}</p>
@@ -15987,22 +15990,22 @@ function IndiceRotina({ titulo, subtitulo, grupos }) {
   const visiveis = (grupos || []).map(g => ({ ...g, itens: g.itens.filter(it => !q || norm(it[1] + " " + it[2] + " " + (it[3] || "")).includes(q)) })).filter(g => g.itens.length);
   return (
     <section className="elite-cartao entrada-suave mb-6 p-4 sm:p-5" aria-label={titulo}>
-      <h2 className="text-base font-extrabold text-[#E2C97A] sm:text-lg">{titulo}</h2>
+      <h2 className="text-base font-extrabold text-[#DAC16D] sm:text-lg">{titulo}</h2>
       <p className="mt-1 text-xs leading-5 text-gray-400">{subtitulo}</p>
       <input className={field + " mt-3"} placeholder="O que você quer fazer? Ex.: proposta, vídeo, anúncio" value={busca} onChange={e => setBusca(e.target.value)} aria-label="Buscar pelo nome do trabalho" />
       {visiveis.length === 0 ? (
         <p className="mt-3 text-xs text-gray-500">Nada com esse nome aqui. Tente outra palavra do trabalho, como proposta, vídeo ou anúncio.</p>
       ) : visiveis.map(g => (
         <div key={g.grupo} className="mt-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#C5AD72]">{g.grupo}</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#D6BB6C]">{g.grupo}</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {g.itens.map(it => (
-              <button key={it[0]} onClick={() => rolarParaSecaoElite(it[0])} className="indice-rotina-item elite-btn flex items-center gap-3 rounded-xl border border-[#26262a] bg-[#09090b] px-3 py-2.5 text-left hover:border-[#C5AD72]/70">
+              <button key={it[0]} onClick={() => rolarParaSecaoElite(it[0])} className="indice-rotina-item elite-btn flex items-center gap-3 rounded-xl border border-[#26262a] bg-[#000000] px-3 py-2.5 text-left hover:border-[#D6BB6C]/70">
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-gray-100">{it[1]}</span>
                   <span className="block text-[11px] leading-4 text-gray-500">{it[2]}</span>
                 </span>
-                <span aria-hidden="true" className="shrink-0 text-[#C5AD72]">→</span>
+                <span aria-hidden="true" className="shrink-0 text-[#D6BB6C]">→</span>
               </button>
             ))}
           </div>
@@ -16081,14 +16084,14 @@ function CartaoAprovacao({ p, perfil, textoAtual, onTexto, onFazer, onAjustar, o
   const c = classificarAprovacao({ ...p, texto: textoAtual }, perfil);
   const fazer = () => { if (feito) return; setFeito(true); setTimeout(() => onFazer(p), 650); };
   return (
-    <div className="rounded-xl border border-[#D4AF37]/30 bg-[#09090b] p-3">
+    <div className="rounded-xl border border-[#D6BB6C]/30 bg-[#000000] p-3">
       <div className="flex items-start gap-2.5">
         <AvatarAgente pessoa={c} tamanho="grande" />
         <div className="min-w-0">
           <p className="text-sm font-bold text-gray-100">{p.titulo}</p>
           <p className="text-[11px] text-gray-500">{c.pessoa} · {c.cuida} · {fmtData(p.criadoEm)}</p>
         </div>
-        <span className={"ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (c.consequencial ? "bg-[#D4AF37]/15 text-[#D4AF37]" : "border border-[#27272a] text-gray-400")}>{c.consequencial ? "precisa de você" : "interno"}</span>
+        <span className={"ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (c.consequencial ? "bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border border-[#27272a] text-gray-400")}>{c.consequencial ? "precisa de você" : "interno"}</span>
       </div>
       <p className="mt-2 text-xs leading-5 text-gray-300"><b className="text-gray-100">O que vai acontecer:</b> {c.oQueAcontece}</p>
       <p className="mt-1 text-[11px] text-gray-500">Custo: {c.custoTexto}.</p>
@@ -16106,9 +16109,9 @@ function CartaoAprovacao({ p, perfil, textoAtual, onTexto, onFazer, onAjustar, o
         </div>
       )}
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        {feito ? <ConfirmacaoOk texto="Feito" /> : <button onClick={fazer} className="elite-btn rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-extrabold text-black">Fazer</button>}
+        {feito ? <ConfirmacaoOk texto="Feito" /> : <button onClick={fazer} className="elite-btn rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-extrabold text-black">Fazer</button>}
         <button onClick={() => { setAjustando(!ajustando); if (onAjustar) onAjustar(p); }} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">{ajustando ? "Ver a prévia" : "Ajustar"}</button>
-        {onMelhorar && <button onClick={() => onMelhorar(p)} disabled={iaBusy === p.id} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{iaBusy === p.id ? <CarregandoElite texto="Escrevendo..." /> : "Melhorar com IA"}</button>}
+        {onMelhorar && <button onClick={() => onMelhorar(p)} disabled={iaBusy === p.id} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{iaBusy === p.id ? <CarregandoElite texto="Escrevendo..." /> : "Melhorar com IA"}</button>}
         <CopyBtn texto={textoAtual} label="Copiar" />
         {onAdiar && <button onClick={() => onAdiar(p)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Depois</button>}
         {onRejeitar && <button onClick={() => onRejeitar(p)} className="rounded-lg border border-red-500/40 px-3 py-2 text-xs font-bold text-red-300">Não fazer</button>}
@@ -16132,7 +16135,7 @@ function AprovacoesClaras({ pendentes, perfil, edits, setEdits, onFazer, onRejei
                 <AvatarAgente pessoa={quem} />
                 <p className="text-xs font-bold text-gray-100">{quem.pessoa} preparou {g.itens.length} itens de {g.tipo} <span className="font-normal text-gray-500">· {quem.cuida}</span></p>
                 <span className="ml-auto flex gap-1.5">
-                  <button onClick={() => g.itens.forEach(p => onFazer(p))} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Fazer os {g.itens.length}</button>
+                  <button onClick={() => g.itens.forEach(p => onFazer(p))} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Fazer os {g.itens.length}</button>
                   <button onClick={() => setAbertos(x => ({ ...x, [g.id]: !x[g.id] }))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">{aberto ? "Fechar" : "Ver um a um"}</button>
                 </span>
               </div>
@@ -16164,13 +16167,13 @@ function SalaDoTime({ d, setD, irPara, compacto }) {
     setMsg("Varredura feita: o time conferiu a conta, " + auto.aplicadas.length + " trabalho(s) interno(s) já aplicado(s) e " + novas + " item(ns) esperando a sua decisão.");
   };
   return (
-    <section id="sec-sala-time" data-guia-nome="Sala do time" data-guia-chave="sala-time" data-desc="Cada agente tem nome, cargo e prova de trabalho: o que verificou, o que achou, o que propôs e quando é a próxima varredura." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <section id="sec-sala-time" data-guia-nome="Sala do time" data-guia-chave="sala-time" data-desc="Cada agente tem nome, cargo e prova de trabalho: o que verificou, o que achou, o que propôs e quando é a próxima varredura." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-extrabold text-[#D4AF37]">Seu time contratado</p>
+        <p className="text-sm font-extrabold text-[#D6BB6C]">Seu time contratado</p>
         <span className="rounded-full border border-[#27272a] px-2 py-0.5 text-[10px] font-bold text-gray-400">{devidas.length ? devidas.length + " varredura(s) devida(s) hoje" : "varreduras em dia"}</span>
         <span className="ml-auto flex gap-1.5">
-          <button onClick={rodarAgora} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Rodar varredura agora</button>
-          {pend > 0 && <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Decidir ({pend})</button>}
+          <button onClick={rodarAgora} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Rodar varredura agora</button>
+          {pend > 0 && <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Decidir ({pend})</button>}
         </span>
       </div>
       <p className="mt-1 text-xs text-gray-400">16 assistentes trabalhando pela sua empresa, coordenados pelo Rafael. Eles vigiam, preparam e registram a prova; você só aprova o que sai do sistema.</p>
@@ -16189,12 +16192,12 @@ function SalaDoTime({ d, setD, irPara, compacto }) {
             const prox = p.id === "diretor" ? null : proximaVarreduraAgente(p.id, d, hoje);
             const ultima = p.id === "diretor" ? null : ultimaTarefaAgente(d, p.id);
             return (
-              <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
                 <div className="flex items-center gap-2.5">
                   <AvatarAgente pessoa={p} tamanho="grande" />
                   <div className="min-w-0">
                     <p className="text-sm font-extrabold text-gray-100">{p.pessoa}</p>
-                    <p className="text-[11px] font-semibold text-[#EAB308]">{p.cuida}</p>
+                    <p className="text-[11px] font-semibold text-[#DAC16D]">{p.cuida}</p>
                   </div>
                   <span className="ml-auto"><ChipEstadoAgente estado={estadoAgente(d, p.id, hoje)} /></span>
                 </div>
@@ -16208,7 +16211,7 @@ function SalaDoTime({ d, setD, irPara, compacto }) {
       {feed.length === 0 ? <p className="mt-3 text-sm text-gray-500">O time ainda não registrou trabalho. Toque em Rodar varredura agora e veja cada agente conferir a sua parte.</p> : (
         <div className="mt-3 grid gap-2">
           {feed.map(f => (
-            <div key={f.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={f.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <AvatarAgente pessoa={f} />
                 <p className="text-xs font-bold text-gray-100">{f.pessoa} · {f.cuida || f.cargo}</p>
@@ -16494,25 +16497,25 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
   };
   const falar = chat.responderFalando;
   return (
-    <section id="sec-conversa" data-guia-nome="Conversa" data-guia-chave="conversa" data-desc="A porta de entrada: escreva ou fale, anexe foto, vídeo, arquivo ou link, e o sistema pesquisa, cria e mostra o resultado na conversa." className="mb-4 scroll-mt-24 rounded-2xl border border-[#D4AF37]/30 bg-[#18181b] p-4">
+    <section id="sec-conversa" data-guia-nome="Conversa" data-guia-chave="conversa" data-desc="A porta de entrada: escreva ou fale, anexe foto, vídeo, arquivo ou link, e o sistema pesquisa, cria e mostra o resultado na conversa." className="mb-4 scroll-mt-24 rounded-2xl border border-[#D6BB6C]/30 bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-extrabold text-[#D4AF37]">Conversa com o sistema</p>
+        <p className="text-sm font-extrabold text-[#D6BB6C]">Conversa com o sistema</p>
         <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), responderFalando: !falar } }))} className={"shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-bold " + (falar ? "border-[#D4AF37]/60 text-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{falar ? "🔊 Responde falando" : "🔇 Só texto"}</button>
+          <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), responderFalando: !falar } }))} className={"shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-bold " + (falar ? "border-[#D6BB6C]/60 text-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{falar ? "🔊 Responde falando" : "🔇 Só texto"}</button>
           <button onClick={() => irPara("guia")} className="shrink-0 whitespace-nowrap rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Tour guiado</button>
           {chat.mensagens.length > 0 && <button onClick={() => setD(x => ({ ...x, chatElite: { ...normChatElite(x.chatElite), mensagens: [] } }))} className="shrink-0 whitespace-nowrap rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Limpar</button>}
         </span>
       </div>
       <p className="mt-1 text-xs text-gray-400">Escreva ou fale o que você quer, anexe foto, vídeo ou arquivo, cole um link. O sistema pesquisa, cria e mostra o resultado aqui. As telas detalhadas ficam nas áreas acima.</p>
       <div className="mt-3 grid max-h-[420px] gap-2 overflow-y-auto pr-1">
-        {chat.mensagens.length === 0 && <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs leading-5 text-gray-300">Olá{String(d.perfil.nome || "").trim() ? ", " + String(d.perfil.nome).trim().split(" ")[0] : ""}. Eu sou o seu sistema: peço, pesquiso, crio e executo com o time de agentes. Comece por uma sugestão abaixo ou fale do seu jeito.</p>}
+        {chat.mensagens.length === 0 && <p className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-xs leading-5 text-gray-300">Olá{String(d.perfil.nome || "").trim() ? ", " + String(d.perfil.nome).trim().split(" ")[0] : ""}. Eu sou o seu sistema: peço, pesquiso, crio e executo com o time de agentes. Comece por uma sugestão abaixo ou fale do seu jeito.</p>}
         {chat.mensagens.map(m => (
-          <div key={m.id} className={m.de === "eu" ? "ml-auto max-w-[92%] rounded-2xl rounded-br-sm bg-[#D4AF37]/15 p-3" : "mr-auto max-w-[92%] rounded-2xl rounded-bl-sm border border-[#27272a] bg-[#09090b] p-3"}>
+          <div key={m.id} className={m.de === "eu" ? "ml-auto max-w-[92%] rounded-2xl rounded-br-sm bg-[#D6BB6C]/15 p-3" : "mr-auto max-w-[92%] rounded-2xl rounded-bl-sm border border-[#27272a] bg-[#000000] p-3"}>
             <p className="whitespace-pre-line text-sm leading-6 text-gray-100">{m.texto}</p>
             {m.aviso && <span className="mt-1.5 inline-block rounded-full border border-gray-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-500">{m.aviso}</span>}
             {m.cartao && m.cartao.tab && (
-              <button onClick={() => irParaSec(m.cartao.tab, m.cartao.sec)} className="mt-2 block w-full rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/5 p-2.5 text-left">
-                <span className="text-xs font-extrabold text-[#D4AF37]">{m.cartao.titulo} →</span>
+              <button onClick={() => irParaSec(m.cartao.tab, m.cartao.sec)} className="mt-2 block w-full rounded-xl border border-[#D6BB6C]/50 bg-[#D6BB6C]/5 p-2.5 text-left">
+                <span className="text-xs font-extrabold text-[#D6BB6C]">{m.cartao.titulo} →</span>
                 {m.cartao.detalhe && <span className="mt-0.5 block text-[11px] text-gray-300">{m.cartao.detalhe}</span>}
               </button>
             )}
@@ -16522,29 +16525,29 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
         {busy && <p className="text-xs text-gray-400">Trabalhando nisso...</p>}
       </div>
       {arteInline && (
-        <div className="mt-3 rounded-2xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
-          <p className="text-xs font-extrabold text-[#D4AF37]">Arte montada para você</p>
+        <div className="mt-3 rounded-2xl border border-[#D6BB6C]/50 bg-[#000000] p-3">
+          <p className="text-xs font-extrabold text-[#D6BB6C]">Arte montada para você</p>
           <img src={arteInline} alt="Arte criada na conversa" className="mt-2 max-h-80 rounded-lg" />
           <div className="mt-3 flex flex-wrap gap-2">
-            <button onClick={() => { try { const a = document.createElement("a"); a.href = arteInline; a.download = "arte-elite.jpg"; a.click(); } catch (e) {} }} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-extrabold text-black">Baixar a arte</button>
-            <button onClick={() => window.open(urlPhotopeaFront(arteInline), "_blank", "noopener")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Refinar no editor</button>
+            <button onClick={() => { try { const a = document.createElement("a"); a.href = arteInline; a.download = "arte-elite.jpg"; a.click(); } catch (e) {} }} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-extrabold text-black">Baixar a arte</button>
+            <button onClick={() => window.open(urlPhotopeaFront(arteInline), "_blank", "noopener")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Refinar no editor</button>
             <button onClick={mandarFotoParaSofia} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">Mandar para a Sofia (Design)</button>
             <button onClick={() => setArteInline("")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Fechar</button>
           </div>
         </div>
       )}
       {fotoUrl && !edicaoFoto && <img src={fotoUrl} alt="Foto anexada" className="mt-3 max-h-56 rounded-xl border border-[#27272a]" />}
-      {edicaoFoto && edicaoFoto.estado === "trabalhando" && <p className="mt-3 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3 text-xs font-bold text-[#D4AF37]"><span className="pulse2">Melhorando a sua foto...</span></p>}
+      {edicaoFoto && edicaoFoto.estado === "trabalhando" && <p className="mt-3 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-3 text-xs font-bold text-[#D6BB6C]"><span className="pulse2">Melhorando a sua foto...</span></p>}
       {edicaoFoto && edicaoFoto.estado === "pronta" && (
-        <div className="mt-3 rounded-2xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
-          <p className="text-xs font-extrabold text-[#D4AF37]">Antes e depois da sua foto</p>
+        <div className="mt-3 rounded-2xl border border-[#D6BB6C]/50 bg-[#000000] p-3">
+          <p className="text-xs font-extrabold text-[#D6BB6C]">Antes e depois da sua foto</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <figure><img src={edicaoFoto.antes} alt="Foto antes da edição" className="max-h-56 w-full rounded-lg object-cover" /><figcaption className="mt-1 text-center text-[10px] text-gray-500">Antes</figcaption></figure>
-            <figure><img src={edicaoFoto.depois} alt="Foto depois da edição" className="max-h-56 w-full rounded-lg object-cover" /><figcaption className="mt-1 text-center text-[10px] text-[#D4AF37]">Depois</figcaption></figure>
+            <figure><img src={edicaoFoto.depois} alt="Foto depois da edição" className="max-h-56 w-full rounded-lg object-cover" /><figcaption className="mt-1 text-center text-[10px] text-[#D6BB6C]">Depois</figcaption></figure>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button onClick={usarFotoEditada} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-extrabold text-black">Usar esta versão</button>
-            <button onClick={abrirEditorComFoto} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Abrir no editor profissional</button>
+            <button onClick={usarFotoEditada} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-extrabold text-black">Usar esta versão</button>
+            <button onClick={abrirEditorComFoto} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Abrir no editor profissional</button>
             <button onClick={mandarFotoParaSofia} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-200">Mandar para a Sofia (Design)</button>
             <button onClick={() => setEdicaoFoto(null)} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs font-bold text-gray-300">Voltar</button>
           </div>
@@ -16552,18 +16555,18 @@ function ChatElite({ d, setD, email, irPara, irParaSec, diag }) {
       )}
       {anexo && (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {anexo.ofertas.map(o => <button key={o} onClick={() => executarOfertaAnexo(o)} disabled={busy} className="rounded-full border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{o}</button>)}
+          {anexo.ofertas.map(o => <button key={o} onClick={() => executarOfertaAnexo(o)} disabled={busy} className="rounded-full border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{o}</button>)}
         </div>
       )}
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {sugestoes.map(s => <button key={s} onClick={() => enviar(s)} disabled={busy} className="rounded-full border border-[#27272a] px-3 py-1.5 text-xs text-gray-200 hover:border-[#D4AF37]/60 disabled:opacity-50">{s}</button>)}
+        {sugestoes.map(s => <button key={s} onClick={() => enviar(s)} disabled={busy} className="rounded-full border border-[#27272a] px-3 py-1.5 text-xs text-gray-200 hover:border-[#D6BB6C]/60 disabled:opacity-50">{s}</button>)}
       </div>
       <div className="mt-3 min-w-0">
         <CampoLongo rows={3} tituloEditor="Sua mensagem para o sistema" className={field} style={{ minHeight: 84 }} placeholder="Peça qualquer coisa: cria um post, roda o time, pesquisa o nicho..." value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }} aria-label="Mensagem para o sistema" />
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xl border border-[#D4AF37]/50 px-4 py-2.5 text-xs font-extrabold text-[#D4AF37]" title="Anexar foto, vídeo ou arquivo">Anexar<input type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
+          <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xl border border-[#D6BB6C]/50 px-4 py-2.5 text-xs font-extrabold text-[#D6BB6C]" title="Anexar foto, vídeo ou arquivo">Anexar<input type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) tratarAnexo(f); e.target.value = ""; }} /></label>
           <BotaoDitar onTexto={t => { setTexto(""); enviar(t); }} rotulo="Falar e enviar" />
-          <button onClick={() => enviar()} disabled={busy || !texto.trim()} className="ml-auto min-h-[44px] min-w-[96px] shrink-0 whitespace-nowrap rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Enviar</button>
+          <button onClick={() => enviar()} disabled={busy || !texto.trim()} className="ml-auto min-h-[44px] min-w-[96px] shrink-0 whitespace-nowrap rounded-xl bg-[#D6BB6C] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">Enviar</button>
         </div>
         <p className="mt-1.5 text-[11px] text-gray-500">O campo cresce conforme você escreve. Anexar abre as opções do aparelho: foto da galeria, tirar foto ou gravar vídeo e arquivo. Toque em Ampliar para escrever grande, com tudo à vista. Enter envia, Shift + Enter quebra a linha.</p>
       </div>
@@ -16621,14 +16624,14 @@ function PainelHoje({ d, rec, irPara, setD }) {
     } catch (e) {}
   }, []);
   const chip = (rotulo, valor, destino, alerta) => (
-    <button key={rotulo} onClick={() => irPara(destino)} className={"rounded-xl border p-3 text-left transition hover:border-[#D4AF37]/70 " + (alerta && valor > 0 ? "border-red-500/40 bg-red-500/5" : "border-[#27272a] bg-[#09090b]")}>
+    <button key={rotulo} onClick={() => irPara(destino)} className={"rounded-xl border p-3 text-left transition hover:border-[#D6BB6C]/70 " + (alerta && valor > 0 ? "border-red-500/40 bg-red-500/5" : "border-[#27272a] bg-[#000000]")}>
       <p className="text-xl font-extrabold" style={{ color: alerta && valor > 0 ? "#f87171" : "#fff" }}>{valor}</p>
       <p className="mt-0.5 text-[11px] text-gray-400">{rotulo}</p>
     </button>
   );
   return (
-    <div id="sec-hoje" data-guia-nome="Painel Hoje" data-guia-chave="hoje" data-desc="O que fazer hoje, num lugar só: aprovações dos agentes, leads quentes, próximas ações vencidas, avaliações sem resposta, atendimentos do dia e o ritmo da meta, com resumo falado da manhã." className="mb-4 scroll-mt-24 rounded-2xl border border-[#D4AF37]/40 bg-[#0a0a0b] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Hoje · seu mordomo</p>
+    <div id="sec-hoje" data-guia-nome="Painel Hoje" data-guia-chave="hoje" data-desc="O que fazer hoje, num lugar só: aprovações dos agentes, leads quentes, próximas ações vencidas, avaliações sem resposta, atendimentos do dia e o ritmo da meta, com resumo falado da manhã." className="mb-4 scroll-mt-24 rounded-2xl border border-[#D6BB6C]/40 bg-[#050505] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Hoje · seu mordomo</p>
       <p className="mt-1 text-sm text-gray-200">{texto}</p>
       <div className="mt-3"><BotaoOuvir texto={texto} rotulo="Ouvir o resumo da manhã" /></div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
@@ -16641,23 +16644,23 @@ function PainelHoje({ d, rec, irPara, setD }) {
         {chip("Pendências vencidas", ph.pendenciasVencidas || 0, "agentes", true)}
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">Vendas de hoje: <b className="text-gray-100">{ph.vendasHoje}</b>{!rec && ph.vendasHoje > 0 ? " · " + brl(ph.receitaHoje) : ""}</p>
-        <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">{ph.meta > 0 ? "Ritmo da meta: faltam cerca de " + (rec ? "um valor protegido" : brl(ph.ritmoDia)) + " por dia." : "Defina a meta do mês no perfil para o ritmo do dia aparecer aqui."}</p>
-        <p className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">Configuração: <b className="text-gray-100">{ph.checklistPct}%</b>{ph.checklistProximo ? " · próximo passo: " + ph.checklistProximo.toLowerCase() : " · completa"}</p>
+        <p className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-xs text-gray-300">Vendas de hoje: <b className="text-gray-100">{ph.vendasHoje}</b>{!rec && ph.vendasHoje > 0 ? " · " + brl(ph.receitaHoje) : ""}</p>
+        <p className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-xs text-gray-300">{ph.meta > 0 ? "Ritmo da meta: faltam cerca de " + (rec ? "um valor protegido" : brl(ph.ritmoDia)) + " por dia." : "Defina a meta do mês no perfil para o ritmo do dia aparecer aqui."}</p>
+        <p className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-xs text-gray-300">Configuração: <b className="text-gray-100">{ph.checklistPct}%</b>{ph.checklistProximo ? " · próximo passo: " + ph.checklistProximo.toLowerCase() : " · completa"}</p>
       </div>
-      {ph.soltas.length > 0 && <div className="mt-3 grid gap-1.5">{ph.soltas.map((s, i) => <p key={i} className="rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">⚠️ {s}</p>)}</div>}
+      {ph.soltas.length > 0 && <div className="mt-3 grid gap-1.5">{ph.soltas.map((s, i) => <p key={i} className="rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-2.5 text-xs text-gray-200">⚠️ {s}</p>)}</div>}
       {ph.aprovacoes > 0 && (
-        <button onClick={() => irPara("agentes")} className="mt-3 w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-3 text-sm font-extrabold text-black">Aprovar o que está pronto ({ph.aprovacoes} esperando{ph.aprovarProntos ? ", " + ph.aprovarProntos + " já conferido(s)" : ""})</button>
+        <button onClick={() => irPara("agentes")} className="mt-3 w-full rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-3 text-sm font-extrabold text-black">Aprovar o que está pronto ({ph.aprovacoes} esperando{ph.aprovarProntos ? ", " + ph.aprovarProntos + " já conferido(s)" : ""})</button>
       )}
       {pendentesHoje.length > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Precisa da sua decisão</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Precisa da sua decisão</p>
           <AprovacoesClaras pendentes={pendentesHoje} perfil={d.perfil} compacto onFazer={aprovarRapido} onAdiar={adiarRapido} />
         </div>
       )}
       {ph.atividade && ph.atividade.length > 0 && (
-        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">O que o time fez</p>
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">O que o time fez</p>
           <div className="mt-2 grid gap-1.5">
             {ph.atividade.map(a => <p key={a.id} className="text-[11px] text-gray-300"><b className="text-gray-100">{(agentePorId(a.de) || {}).pessoa || a.de}</b> → <b className="text-gray-100">{(agentePorId(a.para) || {}).pessoa || a.para}</b>: {a.oQue} <span className="text-gray-500">({fmtData(a.quando)})</span></p>)}
           </div>
@@ -16697,22 +16700,22 @@ function ComandosProTime({ d, setD, irPara }) {
     return aprovacoes.filter(p => p.estado === "pendente" && tids.has(p.tarefaId)).length;
   };
   return (
-    <div id="sec-comandos" data-guia-nome="Comandos pro time" data-guia-chave="comandos" data-desc="Um comando só, escrito ou ditado, e o Diretor distribui para os agentes certos. Cada agente devolve o recibo do que fez e você aprova em um toque o que passou no conferente." className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
+    <div id="sec-comandos" data-guia-nome="Comandos pro time" data-guia-chave="comandos" data-desc="Um comando só, escrito ou ditado, e o Diretor distribui para os agentes certos. Cada agente devolve o recibo do que fez e você aprova em um toque o que passou no conferente." className="mt-3 rounded-xl border border-[#D6BB6C]/40 bg-[#000000] p-3">
       <p className="text-sm font-extrabold text-gray-100">Comandos pro time</p>
       <p className="mt-1 text-xs text-gray-400">Escreva ou dite um comando só. O Diretor distribui para os agentes certos, cada um devolve o recibo do que fez, e você aprova em um toque. Nada é enviado sem a sua aprovação.</p>
       <div className="mt-2 flex flex-wrap items-start gap-2">
         <CampoTexto className={field + " min-w-[220px] flex-1"} placeholder="Ex.: otimiza meu google e responde quem está esperando" value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === "Enter") executar(); }} />
         <BotaoDitar onTexto={(t) => setTexto(x => (x ? x + " " : "") + t)} rotulo="Ditar comando" />
-        <button onClick={executar} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-2 text-sm font-extrabold text-black">Mandar pro time</button>
+        <button onClick={executar} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-2 text-sm font-extrabold text-black">Mandar pro time</button>
       </div>
-      {msg && <p className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
+      {msg && <p className="mt-2 rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
       {comandos.slice(0, 3).map(c => (
-        <div key={c.id} className="mt-2 rounded-xl border border-[#27272a] bg-[#0a0a0b] p-3">
+        <div key={c.id} className="mt-2 rounded-xl border border-[#27272a] bg-[#050505] p-3">
           <p className="text-xs font-bold text-gray-100">"{c.texto}" <span className="font-normal text-gray-500">· {fmtData(c.criadoEm)} · {c.estado === "aprovado" ? "aprovado" : "executado"}</span></p>
-          <div className="mt-1.5 grid gap-1">{(c.distribuicao || []).map((x, i) => <p key={i} className="text-[11px] text-gray-400"><b className="text-[#D4AF37]">{(agentePorId(x.agente) || {}).nome || x.agente}</b> ({x.motivo}): {x.recibo}.</p>)}</div>
+          <div className="mt-1.5 grid gap-1">{(c.distribuicao || []).map((x, i) => <p key={i} className="text-[11px] text-gray-400"><b className="text-[#D6BB6C]">{(agentePorId(x.agente) || {}).nome || x.agente}</b> ({x.motivo}): {x.recibo}.</p>)}</div>
           <div className="mt-2 flex flex-wrap gap-2">
-            {pendentesDoComando(c) > 0 && <button onClick={() => aprovarTudo(c)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Aprovar o que passou no conferente ({pendentesDoComando(c)})</button>}
-            <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ver os rascunhos</button>
+            {pendentesDoComando(c) > 0 && <button onClick={() => aprovarTudo(c)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Aprovar o que passou no conferente ({pendentesDoComando(c)})</button>}
+            <button onClick={() => irPara("agentes")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Ver os rascunhos</button>
           </div>
         </div>
       ))}
@@ -16739,14 +16742,14 @@ function MelhoriaResumo({ d, setD, irPara }) {
     </div>
   );
   return (
-    <div id="sec-melhoria" data-guia-nome="Melhoria Contínua" data-guia-chave="melhoria" data-desc="O Agente de Melhoria Contínua audita a conta de tempos em tempos: leads parados, avaliações sem resposta, automações desligadas, conteúdo atrasado, números do Google caindo e funções sem uso. Ele entrega o plano com evidência e só cria rascunho e lembrete." className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+    <div id="sec-melhoria" data-guia-nome="Melhoria Contínua" data-guia-chave="melhoria" data-desc="O Agente de Melhoria Contínua audita a conta de tempos em tempos: leads parados, avaliações sem resposta, automações desligadas, conteúdo atrasado, números do Google caindo e funções sem uso. Ele entrega o plano com evidência e só cria rascunho e lembrete." className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-extrabold text-gray-100">Melhoria Contínua</p>
         <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">Organização da conta: {aud.nota}/100</span>
         <span className="text-[11px] text-gray-500">{cfg.ultimaAuditoria ? "Última auditoria: " + fmtData(cfg.ultimaAuditoria) : "Nenhuma auditoria ainda"}</span>
-        <button onClick={rodar} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Auditar agora</button>
+        <button onClick={rodar} className="ml-auto rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Auditar agora</button>
       </div>
-      {aud.achados.length ? <div className="mt-2 grid gap-1.5">{aud.achados.slice(0, 3).map(a => <p key={a.id} className="rounded-lg border border-[#27272a] bg-[#0a0a0b] p-2.5 text-xs text-gray-200"><b className="text-[#EAB308]">{a.titulo}.</b> {a.evidencia} <button onClick={() => irPara(a.tab)} className="font-bold text-[#D4AF37]">Abrir</button></p>)}</div> : <p className="mt-2 text-xs text-gray-300">Nenhum ponto crítico agora: a conta está organizada. A próxima auditoria roda sozinha na cadência escolhida.</p>}
+      {aud.achados.length ? <div className="mt-2 grid gap-1.5">{aud.achados.slice(0, 3).map(a => <p key={a.id} className="rounded-lg border border-[#27272a] bg-[#050505] p-2.5 text-xs text-gray-200"><b className="text-[#DAC16D]">{a.titulo}.</b> {a.evidencia} <button onClick={() => irPara(a.tab)} className="font-bold text-[#D6BB6C]">Abrir</button></p>)}</div> : <p className="mt-2 text-xs text-gray-300">Nenhum ponto crítico agora: a conta está organizada. A próxima auditoria roda sozinha na cadência escolhida.</p>}
       {ultima && <p className="mt-2 text-[11px] text-gray-500">Recibo da última auditoria ({fmtData(ultima.data)}): verificou {ultima.verificou.length} frentes, achou {ultima.achados.length} ponto(s) e preparou {ultima.propostas} proposta(s).</p>}
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {interruptor("Auditoria automática", "ativa", "Roda sozinha quando você abre o sistema, na cadência abaixo.")}
@@ -16758,7 +16761,7 @@ function MelhoriaResumo({ d, setD, irPara }) {
         <select className={field + " w-auto"} value={cfg.cadenciaDias} onChange={e => alternar("cadenciaDias", Number(e.target.value))}><option value={7}>toda semana</option><option value={14}>a cada 2 semanas</option><option value={30}>todo mês</option></select>
         <p className="text-[11px] text-gray-500">O agente nunca muda dado, preço ou login, e nunca envia nada para fora sem a sua aprovação.</p>
       </div>
-      {msg && <p className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
+      {msg && <p className="mt-2 rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
     </div>
   );
 }
@@ -16814,19 +16817,19 @@ function PainelGoogleNumeros({ d, setD, email, irPara }) {
   const chipPct = (pct) => pct === null ? <span className="text-[10px] text-gray-500">sem base anterior</span> : <span className={"rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (pct >= 0 ? "text-black" : "bg-red-500/15 text-red-300")} style={pct >= 0 ? { background: VERDE_OK } : {}}>{pct >= 0 ? "+" : ""}{pct}%</span>;
   const ligadoApi = diag ? !!diag.googlePerformance : false;
   return (
-    <section id="sec-google-numeros" data-guia-nome="Seu Google em números" data-guia-chave="google-numeros" data-desc="Visualizações, ligações, pedidos de rota, cliques e buscas do perfil no Google comparados mês a mês, com o que fazer em linguagem do seu nicho." className="mt-4 scroll-mt-24 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Seu Google em números</p>
+    <section id="sec-google-numeros" data-guia-nome="Seu Google em números" data-guia-chave="google-numeros" data-desc="Visualizações, ligações, pedidos de rota, cliques e buscas do perfil no Google comparados mês a mês, com o que fazer em linguagem do seu nicho." className="mt-4 scroll-mt-24 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Seu Google em números</p>
       <p className="mt-1 text-xs text-gray-400">Quantas pessoas viram o seu perfil, ligaram, pediram rota e o que buscaram para te achar, comparados mês a mês. {ligadoApi ? "Com a conta Google conectada, toque em Ler do Google e os números vêm direto do perfil." : "A leitura automática chega com a conexão do Google liberada: enquanto isso, lance os números do painel do Google e a comparação funciona do mesmo jeito."} Sem senha e sem chave para colar: a conexão é o login no Google que você já usa nas avaliações.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={lerDoGoogle} disabled={busy} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Lendo..." : "Ler do Google"}</button>
-        <button onClick={() => irPara("conteudo")} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37]">Conectar o Google</button>
+        <button onClick={lerDoGoogle} disabled={busy} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Lendo..." : "Ler do Google"}</button>
+        <button onClick={() => irPara("conteudo")} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C]">Conectar o Google</button>
       </div>
       {comp ? (
         <>
           <p className="mt-3 text-xs font-bold text-gray-100">{comp.mesAtual} {comp.mesAnterior ? "comparado com " + comp.mesAnterior : "(primeiro mês guardado)"} · {comp.origemAtual === "api" ? "lido direto do Google" : "lançado por você"} · {comp.visualizacoes.toLocaleString("pt-BR")} visualizações no total</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {comp.variacoes.map(x => (
-              <div key={x.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <div key={x.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
                 <p className="text-[10px] uppercase tracking-wider text-gray-500">{x.rotulo}</p>
                 <p className="mt-1 text-lg font-extrabold text-gray-100">{x.atual.toLocaleString("pt-BR")}</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-gray-500">{chipPct(x.pct)}{comp.mesAnterior ? "antes: " + x.anterior.toLocaleString("pt-BR") : ""}</p>
@@ -16834,15 +16837,15 @@ function PainelGoogleNumeros({ d, setD, email, irPara }) {
             ))}
           </div>
           {comp.palavras.length > 0 && <p className="mt-2 text-[11px] text-gray-400">Buscas que trouxeram a pessoa até você: {comp.palavras.slice(0, 5).map(p => "\"" + p.termo + "\"" + (p.buscas ? " (" + p.buscas.toLocaleString("pt-BR") + ")" : "")).join(" · ")}.</p>}
-          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">O que fazer com isso</p>
+          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">O que fazer com isso</p>
           <div className="mt-1.5 grid gap-1.5">{acoes.map(a => (
-            <div key={a.id} className="flex flex-wrap items-start gap-2 rounded-lg border border-[#27272a] bg-[#09090b] p-2.5">
+            <div key={a.id} className="flex flex-wrap items-start gap-2 rounded-lg border border-[#27272a] bg-[#000000] p-2.5">
               <p className="min-w-0 flex-1 text-xs text-gray-200"><b className="text-gray-100">{a.titulo}.</b> {a.acao}</p>
-              <button onClick={() => mandarProTime(a)} className="shrink-0 rounded-lg border border-[#D4AF37]/50 px-2.5 py-1 text-[11px] font-bold text-[#D4AF37]">Mandar pro time</button>
+              <button onClick={() => mandarProTime(a)} className="shrink-0 rounded-lg border border-[#D6BB6C]/50 px-2.5 py-1 text-[11px] font-bold text-[#D6BB6C]">Mandar pro time</button>
             </div>
           ))}</div>
         </>
-      ) : <p className="mt-3 rounded-lg border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300">Nenhum mês guardado ainda. Toque em Ler do Google com a conta conectada, ou lance abaixo os números do painel do Google (no Perfil da Empresa, em Desempenho): visualizações, ligações e pedidos de rota do mês. Com dois meses guardados, a comparação aparece aqui.</p>}
+      ) : <p className="mt-3 rounded-lg border border-[#27272a] bg-[#000000] p-3 text-xs text-gray-300">Nenhum mês guardado ainda. Toque em Ler do Google com a conta conectada, ou lance abaixo os números do painel do Google (no Perfil da Empresa, em Desempenho): visualizações, ligações e pedidos de rota do mês. Com dois meses guardados, a comparação aparece aqui.</p>}
       <div className="mt-4 border-t border-[#27272a] pt-3">
         <p className="text-sm font-bold text-gray-100">Lançar os números do painel do Google</p>
         <p className="mt-1 text-[11px] text-gray-500">Abra o Perfil da Empresa no Google, entre em Desempenho e copie os números do mês. Eles ficam guardados só na sua conta.</p>
@@ -16851,10 +16854,10 @@ function PainelGoogleNumeros({ d, setD, email, irPara }) {
           {METRICAS_GOOGLE_FRONT.map(m => <div key={m.id}><label className={lbl}>{m.rotulo}</label><input className={field} inputMode="numeric" placeholder="0" value={form[m.id] || ""} onChange={e => setForm({ ...form, [m.id]: e.target.value })} /><p className="mt-0.5 text-[10px] text-gray-600">{m.ajuda}</p></div>)}
           <div className="sm:col-span-3"><label className={lbl}>Buscas que trouxeram a pessoa (uma por linha, com o número se tiver)</label><CampoLongo className={field} rows={3} placeholder={"Ex.: dentista perto de mim: 120\nimplante dentário: 45"} value={palavrasTxt} onChange={e => setPalavrasTxt(e.target.value)} /></div>
         </div>
-        <button onClick={salvarManual} className="mt-2 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-extrabold text-black">Guardar os números do mês</button>
+        <button onClick={salvarManual} className="mt-2 rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-extrabold text-black">Guardar os números do mês</button>
       </div>
       {gm.meses.length > 0 && <p className="mt-3 text-[11px] text-gray-500">Meses guardados: {gm.meses.map(m => m.mes + " (" + (m.origem === "api" ? "Google" : "você lançou") + ")").join(" · ")}.</p>}
-      {msg && <p className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
+      {msg && <p className="mt-2 rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-2.5 text-xs text-gray-200">{msg}</p>}
     </section>
   );
 }
@@ -16885,14 +16888,14 @@ function PainelBI({ d, rec, email, setD }) {
   const ini = periodo === "mes" ? hoje.slice(0, 7) + "-01" : periodo === "tudo" ? "0000-01-01" : somaDiasISO(hoje, -29);
   const bi = biNegocio(d, ini, hoje, parseValor(gasto));
   const salvarGasto = (v) => { setGasto(v); try { localStorage.setItem("elite_bi_gasto_" + String(email || "").toLowerCase(), v); } catch (e) {} };
-  const card = (t, v, sub) => (<div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-[10px] uppercase tracking-wider text-gray-500">{t}</p><p className="mt-1 text-lg font-extrabold text-gray-100">{v}</p>{sub && <p className="text-[10px] text-gray-500">{sub}</p>}</div>);
+  const card = (t, v, sub) => (<div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-[10px] uppercase tracking-wider text-gray-500">{t}</p><p className="mt-1 text-lg font-extrabold text-gray-100">{v}</p>{sub && <p className="text-[10px] text-gray-500">{sub}</p>}</div>);
   const maxIdade = Math.max(1, ...bi.idadePorEtapa.map(x => x.idadeMedia));
   return (
-    <div id="sec-bi" data-guia-nome="BI do negócio" data-guia-chave="bi" data-desc="Os números que mandam no negócio: valor de cada cliente ao longo do tempo, custo para conquistar um cliente, tempo médio até fechar, idade dos leads em cada etapa e conversão por origem. Tudo dos seus registros." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div id="sec-bi" data-guia-nome="BI do negócio" data-guia-chave="bi" data-desc="Os números que mandam no negócio: valor de cada cliente ao longo do tempo, custo para conquistar um cliente, tempo médio até fechar, idade dos leads em cada etapa e conversão por origem. Tudo dos seus registros." className="mb-4 scroll-mt-24 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">BI do negócio</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">BI do negócio</p>
         <div className="ml-auto flex gap-1.5">
-          {[["30", "Últimos 30 dias"], ["mes", "Este mês"], ["tudo", "Tudo"]].map(([k, t]) => <button key={k} onClick={() => setPeriodo(k)} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (periodo === k ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>{t}</button>)}
+          {[["30", "Últimos 30 dias"], ["mes", "Este mês"], ["tudo", "Tudo"]].map(([k, t]) => <button key={k} onClick={() => setPeriodo(k)} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (periodo === k ? "bg-[#D6BB6C] text-black" : "border border-[#27272a] text-gray-300")}>{t}</button>)}
         </div>
       </div>
       <p className="mt-1 text-xs text-gray-400">Valor por cliente, custo de aquisição, tempo até fechar e conversão por origem, calculados dos seus registros.</p>
@@ -16911,20 +16914,20 @@ function PainelBI({ d, rec, email, setD }) {
         <div>
           <p className={lbl}>Idade média dos leads por etapa</p>
           {bi.idadePorEtapa.length ? <div className="grid gap-1.5">{bi.idadePorEtapa.map(x => (
-            <div key={x.etapa} className="flex items-center gap-2 text-xs"><span className="w-28 shrink-0 truncate text-gray-300">{x.etapa}</span><span className="h-2 flex-1 overflow-hidden rounded-full bg-[#27272a]"><span className="block h-full rounded-full" style={{ width: Math.round(x.idadeMedia / maxIdade * 100) + "%", background: x.idadeMedia >= 7 ? "#f87171" : x.idadeMedia >= 3 ? "#EAB308" : "#34d399" }} /></span><span className="shrink-0 text-gray-400">{x.idadeMedia} dia(s) · {x.qtd} lead(s)</span></div>
+            <div key={x.etapa} className="flex items-center gap-2 text-xs"><span className="w-28 shrink-0 truncate text-gray-300">{x.etapa}</span><span className="h-2 flex-1 overflow-hidden rounded-full bg-[#27272a]"><span className="block h-full rounded-full" style={{ width: Math.round(x.idadeMedia / maxIdade * 100) + "%", background: x.idadeMedia >= 7 ? "#f87171" : x.idadeMedia >= 3 ? "#DAC16D" : "#34d399" }} /></span><span className="shrink-0 text-gray-400">{x.idadeMedia} dia(s) · {x.qtd} lead(s)</span></div>
           ))}</div> : <p className="text-xs text-gray-500">Sem leads abertos: as etapas aparecem quando o funil tiver leads.</p>}
         </div>
       </div>
       {bi.conversaoOrigem.length > 0 && (
         <div className="mt-3 overflow-x-auto rounded-xl border border-[#27272a]">
           <table className="w-full text-left text-xs">
-            <thead><tr className="bg-[#09090b] text-gray-400"><th className="p-2.5 font-semibold">Origem</th><th className="p-2.5 text-right font-semibold">Vendas</th><th className="p-2.5 text-right font-semibold">Receita</th><th className="p-2.5 text-right font-semibold">Conversão</th></tr></thead>
-            <tbody>{bi.conversaoOrigem.map(o => <tr key={o.origem} className="border-t border-[#27272a]"><td className="p-2.5 text-gray-200">{o.origem}</td><td className="p-2.5 text-right font-bold text-gray-100">{o.vendas}</td><td className="p-2.5 text-right text-gray-300">{rec ? "protegida" : brl(o.receita)}</td><td className="p-2.5 text-right font-bold text-[#EAB308]">{o.conversao !== null ? o.conversao + "%" : "—"}</td></tr>)}</tbody>
+            <thead><tr className="bg-[#000000] text-gray-400"><th className="p-2.5 font-semibold">Origem</th><th className="p-2.5 text-right font-semibold">Vendas</th><th className="p-2.5 text-right font-semibold">Receita</th><th className="p-2.5 text-right font-semibold">Conversão</th></tr></thead>
+            <tbody>{bi.conversaoOrigem.map(o => <tr key={o.origem} className="border-t border-[#27272a]"><td className="p-2.5 text-gray-200">{o.origem}</td><td className="p-2.5 text-right font-bold text-gray-100">{o.vendas}</td><td className="p-2.5 text-right text-gray-300">{rec ? "protegida" : brl(o.receita)}</td><td className="p-2.5 text-right font-bold text-[#DAC16D]">{o.conversao !== null ? o.conversao + "%" : "—"}</td></tr>)}</tbody>
           </table>
         </div>
       )}
-      {bi.faltam.length > 0 && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Para o BI ficar completo</p><div className="mt-1.5 grid gap-1">{bi.faltam.map((f, i) => <p key={i} className="text-[11px] text-gray-400">• {f}</p>)}</div></div>}
-      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      {bi.faltam.length > 0 && <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Para o BI ficar completo</p><div className="mt-1.5 grid gap-1">{bi.faltam.map((f, i) => <p key={i} className="text-[11px] text-gray-400">• {f}</p>)}</div></div>}
+      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
         <p className="text-sm font-bold text-gray-100">Analítica do seu site</p>
         <p className="mt-1 text-xs text-gray-400">Quantas pessoas entraram, em quais botões clicaram e onde param no funil. O contador do sistema (um trechinho de código no seu site) envia os eventos para cá; enquanto ele não está instalado, importe o relatório em JSON ou linhas no formato <b>tipo,pagina,botao,etapa,data</b>.</p>
         <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -16935,13 +16938,13 @@ function PainelBI({ d, rec, email, setD }) {
         </div>
         {analytics.funil.length > 0 && <p className="mt-2 text-[11px] text-gray-400">Funil: {analytics.funil.map(f => f.etapa + " (" + f.qtd + ")").join(" → ")}{analytics.cliques.length ? " · Botões: " + analytics.cliques.slice(0, 4).map(c => c.rotulo + " (" + c.qtd + ")").join(" · ") : ""}</p>}
         <CampoLongo className={field + " mt-2"} rows={2} placeholder="Cole aqui o JSON de eventos ou linhas tipo,pagina,botao,etapa,data" value={analyticsTxt} onChange={e => setAnalyticsTxt(e.target.value)} aria-label="Importar eventos do site" />
-        <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importarAnalytics} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar eventos</button>{analyticsMsg && <span className="text-[11px] text-gray-300">{analyticsMsg}</span>}</div>
+        <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importarAnalytics} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Importar eventos</button>{analyticsMsg && <span className="text-[11px] text-gray-300">{analyticsMsg}</span>}</div>
       </div>
-      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
         <p className="text-sm font-bold text-gray-100">Mapa das suas assinaturas</p>
         <p className="mt-1 text-xs text-gray-400">Liste as ferramentas que você paga hoje, uma por linha no formato <b>nome,valor,mes ou ano,uso ou sem uso</b>. O sistema mostra o custo real por mês e o que pode ser substituído pelo que já está aqui dentro.</p>
         <CampoLongo className={field + " mt-2"} rows={3} placeholder={"Ex.:\nEditor de vídeo,60,mes,uso\nAgendador de posts,45,mes,sem uso\nCRM avulso,89,mes,uso"} value={assinTxt} onChange={e => setAssinTxt(e.target.value)} aria-label="Suas assinaturas atuais" />
-        <button onClick={salvarAssinaturas} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Montar o mapa</button>
+        <button onClick={salvarAssinaturas} className="mt-2 rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Montar o mapa</button>
         {mapa.itens.length > 0 && (
           <div className="mt-3 grid gap-1.5">
             {mapa.itens.map((i, ix) => <p key={ix} className="text-xs text-gray-300">• <b className="text-gray-100">{i.nome}</b>: {rec ? "protegido" : brl(i.custoMes) + "/mês"} · {i.substitui ? "o sistema já cobre: " + i.substitui : "sem substituto direto aqui dentro"}{(d.assinaturasMapa[ix] || {}).uso === "sem-uso" ? " · marcada sem uso" : ""}</p>)}
@@ -17130,27 +17133,27 @@ function EquipeAgentes({ d, setD, email, irPara }) {
     const r = humanizarTexto(testeClone, vozTeste);
     setResClone({ ...r, qual: qualidadeTexto(r.texto, vozTeste) });
   };
-  const chipEstado = (t) => t.estado === "escalada" ? <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">ESCALADA · você decide</span> : t.estado === "bloqueada-contrato" ? <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">BLOQUEADA · contrato de saída</span> : t.estado === "bloqueada-orcamento" ? <span className="rounded-full bg-[#EAB308]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#EAB308]">PARADA · teto do agente</span> : t.veredito.status === "PASS" ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>PASS · conferido</span> : <span className="rounded-full bg-[#EAB308]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#EAB308]">FAIL · corrigido</span>;
+  const chipEstado = (t) => t.estado === "escalada" ? <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">ESCALADA · você decide</span> : t.estado === "bloqueada-contrato" ? <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">BLOQUEADA · contrato de saída</span> : t.estado === "bloqueada-orcamento" ? <span className="rounded-full bg-[#DAC16D]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#DAC16D]">PARADA · teto do agente</span> : t.veredito.status === "PASS" ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>PASS · conferido</span> : <span className="rounded-full bg-[#DAC16D]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#DAC16D]">FAIL · corrigido</span>;
   return (
     <section id="sec-agentes" data-guia-nome="Agentes" data-guia-chave="agentes" data-desc="Seu time de agentes: cada um com um cargo, trabalhando em paralelo e preparando rascunhos para você aprovar. Nada é enviado, publicado, pago ou apagado sem a sua aprovação. Inclui as automações sem programação e o Meu Clone, a sua voz para os textos." className="scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Agentes & Automações</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Agentes & Automações</h2>
       <p className="text-xs text-gray-500 mb-4">Cada agente tem um cargo e trabalha em paralelo. Eles preparam o trabalho e você aprova: nada é enviado, publicado, pago ou apagado sem a sua aprovação. Cada entrega é conferida com evidências antes de chegar até você.</p>
-      {msg && <p className="mb-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-3 text-xs text-gray-200">{msg}</p>}
+      {msg && <p className="mb-3 rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-3 text-xs text-gray-200">{msg}</p>}
       {(() => { const plano = planoDiretor(d, objetivoDiretor); const revisao = revisaoSemanalCanais(d); const ultimoStatus = (id) => { const t = ag.tarefas.find(x => x.agente === id); return t ? (t.estado === "escalada" ? "escalada para você" : t.veredito.status + " · " + t.tentativas + " tentativa(s)") : "ainda não rodou"; }; return (
-      <div className="mb-4 rounded-2xl border border-[#D4AF37]/50 bg-[#18181b] p-4">
+      <div className="mb-4 rounded-2xl border border-[#D6BB6C]/50 bg-[#0a0a0a] p-4">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-extrabold text-gray-100">Diretor de Marketing</p>
-          <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">Departamento: Marketing · Skill: coordenação governada</span>
+          <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-bold text-[#D6BB6C]">Departamento: Marketing · Skill: coordenação governada</span>
         </div>
         <p className="mt-1 text-xs text-gray-400">O Diretor recebe a meta, monta o plano por canal, distribui para os especialistas e consolida o resultado. Ele nunca passa por cima das travas de aprovação.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <input className={field + " min-w-[220px] flex-1"} placeholder="Meta da campanha (ex.: encher a agenda da semana)" value={objetivoDiretor} onChange={e => setObjetivoDiretor(e.target.value)} />
-          <button disabled={!!rodando} onClick={async () => { for (const c of plano.canais) { await rodar(c.agente); } setMsg("O Diretor distribuiu o plano: confira as aprovações pendentes de cada especialista."); }} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">Rodar o plano do Diretor</button>
+          <button disabled={!!rodando} onClick={async () => { for (const c of plano.canais) { await rodar(c.agente); } setMsg("O Diretor distribuiu o plano: confira as aprovações pendentes de cada especialista."); }} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">Rodar o plano do Diretor</button>
         </div>
         <p className="mt-2 text-xs text-gray-300"><strong className="text-gray-100">Objetivo:</strong> {plano.objetivo}</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {plano.canais.map(c => (
-            <div key={c.canal} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={c.canal} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <p className="text-xs font-bold text-gray-100">{c.canal}</p>
               <p className="mt-0.5 text-[11px] text-gray-400">{c.tarefa}</p>
               <p className="mt-1 text-[11px] text-gray-500">Especialista: {(agentePorId(c.agente) || {}).nome} · Status: {ultimoStatus(c.agente)}</p>
@@ -17161,15 +17164,15 @@ function EquipeAgentes({ d, setD, email, irPara }) {
           <p className="text-xs font-bold text-gray-200">Chamar um especialista agora</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {[["SEO", "seo-local"], ["Anúncios", "ads"], ["Leads", "prospeccao"], ["Copy", "copy"], ["Social", "social"], ["Automação", "funil"]].map(([rot, id]) => (
-              <button key={id} disabled={!!rodando} onClick={() => { setMsg("Especialista ativado: " + (agentePorId(id) || {}).nome + " · Departamento: " + (DEPARTAMENTO_AGENTE[id] || "Marketing") + " · Skill: " + id + " v" + ((ag.versoes[id] || {}).versao || 1) + ". Trabalhando com as travas de aprovação ligadas."); rodar(id); }} className="rounded-full border border-[#3f3f46] px-3 py-1.5 text-xs text-gray-200 hover:border-[#D4AF37]/60 disabled:opacity-50">{rot}</button>
+              <button key={id} disabled={!!rodando} onClick={() => { setMsg("Especialista ativado: " + (agentePorId(id) || {}).nome + " · Departamento: " + (DEPARTAMENTO_AGENTE[id] || "Marketing") + " · Skill: " + id + " v" + ((ag.versoes[id] || {}).versao || 1) + ". Trabalhando com as travas de aprovação ligadas."); rodar(id); }} className="rounded-full border border-[#3f3f46] px-3 py-1.5 text-xs text-gray-200 hover:border-[#D6BB6C]/60 disabled:opacity-50">{rot}</button>
             ))}
           </div>
         </div>
-        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold text-gray-100">Revisão semanal de canais (o Diretor decide com os números)</p>
           <div className="mt-1 space-y-1">
             {revisao.canais.map(c => (
-              <p key={c.canal} className="text-[11px] text-gray-400"><span className={"mr-1 rounded px-1 py-0.5 text-[9px] font-extrabold " + (c.veredito === "continuar" ? "bg-emerald-500/20 text-emerald-300" : c.veredito === "corrigir" ? "bg-[#EAB308]/20 text-[#EAB308]" : "bg-red-500/20 text-red-300")}>{c.veredito.toUpperCase()}</span><strong className="text-gray-300">{c.canal}</strong> · {c.numero}. {c.proxima}</p>
+              <p key={c.canal} className="text-[11px] text-gray-400"><span className={"mr-1 rounded px-1 py-0.5 text-[9px] font-extrabold " + (c.veredito === "continuar" ? "bg-emerald-500/20 text-emerald-300" : c.veredito === "corrigir" ? "bg-[#DAC16D]/20 text-[#DAC16D]" : "bg-red-500/20 text-red-300")}>{c.veredito.toUpperCase()}</span><strong className="text-gray-300">{c.canal}</strong> · {c.numero}. {c.proxima}</p>
             ))}
           </div>
           <p className="mt-1 text-[11px] text-gray-300">{revisao.aposta}</p>
@@ -17186,22 +17189,22 @@ function EquipeAgentes({ d, setD, email, irPara }) {
         <ConfiraFuncionou tipo="agentes" d={d} />
       </div>
       ); })()}
-      <div className="mb-4 rounded-2xl border border-red-500/30 bg-[#18181b] p-4">
+      <div className="mb-4 rounded-2xl border border-red-500/30 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Travas de segurança dos agentes</p>
         <p className="mt-1 text-xs text-gray-400">Estas travas valem no código, não só no texto: o conferente rejeita qualquer entrega que tente passar por cima delas.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {ACOES_PROIBIDAS.map(a => (
-            <div key={a.id} className="flex items-start gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={a.id} className="flex items-start gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <span className="mt-0.5 shrink-0 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold text-red-300">PROIBIDO</span>
               <div><p className="text-xs font-bold text-gray-100">{a.t}</p><p className="text-[11px] text-gray-400">{a.x}</p></div>
             </div>
           ))}
         </div>
       </div>
-      <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-extrabold text-gray-100">Equipe pronta do seu nicho</p>
-          <button onClick={rodarEquipe} disabled={!!rodando} className="ml-auto rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">{rodando ? "Trabalhando..." : "Rodar a equipe agora"}</button>
+          <button onClick={rodarEquipe} disabled={!!rodando} className="ml-auto rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-2 text-sm font-extrabold text-black disabled:opacity-50">{rodando ? "Trabalhando..." : "Rodar a equipe agora"}</button>
         </div>
         <p className="mt-1 text-xs text-gray-400">{equipe.map(id => (agentePorId(id) || {}).pessoa).join(" · ")}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -17210,12 +17213,12 @@ function EquipeAgentes({ d, setD, email, irPara }) {
             const pend = pendentes.filter(p => p.agente === a.id).length;
             const versao = (ag.versoes[a.id] || {}).versao || 1;
             return (
-              <div key={a.id} className={"rounded-xl border p-3 " + (equipe.includes(a.id) ? "border-[#D4AF37]/40 bg-[#09090b]" : "border-[#27272a] bg-[#09090b]")}>
+              <div key={a.id} className={"rounded-xl border p-3 " + (equipe.includes(a.id) ? "border-[#D6BB6C]/40 bg-[#000000]" : "border-[#27272a] bg-[#000000]")}>
                 <div className="flex flex-wrap items-center gap-2">
                   <AvatarAgente pessoa={pessoaDoAgente(a.id)} tamanho="grande" />
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-gray-100">{a.pessoa}{equipe.includes(a.id) && <span className="ml-2 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">na sua equipe</span>}</p>
-                    <p className="text-[11px] font-semibold text-[#EAB308]">{a.cuida} · skill v{versao}</p>
+                    <p className="text-sm font-bold text-gray-100">{a.pessoa}{equipe.includes(a.id) && <span className="ml-2 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D6BB6C]">na sua equipe</span>}</p>
+                    <p className="text-[11px] font-semibold text-[#DAC16D]">{a.cuida} · skill v{versao}</p>
                   </div>
                   <span className="ml-auto"><ChipEstadoAgente estado={estadoAgente(d, a.id, hojeISO())} /></span>
                 </div>
@@ -17223,52 +17226,52 @@ function EquipeAgentes({ d, setD, email, irPara }) {
                 <p className="mt-1 text-xs text-gray-400">{a.x}</p>
                 <p className="mt-1 text-[11px] text-gray-500">Ferramentas: {a.ferramentas.map(f => (FERRAMENTAS_AGENTE.find(x => x.id === f) || {}).nome || f).join(", ")}.</p>
                 {ultima && <p className="mt-1 text-[11px] text-gray-400">Última entrega: {fmtData(ultima.criadoEm)} · {ultima.veredito.status} em {ultima.tentativas} tentativa(s){pend ? " · " + pend + " aprovação(ões) pendente(s)" : ""}</p>}
-                <p className="mt-1 text-[11px] text-gray-500">Teto do mês: {orcamentoAgente(a.id, d).usado} de {orcamentoAgente(a.id, d).teto} ações{orcamentoAgente(a.id, d).estourou ? " · teto atingido, agente parado" : ""}. <button onClick={() => { const atual = orcamentoAgente(a.id, d).teto; const novo = atual >= 600 ? TETO_AGENTE_PADRAO : atual + 60; setD(x => { const agx = normAgentes(x.agentes); const atualO = agx.orcamento[a.id] || { teto: TETO_AGENTE_PADRAO, usado: 0, mes: hojeISO().slice(0, 7) }; return { ...x, agentes: { ...agx, orcamento: { ...agx.orcamento, [a.id]: { ...atualO, teto: novo } } } }; }); setMsg("Teto de " + a.pessoa + " ajustado para " + novo + " ações neste mês."); }} className="font-bold text-[#D4AF37]">Ajustar teto</button></p>
-                <button onClick={() => rodar(a.id)} disabled={!!rodando} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{rodando === a.id ? "Trabalhando..." : "Rodar agora"}</button>
+                <p className="mt-1 text-[11px] text-gray-500">Teto do mês: {orcamentoAgente(a.id, d).usado} de {orcamentoAgente(a.id, d).teto} ações{orcamentoAgente(a.id, d).estourou ? " · teto atingido, agente parado" : ""}. <button onClick={() => { const atual = orcamentoAgente(a.id, d).teto; const novo = atual >= 600 ? TETO_AGENTE_PADRAO : atual + 60; setD(x => { const agx = normAgentes(x.agentes); const atualO = agx.orcamento[a.id] || { teto: TETO_AGENTE_PADRAO, usado: 0, mes: hojeISO().slice(0, 7) }; return { ...x, agentes: { ...agx, orcamento: { ...agx.orcamento, [a.id]: { ...atualO, teto: novo } } } }; }); setMsg("Teto de " + a.pessoa + " ajustado para " + novo + " ações neste mês."); }} className="font-bold text-[#D6BB6C]">Ajustar teto</button></p>
+                <button onClick={() => rodar(a.id)} disabled={!!rodando} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{rodando === a.id ? "Trabalhando..." : "Rodar agora"}</button>
                 <button onClick={() => rodarComIA(a.id)} disabled={!!rodando} className="mt-2 ml-2 rounded-lg border border-[#34d399]/50 px-3 py-1.5 text-xs font-bold text-[#34d399] disabled:opacity-50">Rodar com IA (lê seus dados)</button>
               </div>
             );
           })}
         </div>
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-        <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-extrabold text-gray-100">Precisa da sua decisão ({pendentes.length})</p><button onClick={aprovarTudoPass} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Fazer tudo que já foi conferido</button></div>
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+        <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-extrabold text-gray-100">Precisa da sua decisão ({pendentes.length})</p><button onClick={aprovarTudoPass} className="ml-auto rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Fazer tudo que já foi conferido</button></div>
         <p className="mt-1 text-xs text-gray-400">Cada cartão diz o que vai acontecer, mostra a prévia exata e o custo. Fazer aplica; Ajustar abre o texto e ensina o agente. O trabalho interno seguro já andou sozinho e está no feed da Sala do time.</p>
         <AprovacoesClaras pendentes={pendentes} perfil={d.perfil} edits={edits} setEdits={setEdits} onFazer={aprovar} onRejeitar={rejeitar} onAdiar={adiar} onMelhorar={melhorarIA} iaBusy={iaBusy} extrasDe={(p) => {
           const textoAtual = edits[p.id] !== undefined ? edits[p.id] : p.texto;
           const qual = qualidadeTexto(textoAtual, voz);
           const zap = zapDe(p.tel);
           return (<div>
-            {qual.sugestoes.length > 0 && <p className="mt-1 text-[11px] text-[#EAB308]">{qual.sugestoes.join(" ")}</p>}
+            {qual.sugestoes.length > 0 && <p className="mt-1 text-[11px] text-[#DAC16D]">{qual.sugestoes.join(" ")}</p>}
             <BotaoHumanizar texto={textoAtual} voz={voz} onAplicar={(t) => setEdits(x => ({ ...x, [p.id]: t }))} />
             <SegundaPassada texto={textoAtual} voz={voz} perfil={d.perfil} onAplicar={(t) => setEdits(x => ({ ...x, [p.id]: t }))} onGuardarExemplo={guardarExemplo} />
             <MesaChecagem texto={textoAtual} checado={checados[p.id] || {}} onChecar={(i) => setChecados(x => ({ ...x, [p.id]: { ...(x[p.id] || {}), [i]: !(x[p.id] && x[p.id][i]) } }))} />
             {["post", "carrossel", "reels", "anuncio", "pauta", "titulo"].includes(p.tipo) && <PortaOriginalidade texto={textoAtual} perfil={d.perfil} />}
             <div className="mt-2 flex flex-wrap gap-2">
-              <button onClick={() => setBatalhaAberta(batalhaAberta === p.id ? "" : p.id)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">{batalhaAberta === p.id ? "Fechar a batalha" : "Batalha de versões"}</button>
+              <button onClick={() => setBatalhaAberta(batalhaAberta === p.id ? "" : p.id)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">{batalhaAberta === p.id ? "Fechar a batalha" : "Batalha de versões"}</button>
               {zap && <a href={zap + "?text=" + encodeURIComponent(textoAtual)} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-200">Abrir WhatsApp</a>}
             </div>
             {batalhaAberta === p.id && <BatalhaCriativos tipo={p.tipo === "resposta" || p.tipo === "cobranca" ? "resposta" : "criativo"} versoes={versoesBatalha(p.tipo === "resposta" || p.tipo === "cobranca" ? "resposta" : "criativo", textoAtual, d.perfil, voz)} gosto={gosto} onEscolher={(v, fb) => { setEdits(x => ({ ...x, [p.id]: v.texto })); guardarGosto(p.tipo, v, fb); setMsg("Versão vencedora aplicada ao rascunho e guardada no seu gosto."); }} />}
           </div>);
         }} />
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Entregas dos agentes (com a conferência)</p>
         <p className="mt-1 text-xs text-gray-400">Cada entrega separa fatos, suposições e recomendações. O conferente verifica o critério de pronto e mostra as evidências.</p>
         {ag.tarefas.length === 0 && <p className="mt-3 text-sm text-gray-500">Nenhuma entrega ainda. Rode um agente para ver o trabalho conferido aqui.</p>}
         <div className="mt-3 grid gap-2">
           {ag.tarefas.slice(0, 10).map(t => (
-            <details key={t.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <details key={t.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <summary className="cursor-pointer text-sm font-bold text-gray-100">{t.titulo} {chipEstado(t)} <span className="text-[11px] font-normal text-gray-500">{t.tentativas} tentativa(s)</span></summary>
               <div className="mt-2 grid gap-2 text-xs text-gray-300">
                 <p><b className="text-gray-100">Critério de pronto:</b> {t.criterio}</p>
                 {t.fatos.length > 0 && <div><b className="text-gray-100">Fatos:</b>{t.fatos.map((f, i) => <p key={i}>• {f}</p>)}</div>}
-                {t.suposicoes.length > 0 && <div><b className="text-[#EAB308]">Suposições (marcadas):</b>{t.suposicoes.map((f, i) => <p key={i}>• {f}</p>)}</div>}
+                {t.suposicoes.length > 0 && <div><b className="text-[#DAC16D]">Suposições (marcadas):</b>{t.suposicoes.map((f, i) => <p key={i}>• {f}</p>)}</div>}
                 {t.recomendacoes.length > 0 && <div><b className="text-gray-100">Recomendações:</b>{t.recomendacoes.map((f, i) => <p key={i}>• {f}</p>)}</div>}
                 {t.faltam.length > 0 && <div><b className="text-gray-100">Para ficar completo:</b>{t.faltam.map((f, i) => <p key={i}>• {f}</p>)}</div>}
                 <div><b className="text-gray-100">Evidências do conferente:</b>{t.veredito.evidencias.map((f, i) => <p key={i}>• {f}</p>)}</div>
-                {(t.impacto || []).length > 0 && <div><b className="text-[#EAB308]">Revisor de impacto (o que a entrega toca):</b>{t.impacto.map((a, i) => (
-                  <div key={i} className="mt-1.5 rounded-lg border border-[#27272a] bg-[#18181b] p-2.5">
+                {(t.impacto || []).length > 0 && <div><b className="text-[#DAC16D]">Revisor de impacto (o que a entrega toca):</b>{t.impacto.map((a, i) => (
+                  <div key={i} className="mt-1.5 rounded-lg border border-[#27272a] bg-[#0a0a0a] p-2.5">
                     <p><b className="text-gray-100">O que é:</b> {a.oQue}</p>
                     <p><b className="text-gray-100">O que dá errado:</b> {a.oQueDaErrado}</p>
                     <p><b className="text-gray-100">Como corrigir:</b> {a.comoCorrigir}</p>
@@ -17276,27 +17279,27 @@ function EquipeAgentes({ d, setD, email, irPara }) {
                   </div>
                 ))}</div>}
                 {(t.escada || []).length > 0 && <div><b className="text-gray-100">Escada da simplicidade:</b>{t.escada.map((f, i) => <p key={i}>• {f}</p>)}</div>}
-                {t.recibo && <div className="rounded-lg border border-[#27272a] bg-[#18181b] p-2.5"><b className="text-[#D4AF37]">Recibo de conferência:</b> {t.recibo.resultado}<p className="text-[11px] text-gray-500">Quem conferiu: {(t.recibo.quem || []).join(", ")} · {fmtData(t.recibo.quando)}{t.reaproveitados ? " · " + t.reaproveitados + " rascunho(s) reaproveitado(s)" : ""}</p>{(t.recibo.checagens || []).map((c, i) => <p key={i} className="text-[11px] text-gray-400">• {c}</p>)}</div>}
+                {t.recibo && <div className="rounded-lg border border-[#27272a] bg-[#0a0a0a] p-2.5"><b className="text-[#D6BB6C]">Recibo de conferência:</b> {t.recibo.resultado}<p className="text-[11px] text-gray-500">Quem conferiu: {(t.recibo.quem || []).join(", ")} · {fmtData(t.recibo.quando)}{t.reaproveitados ? " · " + t.reaproveitados + " rascunho(s) reaproveitado(s)" : ""}</p>{(t.recibo.checagens || []).map((c, i) => <p key={i} className="text-[11px] text-gray-400">• {c}</p>)}</div>}
                 {t.painel && <div><b className="text-gray-100">Painel de revisão (segunda passada):</b> {t.painel.achados.length ? t.painel.achados.map((f, i) => <p key={i}>• {f}</p>) : <p>• Nenhum achado: a segunda passada confirmou a entrega.</p>}<p className="text-[11px] text-gray-500">Captura medida da conferência: {t.painel.captura}% dos defeitos plantados.</p></div>}
                 {t.contrato && !t.contrato.ok && <div><b className="text-red-300">Contrato de saída (bloqueou):</b>{t.contrato.faltas.map((f, i) => <p key={i}>• {f}</p>)}</div>}
-                {(t.pulado || []).length > 0 && <div><b className="text-[#EAB308]">Pulado nesta entrega (foi para as pendências):</b>{t.pulado.map((f, i) => <p key={i}>• {f}</p>)}</div>}
+                {(t.pulado || []).length > 0 && <div><b className="text-[#DAC16D]">Pulado nesta entrega (foi para as pendências):</b>{t.pulado.map((f, i) => <p key={i}>• {f}</p>)}</div>}
                 <p className="text-gray-500">Fontes: {t.fontes.join("; ")} · {t.historico.join(" ")}</p>
               </div>
             </details>
           ))}
         </div>
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Palavra-chave nos comentários vira direct</p>
         <p className="mt-1 text-xs text-gray-400">Defina a palavra do post (ex.: "comente EU QUERO") e cole os comentários recebidos, um por linha no formato <b>nome: comentário</b>. Quem comentou a palavra entra na fila com a resposta pronta para você aprovar e enviar. Com a conta conectada, o sistema passa a enxergar os comentários sozinho.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr]">
           <div><label className={lbl}>Palavra-chave do post</label><input className={field} placeholder="Ex.: EU QUERO" value={dmPalavra} onChange={e => setDmPalavra(e.target.value)} /></div>
           <div><label className={lbl}>Comentários recebidos (um por linha)</label><CampoLongo className={field} rows={3} placeholder={"Ex.:\nmaria.silva: EU QUERO\njoao.p: lindo demais\nana.c: eu quero saber mais"} value={dmComentarios} onChange={e => setDmComentarios(e.target.value)} /></div>
         </div>
-        <button onClick={rodarDM} className="mt-3 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Preparar respostas do direct</button>
+        <button onClick={rodarDM} className="mt-3 rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black">Preparar respostas do direct</button>
         {dmResultado && <p className="mt-2 text-xs text-gray-300">{dmResultado.matches.length} pessoa(s) comentaram a palavra-chave de {dmResultado.total} comentário(s) lidos. As respostas estão na fila de aprovações acima.</p>}
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Entrevista do anúncio (5 perguntas rápidas)</p>
         <p className="mt-1 text-xs text-gray-400">Antes de escrever anúncios, o agente de Ads entrevista você: com as respostas, ele entrega 5 ângulos, cada um com o público ideal da versão. Urgência só entra se o prazo for real.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -17305,22 +17308,22 @@ function EquipeAgentes({ d, setD, email, irPara }) {
           ))}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={() => { setD(x => ({ ...x, adsEntrevista: entrevista })); setMsg("Entrevista guardada: rode o agente de Ads para receber os 5 ângulos."); }} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Guardar entrevista</button>
-          <button onClick={() => { setD(x => ({ ...x, adsEntrevista: entrevista })); rodar("ads"); }} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2 text-sm font-bold text-[#D4AF37]">Guardar e rodar o agente de Ads</button>
+          <button onClick={() => { setD(x => ({ ...x, adsEntrevista: entrevista })); setMsg("Entrevista guardada: rode o agente de Ads para receber os 5 ângulos."); }} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black">Guardar entrevista</button>
+          <button onClick={() => { setD(x => ({ ...x, adsEntrevista: entrevista })); rodar("ads"); }} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2 text-sm font-bold text-[#D6BB6C]">Guardar e rodar o agente de Ads</button>
         </div>
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <div className="flex flex-wrap items-center gap-2">
           <p id="sec-automacoes" className="text-sm font-extrabold text-gray-100 scroll-mt-24">Automações sem programação</p>
-          <button onClick={executarAutomacoes} className="ml-auto rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Executar agora</button>
+          <button onClick={executarAutomacoes} className="ml-auto rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Executar agora</button>
         </div>
         <p className="mt-1 text-xs text-gray-400">Escolha o gatilho e a ação. Ações que enviam ou publicam sempre viram rascunho para a sua aprovação; as seguras (criar próxima ação, avisar, atribuir) rodam sozinhas quando você abre o sistema.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           {PRESETS_SEQUENCIA.map(p => (
-            <div key={p.id} className="rounded-xl border border-[#D4AF37]/30 bg-[#09090b] p-3">
+            <div key={p.id} className="rounded-xl border border-[#D6BB6C]/30 bg-[#000000] p-3">
               <p className="text-sm font-bold text-gray-100">Sequência · {p.nome}</p>
               <p className="mt-1 text-[11px] text-gray-400">{p.x}</p>
-              <button onClick={() => setPresetEntrevista(presetEntrevista === p.id ? "" : p.id)} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Usar esta sequência</button>
+              <button onClick={() => setPresetEntrevista(presetEntrevista === p.id ? "" : p.id)} className="mt-2 rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Usar esta sequência</button>
               {presetEntrevista === p.id && <EntrevistaAbertura titulo={"Sequência " + p.nome} onPular={() => { const novas = criarPresetSequencia(p.id); setD(x => ({ ...x, automacoes: [...novas, ...(x.automacoes || [])].slice(0, 30) })); setPresetEntrevista(""); setMsg("Sequência " + p.nome + " criada com " + novas.length + " passo(s): cada passo vira rascunho para aprovar."); }} onConcluir={(r) => { const novas = criarPresetSequencia(p.id); setD(x => ({ ...x, automacoes: [...novas, ...(x.automacoes || [])].slice(0, 30), entrevistas: [{ tipo: "sequencia-" + p.id, respostas: r, data: hojeISO() }, ...(x.entrevistas || [])].slice(0, 20) })); setPresetEntrevista(""); setMsg("Sequência " + p.nome + " criada a partir da entrevista (" + resumoEntrevista(r) + "). Cada passo vira rascunho para aprovar."); }} />}
             </div>
           ))}
@@ -17335,12 +17338,12 @@ function EquipeAgentes({ d, setD, email, irPara }) {
           {autoF.acao === "etapa" && <div><label className={lbl}>Etapa de destino</label><input className={field} placeholder="Ex.: Em contato" value={autoF.etapa} onChange={e => setAutoF({ ...autoF, etapa: e.target.value })} /></div>}
           <div className="sm:col-span-2"><label className={lbl}>Texto (opcional, use {"{nome}"} para o nome da pessoa)</label><CampoLongo rows={2} className={field} placeholder="Ex.: Oi, {nome}! Obrigado pelo contato. Me conta o que você procura?" value={autoF.texto} onChange={e => setAutoF({ ...autoF, texto: e.target.value })} /></div>
         </div>
-        <button onClick={criarAutomacao} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Criar automação</button>
+        <button onClick={criarAutomacao} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-sm font-extrabold text-black">Criar automação</button>
         <ConfiraFuncionou tipo="automacao" d={d} />
         <div className="mt-3 grid gap-2">
           {(d.automacoes || []).length === 0 && <p className="text-sm text-gray-500">Nenhuma automação ainda. Crie a primeira: por exemplo, lead novo → preparar resposta para aprovar.</p>}
           {(d.automacoes || []).map(a => (
-            <div key={a.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={a.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-gray-100">{a.nome} <span className={"ml-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (a.ativa ? "text-black" : "border border-[#27272a] text-gray-400")} style={a.ativa ? { background: VERDE_OK } : {}}>{a.ativa ? "ATIVA" : "PAUSADA"}</span></p>
                 <p className="text-[11px] text-gray-400">{(GATILHOS_AUTOMACAO.find(g => g.id === a.gatilho) || {}).nome} → {(ACOES_AUTOMACAO.find(x => x.id === a.acao) || {}).nome} · {a.execucoes} execução(ões){a.ultimaExecucao ? " · última em " + fmtData(a.ultimaExecucao) : ""}</p>
@@ -17351,27 +17354,27 @@ function EquipeAgentes({ d, setD, email, irPara }) {
           ))}
         </div>
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p id="sec-pendencias" className="text-sm font-extrabold text-gray-100 scroll-mt-24">Livro de pendências assumidas</p>
         <p className="mt-1 text-xs text-gray-400">Tudo que foi adiado, por você ou pelos agentes, fica aqui com data de revisão. Nada é esquecido em silêncio: o painel Hoje e o resumo da semana mostram o que venceu.</p>
         <div className="mt-3 grid gap-2">
           {(d.pendencias || []).filter(p => p.estado === "aberta").length === 0 && <p className="text-sm text-gray-500">Nenhuma pendência aberta. Quando algo for adiado, aparece aqui.</p>}
           {(d.pendencias || []).filter(p => p.estado === "aberta").map(p => (
-            <div key={p.id} className={"flex flex-wrap items-center gap-2 rounded-xl border p-3 " + (p.revisarEm <= hojeISO() ? "border-red-500/40 bg-red-500/5" : "border-[#27272a] bg-[#09090b]")}>
+            <div key={p.id} className={"flex flex-wrap items-center gap-2 rounded-xl border p-3 " + (p.revisarEm <= hojeISO() ? "border-red-500/40 bg-red-500/5" : "border-[#27272a] bg-[#000000]")}>
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-gray-100">{p.titulo}</p>
                 <p className="text-[11px] text-gray-500">{p.origem} · criada em {fmtData(p.criadaEm)} · revisar em {fmtData(p.revisarEm)}{p.revisarEm <= hojeISO() ? " · vencida" : ""}</p>
               </div>
-              <button onClick={() => setD(x => ({ ...x, pendencias: (x.pendencias || []).map(y => y.id === p.id ? { ...y, estado: "resolvida" } : y) }))} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Resolver</button>
+              <button onClick={() => setD(x => ({ ...x, pendencias: (x.pendencias || []).map(y => y.id === p.id ? { ...y, estado: "resolvida" } : y) }))} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Resolver</button>
               <button onClick={() => setD(x => ({ ...x, pendencias: (x.pendencias || []).map(y => y.id === p.id ? { ...y, revisarEm: somaDiasISO(hojeISO(), 7) } : y) }))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-200">Revisar em 7 dias</button>
             </div>
           ))}
         </div>
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p id="sec-clone" className="text-sm font-extrabold text-gray-100 scroll-mt-24">Meu Clone · a sua voz (Voice-DNA)</p>
         <p className="mt-1 text-xs text-gray-400">Cole 2 ou 3 textos reais seus (post, resposta, e-mail) e diga como você fala e o que nunca dizer. Os agentes e o humanizador passam a escrever no seu jeito, sem inventar números nem depoimentos.</p>
-        {gosto.total > 0 && <p className="mt-2 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3 text-xs text-gray-200">Seu gosto até aqui: {gosto.total} escolha(s) na batalha de criativos{gosto.nomeAngulo ? " · ângulo favorito: " + gosto.nomeAngulo : ""}. As próximas versões já nascem mais perto do que você aprova.</p>}
+        {gosto.total > 0 && <p className="mt-2 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3 text-xs text-gray-200">Seu gosto até aqui: {gosto.total} escolha(s) na batalha de criativos{gosto.nomeAngulo ? " · ângulo favorito: " + gosto.nomeAngulo : ""}. As próximas versões já nascem mais perto do que você aprova.</p>}
         <div className="mt-3 grid gap-3">
           {cloneF.textos.map((t, i) => <div key={i}><label className={lbl}>Texto real seu {i + 1}</label><CampoLongo rows={3} className={field} placeholder="Cole um texto que você escreveu e aprovou" value={t} onChange={e => setCloneF(x => ({ ...x, textos: x.textos.map((y, j) => j === i ? e.target.value : y) }))} /></div>)}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -17380,18 +17383,18 @@ function EquipeAgentes({ d, setD, email, irPara }) {
           </div>
           <div><label className={lbl}>Referências (quem você admira, exemplos que aprova)</label><CampoTexto className={field} placeholder="Ex.: textos curtos, com pergunta no final" value={cloneF.referencias} onChange={e => setCloneF({ ...cloneF, referencias: e.target.value })} /></div>
         </div>
-        <button onClick={salvarClone} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-sm font-extrabold text-black">Salvar Meu Clone</button>
+        <button onClick={salvarClone} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-sm font-extrabold text-black">Salvar Meu Clone</button>
         <div className="mt-4 border-t border-[#27272a] pt-3">
           <p className={lbl}>Testar e corrigir</p>
           <CampoLongo rows={3} className={field} placeholder="Cole um texto para humanizar na sua voz" value={testeClone} onChange={e => setTesteClone(e.target.value)} />
-          <button onClick={testarClone} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Humanizar o teste</button>
+          <button onClick={testarClone} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Humanizar o teste</button>
           {resClone && (
-            <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-              <p className="text-xs text-gray-300">Qualidade: <b className="text-[#EAB308]">{resClone.qual.nota}/10</b>{resClone.qual.sugestoes.length ? " · " + resClone.qual.sugestoes.join(" ") : ""}</p>
+            <div className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+              <p className="text-xs text-gray-300">Qualidade: <b className="text-[#DAC16D]">{resClone.qual.nota}/10</b>{resClone.qual.sugestoes.length ? " · " + resClone.qual.sugestoes.join(" ") : ""}</p>
               <p className="mt-2 text-xs font-bold text-gray-100">Versão 1 · fiel</p><p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{resClone.texto}</p>
               <p className="mt-2 text-xs font-bold text-gray-100">Versão 2 · direta</p><p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{resClone.versaoDireta}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button onClick={() => { setCloneF(x => ({ ...x, textos: [resClone.texto, ...x.textos].slice(0, 3) })); setMsg("Versão guardada como exemplo aprovado do seu clone. Toque em Salvar Meu Clone para valer."); }} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Guardar como exemplo aprovado</button>
+                <button onClick={() => { setCloneF(x => ({ ...x, textos: [resClone.texto, ...x.textos].slice(0, 3) })); setMsg("Versão guardada como exemplo aprovado do seu clone. Toque em Salvar Meu Clone para valer."); }} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Guardar como exemplo aprovado</button>
                 <CopyBtn texto={resClone.texto} label="Copiar versão 1" /><CopyBtn texto={resClone.versaoDireta} label="Copiar versão 2" />
               </div>
             </div>
@@ -17459,23 +17462,23 @@ function RadarModelos({ perfil, d, setD, onUsarPauta, onUsarTexto }) {
     <div id="sec-radar" className="mt-8 scroll-mt-24">
       <p className={lbl}>Radar de pautas de hoje</p>
       <p className="mb-3 text-xs text-gray-500">O que postar hoje, com gancho pronto e o porquê de cada gancho funcionar. Escolha uma pauta e ela entra no Planejador com legenda e arte.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <div className="flex flex-wrap gap-2">
-          <button onClick={buscarBombou} disabled={buscando} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">{buscando ? "Pesquisando o nicho..." : "Pesquisar o que está provando no nicho"}</button>
-          {outliers.length > 0 && <span className="rounded-full bg-[#D4AF37]/15 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Radar com sinal ao vivo</span>}
+          <button onClick={buscarBombou} disabled={buscando} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black disabled:opacity-50">{buscando ? "Pesquisando o nicho..." : "Pesquisar o que está provando no nicho"}</button>
+          {outliers.length > 0 && <span className="rounded-full bg-[#D6BB6C]/15 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Radar com sinal ao vivo</span>}
         </div>
-        {erroRadar && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{erroRadar}</p>}
+        {erroRadar && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{erroRadar}</p>}
         <div className="mt-3 grid gap-2">
           {pautas.map(p => (
-            <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <p className="text-sm font-bold text-gray-100">{p.tema} <span className="ml-1 rounded-full border border-[#27272a] px-2 py-0.5 text-[10px] font-normal text-gray-400">{p.formato}</span></p>
-              <p className="mt-1 text-sm text-[#D4AF37]">Gancho: {p.gancho}</p>
+              <p className="mt-1 text-sm text-[#D6BB6C]">Gancho: {p.gancho}</p>
               <p className="mt-1 text-xs text-gray-400"><b className="text-gray-200">Por que funciona:</b> {p.porque}</p>
-              {p.evidencia ? <p className="mt-1 text-[11px] font-semibold text-[#34d399]">Padrão da pesquisa do seu nicho: {p.padrao} · {p.evidencia.prova}</p> : <p className="mt-1 text-[11px] text-[#EAB308]">Padrão do seu nicho: {p.padrao}. Toque em Pesquisar o que está provando no nicho para a pauta nascer da pesquisa do dia.</p>}
+              {p.evidencia ? <p className="mt-1 text-[11px] font-semibold text-[#34d399]">Padrão da pesquisa do seu nicho: {p.padrao} · {p.evidencia.prova}</p> : <p className="mt-1 text-[11px] text-[#DAC16D]">Padrão do seu nicho: {p.padrao}. Toque em Pesquisar o que está provando no nicho para a pauta nascer da pesquisa do dia.</p>}
               <div className="mt-2 flex flex-wrap gap-2">
-                <button onClick={() => onUsarPauta(p)} disabled={!!(p.portao && !p.portao.ok)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-40">Usar esta pauta</button>
+                <button onClick={() => onUsarPauta(p)} disabled={!!(p.portao && !p.portao.ok)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-40">Usar esta pauta</button>
                 <CopyBtn texto={legendaDaPauta(p, perfil)} label="Copiar legenda" />
-                <button onClick={() => setBatalhaPauta(batalhaPauta === p.id ? "" : p.id)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">{batalhaPauta === p.id ? "Fechar batalha" : "Batalha de ganchos"}</button>
+                <button onClick={() => setBatalhaPauta(batalhaPauta === p.id ? "" : p.id)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">{batalhaPauta === p.id ? "Fechar batalha" : "Batalha de ganchos"}</button>
               </div>
               {batalhaPauta === p.id && <BatalhaCriativos tipo="gancho" versoes={versoesBatalha("gancho", p.gancho, perfil, voz)} gosto={resumoGosto(d ? d.clone : null)} onEscolher={(v, fb) => { if (setD) setD(x => ({ ...x, clone: registrarGosto(x.clone, { tipo: "gancho", angulo: v.angulo, texto: v.texto, feedback: fb }) })); onUsarPauta({ ...p, gancho: v.texto }); }} />}
             </div>
@@ -17484,25 +17487,25 @@ function RadarModelos({ perfil, d, setD, onUsarPauta, onUsarTexto }) {
       </div>
       <p className={lbl + " mt-6"}>Modelos prontos de Instagram</p>
       <p className="mb-3 text-xs text-gray-500">Modelos ligados aos dados reais do seu negócio, respeitando a sua capacidade de produção. Os números vêm dos seus registros: quando um dado não existe, o modelo diz o que registrar. Ordem de ativação por vitória rápida: 1) bio (Raio X), 2) calendário da semana, 3) Stories, Reels e anúncios quando precisar.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <div className="flex flex-wrap gap-2">
           {[["raio-x", "Raio X do perfil"], ["posicionamento", "Posicionamento e público ideal"], ["calendario", "Calendário da semana"], ["carrossel", "Carrossel pronto"], ["estrategia", "Estratégia de 30 dias"], ["stories", "Stories de 7 dias"], ["reels", "Reels cronometrado"], ["titulos", "Batalha de títulos"], ["roteiro-longo", "Roteiro longo de retenção"], ["brief-video", "Brief de vídeo"], ["estilos", "Biblioteca de estilos"]].map(([k, t]) => (
-            <button key={k} onClick={() => gerarModelo(k)} className={"rounded-lg px-3 py-2 text-xs font-bold " + (modelo === k ? "bg-[#D4AF37] text-black" : "border border-[#D4AF37]/50 text-[#D4AF37]")}>{t}</button>
+            <button key={k} onClick={() => gerarModelo(k)} className={"rounded-lg px-3 py-2 text-xs font-bold " + (modelo === k ? "bg-[#D6BB6C] text-black" : "border border-[#D6BB6C]/50 text-[#D6BB6C]")}>{t}</button>
           ))}
         </div>
-        {modelo && (() => { const c = MODELOS_CONTEUDO.find(m => m.id === modelo); return c ? <p className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-[11px] text-gray-400"><b className="text-gray-200">Contrato do modelo · {c.papel}.</b> Lê os blocos: {c.blocos.join(", ")}. Formato: {c.formato} Pronto quando: {c.criterio}</p> : null; })()}
+        {modelo && (() => { const c = MODELOS_CONTEUDO.find(m => m.id === modelo); return c ? <p className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3 text-[11px] text-gray-400"><b className="text-gray-200">Contrato do modelo · {c.papel}.</b> Lê os blocos: {c.blocos.join(", ")}. Formato: {c.formato} Pronto quando: {c.criterio}</p> : null; })()}
         {modelo === "raio-x" && (
           <div className="mt-3 grid gap-2 sm:grid-cols-5">
             {[["bio", "Bio"], ["fotoNome", "Foto e nome"], ["destaques", "Destaques"], ["conteudo", "Conteúdo"], ["frequencia", "Frequência"]].map(([k, t]) => (
               <div key={k}><label className={lbl}>{t} (0 a 10)</label><input type="number" min="0" max="10" className={field} value={raioX[k]} onChange={e => setRaioX({ ...raioX, [k]: e.target.value })} /></div>
             ))}
-            <div className="sm:col-span-5"><button onClick={() => gerarModelo("raio-x")} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Recalcular o Raio X</button></div>
+            <div className="sm:col-span-5"><button onClick={() => gerarModelo("raio-x")} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Recalcular o Raio X</button></div>
           </div>
         )}
         {modelo === "carrossel" && (
           <div className="mt-3 flex flex-wrap gap-2">
             <CampoTexto className={field + " !w-auto flex-1"} placeholder="Tema do carrossel (ou deixe vazio)" value={temaCarrossel} onChange={e => setTemaCarrossel(e.target.value)} />
-            <button onClick={() => gerarModelo("carrossel")} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Gerar carrossel</button>
+            <button onClick={() => gerarModelo("carrossel")} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Gerar carrossel</button>
           </div>
         )}
         {modelo === "estrategia" && !saida && (
@@ -17511,27 +17514,27 @@ function RadarModelos({ perfil, d, setD, onUsarPauta, onUsarTexto }) {
         {modelo === "reels" && (
           <div className="mt-3 flex flex-wrap gap-2">
             <input className={field + " !w-auto flex-1"} placeholder="Tema do Reels (ou deixe vazio)" value={temaCarrossel} onChange={e => setTemaCarrossel(e.target.value)} />
-            <button onClick={() => gerarModelo("reels")} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Gerar roteiro</button>
+            <button onClick={() => gerarModelo("reels")} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Gerar roteiro</button>
           </div>
         )}
         {(modelo === "titulos" || modelo === "roteiro-longo") && (
           <div className="mt-3 flex flex-wrap gap-2">
             <input className={field + " !w-auto flex-1"} placeholder={modelo === "titulos" ? "Tema do vídeo ou post (ou deixe vazio)" : "Tema do vídeo longo (ou deixe vazio)"} value={temaCarrossel} onChange={e => setTemaCarrossel(e.target.value)} />
-            <button onClick={() => gerarModelo(modelo)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">{modelo === "titulos" ? "Gerar a batalha de títulos" : "Gerar o roteiro"}</button>
+            <button onClick={() => gerarModelo(modelo)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">{modelo === "titulos" ? "Gerar a batalha de títulos" : "Gerar o roteiro"}</button>
           </div>
         )}
         {modelo === "raio-x" && saida && (
           <BatalhaCriativos tipo="bio" versoes={raioXPerfil(raioX, perfil).bios.map(b => ({ angulo: b.angulo, texto: b.texto + "\n(" + b.caracteres + " caracteres" + (b.valida ? (b.margemEmoji ? " · cabe com margem para emoji" : " · cabe no limite") : " · acima de 150, encurte") + ")" }))} gosto={resumoGosto(d ? d.clone : null)} onEscolher={(v, fb) => { if (setD) setD(x => ({ ...x, clone: registrarGosto(x.clone, { tipo: "bio", angulo: v.angulo, texto: v.texto, feedback: fb }) })); setSaida(s => s ? { ...s, texto: s.texto + "\n\nBio vencedora da batalha:\n" + v.texto.split("\n(")[0] } : s); }} />
         )}
         {saida && (
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-sm font-bold text-gray-100">{saida.titulo}</p>
-            {saida.origem && <p className="mt-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">{seloIA(saida.origem)}</p>}
-            {saida.aviso && <p className="mt-1 text-[11px] text-[#EAB308]">{saida.aviso}</p>}
+            {saida.origem && <p className="mt-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">{seloIA(saida.origem)}</p>}
+            {saida.aviso && <p className="mt-1 text-[11px] text-[#DAC16D]">{saida.aviso}</p>}
             <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{saida.texto}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <CopyBtn texto={saida.texto} label="Copiar modelo" />
-              <button onClick={gerarModeloIA} disabled={iaBusy} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{iaBusy ? "Escrevendo..." : "Melhorar com IA"}</button>
+              <button onClick={gerarModeloIA} disabled={iaBusy} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{iaBusy ? "Escrevendo..." : "Melhorar com IA"}</button>
               {onUsarTexto && <button onClick={() => onUsarTexto(saida)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-200">Usar no Planejador</button>}
             </div>
             <SegundaPassada texto={saida.texto} voz={voz} perfil={perfil} onAplicar={(t) => setSaida({ ...saida, texto: t })} onGuardarExemplo={setD ? (t) => setD(x => ({ ...x, clone: normClone({ ...x.clone, textos: [String(t).slice(0, 2000), ...((x.clone && x.clone.textos) || [])].slice(0, 3), atualizadoEm: hojeISO() }) })) : null} />
@@ -17630,35 +17633,35 @@ function BotaoDitar({ onTexto, rotulo }) {
         <span className="gravando-anel inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-bold">
           <OndasGravacao nivel={nivel} /> Gravando... {fmtTempo(segundos)}
         </span>
-        <button onClick={parar} aria-label="Parar a gravação para revisar" className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black">Parar</button>
+        <button onClick={parar} aria-label="Parar a gravação para revisar" className="rounded-lg bg-[#D6BB6C] px-4 py-1.5 text-xs font-extrabold text-black">Parar</button>
         <button onClick={() => { parar(); cancelar(); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button>
       </span>
     );
   }
   if (estado === "gravado") {
     return (
-      <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-2">
-        <span className="text-xs font-bold text-[#D4AF37]">Áudio pronto · {fmtTempo(segundos)}</span>
+      <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-2">
+        <span className="text-xs font-bold text-[#D6BB6C]">Áudio pronto · {fmtTempo(segundos)}</span>
         {textoPronto && <span className="w-full text-[11px] italic text-gray-300">"{textoPronto}"</span>}
         {urlPreview && <button onClick={() => { const a = new Audio(urlPreview); a.play().catch(() => {}); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-200">Ouvir</button>}
-        <button onClick={enviar} aria-label="Enviar o áudio" className="rounded-lg bg-[#D4AF37] px-4 py-1.5 text-xs font-extrabold text-black">Enviar</button>
+        <button onClick={enviar} aria-label="Enviar o áudio" className="rounded-lg bg-[#D6BB6C] px-4 py-1.5 text-xs font-extrabold text-black">Enviar</button>
         <button onClick={cancelar} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-bold text-gray-300">Cancelar</button>
       </span>
     );
   }
   if (estado === "enviando") {
-    return <span className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]"><span className="pulse2">Enviando e transcrevendo...</span></span>;
+    return <span className="inline-flex items-center gap-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]"><span className="pulse2">Enviando e transcrevendo...</span></span>;
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <button onClick={comecar} aria-label="Ditar por voz" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-semibold text-gray-200 hover:border-[#D4AF37]">🎙 {rotulo || "Ditar"}</button>
+      <button onClick={comecar} aria-label="Ditar por voz" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs font-semibold text-gray-200 hover:border-[#D6BB6C]">🎙 {rotulo || "Ditar"}</button>
       {estado === "erro" && erroMic && (
         <span className="block w-full rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200">
           <b>{erroMic.titulo}</b>
           {(erroMic.passos || []).map((p, i) => <span key={i} className="block mt-0.5">{i + 1}. {p}</span>)}
           <span className="mt-1.5 flex flex-wrap gap-2">
-            {erroMic.tentarDeNovo && <button onClick={tentarDeNovo} className="rounded-lg bg-[#D4AF37] px-3 py-1 text-[11px] font-bold text-black">{erroMic.reenviar ? "Enviar de novo" : "Tentar de novo"}</button>}
-            {erroMic.regravar && <button onClick={regravar} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1 text-[11px] font-bold text-[#D4AF37]">Gravar de novo</button>}
+            {erroMic.tentarDeNovo && <button onClick={tentarDeNovo} className="rounded-lg bg-[#D6BB6C] px-3 py-1 text-[11px] font-bold text-black">{erroMic.reenviar ? "Enviar de novo" : "Tentar de novo"}</button>}
+            {erroMic.regravar && <button onClick={regravar} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1 text-[11px] font-bold text-[#D6BB6C]">Gravar de novo</button>}
             <button onClick={cancelar} className="rounded-lg border border-[#27272a] px-3 py-1 text-[11px] font-bold text-gray-300">Cancelar</button>
           </span>
           <span className="block mt-1 text-gray-400">Prefere digitar? O campo de texto continua aqui do lado.</span>
@@ -17676,19 +17679,19 @@ function BatalhaCriativos({ tipo, versoes, gosto, onEscolher }) {
   const escolher = (i) => { setVencedor(i); onEscolher(versoes[i], feedback[i] || ""); };
   return (
     <div className="mt-3">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Batalha de criativos · escolha a vencedora</p>
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Batalha de criativos · escolha a vencedora</p>
       <p className="mt-0.5 text-[11px] text-gray-500">Sua escolha ensina o sistema: as próximas versões já nascem mais perto do seu gosto.{pref ? " Seu ângulo mais escolhido até aqui: " + ((ANGULOS_BATALHA.find(a => a.id === pref) || {}).nome || pref) + "." : ""}</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {versoes.map((v, i) => (
-          <div key={i} className={"rounded-xl border p-3 " + (vencedor === i ? "border-[#34d399]/60 bg-[#34d399]/5" : "border-[#27272a] bg-[#09090b]")}>
-            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#EAB308]">{(ANGULOS_BATALHA.find(a => a.id === v.angulo) || {}).nome || v.angulo}{v.angulo === pref ? " · seu favorito" : ""}{vencedor === i ? " · vencedora ✓" : ""}</p>
+          <div key={i} className={"rounded-xl border p-3 " + (vencedor === i ? "border-[#34d399]/60 bg-[#34d399]/5" : "border-[#27272a] bg-[#000000]")}>
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#DAC16D]">{(ANGULOS_BATALHA.find(a => a.id === v.angulo) || {}).nome || v.angulo}{v.angulo === pref ? " · seu favorito" : ""}{vencedor === i ? " · vencedora ✓" : ""}</p>
             <p className="mt-1 whitespace-pre-wrap text-sm text-gray-200">{v.texto}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {["Mais direto", "Mais curto", "Mais emocional", "Mais prova"].map(f => (
-                <button key={f} onClick={() => setFeedback(x => ({ ...x, [i]: x[i] === f ? "" : f }))} className={"rounded-full border px-2 py-1 text-[10px] font-bold " + (feedback[i] === f ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]" : "border-[#27272a] text-gray-400")}>{f}</button>
+                <button key={f} onClick={() => setFeedback(x => ({ ...x, [i]: x[i] === f ? "" : f }))} className={"rounded-full border px-2 py-1 text-[10px] font-bold " + (feedback[i] === f ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#D6BB6C]" : "border-[#27272a] text-gray-400")}>{f}</button>
               ))}
             </div>
-            <button onClick={() => escolher(i)} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Escolher esta</button>
+            <button onClick={() => escolher(i)} className="mt-2 rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Escolher esta</button>
           </div>
         ))}
       </div>
@@ -17698,8 +17701,8 @@ function BatalhaCriativos({ tipo, versoes, gosto, onEscolher }) {
 function EntrevistaAbertura({ titulo, onConcluir, onPular }) {
   const [r, setR] = useState({ oQue: "", paraQuem: "", jaExiste: "", criterio: "" });
   return (
-    <div className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Entrevista de abertura · {titulo}</p>
+    <div className="mt-3 rounded-xl border border-[#D6BB6C]/40 bg-[#000000] p-3">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Entrevista de abertura · {titulo}</p>
       <p className="mt-0.5 text-[11px] text-gray-500">Quatro perguntas curtas antes de começar: as respostas alimentam a tarefa e ficam guardadas no seu contexto.</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {PERGUNTAS_ABERTURA.map(q => (
@@ -17707,7 +17710,7 @@ function EntrevistaAbertura({ titulo, onConcluir, onPular }) {
         ))}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button onClick={() => onConcluir(r)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Começar com estas respostas</button>
+        <button onClick={() => onConcluir(r)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Começar com estas respostas</button>
         {onPular && <button onClick={onPular} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Pular a entrevista</button>}
       </div>
     </div>
@@ -17720,9 +17723,9 @@ function SegundaPassada({ texto, voz, perfil, onAplicar, onGuardarExemplo }) {
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       <span className="text-[11px] font-bold text-gray-500">Segunda passada:</span>
       {[["direto", "Mais direto"], ["curto", "Mais curto"], ["gancho", "Outro gancho"], ["voz", "Na minha voz"]].map(([m, t]) => (
-        <button key={m} onClick={() => onAplicar(refinarTexto(texto, m, voz, perfil))} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-[11px] font-bold text-gray-200 hover:border-[#D4AF37]/60">{t}</button>
+        <button key={m} onClick={() => onAplicar(refinarTexto(texto, m, voz, perfil))} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-[11px] font-bold text-gray-200 hover:border-[#D6BB6C]/60">{t}</button>
       ))}
-      {onGuardarExemplo && <button onClick={() => { onGuardarExemplo(texto); setGuardado(true); }} className="rounded-lg border border-[#D4AF37]/50 px-2.5 py-1.5 text-[11px] font-bold text-[#D4AF37]">{guardado ? "Guardado ✓" : "Guardar como exemplo da minha voz"}</button>}
+      {onGuardarExemplo && <button onClick={() => { onGuardarExemplo(texto); setGuardado(true); }} className="rounded-lg border border-[#D6BB6C]/50 px-2.5 py-1.5 text-[11px] font-bold text-[#D6BB6C]">{guardado ? "Guardado ✓" : "Guardar como exemplo da minha voz"}</button>}
     </div>
   );
 }
@@ -17754,23 +17757,23 @@ function NotasReuniao({ d, setD }) {
     setRes(null); setTexto("");
   };
   return (
-    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <p className="text-sm font-extrabold text-gray-100">Notas de reunião viram tarefas</p>
       <p className="mt-1 text-xs text-gray-400">Cole as anotações da reunião ou dite pelo microfone. O sistema separa decisões e tarefas com responsável e prazo, e você aprova antes de salvar.</p>
       <CampoLongo rows={4} className={field + " mt-3"} placeholder={"Ex.:\nFicou decidido lançar a oferta na segunda.\nAna vai enviar a proposta até amanhã.\nPrecisa marcar a avaliação do cliente novo."} value={texto} onChange={e => setTexto(e.target.value)} />
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <BotaoDitar rotulo="Ditar a reunião" onTexto={(t) => setTexto(x => (x ? x + "\n" : "") + t)} />
-        <button onClick={analisar} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Transformar em tarefas</button>
+        <button onClick={analisar} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black">Transformar em tarefas</button>
       </div>
-      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{msg}</p>}
       {res && (
         <div className="mt-3 grid gap-3">
-          {res.decisoes.length > 0 && <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Decisões</p>{res.decisoes.map((s, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {s}</p>)}</div>}
-          {res.tarefas.length > 0 && <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          {res.decisoes.length > 0 && <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Decisões</p>{res.decisoes.map((s, i) => <p key={i} className="mt-1 text-xs text-gray-300">• {s}</p>)}</div>}
+          {res.tarefas.length > 0 && <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Tarefas (marque as que valem)</p>
             {res.tarefas.map((t, i) => (
               <label key={i} className="mt-2 flex cursor-pointer items-start gap-2 text-xs text-gray-200">
-                <input type="checkbox" checked={!!marcadas[i]} onChange={e => setMarcadas(x => ({ ...x, [i]: e.target.checked }))} className="mt-0.5 accent-[#D4AF37]" />
+                <input type="checkbox" checked={!!marcadas[i]} onChange={e => setMarcadas(x => ({ ...x, [i]: e.target.checked }))} className="mt-0.5 accent-[#D6BB6C]" />
                 <span>{t.texto}{t.responsavel ? " · " + t.responsavel : ""} · prazo {fmtData(t.prazo)}</span>
               </label>
             ))}
@@ -17781,7 +17784,7 @@ function NotasReuniao({ d, setD }) {
               </select>
             </div>
           </div>}
-          <button onClick={salvar} className="justify-self-start rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black">Salvar aprovadas</button>
+          <button onClick={salvar} className="justify-self-start rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black">Salvar aprovadas</button>
         </div>
       )}
     </div>
@@ -17848,7 +17851,7 @@ function LeadsExternosCard({ d }) {
   };
   const selo = (c, canalCaixa) => estadoDe(c, canalCaixa) === "recebendo"
     ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300">Recebendo</span>
-    : <span className="rounded-full bg-[#C5AD72]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#E2C97A]">Ligado, aguardando o primeiro lead</span>;
+    : <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#DAC16D]">Ligado, aguardando o primeiro lead</span>;
   const blocoWebhook = (c, id, canalCaixa) => {
     const url = (c && c.url) || urlLocal(id);
     const recebidos = c && typeof c.recebidos === "number" ? c.recebidos : recebidosLocais(canalCaixa);
@@ -17857,17 +17860,17 @@ function LeadsExternosCard({ d }) {
       <div>
         <p className="text-[11px] font-bold text-zinc-400">Endereço para colar na ferramenta</p>
         <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{url}</p>
-        <button onClick={() => copiar(url, "Endereço")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Endereço" ? "Copiado" : "Copiar endereço"}</button>
+        <button onClick={() => copiar(url, "Endereço")} className="mt-1 rounded-lg border border-[#D6BB6C]/50 px-2.5 py-1 text-[11px] font-bold text-[#DAC16D]">{copiado === "Endereço" ? "Copiado" : "Copiar endereço"}</button>
       </div>
       <div>
         <p className="text-[11px] font-bold text-zinc-400">Código da sua conta</p>
         <p className="mt-1 text-[11px] leading-4 text-zinc-400">Se a ferramenta pedir <b>API Key</b> ou <b>Bearer Token</b>, cole este mesmo código. É o mesmo código, só muda o nome do campo.</p>
         {c && c.token ? (<>
           <p className="mt-1 break-all rounded-lg bg-black/50 px-2 py-1.5 text-[11px] leading-4 text-zinc-200">{String(c.token)}</p>
-          <button onClick={() => copiar(String(c.token), "Código")} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">{copiado === "Código" ? "Copiado" : "Copiar código"}</button>
+          <button onClick={() => copiar(String(c.token), "Código")} className="mt-1 rounded-lg border border-[#D6BB6C]/50 px-2.5 py-1 text-[11px] font-bold text-[#DAC16D]">{copiado === "Código" ? "Copiado" : "Copiar código"}</button>
         </>) : erroCfg ? (<>
           <p className="mt-1 text-[11px] leading-4 text-zinc-400">O código não veio agora. O endereço acima já é o seu: toque em tentar de novo para trazer o código.</p>
-          <button onClick={() => setTentativa(x => x + 1)} className="mt-1 rounded-lg border border-[#C5AD72]/50 px-2.5 py-1 text-[11px] font-bold text-[#E2C97A]">Tentar de novo</button>
+          <button onClick={() => setTentativa(x => x + 1)} className="mt-1 rounded-lg border border-[#D6BB6C]/50 px-2.5 py-1 text-[11px] font-bold text-[#DAC16D]">Tentar de novo</button>
         </>) : <p className="mt-1 text-[11px] leading-4 text-zinc-400">{buscando ? "Buscando o código da sua conta..." : "Código a caminho: toque em tentar de novo se ele não aparecer."}</p>}
       </div>
       <p className="text-[11px] leading-4 text-zinc-400">{recebidos > 0 ? recebidos + " lead(s) já chegaram por aqui" + (c && c.ultimoEm && !Number.isNaN(new Date(c.ultimoEm).getTime()) ? ", o último em " + new Date(c.ultimoEm).toLocaleString("pt-BR") : "") + "." : "Nenhum lead chegou ainda por esta via: assim que o primeiro cair, ele aparece na sua caixa de leads."}</p>
@@ -17876,7 +17879,7 @@ function LeadsExternosCard({ d }) {
   };
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
-      <div className="cartao-premium rounded-2xl border border-[#C5AD72]/30 bg-black/30 p-3">
+      <div className="cartao-premium rounded-2xl border border-[#D6BB6C]/30 bg-black/30 p-3">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-extrabold text-white">Leads do CRM no Elite 360</p>
           {selo(bolten, "bolten")}
@@ -17885,7 +17888,7 @@ function LeadsExternosCard({ d }) {
         <p className="mt-1 text-[11px] leading-4 text-zinc-400">Para ligar: no painel do CRM, cole o endereço abaixo onde ele pede o endereço de aviso de novo lead, e o código onde ele pedir API Key ou Bearer Token. Sem o mesmo e-mail nos dois, o lead não encontra a sua caixa.</p>
         {blocoWebhook(bolten, "bolten", "bolten")}
       </div>
-      <div className="cartao-premium rounded-2xl border border-[#C5AD72]/30 bg-black/30 p-3">
+      <div className="cartao-premium rounded-2xl border border-[#D6BB6C]/30 bg-black/30 p-3">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-extrabold text-white">Leads do Instagram, duas vias</p>
           {selo(insta, "instagram")}
@@ -17894,7 +17897,7 @@ function LeadsExternosCard({ d }) {
         {blocoWebhook(insta, "instagram-automacao", "instagram")}
         <p className="mt-2 text-xs leading-5 text-zinc-300"><b>Via 2, direta da Meta:</b> os leads dos seus anúncios e formulários caem na mesma caixa quando a permissão da Meta estiver liberada para a sua conta. Enquanto ela não libera, a via 1 já mantém ninguém sem resposta, e a caixa mostra a origem de cada lead.</p>
       </div>
-      {msg ? <p className="rounded-xl bg-[#C5AD72]/10 p-3 text-xs leading-5 text-zinc-100 sm:col-span-2">{msg}</p> : null}
+      {msg ? <p className="rounded-xl bg-[#D6BB6C]/10 p-3 text-xs leading-5 text-zinc-100 sm:col-span-2">{msg}</p> : null}
     </div>
   );
 }
@@ -17959,11 +17962,11 @@ function CentralIntegracoes({ d, setD }) {
     setMsg(r.ok ? def.nome + " desconectado: a permissão guardada foi apagada." : (r.j.error || "Não foi possível desconectar agora."));
   };
   return (
-    <div id="sec-integracoes" className="rounded-2xl border border-[#D4AF37]/30 bg-white/[0.03] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Central de Integrações</p>
+    <div id="sec-integracoes" className="rounded-2xl border border-[#D6BB6C]/30 bg-white/[0.03] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Central de Integrações</p>
       <p className="mt-1 text-xs leading-5 text-zinc-300">Peça por voz ou toque em Ligar: o sistema abre a página oficial da ferramenta, você autoriza lá, e ele configura, testa ao vivo e confirma falando. Sua senha nunca é pedida aqui.</p>
       <LeadsExternosCard d={d} />
-      {msg ? <p className="mt-2 rounded-xl bg-[#D4AF37]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
+      {msg ? <p className="mt-2 rounded-xl bg-[#D6BB6C]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {itens.map(({ def, estado, wd, centralPendente }) => {
           const ligado = estado.estado === "ligado";
@@ -17985,11 +17988,11 @@ function CentralIntegracoes({ d, setD }) {
                     <li>Cole a chave aqui: ela fica guardada com segurança e nunca aparece para outras contas</li>
                   </ol>
                   <input value={tokenColado[def.id] || ""} onChange={e => setTokenColado(x => ({ ...x, [def.id]: e.target.value }))} placeholder="Chave do painel" className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
-                  <button onClick={() => enviarToken(def)} disabled={ocupado === def.id} className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">Testar e ligar</button>
+                  <button onClick={() => enviarToken(def)} disabled={ocupado === def.id} className="rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">Testar e ligar</button>
                 </div>
               ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
-                {!ligado ? <button onClick={() => ligar(def)} disabled={ocupado === def.id} className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">{wd.rotulo}</button> : null}
+                {!ligado ? <button onClick={() => ligar(def)} disabled={ocupado === def.id} className="rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">{wd.rotulo}</button> : null}
                 {ligado ? <button onClick={() => testar(def)} disabled={ocupado === def.id} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100 disabled:opacity-60">Testar conexão</button> : null}
                 {ligado ? <button onClick={() => desconectar(def)} disabled={ocupado === def.id} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-300 disabled:opacity-60">Desconectar</button> : null}
               </div>
@@ -18020,8 +18023,8 @@ function SkillsAutoativas({ d, setD }) {
     <div id="sec-skills" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
       <p className="text-sm font-extrabold text-white">Skills e plugins autoativos</p>
       <p className="mt-1 text-xs leading-5 text-zinc-300">Ligue um pacote e ele entra na hora no time: os agentes passam a usar as ferramentas novas já na próxima tarefa, com recibo guardado. {ativas.length} pacote(s) ativo(s) nesta conta.</p>
-      {msg ? <p className="mt-2 rounded-xl bg-[#D4AF37]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
-      {sugestoes.length ? <div className="mt-3 rounded-2xl border border-[#D4AF37]/25 bg-black/30 p-3"><p className="text-xs font-extrabold text-[#D4AF37]">Sugeridos para você</p><div className="mt-2 space-y-2">{sugestoes.map(s => <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/[0.03] p-2"><div className="min-w-0"><p className="text-xs font-bold text-white">{s.nome}</p><p className="text-[11px] leading-4 text-zinc-400">{s.motivo}: {s.beneficio}</p></div><button onClick={() => ativar(s.id)} disabled={ocupado === s.id} className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">Ativar</button></div>)}</div></div> : null}
+      {msg ? <p className="mt-2 rounded-xl bg-[#D6BB6C]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
+      {sugestoes.length ? <div className="mt-3 rounded-2xl border border-[#D6BB6C]/25 bg-black/30 p-3"><p className="text-xs font-extrabold text-[#D6BB6C]">Sugeridos para você</p><div className="mt-2 space-y-2">{sugestoes.map(s => <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/[0.03] p-2"><div className="min-w-0"><p className="text-xs font-bold text-white">{s.nome}</p><p className="text-[11px] leading-4 text-zinc-400">{s.motivo}: {s.beneficio}</p></div><button onClick={() => ativar(s.id)} disabled={ocupado === s.id} className="rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">Ativar</button></div>)}</div></div> : null}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {PACOTES_SKILLS_FRONT.map(p => {
           const ativa = ativas.find(a => a.id === p.id);
@@ -18030,7 +18033,7 @@ function SkillsAutoativas({ d, setD }) {
               <div className="flex items-start justify-between gap-2"><p className="text-xs font-extrabold text-white">{p.nome}</p>{ativa ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300">Ativo</span> : null}</div>
               <p className="mt-1 text-xs leading-5 text-zinc-300">{p.beneficio}.</p>
               <p className="mt-1 text-[11px] leading-4 text-zinc-400">Entra nos agentes: {p.agentes.join(", ")}. Ferramentas: {p.ferramentas.join(", ")}.</p>
-              {ativa ? <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => desativar(p.id)} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Desativar</button>{p.escrita ? <button onClick={() => nivel(p.id, ativa.nivel === "escrita" ? "leitura" : "escrita")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">{ativa.nivel === "escrita" ? "Voltar para leitura" : "Liberar escrita (com aprovação)"}</button> : null}</div> : <button onClick={() => ativar(p.id)} disabled={ocupado === p.id} className="mt-2 rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">Ativar agora</button>}
+              {ativa ? <div className="mt-2 flex flex-wrap gap-2"><button onClick={() => desativar(p.id)} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Desativar</button>{p.escrita ? <button onClick={() => nivel(p.id, ativa.nivel === "escrita" ? "leitura" : "escrita")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">{ativa.nivel === "escrita" ? "Voltar para leitura" : "Liberar escrita (com aprovação)"}</button> : null}</div> : <button onClick={() => ativar(p.id)} disabled={ocupado === p.id} className="mt-2 rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black disabled:opacity-60">Ativar agora</button>}
               {ativa && ativa.recibo ? <p className="mt-2 text-[11px] leading-4 text-zinc-400">{ativa.recibo}</p> : null}
             </div>
           );
@@ -18106,17 +18109,17 @@ function AvisosPushCard({ d, setD, email, irPara }) {
   const tiposRotulo = [["lead-quente", "Lead quente"], ["lead-novo", "Lead novo"], ["avaliacao", "Avaliação nova do Google"], ["agendamento", "Agendamento feito"], ["aprovacao", "Rascunho esperando aprovação"], ["resumo-hoje", "Resumo de hoje"], ["mensagem", "Mensagem nova de cliente"]];
   const p = prefs || avisosPadraoFront();
   return (
-    <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+    <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-extrabold text-gray-100">Avisos no celular</p>
-        {perm === "granted" && canais.push ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
-        {instalar && <button onClick={async () => { try { instalar.prompt(); await instalar.userChoice; setInstalar(null); } catch (e) {} }} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Instalar o app</button>}
+        {perm === "granted" && canais.push ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span>}
+        {instalar && <button onClick={async () => { try { instalar.prompt(); await instalar.userChoice; setInstalar(null); } catch (e) {} }} className="ml-auto rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Instalar o app</button>}
       </div>
       <p className="mt-1 text-xs text-gray-400">Lead quente, avaliação nova, agendamento e rascunho esperando aprovação chegam na tela do celular mesmo com o sistema fechado. Você permite uma vez e escolhe o que receber.</p>
-      {!suportado && <p className="mt-2 text-xs text-[#EAB308]">Neste aparelho, instale o app na tela inicial (menu do navegador, Adicionar à tela inicial) para os avisos chegarem com o sistema fechado.</p>}
+      {!suportado && <p className="mt-2 text-xs text-[#DAC16D]">Neste aparelho, instale o app na tela inicial (menu do navegador, Adicionar à tela inicial) para os avisos chegarem com o sistema fechado.</p>}
       {suportado && perm !== "granted" && (
         <div className="mt-3">
-          <button onClick={permitir} disabled={busy} className="rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Pedindo permissão..." : "Permitir avisos no celular"}</button>
+          <button onClick={permitir} disabled={busy} className="rounded-xl bg-[#D6BB6C] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Pedindo permissão..." : "Permitir avisos no celular"}</button>
           {perm === "denied" && <p className="mt-2 text-xs text-gray-400">As notificações estão bloqueadas neste navegador. Para ligar, libere nas configurações do site e volte aqui. Nada é pedido de novo sem você tocar.</p>}
           {recusouAntes && perm === "default" && <p className="mt-2 text-xs text-gray-400">Você deixou para depois da última vez. Quando quiser, é um toque.</p>}
         </div>
@@ -18126,7 +18129,7 @@ function AvisosPushCard({ d, setD, email, irPara }) {
           <p className="text-xs text-gray-400">{aparelhos > 0 ? aparelhos + " aparelho(s) recebendo avisos desta conta." : "Este aparelho está autorizado. Os avisos chegam assim que o servidor de avisos estiver ligado."}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {tiposRotulo.map(([k, rot]) => (
-              <label key={k} className="flex items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2 text-xs text-gray-200 cursor-pointer">
+              <label key={k} className="flex items-center gap-2 rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2 text-xs text-gray-200 cursor-pointer">
                 <input type="checkbox" className="accent-[#34d399]" checked={p.tipos[k] !== false} onChange={e => salvar({ ...p, tipos: { ...p.tipos, [k]: e.target.checked } })} />{rot}
               </label>
             ))}
@@ -18136,22 +18139,22 @@ function AvisosPushCard({ d, setD, email, irPara }) {
             <div><label className={lbl}>Silêncio até</label><input type="time" className={field} value={p.silencioFim} onChange={e => salvar({ ...p, silencioFim: e.target.value })} /></div>
             <div><label className={lbl}>Resumo de hoje às</label><input type="time" className={field} value={p.resumoHora} onChange={e => salvar({ ...p, resumoHora: e.target.value })} /></div>
           </div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <label className="flex items-center gap-2 text-xs font-bold text-gray-100 cursor-pointer"><input type="checkbox" className="accent-[#34d399]" checked={!!p.sms} onChange={e => salvar({ ...p, sms: e.target.checked })} />SMS para lead quente e agendamento {canais.sms ? "" : "(chega como benefício)"}</label>
             <div className="mt-2 grid gap-2 sm:grid-cols-3">
               <div><label className={lbl}>Telefone do SMS (com DDD)</label><input className={field} placeholder="Ex.: 19999990000" value={p.smsTelefone || ""} onChange={e => setPrefs({ ...p, smsTelefone: e.target.value.replace(/\D/g, "") })} onBlur={() => salvar(p)} /></div>
               <div><label className={lbl}>Teto de SMS no mês</label><input type="number" min="0" max="500" className={field} value={p.smsCapMes} onChange={e => setPrefs({ ...p, smsCapMes: Number(e.target.value) || 0 })} onBlur={() => salvar(p)} /></div>
-              <div className="flex items-end"><button onClick={testarSms} disabled={busy} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">Testar SMS</button></div>
+              <div className="flex items-end"><button onClick={testarSms} disabled={busy} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">Testar SMS</button></div>
             </div>
             <p className="mt-1 text-[11px] text-gray-500">SMS enviados neste mês: {smsMes} de {p.smsCapMes}. O custo de cada SMS é declarado antes e registrado no painel.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button onClick={testar} disabled={busy} className="rounded-lg border border-[#34d399]/50 px-3 py-2 text-xs font-bold text-[#34d399] disabled:opacity-50">Testar aviso</button>
-            <button onClick={() => irPara("integ")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs font-bold text-[#D4AF37]">Abrir a caixa de leads</button>
+            <button onClick={() => irPara("integ")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs font-bold text-[#D6BB6C]">Abrir a caixa de leads</button>
           </div>
         </div>
       )}
-      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{msg}</p>}
     </div>
   );
 }
@@ -18201,18 +18204,18 @@ function CaixaLeads({ d, setD }) {
   const rotuloOrigemFront = (o, texto) => origemDoCanalCaixa(o, texto) || "Contato";
   const pendentes = (itens || []).filter(i => !i.processado);
   return (
-    <div className="mt-5 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+    <div className="mt-5 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-extrabold text-gray-100">Caixa de leads{pendentes.length > 0 && <span className="ml-2 rounded-full bg-[#D4AF37] px-2 py-0.5 text-[11px] font-extrabold text-black">{pendentes.length}</span>}</p>
-        <button onClick={carregar} disabled={busy} className="ml-auto rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{busy ? "Buscando..." : "Atualizar"}</button>
+        <p className="text-sm font-extrabold text-gray-100">Caixa de leads{pendentes.length > 0 && <span className="ml-2 rounded-full bg-[#D6BB6C] px-2 py-0.5 text-[11px] font-extrabold text-black">{pendentes.length}</span>}</p>
+        <button onClick={carregar} disabled={busy} className="ml-auto rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{busy ? "Buscando..." : "Atualizar"}</button>
       </div>
       <p className="mt-1 text-xs text-gray-400">Anúncio da Meta, Instagram, WhatsApp, avaliações do Google e página de agendamento caem aqui, com origem, hora e próxima ação na linguagem do seu nicho.</p>
-      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{msg}</p>}
       {itens === null && <div className="mt-3 grid gap-2" aria-label="Buscando os contatos"><div className="espera-brilho h-16"></div><div className="espera-brilho h-16"></div></div>}
       {itens !== null && itens.length === 0 && <div className="estado-vazio mt-3"><p className="ev-titulo">Sua caixa está em dia</p><p className="ev-texto">Nenhum contato novo por aqui ainda. Ligue os canais em Integrações, incluindo o CRM e o Instagram, e os próximos leads caem direto nesta caixa, com a próxima ação pronta.</p></div>}
       <div className="mt-3 grid gap-2">
         {(itens || []).slice(0, 30).map((i, idx) => (
-          <div key={(i.dono || "") + "-" + i.seq + "-" + idx} className={"rounded-xl border p-3 " + (i.processado ? "border-[#27272a] opacity-70" : i.temperatura === "QUENTE" ? "border-[#C5AD72]/60 bg-[#C5AD72]/5" : "border-[#27272a] bg-[#09090b]")}>
+          <div key={(i.dono || "") + "-" + i.seq + "-" + idx} className={"rounded-xl border p-3 " + (i.processado ? "border-[#27272a] opacity-70" : i.temperatura === "QUENTE" ? "border-[#D6BB6C]/60 bg-[#D6BB6C]/5" : "border-[#27272a] bg-[#000000]")}>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-bold text-gray-100">{i.nome || i.contato || "Contato sem nome"}</p>
               <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">{rotuloOrigemFront(i.origem, i.texto)}</span>
@@ -18221,11 +18224,11 @@ function CaixaLeads({ d, setD }) {
               <span className="ml-auto text-[11px] text-gray-500">{new Date(i.ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
             </div>
             {i.texto && <p className="mt-1 text-xs text-gray-300 break-words">{i.texto}</p>}
-            <p className="mt-1 text-[11px] font-semibold text-[#EAB308]">Próxima ação: {proximaAcaoTextoCaixa(i.proximaAcao, d.perfil)}</p>
-            {i.virarLead && i.processado && <p className="mt-1 text-[11px] font-bold text-[#C5AD72]">Já está na sua lista de Leads, com a próxima ação pronta.</p>}
+            <p className="mt-1 text-[11px] font-semibold text-[#DAC16D]">Próxima ação: {proximaAcaoTextoCaixa(i.proximaAcao, d.perfil)}</p>
+            {i.virarLead && i.processado && <p className="mt-1 text-[11px] font-bold text-[#D6BB6C]">Já está na sua lista de Leads, com a próxima ação pronta.</p>}
             {!i.processado && (
               <div className="mt-2 flex flex-wrap gap-2">
-                <button onClick={() => virarLead(i)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Criar lead no CRM</button>
+                <button onClick={() => virarLead(i)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Criar lead no CRM</button>
                 <button onClick={() => processar(i)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Marcar como tratado</button>
               </div>
             )}
@@ -18268,10 +18271,10 @@ function MetaLeadsCard() {
     } catch (e) {}
   };
   return (
-    <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-extrabold text-gray-100">Leads de anúncios (Meta e Instagram)</p>
-        {status && Array.isArray(status.paginas) && status.paginas.length ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}
+        {status && Array.isArray(status.paginas) && status.paginas.length ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span>}
       </div>
       <p className="mt-1 text-xs text-gray-400">Quem preenche o formulário do seu anúncio entra direto na caixa de leads, com aviso no celular. Conecte em três passos:</p>
       <ol className="mt-2 grid gap-1 text-xs text-gray-300">
@@ -18284,7 +18287,7 @@ function MetaLeadsCard() {
           <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">{String(status.webhookUrl || "")}</p><CopyBtn texto={String(status.webhookUrl || "")} label="Copiar endereço" /></div>
           <div className="flex flex-wrap items-center gap-2"><p className="break-all text-[11px] text-gray-400">Código de verificação: {String(status.verifyToken || "")}</p><CopyBtn texto={String(status.verifyToken || "")} label="Copiar código" /></div>
           {(Array.isArray(status.paginas) ? status.paginas.filter(p => p && typeof p === "object") : []).map(p => (
-            <div key={p.pageId} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] px-3 py-2">
+            <div key={p.pageId} className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#000000] px-3 py-2">
               <p className="text-xs font-bold text-gray-100">{p.nome || "Página"} · {p.pageId}</p>
               <span className="text-[11px] text-gray-500">{p.comToken ? "dados completos ligados" : "sem código: entra o aviso do lead"}</span>
               <button onClick={() => remover(p.pageId)} className="ml-auto rounded-lg border border-[#27272a] px-2 py-1 text-[11px] text-gray-300">Desconectar</button>
@@ -18297,17 +18300,55 @@ function MetaLeadsCard() {
         <div><label className={lbl}>Nome da página</label><input className={field} placeholder="Ex.: Minha Empresa" value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} /></div>
         <div><label className={lbl}>Código da página (opcional)</label><input className={field} placeholder="Cole o código da página" value={f.accessToken} onChange={e => setF({ ...f, accessToken: e.target.value })} /></div>
       </div>
-      <button onClick={salvar} disabled={busy} className="mt-2 rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Conectando..." : "Conectar página"}</button>
-      {msg && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{msg}</p>}
+      <button onClick={salvar} disabled={busy} className="mt-2 rounded-xl bg-[#D6BB6C] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Conectando..." : "Conectar página"}</button>
+      {msg && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{msg}</p>}
     </div>
   );
 }
+
+// Porta de entrada da demonstração: leve e guiada. As duas respostas do
+// dono, um lead esperando retorno, uma aprovação para testar e o caminho
+// para criar a conta. O restante do sistema segue pela navegação.
+function DemoGuia({ d, irPara }) {
+  const fin = calculadoraGovernancaFinanceira(d);
+  const falta = Math.max(0, (fin.meta || 0) - (fin.receita || 0));
+  const quentes = (d.leads || []).filter(l => temperaturaDoLead(l, d.inbox || []).temp === "Quente");
+  const pend = normAgentes(d.agentes).aprovacoes.filter(p => p.estado === "pendente");
+  const l0 = quentes[0] || (d.leads || [])[0] || {};
+  const cartao = (titulo, valor, detalhe, acao, rotulo) => (
+    <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">{titulo}</p>
+      <p className="mt-1 text-2xl font-extrabold text-gray-50">{valor}</p>
+      <p className="mt-1 text-xs text-gray-400">{detalhe}</p>
+      {acao && <button onClick={acao} className="mt-3 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">{rotulo}</button>}
+    </div>
+  );
+  return (
+    <section className="scroll-mt-24">
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Veja o seu dia em números</h2>
+      <p className="mt-1 text-sm text-gray-300">Você está conhecendo o sistema: aqui você navega e testa com dados de exemplo da Clínica Exemplo. O sistema completo, com a sua conta e os seus dados, libera ao assinar. Em menos de um minuto você sente como ele governa o dia de quem vende.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {cartao("Quanto falta vender", brl(falta), "Meta do mês de " + brl(fin.meta || 0) + " com " + brl(fin.receita || 0) + " já vendidos em " + (fin.vendasMes || 0) + " venda(s). Margem de " + brl(fin.margem || 0) + " no mês.", () => irPara("motor"), "Ver o painel completo")}
+        {cartao("Quem precisa de retorno", (l0.nome || "Ninguém agora").replace(" (exemplo)", ""), l0.nome ? "Perguntou o preço e se tem horário hoje. Lead quente esperando a sua resposta, com a resposta já preparada pela Lia." : "Nenhum lead esperando agora.", () => irPara("leads"), "Ver os leads")}
+        {cartao("Aprovações para você decidir", pend.length + (pend.length === 1 ? " esperando" : " esperando"), "A Lia preparou a resposta para a Mariana e a Marina preparou o post de hoje. Teste aprovar: nada sai sem a sua palavra final.", () => irPara("agentes"), "Testar uma aprovação")}
+        {cartao("O seu time contratado", "16 agentes", "Cada agente cuida de uma frente: respostas, funil, cobranças, conteúdo, avaliações e mais. Você só aprova.", () => irPara("agentes"), "Conhecer o time")}
+      </div>
+      <div className="mt-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 p-4">
+        <p className="text-sm font-bold text-gray-50">Gostou do que viu?</p>
+        <p className="mt-1 text-xs text-gray-300">Na sua conta, esses números são os seus: seus leads, suas vendas, sua margem. Assinatura mensal com garantia de 7 dias, cancele quando quiser.</p>
+        <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-3 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Ver a oferta e criar minha conta</a>
+        <button onClick={() => irPara("hoje")} className="mt-2 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Continuar explorando o sistema</button>
+      </div>
+    </section>
+  );
+}
+
 function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, assinInfo, demo }) {
   if (demo) {
-    const ben = (t, x) => (<div key={t} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">{t}</p><p className="mt-1 text-xs text-gray-400">{x}</p></div>);
+    const ben = (t, x) => (<div key={t} className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm font-bold text-gray-100">{t}</p><p className="mt-1 text-xs text-gray-400">{x}</p></div>);
     return (
       <section id="sec-conexoes" className="scroll-mt-24">
-        <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">O que você liga na sua conta</h2>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">O que você liga na sua conta</h2>
         <p className="text-xs text-gray-500 mb-4">Na demonstração, as conexões ficam só na vitrine: você vê o benefício de cada uma, sem configurar nada. Na sua conta, cada conexão liga em poucos toques, autorizando na página oficial de cada serviço.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {ben("WhatsApp e Instagram", "As mensagens dos seus clientes caem direto na caixa de leads, com a resposta pronta para você aprovar.")}
@@ -18317,7 +18358,7 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
           {ben("Seus dados guardados", "Tudo salvo e acompanhando você entre aparelhos, separado por login, com backup quando quiser.")}
           {ben("Time de agentes", "16 agentes preparam respostas, cobranças, conteúdo e retomadas. Nada sai sem a sua aprovação.")}
         </div>
-        <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-center text-sm font-extrabold text-black">Criar minha conta e ligar tudo</a>
+        <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Criar minha conta e ligar tudo</a>
       </section>
     );
   }
@@ -18328,9 +18369,9 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
   const tarefasMes = (d.agentes && Array.isArray(d.agentes.tarefas) ? d.agentes.tarefas : []).filter(t => t && String(t.criadoEm || "").slice(0, 7) === mes).length;
   const aprovMes = (d.agentes && Array.isArray(d.agentes.aprovacoes) ? d.agentes.aprovacoes : []).filter(p => p && String(p.criadoEm || "").slice(0, 7) === mes).length;
   const autosAtivas = (Array.isArray(d.automacoes) ? d.automacoes : []).filter(a => a && a.ativa).length;
-  const ligado = (ok) => ok ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>;
+  const ligado = (ok) => ok ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span>;
   const card = (titulo, beneficio, ok, acao) => (
-    <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+    <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
       <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-gray-100">{titulo}</p>{ligado(ok)}</div>
       <p className="mt-1 text-xs text-gray-400">{beneficio}</p>
       {acao}
@@ -18339,22 +18380,22 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
   const dg = diag || {};
   return (
     <section id="sec-conexoes" data-guia-nome="O que está ligado" data-guia-chave="conexoes" data-desc="Todas as conexões do sistema num lugar só: o que já está funcionando para você, o que está a caminho e o uso de IA do mês." className="scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">O que está ligado</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">O que está ligado</h2>
       <p className="text-xs text-gray-500 mb-4">Todas as conexões do sistema num lugar só. O que está ligado já trabalha por você; o que está em breve chega como benefício, sem você precisar configurar nada.</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        {(() => { const a = textoAssinatura(assinInfo); return card("Sua assinatura: " + a.titulo, a.texto, !(assinInfo && assinInfo.bloqueado), a.renovar ? <a href={LINK_RENOVACAO} className="mt-2 inline-block rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>Renovar assinatura</a> : null); })()}
+        {(() => { const a = textoAssinatura(assinInfo); return card("Sua assinatura: " + a.titulo, a.texto, !(assinInfo && assinInfo.bloqueado), a.renovar ? <a href={LINK_RENOVACAO} className="mt-2 inline-block rounded-lg px-3 py-1.5 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>Renovar assinatura</a> : null); })()}
         {card("Sua conta", "Seus dados salvos e acompanhando você entre aparelhos, separados por login.", !!dg.supabase)}
         {card("Registros automáticos", "Reservas da página pública, avisos e métricas guardados trabalhando por você, mesmo com o sistema fechado.", !!dg.nuvemServidor)}
-        {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir agentes</button>)}
-        {(() => { let auto = null; try { auto = JSON.parse(localStorage.getItem("elite_autoteste_voz") || "null"); } catch (e) {} const cls = classificarAutotesteVoz(auto ? { premiumLigado: auto.estado === "premium" || auto.estado === "reserva", premiumOk: auto.estado === "premium", navegadorOk: auto.estado !== "sem-voz", sessao: auto.estado !== "aparelho-sem-sessao" } : null); return card("Voz do sistema neste aparelho", cls.rotulo + ". " + cls.detalhe, cls.estado === "premium" || cls.estado === "aparelho" || cls.estado === "reserva" || cls.estado === "aparelho-sem-sessao", <button onClick={async () => { desbloquearAudio(); await rodarAutotesteVoz(); falarUnificado("Teste de som do Elite 360. Se você está ouvindo, a voz está funcionando neste aparelho.", { diag: { voz: true }, preset: "natural" }); }} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Testar o som agora</button>); })()}
-        {card("Estúdio de Voz e Vídeo", "Converse falando com o sistema, crie foto e vídeo pelo pedido e edite o seu vídeo com legenda automática, cortes e trilha gratuita.", !!dg.estudioVoz, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o Estúdio</button>)}
-        {card("Construtor de UGC", "Vídeo com cara de pessoa comum falando do seu produto: perfil de pessoa do nicho, frase curta com evidência, portão de autenticidade e custo declarado antes de gerar.", !!dg.ugc, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o Construtor</button>)}
-        {card("Voz natural com IA", "Seis estilos de voz naturais para o sistema falar, narrar e responder, com prévia de cada voz.", !!dg.vozIA, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Escolher a voz</button>)}
-        {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Conectar o WhatsApp</button>)}
+        {card("Agentes e automações", "Seu time de agentes preparando rascunhos para aprovar. " + autosAtivas + " automação(ões) ativa(s) agora.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir agentes</button>)}
+        {(() => { let auto = null; try { auto = JSON.parse(localStorage.getItem("elite_autoteste_voz") || "null"); } catch (e) {} const cls = classificarAutotesteVoz(auto ? { premiumLigado: auto.estado === "premium" || auto.estado === "reserva", premiumOk: auto.estado === "premium", navegadorOk: auto.estado !== "sem-voz", sessao: auto.estado !== "aparelho-sem-sessao" } : null); return card("Voz do sistema neste aparelho", cls.rotulo + ". " + cls.detalhe, cls.estado === "premium" || cls.estado === "aparelho" || cls.estado === "reserva" || cls.estado === "aparelho-sem-sessao", <button onClick={async () => { desbloquearAudio(); await rodarAutotesteVoz(); falarUnificado("Teste de som do Elite 360. Se você está ouvindo, a voz está funcionando neste aparelho.", { diag: { voz: true }, preset: "natural" }); }} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Testar o som agora</button>); })()}
+        {card("Estúdio de Voz e Vídeo", "Converse falando com o sistema, crie foto e vídeo pelo pedido e edite o seu vídeo com legenda automática, cortes e trilha gratuita.", !!dg.estudioVoz, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir o Estúdio</button>)}
+        {card("Construtor de UGC", "Vídeo com cara de pessoa comum falando do seu produto: perfil de pessoa do nicho, frase curta com evidência, portão de autenticidade e custo declarado antes de gerar.", !!dg.ugc, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir o Construtor</button>)}
+        {card("Voz natural com IA", "Seis estilos de voz naturais para o sistema falar, narrar e responder, com prévia de cada voz.", !!dg.vozIA, <button onClick={() => irPara("conteudo")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Escolher a voz</button>)}
+        {card("WhatsApp conectado", "Seu número ligado por QR, com as mensagens caindo direto na caixa de entrada.", !!dg.whatsapp, <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Conectar o WhatsApp</button>)}
         {card("Avisos no celular", "Lead quente, avaliação nova, agendamento e rascunho esperando aprovação na tela do celular, mesmo com o sistema fechado.", !!dg.push)}
         {card("Avisos automáticos", "O sistema verifica sozinho, em intervalos curtos, atrasos de atendimento, avaliações novas e o resumo da manhã, sem você precisar abrir a tela.", !!dg.avisosAutomaticos)}
         {card("SMS de alerta", "Lead quente e agendamento também avisam por SMS, dentro do teto que você escolhe, com custo declarado.", !!dg.sms)}
-        {card("Caixa de leads", "Todos os contatos num lugar só, com próxima ação pronta. Captura manual, importação e página de agendamento já caem aqui; anúncio da Meta, Instagram, WhatsApp e avaliação do Google entram direto com os canais automáticos ligados.", !!(dg.metaLeads || dg.whatsapp || dg.evolution), <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir a caixa de leads</button>)}
+        {card("Caixa de leads", "Todos os contatos num lugar só, com próxima ação pronta. Captura manual, importação e página de agendamento já caem aqui; anúncio da Meta, Instagram, WhatsApp e avaliação do Google entram direto com os canais automáticos ligados.", !!(dg.metaLeads || dg.whatsapp || dg.evolution), <button onClick={() => irPara("integ")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir a caixa de leads</button>)}
         {card("Leads de anúncios Meta", "Quem preenche o formulário do anúncio entra direto na caixa de leads, com aviso no celular.", !!dg.metaLeads)}
         {card("Fotos e sons gratuitos", "Banco de fotos e sons livres para artes e vídeos, sem custo por uso.", !!dg.stock)}
         {card("Transcrição de áudio", "Dite textos e transforme áudios de reunião em texto e tarefas.", !!dg.transcricao)}
@@ -18362,45 +18403,45 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
         {card("Biblioteca de Anúncios", "Busque anúncios validados do seu nicho para modelar.", !!dg.metaToken)}
         {card("Conta de anúncios Meta", "Leia o desempenho dos seus anúncios e receba sugestões.", !!dg.metaAds)}
         {card("Google (perfil e avaliações)", "Conecte o perfil da empresa e responda avaliações com um clique.", !!dg.googleOAuth)}
-        {card("Seu Google em números", "Visualizações, ligações, pedidos de rota e buscas do perfil comparados mês a mês, com o que fazer. Conecte o Google para a leitura automática ou lance os números do painel: a comparação funciona dos dois jeitos.", !!dg.googlePerformance, <button onClick={() => irPara("reputacao")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir Seu Google em números</button>)}
-        {card("Melhoria Contínua", "O agente que audita a sua conta de tempos em tempos e entrega o plano de melhoria com evidência, só criando rascunho e lembrete para aprovar.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o agente</button>)}
-        {card("Comandos pro time", "Um comando escrito ou ditado no painel Hoje e o Diretor distribui para os agentes certos, cada um com recibo.", true, <button onClick={() => { const el = document.getElementById("sec-comandos"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o painel Hoje</button>)}
+        {card("Seu Google em números", "Visualizações, ligações, pedidos de rota e buscas do perfil comparados mês a mês, com o que fazer. Conecte o Google para a leitura automática ou lance os números do painel: a comparação funciona dos dois jeitos.", !!dg.googlePerformance, <button onClick={() => irPara("reputacao")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir Seu Google em números</button>)}
+        {card("Melhoria Contínua", "O agente que audita a sua conta de tempos em tempos e entrega o plano de melhoria com evidência, só criando rascunho e lembrete para aprovar.", true, <button onClick={() => irPara("agentes")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir o agente</button>)}
+        {card("Comandos pro time", "Um comando escrito ou ditado no painel Hoje e o Diretor distribui para os agentes certos, cada um com recibo.", true, <button onClick={() => { const el = document.getElementById("sec-comandos"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir o painel Hoje</button>)}
         {card("Canva", "Artes e designs da sua marca direto do sistema.", !!dg.canva)}
-        {card("Inteligência do sistema", "Escrita com IA com custo declarado antes de gerar, comparação de caminhos na sua tarefa e painel de custo do mês.", !!dg.llm, <button onClick={() => irPara("pedir")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir Peça ao sistema</button>)}
-        {card("Vídeo com IA", "Gere vídeos a partir do roteiro aprovado, com prévia e imagem de partida aprovadas antes do final.", !!(dg.fal || dg.runway), <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o estúdio de vídeo</button>)}
-        {card("Página pública de agendamento", "Um link para a bio e o WhatsApp: o cliente escolhe o horário livre e agenda sozinho.", !!(d.agendamentoPublico && d.agendamentoPublico.publicado), <button onClick={() => irPara("agenda")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Configurar na Agenda</button>)}
-        {card("Domínio do seu site", "Busque o endereço da sua empresa com disponibilidade e preço reais, aprove a compra na tela e o domínio fica no seu nome.", !!dg.dominios, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Buscar meu domínio</button>)}
+        {card("Inteligência do sistema", "Escrita com IA com custo declarado antes de gerar, comparação de caminhos na sua tarefa e painel de custo do mês.", !!dg.llm, <button onClick={() => irPara("pedir")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir Peça ao sistema</button>)}
+        {card("Vídeo com IA", "Gere vídeos a partir do roteiro aprovado, com prévia e imagem de partida aprovadas antes do final.", !!(dg.fal || dg.runway), <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir o estúdio de vídeo</button>)}
+        {card("Página pública de agendamento", "Um link para a bio e o WhatsApp: o cliente escolhe o horário livre e agenda sozinho.", !!(d.agendamentoPublico && d.agendamentoPublico.publicado), <button onClick={() => irPara("agenda")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Configurar na Agenda</button>)}
+        {card("Domínio do seu site", "Busque o endereço da sua empresa com disponibilidade e preço reais, aprove a compra na tela e o domínio fica no seu nome.", !!dg.dominios, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Buscar meu domínio</button>)}
         {card("Compra de domínio em um toque", "Aprove o domínio e o valor na tela e o registro acontece na hora, sem sair do sistema.", !!dg.compraDominio)}
-        {card("Publicação do site", "Um toque e o site entra no ar já conectado ao domínio, com a conferência ao vivo no final.", !!dg.publicacao, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Publicar meu site</button>)}
-        {card("Modelar referência de site", "Cole o endereço de um site que você admira e o seu nasce seguindo a mesma estrutura, com a sua marca e textos originais, passando pelo portão anti-amador.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Modelar uma referência</button>)}
-        {card("Central de Integrações", "Peça para conectar Google, Instagram ou WhatsApp: o sistema abre a página oficial da ferramenta, configura, testa ao vivo e confirma falando. O vigia avisa quando uma autorização vencer.", !!dg.integracoes, <button onClick={() => { const el = document.getElementById("sec-integracoes"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir a Central</button>)}
-        {card("Skills autoativas", "Pacotes de habilidade que entram na hora nos agentes certos, com recibo e sugestão pelo seu nicho. " + normSkillsAtivas(d.skillsAtivas).length + " pacote(s) ativo(s) nesta conta.", !!dg.skills, <button onClick={() => { const el = document.getElementById("sec-skills"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ver os pacotes</button>)}
-        {card("Editor de foto profissional (grátis)", "Foto em padrão de estúdio no editor profissional gratuito do navegador, com fundo removido, recorte inteligente e exportação em lote.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir os editores</button>)}
-        {card("Vídeo automático por voz", "Silêncios fora, cortes automáticos, efeitos, legendas e música por comando de voz, com pacote pronto para CapCut e Edits e conferência do vídeo que volta.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Editar um vídeo</button>)}
-        {card("Voz natural", "Narração e confirmações faladas com voz humana, sem som de robô, em cinco estilos de fala.", !!dg.vozNatural, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ouvir a voz</button>)}
+        {card("Publicação do site", "Um toque e o site entra no ar já conectado ao domínio, com a conferência ao vivo no final.", !!dg.publicacao, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Publicar meu site</button>)}
+        {card("Modelar referência de site", "Cole o endereço de um site que você admira e o seu nasce seguindo a mesma estrutura, com a sua marca e textos originais, passando pelo portão anti-amador.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Modelar uma referência</button>)}
+        {card("Central de Integrações", "Peça para conectar Google, Instagram ou WhatsApp: o sistema abre a página oficial da ferramenta, configura, testa ao vivo e confirma falando. O vigia avisa quando uma autorização vencer.", !!dg.integracoes, <button onClick={() => { const el = document.getElementById("sec-integracoes"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir a Central</button>)}
+        {card("Skills autoativas", "Pacotes de habilidade que entram na hora nos agentes certos, com recibo e sugestão pelo seu nicho. " + normSkillsAtivas(d.skillsAtivas).length + " pacote(s) ativo(s) nesta conta.", !!dg.skills, <button onClick={() => { const el = document.getElementById("sec-skills"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Ver os pacotes</button>)}
+        {card("Editor de foto profissional (grátis)", "Foto em padrão de estúdio no editor profissional gratuito do navegador, com fundo removido, recorte inteligente e exportação em lote.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir os editores</button>)}
+        {card("Vídeo automático por voz", "Silêncios fora, cortes automáticos, efeitos, legendas e música por comando de voz, com pacote pronto para CapCut e Edits e conferência do vídeo que volta.", true, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Editar um vídeo</button>)}
+        {card("Voz natural", "Narração e confirmações faladas com voz humana, sem som de robô, em cinco estilos de fala.", !!dg.vozNatural, <button onClick={() => irPara("crescer")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Ouvir a voz</button>)}
       </div>
       {email && <LimiteSecao titulo="Avisos no celular"><AvisosPushCard d={d} setD={setD} email={email} irPara={irPara} /></LimiteSecao>}
       {email && <LimiteSecao titulo="Leads de anúncios (Meta e Instagram)"><MetaLeadsCard /></LimiteSecao>}
-      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+      <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={alternarNoviEmail} role="switch" aria-checked={noviEmail} aria-label="Receber novidades por e-mail" className={"relative h-8 w-14 shrink-0 rounded-full border transition " + (noviEmail ? "border-[#34d399]/60 bg-[#34d399]/25" : "border-[#f87171]/50 bg-[#f87171]/15")}>
             <span className="absolute top-0.5 h-6 w-6 rounded-full transition-all" style={{ left: noviEmail ? "26px" : "3px", background: noviEmail ? VERDE_OK : "#f87171" }} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-gray-100">Receber novidades por e-mail <span className={"ml-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (noviEmail ? "text-black" : "border border-[#f87171]/50 text-[#f87171]")} style={noviEmail ? { background: VERDE_OK } : {}}>{noviEmail ? "Ligado" : "Desligado"}</span> <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></p>
+            <p className="text-sm font-bold text-gray-100">Receber novidades por e-mail <span className={"ml-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (noviEmail ? "text-black" : "border border-[#f87171]/50 text-[#f87171]")} style={noviEmail ? { background: VERDE_OK } : {}}>{noviEmail ? "Ligado" : "Desligado"}</span> <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span></p>
             <p className="mt-0.5 text-xs text-gray-400">Quando sair uma novidade importante, avisamos no seu e-mail de cadastro ({email}). Sua escolha fica guardada na sua conta.</p>
           </div>
         </div>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Uso de IA neste mês</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? (Number(usoIA.usado) || 0) : (d.iaUso ? (Number(d.iaUso.acoes) || 0) : 0)}</p><p className="text-[10px] text-gray-500">ações de IA usadas</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? (usoIA.restante == null ? "…" : (Number(usoIA.restante) || 0)) : "…"}</p><p className="text-[10px] text-gray-500">ações restantes do plano</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{fmtUSD(usoIA && usoIA.resumo ? usoIA.resumo.custoUSD : (d.iaUso ? d.iaUso.custoUSD : 0))}</p><p className="text-[10px] text-gray-500">custo realizado no mês</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? (Number(usoIA.usado) || 0) : (d.iaUso ? (Number(d.iaUso.acoes) || 0) : 0)}</p><p className="text-[10px] text-gray-500">ações de IA usadas</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{usoIA ? (usoIA.restante == null ? "…" : (Number(usoIA.restante) || 0)) : "…"}</p><p className="text-[10px] text-gray-500">ações restantes do plano</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{fmtUSD(usoIA && usoIA.resumo ? usoIA.resumo.custoUSD : (d.iaUso ? d.iaUso.custoUSD : 0))}</p><p className="text-[10px] text-gray-500">custo realizado no mês</p></div>
         </div>
         {usoIA && usoIA.resumo && Array.isArray(usoIA.resumo.porProvedor) && usoIA.resumo.porProvedor.length ? <p className="mt-2 text-[11px] text-gray-400">Por provedor: {usoIA.resumo.porProvedor.filter(p => p && typeof p === "object").map(p => ((PROVEDORES_IA_FRONT.find(x => x.id === p.provedor) || {}).nome || String(p.provedor || "")) + " (" + (Number(p.acoes) || 0) + " ações, " + fmtUSD(p.custoUSD) + ")").join(" · ")}.</p> : <p className="mt-2 text-[11px] text-gray-500">O custo de cada geração é declarado antes de gerar e o realizado aparece aqui, por provedor e por tarefa. Entregas dos agentes neste mês: {tarefasMes}. Rascunhos gerados: {aprovMes}. Automações ativas: {autosAtivas}.</p>}
-        <button onClick={() => irPara("pedir")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ver o painel completo e a batalha de modelos</button>
+        <button onClick={() => irPara("pedir")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Ver o painel completo e a batalha de modelos</button>
         <ConfiraFuncionou tipo="agentes" d={d} />
       </div>
       <LimiteSecao titulo="Catálogo governado de ferramentas">{(() => {
@@ -18408,11 +18449,11 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
         const podeEditar = typeof setD === "function";
         const alternar = (id, nivel) => { if (podeEditar) setD(x => ({ ...x, permissoesConectores: alternarPermissao(x.permissoesConectores || {}, id, nivel) })); };
         return (
-          <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
             <p className="text-sm font-extrabold text-gray-100">Catálogo governado de ferramentas</p>
             <p className="mt-1 text-xs text-gray-400">{catalogo.ligados} de {catalogo.total} ferramentas ligadas · {catalogo.somenteLeitura} somente leitura · {catalogo.escritaComAprovacao} com escrita liberada por você. Toda ferramenta começa somente leitura: a escrita só entra se você liberar, e mesmo liberada cada ação pede a sua aprovação.</p>
             {catalogo.itens.map(item => (
-              <div key={item.id} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+              <div key={item.id} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-gray-100">{item.nome}</p>
                   <p className="text-[11px] text-gray-400">{item.beneficio}. {item.regra}.</p>
@@ -18420,7 +18461,7 @@ function ConexoesLigado({ d, setD, noviEmail, alternarNoviEmail, email, irPara, 
                 {item.ligado ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <SeloEmBreveP3 />}
                 <span className="rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-extrabold text-gray-300">{item.nivel === "escrita-com-aprovacao" || item.nivel === "leitura-e-escrita-com-aprovacao" ? "Escrita com aprovação" : "Somente leitura"}</span>
                 {podeEditar && item.ligado && item.regra.indexOf("por natureza") < 0 && (item.nivel === "somente-leitura"
-                  ? <button onClick={() => alternar(item.id, "escrita")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Liberar escrita com aprovação</button>
+                  ? <button onClick={() => alternar(item.id, "escrita")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Liberar escrita com aprovação</button>
                   : <button onClick={() => alternar(item.id, "leitura")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Voltar para somente leitura</button>)}
               </div>
             ))}
@@ -18448,19 +18489,19 @@ function HubAgendas({ d, setD }) {
   };
   const googleOk = !!(statusHub && statusHub.google);
   return (
-    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Hub de agendas</p>
+    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Hub de agendas</p>
       <p className="mt-1 text-xs text-gray-400">Todos os seus compromissos num lugar só: importe a agenda que você já usa e o sistema passa a considerar esses horários nos lembretes e na página pública de agendamento.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">Google Agenda</p><p className="mt-1 text-[11px] text-gray-400">{googleOk ? "Conectada: os compromissos sincronizam com a sua agenda do Google." : "Conecte na tela de Conexões para sincronizar os compromissos automaticamente."}</p>{googleOk && <span className="mt-2 inline-block rounded-full bg-[#34d399]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#34d399]">Conectada</span>}</div>
+        <div className="rounded-xl border border-[#D6BB6C]/40 bg-[#000000] p-3"><p className="text-sm font-bold text-gray-100">Google Agenda</p><p className="mt-1 text-[11px] text-gray-400">{googleOk ? "Conectada: os compromissos sincronizam com a sua agenda do Google." : "Conecte na tela de Conexões para sincronizar os compromissos automaticamente."}</p>{googleOk && <span className="mt-2 inline-block rounded-full bg-[#34d399]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#34d399]">Conectada</span>}</div>
         {[["Agendador externo", "Receba as reservas do seu agendador direto na agenda do sistema, sem copiar nada."], ["Chamadas de vídeo", "Cada agendamento ganha o link da chamada pronto para enviar ao cliente."], ["Reuniões online", "Convites e lembretes das suas reuniões reunidos com o resto da agenda."]].map(x => (
-          <div key={x[0]} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-sm font-bold text-gray-100">{x[0]}</p><p className="mt-1 text-[11px] text-gray-400">{x[1]}</p><span className="mt-2 inline-block rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></div>
+          <div key={x[0]} className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-sm font-bold text-gray-100">{x[0]}</p><p className="mt-1 text-[11px] text-gray-400">{x[1]}</p><span className="mt-2 inline-block rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span></div>
         ))}
       </div>
       <div className="mt-3">
         <label className={lbl}>Importar agenda (.ics): exporte da sua agenda atual e cole o conteúdo aqui</label>
         <CampoLongo className={field} rows={3} placeholder="Cole aqui o conteúdo do arquivo .ics (começa com BEGIN:VCALENDAR)" value={ics} onChange={e => setIcs(e.target.value)} />
-        <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar compromissos</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
+        <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Importar compromissos</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
       </div>
     </div>
   );
@@ -18478,11 +18519,11 @@ function ImportarLeadsMeta({ leads, setLeads }) {
     setTxt("");
   };
   return (
-    <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Leads do Facebook e do Instagram</p>
+    <div className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Leads do Facebook e do Instagram</p>
       <p className="mt-1 text-xs text-gray-400">Quem preenche o formulário dos seus anúncios entra direto no CRM, sem planilha no meio. Com a conta conectada, os leads chegam sozinhos; enquanto isso, importe o arquivo exportado do formulário.</p>
       <CampoLongo className={field + " mt-2"} rows={3} placeholder={"Cole aqui o CSV do formulário. Ex.:\nnome,telefone,email\nMaria Silva,11999998888,maria@email.com"} value={txt} onChange={e => setTxt(e.target.value)} aria-label="CSV de leads do formulário" />
-      <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Importar leads</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-2"><button onClick={importar} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Importar leads</button>{msg && <span className="text-[11px] text-gray-300">{msg}</span>}</div>
     </div>
   );
 }
@@ -18494,11 +18535,11 @@ function RetencaoCanal() {
     setRes(leitorRetencao(nums.map((n, i) => ({ seg: i * 10, retencao: n }))));
   };
   return (
-    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <p className="text-sm font-extrabold text-gray-100">Leitor de retenção do vídeo</p>
       <p className="mt-1 text-xs text-gray-400">Cole a curva de retenção do seu vídeo (os percentuais de quem continua assistindo, um a cada 10 segundos, separados por vírgula). O sistema aponta onde o público abandona e o que ajustar no próximo vídeo.</p>
       <CampoLongo className={field + " mt-2"} rows={2} placeholder="Ex.: 100, 92, 85, 61, 58, 40, 38, 35, 33, 30" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Curva de retenção" />
-      <button onClick={ler} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Ler a retenção</button>
+      <button onClick={ler} className="mt-2 rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Ler a retenção</button>
       {res && (res.ok ? (
         <div className="mt-3 grid gap-2 text-xs text-gray-300">
           <p><b className="text-gray-100">Maior queda:</b> no segundo {res.segundoQueda} ({res.de}% → {res.para}%, queda de {res.quedaPct} pontos)</p>
@@ -18523,19 +18564,19 @@ function CortadorVideo({ d, setD }) {
     setMsg(res.cortes.length + " corte(s) enviado(s) para a fila de aprovações dos agentes, com abertura nova, legendas e spec prontos.");
   };
   return (
-    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <p className="text-sm font-extrabold text-gray-100">Cortador de vídeo longo</p>
       <p className="mt-1 text-xs text-gray-400">Cole a transcrição de uma live, aula ou vídeo longo. O sistema encontra os trechos com começo, meio e fim, confere os tempos de cada plano e entrega os cortes com título e legenda para você aprovar.</p>
       <CampoLongo className={field + " mt-2"} rows={4} placeholder="Cole aqui a transcrição do vídeo longo (pode incluir os tempos, ex.: 02:15 ...)" value={txt} onChange={e => setTxt(e.target.value)} aria-label="Transcrição do vídeo longo" />
       <div className="mt-2 flex flex-wrap gap-2">
-        <button onClick={cortar} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Encontrar os cortes</button>
-        {res && res.cortes.length > 0 && <button onClick={mandarParaAprovacao} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Mandar para aprovação</button>}
+        <button onClick={cortar} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Encontrar os cortes</button>
+        {res && res.cortes.length > 0 && <button onClick={mandarParaAprovacao} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Mandar para aprovação</button>}
       </div>
       {msg && <p className="mt-2 text-[11px] text-gray-300">{msg}</p>}
       {res && res.cortes.length > 0 && (
         <div className="mt-3 grid gap-2">
           {res.cortes.map((c, i) => (
-            <div key={i} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={i} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <p className="text-xs font-bold text-gray-100">Corte {i + 1} · {c.inicio}s a {c.fim}s · {c.duracaoSeg}s · nota {c.nota}</p>
               <p className="mt-1 text-xs text-gray-300"><b className="text-gray-100">Abertura nova:</b> {c.primeiraFraseNova}</p>
               <p className="mt-1 text-[11px] text-gray-400">Legendas: {(c.legendas || []).map(l => l.texto).join(" ")}</p>
@@ -18585,13 +18626,13 @@ function AgendamentoPublicoCard({ d, setD }) {
     setBusy(false);
   };
   return (
-    <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
-      <p className="text-sm font-extrabold text-gray-100">Página pública de agendamento {cfg.publicado ? <span className="ml-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>NO AR</span> : <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>}</p>
+    <div className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
+      <p className="text-sm font-extrabold text-gray-100">Página pública de agendamento {cfg.publicado ? <span className="ml-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>NO AR</span> : <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span>}</p>
       <p className="mt-1 text-xs text-gray-400">Um link para a bio, o site e o WhatsApp: o cliente escolhe um horário livre do seu expediente e agenda sozinho. A reserva entra na sua agenda e cria o lead no CRM com a próxima ação de confirmar. A página mostra só o nome da empresa, os serviços e os horários livres.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]">
         <div><label className={lbl}>Endereço da sua página</label><input className={field} value={slug} onChange={e => setSlug(slugEmpresa(e.target.value))} placeholder="Ex.: clinica-luz" /></div>
         <div className="flex items-end gap-2">
-          <button onClick={() => publicar(true)} disabled={busy} className="rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-bold text-black disabled:opacity-50">{busy ? "Publicando..." : cfg.publicado ? "Atualizar página" : "Publicar página"}</button>
+          <button onClick={() => publicar(true)} disabled={busy} className="rounded-xl bg-[#D6BB6C] px-4 py-2.5 text-sm font-bold text-black disabled:opacity-50">{busy ? "Publicando..." : cfg.publicado ? "Atualizar página" : "Publicar página"}</button>
           {cfg.publicado && <button onClick={() => publicar(false)} disabled={busy} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm text-gray-200">Pausar</button>}
         </div>
       </div>
@@ -18601,7 +18642,7 @@ function AgendamentoPublicoCard({ d, setD }) {
         <button onClick={trazerReservas} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-200">Ver reservas novas</button>
       </div>
       {msg && <p className="mt-2 text-xs font-semibold" style={{ color: VERDE_OK }}>{msg}</p>}
-      {erro && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{erro}</p>}
+      {erro && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{erro}</p>}
       <ConfiraFuncionou tipo="agendamento" d={d} />
     </div>
   );
@@ -18636,31 +18677,31 @@ function PaginaAgendamentoPublica({ slug }) {
   };
   const v = pagina ? vocabNicho({ nicho: pagina.nicho || "" }) : vocabNicho({});
   return (
-    <div className="mx-auto min-h-screen w-full max-w-xl px-4 py-10 text-gray-100" style={{ background: "#09090b" }}>
-      {erro && !pagina && <p className="rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-300">{erro}</p>}
+    <div className="mx-auto min-h-screen w-full max-w-xl px-4 py-10 text-gray-100" style={{ background: "#000000" }}>
+      {erro && !pagina && <p className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4 text-sm text-gray-300">{erro}</p>}
       {!pagina && !erro && <p className="text-sm text-gray-400">Carregando horários...</p>}
       {pagina && !feito && (
-        <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-5">
-          <p className="text-xl font-extrabold text-[#D4AF37]">{pagina.empresa}</p>
+        <div className="rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-5">
+          <p className="text-xl font-extrabold text-[#D6BB6C]">{pagina.empresa}</p>
           <p className="mt-1 text-sm text-gray-300">Escolha o {v.servico.toLowerCase()}, o dia e o horário para {v.agendar}. Leva menos de um minuto.</p>
           {pagina.servicos.length > 0 && <div className="mt-4"><label className={lbl}>{v.servico}</label><select className={field} value={servico} onChange={e => setServico(e.target.value)}>{pagina.servicos.map(s => <option key={s} value={s}>{s}</option>)}</select></div>}
           <div className="mt-4"><label className={lbl}>Dia</label>
-            <div className="flex flex-wrap gap-2">{pagina.dias.map(x => <button key={x.data} onClick={() => { setDia(x.data); setHora(""); }} className={"rounded-lg px-3 py-2 text-xs font-bold " + (dia === x.data ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-200")}>{fmtData(x.data)}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{pagina.dias.map(x => <button key={x.data} onClick={() => { setDia(x.data); setHora(""); }} className={"rounded-lg px-3 py-2 text-xs font-bold " + (dia === x.data ? "bg-[#D6BB6C] text-black" : "border border-[#27272a] text-gray-200")}>{fmtData(x.data)}</button>)}</div>
           </div>
           {diaSel && <div className="mt-4"><label className={lbl}>Horário livre</label>
-            <div className="flex flex-wrap gap-2">{diaSel.horarios.map(hx => <button key={hx} onClick={() => setHora(hx)} className={"rounded-lg px-3 py-2 text-xs font-bold " + (hora === hx ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-200")}>{hx}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{diaSel.horarios.map(hx => <button key={hx} onClick={() => setHora(hx)} className={"rounded-lg px-3 py-2 text-xs font-bold " + (hora === hx ? "bg-[#D6BB6C] text-black" : "border border-[#27272a] text-gray-200")}>{hx}</button>)}</div>
           </div>}
           <div className="mt-4 grid gap-2">
             <input className={field} placeholder="Seu nome" value={nome} onChange={e => setNome(e.target.value)} />
             <input className={field} placeholder="Seu WhatsApp (com DDD)" value={tel} onChange={e => setTel(e.target.value)} />
           </div>
-          {erro && <p className="mt-2 text-xs font-semibold text-[#EAB308]">{erro}</p>}
-          <button onClick={reservar} disabled={busy} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-4 py-3 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Reservando..." : "Confirmar " + v.agendamento}</button>
+          {erro && <p className="mt-2 text-xs font-semibold text-[#DAC16D]">{erro}</p>}
+          <button onClick={reservar} disabled={busy} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-4 py-3 text-sm font-extrabold text-black disabled:opacity-50">{busy ? "Reservando..." : "Confirmar " + v.agendamento}</button>
           <p className="mt-3 text-center text-[11px] text-gray-500">{pagina.empresa} · Agendamento online</p>
         </div>
       )}
       {feito && (
-        <div className="rounded-2xl border border-[#34d399]/50 bg-[#18181b] p-6 text-center">
+        <div className="rounded-2xl border border-[#34d399]/50 bg-[#0a0a0a] p-6 text-center">
           <p className="text-lg font-extrabold" style={{ color: VERDE_OK }}>{v.agendamentoConf} ✓</p>
           <p className="mt-2 text-sm text-gray-200">{nome.split(" ")[0]}, {v.agendamentoConf.toLowerCase()} para {fmtData(dia)} às {hora}{servico ? " (" + servico + ")" : ""}.</p>
           <p className="mt-1 text-xs text-gray-400">A empresa vai confirmar com você pelo WhatsApp. Até lá!</p>
@@ -18788,7 +18829,7 @@ function BriefVideo({ perfil }) {
       ); })()}
       <div className="flex flex-wrap gap-2">
         <button onClick={() => copiarTexto(vencedor !== null ? batalha[vencedor].texto : esp.texto)} className="rounded-lg border border-[#3f3f46] px-3 py-1.5 text-xs text-gray-200 hover:border-emerald-500/50">Copiar a especificação do vídeo</button>
-        <button disabled={vencedor === null || !roteiroAprovado || !todosQuadros} onClick={() => copiarTexto(batalha[vencedor].texto)} className="rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-3 py-1.5 text-xs font-extrabold text-black disabled:opacity-40">Preparar para render (prompt vencedor)</button>
+        <button disabled={vencedor === null || !roteiroAprovado || !todosQuadros} onClick={() => copiarTexto(batalha[vencedor].texto)} className="rounded-lg bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-3 py-1.5 text-xs font-extrabold text-black disabled:opacity-40">Preparar para render (prompt vencedor)</button>
       </div>
       {(vencedor === null || !roteiroAprovado || !todosQuadros) && <p className="text-[10px] text-gray-500">Para liberar o render: escolha o prompt vencedor, aprove o roteiro e aprove o quadro de cada cena. Nada gasta crédito antes disso.</p>}
     </div>
@@ -18817,7 +18858,7 @@ function BibliotecaEstilos({ perfil, setD, d }) {
       </div>
       <div className="flex flex-wrap gap-1.5">
         {ESTILOS_ANIMACAO.map(s => (
-          <button key={s.id} onClick={() => setEstiloSel(s.id)} className={"rounded-full px-2.5 py-1 text-[11px] font-bold " + (estiloSel === s.id ? "bg-[#D4AF37] text-black" : "border border-[#3f3f46] text-gray-300")}>{s.nome}{oficial === s.id ? " · oficial" : ""}</button>
+          <button key={s.id} onClick={() => setEstiloSel(s.id)} className={"rounded-full px-2.5 py-1 text-[11px] font-bold " + (estiloSel === s.id ? "bg-[#D6BB6C] text-black" : "border border-[#3f3f46] text-gray-300")}>{s.nome}{oficial === s.id ? " · oficial" : ""}</button>
         ))}
       </div>
       <div className="rounded-lg border border-[#27272a] bg-[#0f0f12] p-2">
@@ -18826,7 +18867,7 @@ function BibliotecaEstilos({ perfil, setD, d }) {
         <p className="mt-2 whitespace-pre-wrap text-[11px] text-gray-400">{promptMovimentoEstilo(e.id)}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button onClick={() => copiarTexto(promptImagemEstilo(e.id, personagem, perfil) + "\n\n" + promptMovimentoEstilo(e.id))} className="rounded-lg border border-[#3f3f46] px-3 py-1.5 text-xs text-gray-200">Copiar os prompts do estilo</button>
-          <button onClick={() => definirOficial(e.id)} className="rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-3 py-1.5 text-xs font-extrabold text-black">Definir como estilo oficial da marca</button>
+          <button onClick={() => definirOficial(e.id)} className="rounded-lg bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-3 py-1.5 text-xs font-extrabold text-black">Definir como estilo oficial da marca</button>
         </div>
       </div>
       <BatalhaCriativos tipo="estilo" versoes={batalhaEstilos(personagem, perfil)} gosto={resumoGosto(d ? d.clone : null)} onEscolher={(v) => definirOficial(v.estilo || estiloSel)} />
@@ -18851,12 +18892,12 @@ function AvisoConquistas({ d, irPara }) {
   const pf = d.perfil;
   const msg = "Olá! Quero solicitar a minha Placa de Faturamento Elite. Nome: " + (pf.nome || "-") + ". Empresa: " + (pf.empresa || "-") + ". Marco: " + marco + ". Faturamento acumulado registrado: " + brl(acum) + ". Pode me informar a taxa de produção e envio?";
   return (
-    <div className="mb-5 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-4">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">🏆 Placa de Conquistas</p>
+    <div className="mb-5 rounded-2xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">🏆 Placa de Conquistas</p>
       <p className="mt-1.5 text-xs text-gray-300">{feitos.length ? "Você já conquistou o marco de " + marco + ". Vale celebrar!" : "Cada marco de faturamento merece ser celebrado."} {prox ? "Próximo desafio: " + prox[1] + "." : "Você concluiu todos os marcos da trilha."} Confira a sua trilha na aba Conquistas.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={() => irPara("conquistas")} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir Conquistas</button>
-        <a href={waElite(msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">Solicitar placa pelo WhatsApp</a>
+        <button onClick={() => irPara("conquistas")} className="rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-bold text-black hover:bg-[#DAC16D]">Abrir Conquistas</button>
+        <a href={waElite(msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs text-[#D6BB6C]">Solicitar placa pelo WhatsApp</a>
       </div>
     </div>
   );
@@ -18889,15 +18930,15 @@ function FilaAcaoDia({ d, rec, irPara }) {
     !rec && meta > 0 && falta > 0 && ["Meta do mês: ritmo diário necessário", brl(isFinite(ritmo) ? ritmo : 0), "Converta leads em vendas e registre cada fechamento", "leads"]
   ].filter(Boolean);
   return (
-    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Fila de Ação do Dia</p>
+    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Fila de Ação do Dia</p>
       <p className="mt-0.5 text-xs text-gray-500">Em ordem de prioridade. Toque em um item para ir direto à ação.</p>
-      {itens.length === 0 ? <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs text-gray-300">Fila em dia por enquanto. Que tal registrar um novo contato ou conferir a agenda da semana?</p><button onClick={() => irPara("leads")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Abrir CRM de Leads</button></div>
+      {itens.length === 0 ? <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs text-gray-300">Fila em dia por enquanto. Que tal registrar um novo contato ou conferir a agenda da semana?</p><button onClick={() => irPara("leads")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Abrir CRM de Leads</button></div>
       : <div className="mt-3 grid gap-2">{itens.map((it, i) => (
-        <button key={it[0]} onClick={() => irPara(it[3])} className="flex w-full items-center gap-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-left hover:border-[#D4AF37]/60">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D4AF37] text-xs font-extrabold text-black">{i + 1}</span>
+        <button key={it[0]} onClick={() => irPara(it[3])} className="flex w-full items-center gap-3 rounded-xl border border-[#27272a] bg-[#000000] p-3 text-left hover:border-[#D6BB6C]/60">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D6BB6C] text-xs font-extrabold text-black">{i + 1}</span>
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-gray-100">{it[0]}</span>{it[2] && <span className="block truncate text-xs text-gray-400">{it[2]}</span>}</span>
-          <span className="shrink-0 text-sm font-extrabold text-[#EAB308]">{it[1]} →</span>
+          <span className="shrink-0 text-sm font-extrabold text-[#DAC16D]">{it[1]} →</span>
         </button>))}</div>}
     </div>
   );
@@ -18919,15 +18960,15 @@ function FechamentoDia({ d, rec, irPara }) {
   const resumo = "Fechamento do dia " + fmtData(hoje) + "\n\nO que avançou:\n" + avancou.map(x => "- " + x).join("\n") + "\n\nPara o próximo dia útil:\n" + fica.map(x => "- " + x).join("\n") + "\n\nPrioridade do próximo dia útil: " + prio;
   const lst = (a) => <ul className="mt-1.5 grid gap-1">{a.map(x => <li key={x} className="text-xs text-gray-300">• {x}</li>)}</ul>;
   return (
-    <details className="mb-5 rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-4">
-      <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">🌙 Fechamento do Dia · confira o que avançou</summary>
+    <details className="mb-5 rounded-2xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-4">
+      <summary className="cursor-pointer text-sm font-extrabold text-[#D6BB6C]">🌙 Fechamento do Dia · confira o que avançou</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">O que avançou hoje</p>{lst(avancou)}</div>
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Fica para o próximo dia útil ({fmtData(prox)})</p>{lst(fica)}</div>
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">O que avançou hoje</p>{lst(avancou)}</div>
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Fica para o próximo dia útil ({fmtData(prox)})</p>{lst(fica)}</div>
       </div>
-      <p className="mt-3 text-xs text-gray-200"><b className="text-[#EAB308]">Prioridade do próximo dia útil: </b>{prio}.</p>
-      <p className="mt-2 rounded-lg border border-[#27272a] bg-[#09090b] p-2.5 text-[11px] text-gray-400">Evolução do negócio: o uso diário da base do painel é o ponto de partida. Quando fizer sentido, existem caminhos à parte: recorrência de clientes, assessoria quinzenal (direcionamento para a sua equipe executar, sem mão na massa nem execução da Elite) e serviços sob encomenda. Sem promessa de resultado garantido, e nada disso é necessário para usar o painel.</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2"><CopyBtn texto={resumo} label="Copiar resumo do dia" /><button onClick={() => irPara("leads")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Abrir CRM</button><button onClick={() => irPara("agenda")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Abrir Agenda</button></div>
+      <p className="mt-3 text-xs text-gray-200"><b className="text-[#DAC16D]">Prioridade do próximo dia útil: </b>{prio}.</p>
+      <p className="mt-2 rounded-lg border border-[#27272a] bg-[#000000] p-2.5 text-[11px] text-gray-400">Evolução do negócio: o uso diário da base do painel é o ponto de partida. Quando fizer sentido, existem caminhos à parte: recorrência de clientes, assessoria quinzenal (direcionamento para a sua equipe executar, sem mão na massa nem execução da Elite) e serviços sob encomenda. Sem promessa de resultado garantido, e nada disso é necessário para usar o painel.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2"><CopyBtn texto={resumo} label="Copiar resumo do dia" /><button onClick={() => irPara("leads")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Abrir CRM</button><button onClick={() => irPara("agenda")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Abrir Agenda</button></div>
     </details>
   );
 }
@@ -18952,12 +18993,12 @@ function GargaloPrincipal({ d, rec, irPara }) {
   else if (!rec && meta > 0 && nw.getDate() >= 7 && proj < meta * 0.8) r = ["Ritmo da meta", "No ritmo atual, a meta do mês pode ficar abaixo do planejado.", "Priorize os leads quentes e os follow-ups, e registre cada venda no dia.", "leads", "Abrir CRM de Leads"];
   else r = ["Rotina em equilíbrio", "Nenhum gargalo evidente nos registros atuais.", "Mantenha o ritmo diário e peça indicações aos clientes que já compraram.", "leads", "Abrir CRM de Leads"];
   return (
-    <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/5 p-4">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">Gargalo Principal & Próxima Ação</p>
+    <div className="mb-4 rounded-2xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/5 p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">Gargalo Principal & Próxima Ação</p>
       <p className="mt-1.5 text-base font-extrabold text-gray-100">{r[0]}</p>
       <p className="mt-1 text-xs text-gray-300">{r[1]}</p>
-      <p className="mt-2 text-xs text-gray-200"><b className="text-[#EAB308]">Próxima ação: </b>{r[2]}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3"><button onClick={() => irPara(r[3])} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">{r[4]}</button><span className="text-[11px] text-gray-500">Leitura orientativa dos registros do painel, sem garantia de resultado.</span></div>
+      <p className="mt-2 text-xs text-gray-200"><b className="text-[#DAC16D]">Próxima ação: </b>{r[2]}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3"><button onClick={() => irPara(r[3])} className="rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-bold text-black hover:bg-[#DAC16D]">{r[4]}</button><span className="text-[11px] text-gray-500">Leitura orientativa dos registros do painel, sem garantia de resultado.</span></div>
     </div>
   );
 }
@@ -18973,15 +19014,15 @@ function ReativacaoIndicacoes({ d }) {
   const mIgRec = (c) => "Oi, " + pn(c) + "! Vi que a gente se conheceu pelo Instagram. Como está sendo a sua experiência" + sv(c) + "? Se quiser, pode contar por aqui ou marcar o nosso perfil em um story.";
   const mRet = (c) => "Oi, " + pn(c) + "! Já faz um tempo desde o último atendimento" + sv(c) + ". Como você está? Posso te ajudar com o próximo passo?";
   const mIgRet = (c) => "Oi, " + pn(c) + "! Passando por aqui no Instagram para saber como você está" + sv(c) + ". Se precisar de algo ou quiser indicar alguém, é só chamar.";
-  const linha = (c, bt) => (<div key={c.nome} className="rounded-lg border border-[#27272a] bg-[#09090b] p-2.5"><p className="text-xs text-gray-200"><b>{c.nome}</b>{c.ig && <span className="ml-2 rounded-full border border-[#E1306C]/50 px-2 py-0.5 text-[10px] text-gray-300">Instagram</span>}<span className="block text-gray-500">há {c.dias} dias · {c.n} {c.n === 1 ? "compra" : "compras"}</span></p><div className="mt-2 flex flex-wrap gap-2">{bt.map(x => <CopyBtn key={x[0]} texto={x[1]} label={x[0]} />)}</div></div>);
+  const linha = (c, bt) => (<div key={c.nome} className="rounded-lg border border-[#27272a] bg-[#000000] p-2.5"><p className="text-xs text-gray-200"><b>{c.nome}</b>{c.ig && <span className="ml-2 rounded-full border border-[#E1306C]/50 px-2 py-0.5 text-[10px] text-gray-300">Instagram</span>}<span className="block text-gray-500">há {c.dias} dias · {c.n} {c.n === 1 ? "compra" : "compras"}</span></p><div className="mt-2 flex flex-wrap gap-2">{bt.map(x => <CopyBtn key={x[0]} texto={x[1]} label={x[0]} />)}</div></div>);
   return (
-    <details className="mb-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">🔁 Reativação, Indicações & Avaliações · clientes que já compraram</summary>
+    <details className="mb-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <summary className="cursor-pointer text-sm font-extrabold text-[#D6BB6C]">🔁 Reativação, Indicações & Avaliações · clientes que já compraram</summary>
       <p className="mt-2 text-xs text-gray-400">Quem já comprou conhece o seu trabalho. Depois de uma boa experiência, peça indicação ou avaliação. Mais adiante, pergunte como a pessoa está antes de oferecer o próximo passo. Se o cliente veio pelo Instagram, há também uma mensagem para lembrar por lá.</p>
       {rec3.length + ret.length === 0 ? <p className="mt-3 text-xs text-gray-500">Quando você registrar vendas fechadas, os clientes aparecem aqui com mensagens prontas.</p> : <>
         {!link && <p className="mt-2 text-[11px] text-gray-500">Dica: cadastre o link de avaliação na aba Reputação para incluí-lo automaticamente nas mensagens de avaliação.</p>}
-        {rec3.length > 0 && <><p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Pedir indicação ou avaliação · compra recente</p><div className="mt-1.5 grid gap-2">{rec3.map(c => linha(c, [["Copiar indicação", mInd(c)], ["Copiar avaliação", mAval(c)], ...(c.ig ? [["Copiar via Instagram", mIgRec(c)]] : [])]))}</div></>}
-        {ret.length > 0 && <><p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Próximo passo ou recompra · há 30 dias ou mais</p><div className="mt-1.5 grid gap-2">{ret.map(c => linha(c, [["Copiar mensagem", mRet(c)], ...(c.ig ? [["Copiar via Instagram", mIgRet(c)]] : [])]))}</div></>}
+        {rec3.length > 0 && <><p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Pedir indicação ou avaliação · compra recente</p><div className="mt-1.5 grid gap-2">{rec3.map(c => linha(c, [["Copiar indicação", mInd(c)], ["Copiar avaliação", mAval(c)], ...(c.ig ? [["Copiar via Instagram", mIgRec(c)]] : [])]))}</div></>}
+        {ret.length > 0 && <><p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Próximo passo ou recompra · há 30 dias ou mais</p><div className="mt-1.5 grid gap-2">{ret.map(c => linha(c, [["Copiar mensagem", mRet(c)], ...(c.ig ? [["Copiar via Instagram", mIgRet(c)]] : [])]))}</div></>}
       </>}
     </details>
   );
@@ -19020,31 +19061,31 @@ function PainelMetricas({ d, rec }) {
   const fat = acum[Math.min(diaH, diasMes)] || 0, vendasMes = d.vendas.filter(v => v.status === "Fechada" && (v.data || "").slice(0, 7) === mes).length, podeProjetar = diaH >= 3 && vendasMes >= 3, previsao = podeProjetar ? fat / diaH * diasMes : 0, pct = meta > 0 ? Math.min(100, Math.round(fat / meta * 100)) : 0;
   const maxY = Math.max(1, meta, previsao, fat), X = (i) => 10 + (i - 1) / Math.max(1, diasMes - 1) * 280, Y = (v) => 90 - v / maxY * 80;
   const real = []; for (let i = 1; i <= Math.min(diaH, diasMes); i++) real.push(X(i).toFixed(1) + "," + Y(acum[i]).toFixed(1));
-  const card = "rounded-xl border border-[#27272a] bg-[#09090b] p-3";
+  const card = "rounded-xl border border-[#27272a] bg-[#000000] p-3";
   return (
-    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Painel de Métricas</p>
+    <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Painel de Métricas</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div className={card}><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Dias de Governança</p><p className="mt-1 text-3xl font-extrabold text-gray-100">{sequencia}<span className="ml-1 text-sm font-semibold text-gray-400">{sequencia === 1 ? "dia seguido" : "dias seguidos"}</span></p><p className="mt-1 text-xs text-gray-400">{ativos30} de 30 dias com registros no painel. Conta cada dia em que você registrou lead, contato, venda ou atendimento.</p></div>
-        <div className={card}><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Velocidade de Conversão</p><p className="mt-1 text-3xl font-extrabold text-gray-100">{leadsHoje}<span className="ml-1 text-sm font-semibold text-gray-400">{leadsHoje === 1 ? "lead entrou hoje" : "leads entraram hoje"}</span></p><p className="mt-1 text-xs text-gray-400">Média de {(ult7 / 7).toFixed(1).replace(".", ",")} por dia na última semana. {conv30 === null ? "Conversão em 30 dias: base insuficiente (menos de 3 leads em 30 dias)." : "Conversão em 30 dias: " + conv30 + "% (" + v30 + (v30 === 1 ? " venda" : " vendas") + " para " + l30 + (l30 === 1 ? " lead" : " leads") + ")."}</p></div>
+        <div className={card}><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Dias de Governança</p><p className="mt-1 text-3xl font-extrabold text-gray-100">{sequencia}<span className="ml-1 text-sm font-semibold text-gray-400">{sequencia === 1 ? "dia seguido" : "dias seguidos"}</span></p><p className="mt-1 text-xs text-gray-400">{ativos30} de 30 dias com registros no painel. Conta cada dia em que você registrou lead, contato, venda ou atendimento.</p></div>
+        <div className={card}><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Velocidade de Conversão</p><p className="mt-1 text-3xl font-extrabold text-gray-100">{leadsHoje}<span className="ml-1 text-sm font-semibold text-gray-400">{leadsHoje === 1 ? "lead entrou hoje" : "leads entraram hoje"}</span></p><p className="mt-1 text-xs text-gray-400">Média de {(ult7 / 7).toFixed(1).replace(".", ",")} por dia na última semana. {conv30 === null ? "Conversão em 30 dias: base insuficiente (menos de 3 leads em 30 dias)." : "Conversão em 30 dias: " + conv30 + "% (" + v30 + (v30 === 1 ? " venda" : " vendas") + " para " + l30 + (l30 === 1 ? " lead" : " leads") + ")."}</p></div>
       </div>
       <div className={card + " mt-3"}>
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Alerta de Gargalo no funil</p>
-        {gar ? <p className="mt-1 text-xs text-gray-200"><b className="text-[#EAB308]">{gar[0]}</b> concentra {gar[1]} de {totEt} contatos em aberto. Priorize essa etapa para destravar o funil.</p> : <p className="mt-1 text-xs text-gray-400">Ainda há poucos contatos em aberto para apontar uma etapa com retenção.</p>}
-        <div className="mt-2 grid gap-1.5">{etapas.map(x => <div key={x[0]} className="flex items-center gap-2"><span className="w-40 shrink-0 text-[11px] text-gray-400">{x[0]}</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.round(x[1] / maxEt * 100) + "%", background: gar && gar[0] === x[0] ? "#EAB308" : "#71717a" }} /></div><span className="w-6 text-right text-[11px] text-gray-300">{x[1]}</span></div>)}</div>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Alerta de Gargalo no funil</p>
+        {gar ? <p className="mt-1 text-xs text-gray-200"><b className="text-[#DAC16D]">{gar[0]}</b> concentra {gar[1]} de {totEt} contatos em aberto. Priorize essa etapa para destravar o funil.</p> : <p className="mt-1 text-xs text-gray-400">Ainda há poucos contatos em aberto para apontar uma etapa com retenção.</p>}
+        <div className="mt-2 grid gap-1.5">{etapas.map(x => <div key={x[0]} className="flex items-center gap-2"><span className="w-40 shrink-0 text-[11px] text-gray-400">{x[0]}</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: Math.round(x[1] / maxEt * 100) + "%", background: gar && gar[0] === x[0] ? "#DAC16D" : "#71717a" }} /></div><span className="w-6 text-right text-[11px] text-gray-300">{x[1]}</span></div>)}</div>
       </div>
       {!rec && <div className={card + " mt-3"}>
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Meta do mês e previsão de faturamento</p>
-        {meta > 0 && <><div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-[#27272a]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: pct + "%", background: "linear-gradient(90deg,#D4AF37,#EAB308)" }} /></div><p className="mt-1 text-xs text-gray-300">{brl(fat)} de {brl(meta)} ({pct}%)</p></>}
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Meta do mês e previsão de faturamento</p>
+        {meta > 0 && <><div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-[#27272a]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: pct + "%", background: "linear-gradient(90deg,#DAC16D,#C9A959)" }} /></div><p className="mt-1 text-xs text-gray-300">{brl(fat)} de {brl(meta)} ({pct}%)</p></>}
         {meta <= 0 && <p className="mt-1 text-xs text-gray-400">Defina a meta do mês no Perfil para ver a barra de progresso.</p>}
         {fat > 0 ? <>
           <svg viewBox="0 0 300 100" className="mt-2 w-full" role="img" aria-label="Gráfico de faturamento acumulado e previsão">
             <line x1="10" y1="90" x2="290" y2="90" stroke="#27272a" />
             {meta > 0 && <line x1="10" y1={Y(meta)} x2="290" y2={Y(meta)} stroke="#34d399" strokeDasharray="3 3" opacity="0.6" />}
-            {podeProjetar && diaH < diasMes && <line x1={X(diaH)} y1={Y(fat)} x2={X(diasMes)} y2={Y(previsao)} stroke="#D4AF37" strokeDasharray="4 3" />}
-            <polyline points={real.join(" ")} fill="none" stroke="#EAB308" strokeWidth="2" />
+            {podeProjetar && diaH < diasMes && <line x1={X(diaH)} y1={Y(fat)} x2={X(diasMes)} y2={Y(previsao)} stroke="#D6BB6C" strokeDasharray="4 3" />}
+            <polyline points={real.join(" ")} fill="none" stroke="#DAC16D" strokeWidth="2" />
           </svg>
-          {podeProjetar ? <p className="text-xs text-gray-300">No ritmo atual, a previsão para o fim do mês é de <b className="text-[#EAB308]">{brl(previsao)}</b>{meta > 0 ? (previsao >= meta ? ", acima da meta." : ", abaixo da meta.") : "."} Linha tracejada: projeção linear. {meta > 0 ? "Linha verde: meta." : ""}</p> : <p className="text-xs text-gray-300">Base pequena demais para projetar: são necessárias pelo menos 3 vendas fechadas e 3 dias decorridos no mês.</p>}
+          {podeProjetar ? <p className="text-xs text-gray-300">No ritmo atual, a previsão para o fim do mês é de <b className="text-[#DAC16D]">{brl(previsao)}</b>{meta > 0 ? (previsao >= meta ? ", acima da meta." : ", abaixo da meta.") : "."} Linha tracejada: projeção linear. {meta > 0 ? "Linha verde: meta." : ""}</p> : <p className="text-xs text-gray-300">Base pequena demais para projetar: são necessárias pelo menos 3 vendas fechadas e 3 dias decorridos no mês.</p>}
         </> : <p className="mt-2 text-xs text-gray-500">Registre vendas fechadas no mês para ver a previsão de faturamento pelo ritmo atual.</p>}
         <p className="mt-1 text-[11px] text-gray-500">Extrapolação linear do ritmo do mês, não é garantia de resultado.</p>
       </div>}
@@ -19053,8 +19094,8 @@ function PainelMetricas({ d, rec }) {
 }
 function AvisoGovernanca() {
   return (
-    <div className="mb-5 rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-4">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">Aviso de Governança & Rotina</p>
+    <div className="mb-5 rounded-2xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-4">
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">Aviso de Governança & Rotina</p>
       <p className="mt-1.5 text-xs text-gray-300">Governança é hábito: revise leads e agenda todo dia e confira a meta toda semana. O painel organiza e mostra os gargalos; a decisão e a execução são suas.</p>
       <p className="mt-1.5 text-xs text-gray-300">Use a base do painel no dia a dia. Conforme o negócio evolui, existem caminhos à parte do painel: plano recorrente, assessoria quinzenal (direcionamento para a sua equipe executar, sem mão na massa nem execução da Elite) e serviços sob encomenda. Nada disso é necessário para usar o painel e não há promessa de resultado garantido.</p>
       <p className="mt-1.5 text-[11px] text-gray-500">Os avisos aparecem com o painel aberto. Fora do navegador, use o lembrete nativo do celular.</p>
@@ -19067,14 +19108,14 @@ function PainelGovernanca({ d, rec, setTab }) {
   const rp = d.reputacao, nota = rp.length ? rp.reduce((x, r) => x + r.nota, 0) / rp.length : 0;
   const pend = rp.filter(r => !r.respondida).length, neg = rp.filter(r => r.nota <= 2 && !r.respondida).length;
   const cartao = (chave, titulo, icone, principal, sub, alerta, cor) => (
-    <button key={chave} onClick={() => setTab && setTab(chave)} className="min-w-0 rounded-xl border border-[#D4AF37]/25 bg-[#050505] p-4 text-left transition hover:border-[#D4AF37]/70">
-      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]"><Icon d={icone} size={15} />{titulo}</p>
+    <button key={chave} onClick={() => setTab && setTab(chave)} className="min-w-0 rounded-xl border border-[#D6BB6C]/25 bg-[#050505] p-4 text-left transition hover:border-[#D6BB6C]/70">
+      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D6BB6C]"><Icon d={icone} size={15} />{titulo}</p>
       <p className="mt-2 text-xl font-extrabold break-words" style={{ color: cor || "#fff" }}>{principal}</p>
       <p className="mt-1 text-xs text-gray-400 break-words">{sub}</p>
       {alerta && <p className="mt-2 text-[11px] font-semibold text-red-400 break-words">{alerta}</p>}
       <p className="mt-2 text-[11px] text-gray-500">Abrir módulo →</p>
     </button>);
-  const cards = [cartao("reputacao", "Reputação", I.starEl, rp.length ? nota.toFixed(1).replace(".", ",") + " ★" : "Sem avaliações", rp.length + (rp.length === 1 ? " avaliação" : " avaliações") + " · " + pend + " sem resposta", neg ? neg + (neg === 1 ? " negativa pede resposta" : " negativas pedem resposta") : "", rp.length ? (nota >= 4.5 ? VERDE_OK : nota >= 3.5 ? "#EAB308" : "#f87171") : "#fff")];
+  const cards = [cartao("reputacao", "Reputação", I.starEl, rp.length ? nota.toFixed(1).replace(".", ",") + " ★" : "Sem avaliações", rp.length + (rp.length === 1 ? " avaliação" : " avaliações") + " · " + pend + " sem resposta", neg ? neg + (neg === 1 ? " negativa pede resposta" : " negativas pedem resposta") : "", rp.length ? (nota >= 4.5 ? VERDE_OK : nota >= 3.5 ? "#f59e0b" : "#f87171") : "#fff")];
   if (!rec) {
     if (produto) {
       const risco = d.estoque.filter(i => i.qtd <= 0 || i.qtd <= i.min).length;
@@ -19090,12 +19131,12 @@ function PainelGovernanca({ d, rec, setTab }) {
     cards.push(cartao("equipe", "Indicadores", I.teamEl, rk.length ? "🥇 " + rk[0].n : "Sem equipe", rk.length ? f + " fechamentos · conversão " + (a ? Math.round(f / a * 100) : 0) + "%" : "Cadastre a equipe para ver o ranking", "", "#fff"));
   }
   return (
-    <div className="mb-5 rounded-2xl border border-[#D4AF37]/40 bg-[#0a0a0b] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Governança em destaque</p>
+    <div className="mb-5 rounded-2xl border border-[#D6BB6C]/40 bg-[#050505] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Governança em destaque</p>
       <p className="mt-0.5 text-xs text-gray-500">Sistema de governança empresarial: mostra gargalos, ritmo de execução e pontos de decisão do seu negócio.</p>
       <div className={"mt-3 grid gap-3 " + (cards.length > 1 ? "sm:grid-cols-3" : "")}>{cards}</div>
       <div className="mt-3 rounded-xl border border-[#27272a] bg-[#050505] p-4">
-        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]"><Icon d={I.lock} size={15} />Backup dos dados</p>
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D6BB6C]"><Icon d={I.lock} size={15} />Backup dos dados</p>
         <p className="mt-2 text-sm text-gray-200">{ultBk ? "Último backup copiado em " + new Date(ultBk).toLocaleDateString("pt-BR") + "." : "Nenhum backup copiado ainda."}</p>
         <p className="mt-1 text-xs text-gray-400">Copie o backup no fim desta página para guardar seus dados fora do navegador. Seus dados continuam intactos.</p>
       </div>
@@ -19132,26 +19173,26 @@ function Sugestoes({ itens, setD, email }) {
   const wa = "https://wa.me/5519998936621?text=" + encodeURIComponent("Olá! Segue meu feedback sobre o Elite 360 System AI.\nTipo: " + f.tipo + (comNota ? "\nNota: " + f.nota + "/5" : "") + "\n\n" + (f.mensagem.trim() || "[escreva aqui]"));
   return (
     <section id="sec-agendamento">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Avaliações e Sugestões</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Avaliações e Sugestões</h2>
       <p className="text-xs text-gray-500 mb-4">Conte o que está funcionando, o que travou e o que faria o sistema valer mais para você. A equipe Elite lê tudo.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="grid gap-2 sm:grid-cols-2">
           <select className={field} value={f.tipo} onChange={e => setF({ ...f, tipo: e.target.value })}>{TIPOS_FB.map(t => <option key={t}>{t}</option>)}</select>
           {comNota && <select className={field} value={f.nota} onChange={e => setF({ ...f, nota: e.target.value })}>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} {n === 1 ? "estrela" : "estrelas"}</option>)}</select>}
           <CampoLongo rows={4} className={field + " sm:col-span-2"} maxLength={1500} placeholder="Escreva a sua mensagem" value={f.mensagem} onChange={e => setF({ ...f, mensagem: e.target.value })} />
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={enviar} disabled={env} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black disabled:opacity-60">{env ? "Enviando..." : "Enviar para a equipe"}</button>
+          <button onClick={enviar} disabled={env} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-xs font-extrabold text-black disabled:opacity-60">{env ? "Enviando..." : "Enviar para a equipe"}</button>
           <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-[#27272a] px-4 py-2.5 text-xs text-gray-300">Enviar pelo WhatsApp</a>
-          {pendentes.length > 0 && nuvemCfg() && <button onClick={reenviar} disabled={env} className="rounded-xl border border-[#D4AF37]/50 px-4 py-2.5 text-xs text-[#D4AF37]">Reenviar pendentes ({pendentes.length})</button>}
+          {pendentes.length > 0 && nuvemCfg() && <button onClick={reenviar} disabled={env} className="rounded-xl border border-[#D6BB6C]/50 px-4 py-2.5 text-xs text-[#D6BB6C]">Reenviar pendentes ({pendentes.length})</button>}
         </div>
-        {msg && <p className="mt-3 text-xs text-[#EAB308]">{msg}</p>}
+        {msg && <p className="mt-3 text-xs text-[#DAC16D]">{msg}</p>}
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {itens.length === 0 && <p className="text-sm text-gray-500">Você ainda não enviou nenhuma mensagem.</p>}
         {itens.map(i => (
-          <div key={i.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-            <div className="flex items-start justify-between gap-2"><p className="text-sm font-semibold text-gray-100">{i.tipo}{i.nota ? " · " + "★".repeat(i.nota) : ""}</p><span className={"shrink-0 rounded-full border px-2 py-0.5 text-[10px] " + (i.enviado ? "border-[#34d399]/50 text-[#34d399]" : "border-[#D4AF37]/50 text-[#EAB308]")}>{i.enviado ? "Enviada" : "Salva no aparelho"}</span></div>
+          <div key={i.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+            <div className="flex items-start justify-between gap-2"><p className="text-sm font-semibold text-gray-100">{i.tipo}{i.nota ? " · " + "★".repeat(i.nota) : ""}</p><span className={"shrink-0 rounded-full border px-2 py-0.5 text-[10px] " + (i.enviado ? "border-[#34d399]/50 text-[#34d399]" : "border-[#D6BB6C]/50 text-[#DAC16D]")}>{i.enviado ? "Enviada" : "Salva no aparelho"}</span></div>
             <p className="mt-1 text-[11px] text-gray-500">{fmtData(i.data)}</p>
             <p className="mt-2 text-sm text-gray-300 whitespace-pre-line break-words">{i.mensagem}</p>
           </div>))}
@@ -19163,11 +19204,11 @@ function Sugestoes({ itens, setD, email }) {
 // ===== Módulos de governança: Estoque, Recorrência, Reputação e Indicadores =====
 const somaDias = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); const x = new Date(y, m - 1, d + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
 const zapDe = (c) => { const dg = String(c || "").replace(/\D/g, ""); return dg.length >= 10 ? "https://wa.me/" + (dg.length <= 11 ? "55" + dg : dg) : ""; };
-const kpi = (t, v, sub, cor) => (<div className="min-w-0 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-[10px] uppercase tracking-wider text-gray-500">{t}</p><p className="mt-1 text-lg font-extrabold break-words" style={{ color: cor || "#fff" }}>{v}</p>{sub && <p className="text-[10px] text-gray-500 break-words">{sub}</p>}</div>);
+const kpi = (t, v, sub, cor) => (<div className="min-w-0 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-[10px] uppercase tracking-wider text-gray-500">{t}</p><p className="mt-1 text-lg font-extrabold break-words" style={{ color: cor || "#fff" }}>{v}</p>{sub && <p className="text-[10px] text-gray-500 break-words">{sub}</p>}</div>);
 const confirmaExcluir = () => window.confirm("Excluir este registro? Essa ação não pode ser desfeita.");
 function TabsAdapt({ tb }) { const pf = React.useContext(PerfilCtx) || {}; return pf.nichoTipo === "produto" ? tb("estoque", "Estoque", I.boxEl) : tb("recorrencia", "Recorrência", I.repeatEl); }
-function Protegida({ titulo }) { return <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">{titulo}</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section>; }
-function ModuloNA({ nome, msg }) { return <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">{nome}</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">{msg}</p></section>; }
+function Protegida({ titulo }) { return <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">{titulo}</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section>; }
+function ModuloNA({ nome, msg }) { return <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">{nome}</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4 text-sm text-gray-400">{msg}</p></section>; }
 
 function Estoque({ itens, setD }) {
   const [f, setF] = useState({ nome: "", qtd: "", min: "", lead: "7" });
@@ -19178,15 +19219,15 @@ function Estoque({ itens, setD }) {
   const saida = (id) => { const n = qn(id); if (n <= 0) return; upd(a => a.map(i => i.id === id ? { ...i, qtd: Math.max(0, i.qtd - n), mov: [...i.mov, { d: hojeISO(), q: n }].slice(-200) } : i)); setQ({ ...q, [id]: "" }); };
   const entrada = (id) => { const n = qn(id); if (n <= 0) return; upd(a => a.map(i => i.id === id ? { ...i, qtd: i.qtd + n } : i)); setQ({ ...q, [id]: "" }); };
   const prever = (i) => { const mv = i.mov.filter(m => diasDesde(m.d) <= 30); if (!mv.length) return null; const janela = Math.min(30, Math.max(7, Math.max(...mv.map(m => diasDesde(m.d))) + 1)); const cons = mv.reduce((x, m) => x + m.q, 0) / janela; return { cons, dias: cons > 0 ? i.qtd / cons : null, repor: Math.max(0, Math.ceil(cons * (i.lead + 15) - i.qtd)) }; };
-  const stat = (i) => { const p = prever(i); if (i.qtd <= 0) return { ord: 0, nome: "Sem estoque", cor: "#f87171", p }; if (i.qtd <= i.min || (p && p.dias !== null && p.dias <= i.lead)) return { ord: 1, nome: "Reposição urgente", cor: "#f87171", p }; if (p && p.dias !== null && p.dias <= i.lead + 7) return { ord: 2, nome: "Atenção", cor: "#EAB308", p }; return { ord: 3, nome: p ? "Saudável" : "Sem histórico", cor: p ? VERDE_OK : "#9ca3af", p }; };
+  const stat = (i) => { const p = prever(i); if (i.qtd <= 0) return { ord: 0, nome: "Sem estoque", cor: "#f87171", p }; if (i.qtd <= i.min || (p && p.dias !== null && p.dias <= i.lead)) return { ord: 1, nome: "Reposição urgente", cor: "#f87171", p }; if (p && p.dias !== null && p.dias <= i.lead + 7) return { ord: 2, nome: "Atenção", cor: "#f59e0b", p }; return { ord: 3, nome: p ? "Saudável" : "Sem histórico", cor: p ? VERDE_OK : "#9ca3af", p }; };
   const lista = itens.map(i => ({ i, st: stat(i) })).sort((a, b) => a.st.ord - b.st.ord);
   const risco = lista.filter(x => x.st.ord <= 1).length;
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Inteligência Preditiva de Estoque</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Inteligência Preditiva de Estoque</h2>
       <p className="text-xs text-gray-500 mb-4">Registre as saídas no dia a dia. O sistema calcula o consumo médio dos últimos 30 dias, prevê a ruptura e sugere quanto repor.</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{kpi("Produtos", itens.length)}{kpi("Em risco", risco, "reposição urgente ou sem estoque", risco ? "#f87171" : VERDE_OK)}{kpi("Unidades em estoque", itens.reduce((x, i) => x + i.qtd, 0))}</div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-bold text-gray-100">Cadastrar produto</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-5">
           <input className={field + " sm:col-span-2"} placeholder="Nome do produto" maxLength={60} value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} />
@@ -19194,18 +19235,18 @@ function Estoque({ itens, setD }) {
           <input className={field} type="number" min="0" inputMode="numeric" placeholder="Estoque mínimo" value={f.min} onChange={e => setF({ ...f, min: e.target.value })} />
           <input className={field} type="number" min="1" inputMode="numeric" placeholder="Prazo de reposição (dias)" value={f.lead} onChange={e => setF({ ...f, lead: e.target.value })} />
         </div>
-        <button onClick={add} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar produto</button>
+        <button onClick={add} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar produto</button>
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {lista.length === 0 && <p className="text-sm text-gray-500">Nenhum produto cadastrado ainda.</p>}
         {lista.map(({ i, st }) => (
-          <div key={i.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div key={i.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
             <div className="flex items-start justify-between gap-2"><p className="min-w-0 break-words font-bold text-gray-100">{i.nome}</p><span className="shrink-0 rounded-full border px-2.5 py-1 text-[11px]" style={{ borderColor: st.cor, color: st.cor }}>{st.nome}</span></div>
             <p className="mt-2 text-sm text-gray-300">Em estoque: <b>{i.qtd}</b> · Mínimo: {i.min} · Reposição em {i.lead} dias</p>
             <p className="mt-1 text-xs text-gray-400 break-words">{st.p ? "Consumo médio: " + st.p.cons.toFixed(1).replace(".", ",") + " por dia" + (st.p.dias !== null ? " · Ruptura prevista em cerca de " + Math.floor(st.p.dias) + " dias" : "") + " · Sugestão de reposição: " + st.p.repor + " un." : "Registre saídas para liberar a previsão."}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <input className={field + " !w-24 !py-1.5 text-xs"} type="number" min="1" inputMode="numeric" placeholder="Qtd." value={q[i.id] || ""} onChange={e => setQ({ ...q, [i.id]: e.target.value })} />
-              <button onClick={() => saida(i.id)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Registrar saída</button>
+              <button onClick={() => saida(i.id)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Registrar saída</button>
               <button onClick={() => entrada(i.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Registrar entrada</button>
               <button onClick={() => { if (confirmaExcluir()) upd(a => a.filter(x => x.id !== i.id)); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-500 hover:text-red-400">Excluir</button>
             </div>
@@ -19224,7 +19265,7 @@ function Recorrencia({ itens, setD }) {
   const pago = (i) => { let n = somaDias(i.cob, i.ciclo); if (diasDesde(n) > 0) n = somaDias(hojeISO(), i.ciclo); upd(a => a.map(x => x.id === i.id ? { ...x, cob: n } : x)); };
   const dc = (i) => -diasDesde(i.cob), dr = (i) => i.ret ? -diasDesde(i.ret) : null;
   const rotulo = (n, ev) => n < 0 ? ev + " atrasado(a) há " + (-n) + (n === -1 ? " dia" : " dias") : n === 0 ? ev + " é hoje" : "em " + n + (n === 1 ? " dia" : " dias");
-  const cor = (n) => n === null ? "#9ca3af" : n < 0 ? "#f87171" : n <= 3 ? "#EAB308" : VERDE_OK;
+  const cor = (n) => n === null ? "#9ca3af" : n < 0 ? "#f87171" : n <= 3 ? "#f59e0b" : VERDE_OK;
   const lista = [...itens].sort((a, b) => Math.min(dc(a), dr(a) === null ? 999 : dr(a)) - Math.min(dc(b), dr(b) === null ? 999 : dr(b)));
   const acao = lista.filter(i => dc(i) <= 3 || (dr(i) !== null && dr(i) <= 3));
   const mrr = itens.reduce((x, i) => x + i.valor * 30 / i.ciclo, 0);
@@ -19233,10 +19274,10 @@ function Recorrencia({ itens, setD }) {
   const msgRet = (i) => "Olá, " + i.nome.split(/\s+/)[0] + "! Está chegando a hora do seu retorno" + (i.ret ? " (" + fmtData(i.ret) + ")" : "") + ". Qual o melhor dia e horário para você?";
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Gestão de Recorrência & Retornos</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Gestão de Recorrência & Retornos</h2>
       <p className="text-xs text-gray-500 mb-4">Controle a receita recorrente, a próxima cobrança e o retorno de cada cliente. Marcar a cobrança como recebida só avança a data; o lançamento financeiro continua sendo feito em Registrar Venda.</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kpi("Receita recorrente (mês)", brl(mrr), "estimativa mensal")}{kpi("Clientes recorrentes", itens.length)}{kpi("A cobrar em 7 dias", brl(prox7), "inclui atrasadas", prox7 > 0 ? "#EAB308" : "#fff")}{kpi("Precisam de ação", acao.length, "vencidas ou até 3 dias", acao.length ? "#f87171" : VERDE_OK)}</div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kpi("Receita recorrente (mês)", brl(mrr), "estimativa mensal")}{kpi("Clientes recorrentes", itens.length)}{kpi("A cobrar em 7 dias", brl(prox7), "inclui atrasadas", prox7 > 0 ? "#DAC16D" : "#fff")}{kpi("Precisam de ação", acao.length, "vencidas ou até 3 dias", acao.length ? "#f87171" : VERDE_OK)}</div>
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-bold text-gray-100">Cadastrar cliente recorrente</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <input className={field} placeholder="Nome do cliente" maxLength={80} value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} />
@@ -19247,19 +19288,19 @@ function Recorrencia({ itens, setD }) {
           <div><label className={lbl}>Próxima cobrança</label><input className={field} type="date" value={f.cob} onChange={e => setF({ ...f, cob: e.target.value })} /></div>
           <div><label className={lbl}>Data de retorno (opcional)</label><input className={field} type="date" value={f.ret} onChange={e => setF({ ...f, ret: e.target.value })} /></div>
         </div>
-        <button onClick={add} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar cliente</button>
-        {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+        <button onClick={add} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar cliente</button>
+        {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {lista.length === 0 && <p className="text-sm text-gray-500">Nenhum cliente recorrente cadastrado ainda.</p>}
         {lista.map(i => { const a = dc(i), r = dr(i), zl = zapDe(i.contato); return (
-          <div key={i.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div key={i.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
             <p className="break-words font-bold text-gray-100">{i.nome}</p>
             <p className="text-xs text-gray-500 break-words">{[i.servico, brl(i.valor) + " · " + (CICLOS.find(c => c[1] === i.ciclo) || ["a cada " + i.ciclo + " dias"])[0]].filter(Boolean).join(" · ")}</p>
             <p className="mt-2 text-sm" style={{ color: cor(a) }}>Cobrança: {fmtData(i.cob)} ({rotulo(a, "vencimento")})</p>
             {r !== null && <p className="text-sm" style={{ color: cor(r) }}>Retorno: {fmtData(i.ret)} ({rotulo(r, "retorno")})</p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => pago(i)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Cobrança recebida</button>
+              <button onClick={() => pago(i)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Cobrança recebida</button>
               {r !== null && <button onClick={() => upd(x => x.map(y => y.id === i.id ? { ...y, ret: "" } : y))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Retorno realizado</button>}
               {zl && <a href={zl + "?text=" + encodeURIComponent(msgCob(i))} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Cobrar no WhatsApp</a>}
               {zl && r !== null && <a href={zl + "?text=" + encodeURIComponent(msgRet(i))} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Lembrar retorno</a>}
@@ -19282,8 +19323,8 @@ const REP_CANAIS = ["Google", "Instagram", "Facebook", "WhatsApp", "Outro"];
 function AvisoEscopo({ hoje, externo, tA = "Funciona hoje, neste painel", tB = "Chega como benefício" }) {
   return (
     <div className="mb-4 grid gap-3 sm:grid-cols-2">
-      <div className="rounded-xl border border-[#34d399]/30 bg-[#09090b] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: VERDE_OK }}>{tA}</p><ul className="mt-1.5 space-y-1 text-xs text-gray-300">{hoje.map(t => <li key={t}>✓ {t}</li>)}</ul></div>
-      <div className="rounded-xl border border-[#D4AF37]/30 bg-[#09090b] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">{tB}</p><ul className="mt-1.5 space-y-1 text-xs text-gray-400">{externo.map(t => <li key={t}>◆ {t}</li>)}</ul></div>
+      <div className="rounded-xl border border-[#34d399]/30 bg-[#000000] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: VERDE_OK }}>{tA}</p><ul className="mt-1.5 space-y-1 text-xs text-gray-300">{hoje.map(t => <li key={t}>✓ {t}</li>)}</ul></div>
+      <div className="rounded-xl border border-[#D6BB6C]/30 bg-[#000000] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">{tB}</p><ul className="mt-1.5 space-y-1 text-xs text-gray-400">{externo.map(t => <li key={t}>◆ {t}</li>)}</ul></div>
     </div>
   );
 }
@@ -19303,11 +19344,11 @@ function Reputacao({ itens: itensBrutos, integ, setD }) {
   const pedido = "Olá! Foi um prazer te atender. 😊 Se a sua experiência foi boa, poderia nos avaliar? Leva menos de um minuto e ajuda muito o nosso trabalho." + (link ? "\n\n" + link : "");
   return (
     <section id="sec-reputacao">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Gestão de Reputação</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Gestão de Reputação</h2>
       <p className="text-xs text-gray-500 mb-3">Centralize as avaliações que você recebe em qualquer canal e acompanhe a sua reputação em um só lugar.</p>
       <AvisoEscopo hoje={["Registro manual das avaliações de qualquer canal (ficam salvas no sistema)", "Cálculo de nota média, respondidas e pendências", "Sugestão de resposta pronta para copiar", "Texto e link para pedir avaliação aos clientes"]} externo={["Leitura automática das avaliações do Google, direto no painel", "Enquanto isso, o registro aqui já organiza nota, pendências e respostas"]} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kpi("Nota média", total ? media.toFixed(1).replace(".", ",") + " ★" : "-", total + (total === 1 ? " avaliação" : " avaliações"), media >= 4.5 ? VERDE_OK : media >= 3.5 ? "#EAB308" : total ? "#f87171" : "#fff")}{kpi("Respondidas", total ? Math.round(resp / total * 100) + "%" : "-", resp + " de " + total)}{kpi("Negativas sem resposta", negSem, "prioridade de hoje", negSem ? "#f87171" : VERDE_OK)}{kpi("5 estrelas", itens.filter(r => r.nota === 5).length)}</div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kpi("Nota média", total ? media.toFixed(1).replace(".", ",") + " ★" : "-", total + (total === 1 ? " avaliação" : " avaliações"), media >= 4.5 ? VERDE_OK : media >= 3.5 ? "#DAC16D" : total ? "#f87171" : "#fff")}{kpi("Respondidas", total ? Math.round(resp / total * 100) + "%" : "-", resp + " de " + total)}{kpi("Negativas sem resposta", negSem, "prioridade de hoje", negSem ? "#f87171" : VERDE_OK)}{kpi("5 estrelas", itens.filter(r => r.nota === 5).length)}</div>
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-bold text-gray-100">Registrar avaliação</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-4">
           <select className={field} value={f.canal} onChange={e => setF({ ...f, canal: e.target.value })}>{REP_CANAIS.map(c => <option key={c}>{c}</option>)}</select>
@@ -19316,25 +19357,25 @@ function Reputacao({ itens: itensBrutos, integ, setD }) {
           <input className={field} type="date" value={f.data} onChange={e => setF({ ...f, data: e.target.value })} />
           <CampoLongo rows={2} className={field + " sm:col-span-4"} placeholder="Texto da avaliação" maxLength={1000} value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} />
         </div>
-        <button onClick={add} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar avaliação</button>
+        <button onClick={add} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar avaliação</button>
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-bold text-gray-100">Pedir avaliação aos clientes satisfeitos</p>
         <input className={field + " mt-2"} placeholder="Cole o link de avaliação do seu Perfil de Empresa no Google (opcional)" maxLength={300} value={link} onChange={e => setD(x => ({ ...x, integ: { ...x.integ, reviewLink: e.target.value.trim() } }))} />
         <p className="mt-2 text-[11px] text-gray-500">Para levar clientes à avaliação pública, use o link oficial da ficha do seu negócio no Google Meu Negócio. Os registros acima ficam só neste sistema; ler avaliações ao vivo da sua conta exige integração oficial (API do Google).</p>
         <p className="mt-2 whitespace-pre-line text-xs text-gray-400 break-words">{pedido}</p>
         <div className="mt-2"><CopyBtn texto={pedido} label="Copiar pedido" /></div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">{[["todas", "Todas"], ["pendentes", "Sem resposta"], ["negativas", "Negativas"]].map(([k, n]) => <button key={k} onClick={() => setFiltro(k)} className={"rounded-full border px-3 py-1 text-xs " + (filtro === k ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308]" : "border-[#27272a] text-gray-400")}>{n}</button>)}</div>
+      <div className="mt-4 flex flex-wrap gap-2">{[["todas", "Todas"], ["pendentes", "Sem resposta"], ["negativas", "Negativas"]].map(([k, n]) => <button key={k} onClick={() => setFiltro(k)} className={"rounded-full border px-3 py-1 text-xs " + (filtro === k ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#27272a] text-gray-400")}>{n}</button>)}</div>
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         {lista.length === 0 && <p className="text-sm text-gray-500">Nenhuma avaliação por aqui ainda.</p>}
         {lista.map(r => (
-          <div key={r.id} className={"min-w-0 rounded-2xl border bg-[#18181b] p-4 " + (r.nota <= 2 && !r.respondida ? "border-red-500/40" : "border-[#27272a]")}>
-            <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate font-semibold text-gray-100">{r.autor || "Sem nome"}</p><p className="text-[11px] text-gray-500">{r.canal} · {fmtData(r.data)}</p></div><span className="shrink-0 text-sm" style={{ color: r.nota >= 4 ? VERDE_OK : r.nota === 3 ? "#EAB308" : "#f87171" }}>{"★".repeat(r.nota)}{"☆".repeat(5 - r.nota)}</span></div>
+          <div key={r.id} className={"min-w-0 rounded-2xl border bg-[#0a0a0a] p-4 " + (r.nota <= 2 && !r.respondida ? "border-red-500/40" : "border-[#27272a]")}>
+            <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate font-semibold text-gray-100">{r.autor || "Sem nome"}</p><p className="text-[11px] text-gray-500">{r.canal} · {fmtData(r.data)}</p></div><span className="shrink-0 text-sm" style={{ color: r.nota >= 4 ? VERDE_OK : r.nota === 3 ? "#DAC16D" : "#f87171" }}>{"★".repeat(r.nota)}{"☆".repeat(5 - r.nota)}</span></div>
             {r.texto && <p className="mt-2 text-sm text-gray-300 whitespace-pre-line break-words">{r.texto}</p>}
-            {ver === r.id && <div className="mt-3 rounded-lg border border-[#D4AF37]/30 bg-[#09090b] p-3"><p className="whitespace-pre-line text-xs text-gray-300 break-words">{respostaAvaliacao(r)}</p><div className="mt-2"><CopyBtn texto={respostaAvaliacao(r)} label="Copiar resposta" /></div></div>}
+            {ver === r.id && <div className="mt-3 rounded-lg border border-[#D6BB6C]/30 bg-[#000000] p-3"><p className="whitespace-pre-line text-xs text-gray-300 break-words">{respostaAvaliacao(r)}</p><div className="mt-2"><CopyBtn texto={respostaAvaliacao(r)} label="Copiar resposta" /></div></div>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button onClick={() => setVer(ver === r.id ? null : r.id)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">{ver === r.id ? "Ocultar resposta" : "Gerar resposta"}</button>
+              <button onClick={() => setVer(ver === r.id ? null : r.id)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">{ver === r.id ? "Ocultar resposta" : "Gerar resposta"}</button>
               <button onClick={() => upd(a => a.map(x => x.id === r.id ? { ...x, respondida: !x.respondida } : x))} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">{r.respondida ? "Marcar como pendente" : "Marcar como respondida"}</button>
               <button onClick={() => { if (confirmaExcluir()) upd(a => a.filter(x => x.id !== r.id)); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-500 hover:text-red-400">Excluir</button>
             </div>
@@ -19355,16 +19396,16 @@ function Indicadores({ time, setD }) {
   const tot = rank.reduce((x, y) => ({ atend: x.atend + y.atend, fech: x.fech + y.fech, valor: x.valor + y.valor }), { atend: 0, fech: 0, valor: 0 });
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Painel de Indicadores Pessoais</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Painel de Indicadores Pessoais</h2>
       <p className="text-xs text-gray-500 mb-4">Produtividade da equipe no mês atual. Os números são lançados aqui por você; eles não alteram vendas nem o financeiro. Pontos: 1 por atendimento e 10 por fechamento.</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kpi("Pessoas na equipe", time.membros.length)}{kpi("Atendimentos", tot.atend)}{kpi("Fechamentos", tot.fech, tot.atend ? "conversão de " + Math.round(tot.fech / tot.atend * 100) + "%" : "")}{kpi("Valor fechado", brl(tot.valor))}</div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <p className="text-sm font-bold text-gray-100">Cadastrar pessoa</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-3"><input className={field} placeholder="Nome" maxLength={60} value={m.nome} onChange={e => setM({ ...m, nome: e.target.value })} /><input className={field} placeholder="Função" maxLength={60} value={m.funcao} onChange={e => setM({ ...m, funcao: e.target.value })} /><input className={field} type="number" min="0" inputMode="decimal" placeholder="Meta mensal (R$)" value={m.meta} onChange={e => setM({ ...m, meta: e.target.value })} /></div>
-          <button onClick={addM} className="mt-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar pessoa</button>
+          <button onClick={addM} className="mt-3 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar pessoa</button>
         </div>
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <p className="text-sm font-bold text-gray-100">Lançar produtividade</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <select className={field} value={r.membro} onChange={e => setR({ ...r, membro: e.target.value })}>{time.membros.length === 0 && <option value="">Cadastre uma pessoa</option>}{time.membros.map(x => <option key={x.id} value={x.id}>{x.nome}</option>)}</select>
@@ -19373,14 +19414,14 @@ function Indicadores({ time, setD }) {
             <input className={field} type="number" min="0" inputMode="numeric" placeholder="Fechamentos" value={r.fech} onChange={e => setR({ ...r, fech: e.target.value })} />
             <input className={field + " sm:col-span-2"} type="number" min="0" inputMode="decimal" placeholder="Valor fechado (R$)" value={r.valor} onChange={e => setR({ ...r, valor: e.target.value })} />
           </div>
-          <button onClick={addR} className="mt-3 rounded-xl border border-[#D4AF37]/50 px-5 py-2.5 text-xs font-bold text-[#D4AF37]">Registrar</button>
+          <button onClick={addR} className="mt-3 rounded-xl border border-[#D6BB6C]/50 px-5 py-2.5 text-xs font-bold text-[#D6BB6C]">Registrar</button>
         </div>
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {rank.length === 0 && <p className="text-sm text-gray-500">Cadastre a sua equipe para começar o ranking.</p>}
         {rank.map((x, i) => { const pct = x.mb.meta > 0 ? Math.min(100, x.valor / x.mb.meta * 100) : 0; return (
-          <div key={x.mb.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-            <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="break-words font-bold text-gray-100">{["🥇", "🥈", "🥉"][i] || (i + 1) + "º"} {x.mb.nome}</p><p className="text-[11px] text-gray-500">{x.mb.funcao || "Equipe"}</p></div><span className="shrink-0 rounded-full border border-[#D4AF37]/50 px-2.5 py-1 text-[11px] text-[#EAB308]">{x.pontos} pts</span></div>
+          <div key={x.mb.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+            <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="break-words font-bold text-gray-100">{["🥇", "🥈", "🥉"][i] || (i + 1) + "º"} {x.mb.nome}</p><p className="text-[11px] text-gray-500">{x.mb.funcao || "Equipe"}</p></div><span className="shrink-0 rounded-full border border-[#D6BB6C]/50 px-2.5 py-1 text-[11px] text-[#DAC16D]">{x.pontos} pts</span></div>
             <p className="mt-2 text-sm text-gray-300">{x.atend} atend. · {x.fech} fech. · conversão {Math.round(x.conv)}% · ticket {brl(x.ticket)}</p>
             <p className="mt-1 text-sm font-semibold" style={{ color: VERDE_OK }}>{brl(x.valor)}</p>
             {x.mb.meta > 0 && <div className="mt-2"><div className="h-2 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: pct + "%", background: VERDE_OK }} /></div><p className="mt-1 text-[11px] text-gray-500">{Math.round(x.mb.meta > 0 ? x.valor / x.mb.meta * 100 : 0)}% da meta de {brl(x.mb.meta)}</p></div>}
@@ -19482,29 +19523,29 @@ function Guia({ onTour }) {
   const btn = "rounded-xl px-4 py-3 text-sm font-extrabold";
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Guia & Tour</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Guia & Tour</h2>
       <p className="text-xs text-gray-500 mb-4">Apresentação executiva do sistema. O conteúdo se atualiza sozinho com as abas e as novidades ativas.</p>
-      <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4 sm:p-5">
         {suportado ? (
           <div className="flex flex-wrap items-center gap-2">
-            {estado === "idle" && <button onClick={ouvir} className={btn + " bg-gradient-to-r from-[#D4AF37] to-[#EAB308] text-black"}>▶ Ouvir Explicação do Sistema</button>}
-            {estado === "falando" && <button onClick={pausar} className={btn + " border border-[#D4AF37] text-[#EAB308]"}>⏸ Pausar</button>}
-            {estado === "pausado" && <button onClick={continuar} className={btn + " bg-gradient-to-r from-[#D4AF37] to-[#EAB308] text-black"}>▶ Continuar</button>}
+            {estado === "idle" && <button onClick={ouvir} className={btn + " bg-gradient-to-r from-[#DAC16D] to-[#C9A959] text-black"}>▶ Ouvir Explicação do Sistema</button>}
+            {estado === "falando" && <button onClick={pausar} className={btn + " border border-[#D6BB6C] text-[#DAC16D]"}>⏸ Pausar</button>}
+            {estado === "pausado" && <button onClick={continuar} className={btn + " bg-gradient-to-r from-[#DAC16D] to-[#C9A959] text-black"}>▶ Continuar</button>}
             {estado !== "idle" && <button onClick={parar} className={btn + " border border-[#27272a] text-gray-300"}>■ Parar</button>}
-            <button onClick={onTour} className="rounded-xl border border-[#27272a] px-4 py-3 text-sm text-gray-300 hover:border-[#D4AF37]/60">Rever o tour de boas-vindas</button>
+            <button onClick={onTour} className="rounded-xl border border-[#27272a] px-4 py-3 text-sm text-gray-300 hover:border-[#D6BB6C]/60">Rever o tour de boas-vindas</button>
           </div>
         ) : (
           <div><p className="text-sm text-gray-300">A narração por voz não é suportada neste navegador. Você pode ler o guia completo abaixo.</p><button onClick={onTour} className="mt-3 rounded-xl border border-[#27272a] px-4 py-3 text-sm text-gray-300">Rever o tour de boas-vindas</button></div>
         )}
-        {estado !== "idle" && <p className="mt-3 text-xs text-[#EAB308]">{estado === "pausado" ? "Narração pausada na seção " + (lendo + 1) + " de " + segs.length + ". Continuar retoma do mesmo ponto, com a mesma voz." : "Lendo agora a seção " + (lendo + 1) + " de " + segs.length + ": " + ((segs[lendo] || {}).titulo || "")}</p>}
+        {estado !== "idle" && <p className="mt-3 text-xs text-[#DAC16D]">{estado === "pausado" ? "Narração pausada na seção " + (lendo + 1) + " de " + segs.length + ". Continuar retoma do mesmo ponto, com a mesma voz." : "Lendo agora a seção " + (lendo + 1) + " de " + segs.length + ": " + ((segs[lendo] || {}).titulo || "")}</p>}
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {segs.map((sg, i) => (
-          <div key={sg.tipo + i + sg.titulo} className={"min-w-0 rounded-2xl border bg-[#18181b] p-4 transition " + (lendo === i ? "border-[#D4AF37] shadow-[0_0_14px_rgba(212,175,55,.35)]" : "border-[#27272a]") + (sg.tipo === "intro" || sg.tipo === "rotina" ? " lg:col-span-2" : "")}>
-            <p className="flex flex-wrap items-center gap-2 font-bold text-gray-100">{sg.titulo}{sg.apelido && <span className="rounded-full border border-[#D4AF37]/50 px-2 py-0.5 text-[10px] font-normal text-[#EAB308]">{sg.apelido}</span>}</p>
+          <div key={sg.tipo + i + sg.titulo} className={"min-w-0 rounded-2xl border bg-[#0a0a0a] p-4 transition " + (lendo === i ? "border-[#D6BB6C] shadow-[0_0_14px_rgba(214,187,108,.35)]" : "border-[#27272a]") + (sg.tipo === "intro" || sg.tipo === "rotina" ? " lg:col-span-2" : "")}>
+            <p className="flex flex-wrap items-center gap-2 font-bold text-gray-100">{sg.titulo}{sg.apelido && <span className="rounded-full border border-[#D6BB6C]/50 px-2 py-0.5 text-[10px] font-normal text-[#DAC16D]">{sg.apelido}</span>}</p>
             {sg.tipo === "modulo" && <>
               <p className="mt-2 text-sm text-gray-300 break-words">{sg.desc}</p>
-              {sg.dica && <p className="mt-3 rounded-lg border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-400 break-words"><b className="text-[#D4AF37]">Como extrair o máximo.</b> {sg.dica}</p>}
+              {sg.dica && <p className="mt-3 rounded-lg border border-[#27272a] bg-[#000000] p-3 text-xs text-gray-400 break-words"><b className="text-[#D6BB6C]">Como extrair o máximo.</b> {sg.dica}</p>}
             </>}
             {sg.tipo === "novidades" && <ul className="mt-2 grid gap-2">{sg.itens.map(n => <li key={n.id} className="text-sm text-gray-300 break-words"><b className="text-gray-100">{n.t}.</b> <span className="text-xs text-gray-500">{n.x}</span></li>)}</ul>}
             {(sg.tipo === "intro" || sg.tipo === "rotina") && <p className="mt-2 text-sm text-gray-300 break-words">{sg.texto}</p>}
@@ -19544,13 +19585,13 @@ function AnaliseEstrategica({ perfil }) {
   const nicho = perfil.nicho || "o seu segmento";
   const lista = (a) => a.map(x => "• " + x).join("\n");
   const texto = "INTELIGÊNCIA DE MERCADO | " + nicho + (perfil.cliente ? "\nCliente ideal considerado: " + perfil.cliente : "") + "\n\nPOSICIONAMENTO SUGERIDO\n" + M.pos + "\nModelo: Para [seu cliente ideal], [sua empresa] é a [categoria] que entrega [resultado], diferente de [alternativa comum] porque [prova].\n\nDIFERENCIAIS PARA EXPLORAR\n" + lista(M.dif) + "\n\nBRECHAS DE MERCADO COMUNS\n" + lista(M.brechas) + "\n\nAÇÕES PARA ESTA SEMANA\n" + lista(M.acoes);
-  const bloco = (t, itens) => (<div className="mt-3"><p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">{t}</p><ul className="mt-1 grid gap-1">{itens.map((x, i) => <li key={i} className="text-sm text-gray-300 break-words">• {x}</li>)}</ul></div>);
+  const bloco = (t, itens) => (<div className="mt-3"><p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">{t}</p><ul className="mt-1 grid gap-1">{itens.map((x, i) => <li key={i} className="text-sm text-gray-300 break-words">• {x}</li>)}</ul></div>);
   return (
     <div>
-      <button onClick={() => setVer(!ver)} className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black hover:brightness-110">{ver ? "Ocultar análise estratégica" : "Gerar análise estratégica em 1 clique"}</button>
+      <button onClick={() => setVer(!ver)} className="w-full rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black hover:brightness-110">{ver ? "Ocultar análise estratégica" : "Gerar análise estratégica em 1 clique"}</button>
       {ver && <div>
         <p className="mt-3 text-xs text-gray-400">Análise para: <b className="text-gray-200">{nicho}</b>{perfil.cliente ? <span> · Cliente ideal considerado: “{perfil.cliente}”</span> : null}</p>
-        <div className="mt-3"><p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">Posicionamento sugerido</p><p className="mt-1 text-sm text-gray-200 break-words">{M.pos}</p><p className="mt-2 text-xs text-gray-500 break-words">Modelo para completar: Para [seu cliente ideal], [sua empresa] é a [categoria] que entrega [resultado], diferente de [alternativa comum] porque [prova].</p></div>
+        <div className="mt-3"><p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">Posicionamento sugerido</p><p className="mt-1 text-sm text-gray-200 break-words">{M.pos}</p><p className="mt-2 text-xs text-gray-500 break-words">Modelo para completar: Para [seu cliente ideal], [sua empresa] é a [categoria] que entrega [resultado], diferente de [alternativa comum] porque [prova].</p></div>
         {bloco("Diferenciais para explorar", M.dif)}
         {bloco("Brechas de mercado comuns", M.brechas)}
         {bloco("Ações para esta semana", M.acoes)}
@@ -19563,10 +19604,10 @@ function AnaliseEstrategica({ perfil }) {
 function Mercado({ perfil, onConc }) {
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Inteligência de Mercado</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Inteligência de Mercado</h2>
       <p className="text-xs text-gray-500 mb-4">Diferenciais, brechas e posicionamento para o seu nicho. Altere o nicho no botão Editar Nicho do painel quando quiser.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5"><AnaliseEstrategica perfil={perfil} /></div>
-      <button onClick={onConc} className="mt-3 w-full rounded-xl border border-[#D4AF37]/50 py-3 text-sm font-bold text-[#D4AF37] hover:border-[#D4AF37]">Abrir buscas de concorrentes no Google</button>
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5"><AnaliseEstrategica perfil={perfil} /></div>
+      <button onClick={onConc} className="mt-3 w-full rounded-xl border border-[#D6BB6C]/50 py-3 text-sm font-bold text-[#D6BB6C] hover:border-[#D6BB6C]">Abrir buscas de concorrentes no Google</button>
     </section>
   );
 }
@@ -19580,29 +19621,29 @@ function Conquistas({ vendas, perfil }) {
   const msg = "Olá! Quero solicitar a minha Placa de Faturamento Elite. Nome: " + (perfil.nome || "-") + ". Empresa: " + (perfil.empresa || "-") + ". Marco: " + marco + ". Faturamento acumulado registrado: " + brl(acum) + ". Pode me informar a taxa de produção e envio?";
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Conquistas</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Conquistas</h2>
       <p className="text-xs text-gray-500 mb-4">Sua trilha de faturamento, somando todas as vendas fechadas registradas no sistema.</p>
-      <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4 sm:p-5">
+      <div className="rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4 sm:p-5">
         <p className="text-[11px] uppercase tracking-wider text-gray-400">Faturamento acumulado</p>
         <p className="mt-1 text-2xl sm:text-3xl font-extrabold break-words" style={{ color: VERDE_OK }}>{brl(acum)}</p>
         <div className="mt-5">
           {MARCOS.map((m, i) => { const ok = acum >= m[0]; const atual = prox && prox[0] === m[0]; const ant = i === 0 ? 0 : MARCOS[i - 1][0]; const pct = atual ? Math.max(0, Math.min(100, ((acum - ant) / (m[0] - ant)) * 100)) : (ok ? 100 : 0); return (
             <div key={m[0]} className="flex gap-3">
-              <div className="flex flex-col items-center"><span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold " + (ok ? "border-[#D4AF37] bg-[#D4AF37] text-black" : atual ? "border-[#D4AF37] text-[#EAB308]" : "border-[#27272a] text-gray-600")}>{ok ? "✓" : i + 1}</span>{i < MARCOS.length - 1 && <span className={"w-0.5 flex-1 min-h-[28px] " + (ok ? "bg-[#D4AF37]" : "bg-[#27272a]")} />}</div>
+              <div className="flex flex-col items-center"><span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold " + (ok ? "border-[#D6BB6C] bg-[#D6BB6C] text-black" : atual ? "border-[#D6BB6C] text-[#DAC16D]" : "border-[#27272a] text-gray-600")}>{ok ? "✓" : i + 1}</span>{i < MARCOS.length - 1 && <span className={"w-0.5 flex-1 min-h-[28px] " + (ok ? "bg-[#D6BB6C]" : "bg-[#27272a]")} />}</div>
               <div className="min-w-0 flex-1 pb-6">
-                <p className={"text-base font-extrabold " + (ok ? "text-[#EAB308]" : "text-gray-200")}>{m[1]}</p>
+                <p className={"text-base font-extrabold " + (ok ? "text-[#DAC16D]" : "text-gray-200")}>{m[1]}</p>
                 <p className="text-xs text-gray-500">{ok ? "Marco conquistado" : atual ? "Faltam " + brl(m[0] - acum) : "Próximo desafio"}</p>
                 {atual && <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: pct + "%", background: VERDE_OK }} /></div>}
               </div>
             </div>); })}
         </div>
-        <button onClick={() => setPlaca(true)} className="w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black hover:brightness-110">Solicitar Minha Placa de Faturamento</button>
+        <button onClick={() => setPlaca(true)} className="w-full rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black hover:brightness-110">Solicitar Minha Placa de Faturamento</button>
       </div>
       {placa && <Modal onClose={() => setPlaca(false)}>
-        <p className="text-base font-extrabold text-[#D4AF37]">🏆 Placa de Faturamento</p>
+        <p className="text-base font-extrabold text-[#D6BB6C]">🏆 Placa de Faturamento</p>
         <p className="mt-3 text-sm text-gray-300">A placa de faturamento é um item físico, feito para celebrar o seu marco. Por isso, existe uma taxa de produção e envio, definida conforme o porte da placa.</p>
         <p className="mt-2 text-xs text-gray-400">O suporte vai te informar os detalhes, o valor e o prazo. Sua solicitação já vai com o seu marco atual e o faturamento acumulado: <b className="text-gray-200">{marco}</b>.</p>
-        <a href={"https://wa.me/5519998936621?text=" + encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-center text-sm font-extrabold text-black">Falar com o suporte no WhatsApp</a>
+        <a href={"https://wa.me/5519998936621?text=" + encodeURIComponent(msg)} target="_blank" rel="noopener noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Falar com o suporte no WhatsApp</a>
         <button onClick={() => setPlaca(false)} className="mt-2 w-full rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Fechar</button>
       </Modal>}
     </section>
@@ -19703,7 +19744,7 @@ function QrDemo() {
   const dentro = (x, y) => { for (const [ox, oy] of [[0, 0], [N - 7, 0], [0, N - 7]]) { const a = x - ox, b = y - oy; if (a >= 0 && a < 7 && b >= 0 && b < 7) { const e = Math.max(Math.abs(a - 3), Math.abs(b - 3)); return e !== 2; } } return false; };
   const cel = [];
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const on = fin(x, y) ? dentro(x, y) : rnd() > 0.52; if (on) cel.push(<rect key={x + "-" + y} x={x} y={y} width="1" height="1" fill="#000" />); }
-  return (<div className="relative mx-auto w-40 rounded-xl bg-white p-2"><svg viewBox={"0 0 " + N + " " + N} className="w-full" shapeRendering="crispEdges">{cel}</svg><span className="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-6 rounded bg-black/80 py-1 text-center text-[10px] font-bold text-[#EAB308]">DEMONSTRAÇÃO</span></div>);
+  return (<div className="relative mx-auto w-40 rounded-xl bg-white p-2"><svg viewBox={"0 0 " + N + " " + N} className="w-full" shapeRendering="crispEdges">{cel}</svg><span className="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-6 rounded bg-black/80 py-1 text-center text-[10px] font-bold text-[#DAC16D]">DEMONSTRAÇÃO</span></div>);
 }
 const EXEMPLO_JSON = '[{"canal":"whatsapp","nome":"Maria","contato":"5511999998888","texto":"Quanto custa?"}]';
 const waApiUrl = () => { try { const m = document.querySelector('meta[name="elite-wa-api-url"]'); return String(window.ELITE_WA_API_URL || (m && m.content) || "").trim().replace(/\/+$/, ""); } catch (e) { return ""; } };
@@ -19732,26 +19773,26 @@ function ConexaoWhatsApp({ email }) {
   React.useEffect(() => { if (open) acao("/whatsapp/status"); }, [open]);
   React.useEffect(() => { if (!open || st !== "aguardando") return; const t = setInterval(() => { chamar("/whatsapp/status").then(aplica).catch(() => {}); }, 3000); return () => clearInterval(t); }, [open, st]);
   const rotulo = st === "conectado" ? "Conectado" : st === "aguardando" ? "Aguardando Leitura de QR Code" : "Desconectado";
-  const cor = st === "conectado" ? "border-[#34d399]/50 text-[#34d399]" : st === "aguardando" ? "border-[#D4AF37]/60 text-[#EAB308]" : "border-[#52525b] text-gray-400";
+  const cor = st === "conectado" ? "border-[#34d399]/50 text-[#34d399]" : st === "aguardando" ? "border-[#D6BB6C]/60 text-[#DAC16D]" : "border-[#52525b] text-gray-400";
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3">
-        <div className="min-w-0"><p className="text-sm font-bold text-[#D4AF37]">Conexão WhatsApp · o seu número</p><p className="text-xs text-gray-400">Conecte pelo QR Code. Cada conta conecta apenas o próprio número.</p></div>
-        <button onClick={() => setOpen(true)} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir conexão</button>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3">
+        <div className="min-w-0"><p className="text-sm font-bold text-[#D6BB6C]">Conexão WhatsApp · o seu número</p><p className="text-xs text-gray-400">Conecte pelo QR Code. Cada conta conecta apenas o próprio número.</p></div>
+        <button onClick={() => setOpen(true)} className="rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-bold text-black hover:bg-[#DAC16D]">Abrir conexão</button>
       </div>
       {open && <Modal onClose={() => setOpen(false)}>
-        <p className="text-base font-extrabold text-[#D4AF37]">Conexão WhatsApp</p>
+        <p className="text-base font-extrabold text-[#D6BB6C]">Conexão WhatsApp</p>
         <p className="mt-2"><span className={"inline-block rounded-full border px-3 py-1 text-xs font-bold " + cor}>{rotulo}</span></p>
         {st === "aguardando" && (qr ? <div className="mt-3 flex flex-col items-center rounded-xl bg-white p-3"><img src={qr} alt="QR Code para conectar o WhatsApp" className="h-56 w-56 max-w-full" /></div> : <p className="mt-3 text-xs text-gray-400">Gerando o QR Code. Aguarde alguns segundos.</p>)}
         {st === "aguardando" && <p className="mt-2 text-xs text-gray-300">No celular: WhatsApp, Aparelhos conectados, Conectar aparelho, e leia o QR Code.</p>}
         {st === "conectado" && <p className="mt-3 text-xs text-gray-300">O seu número está conectado a esta conta.</p>}
-        {msg && <p className="mt-3 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-2.5 text-xs text-[#EAB308]">{msg}</p>}
+        {msg && <p className="mt-3 rounded-lg border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-2.5 text-xs text-[#DAC16D]">{msg}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          {st === "desconectado" && <button disabled={busy} onClick={() => acao("/whatsapp/connect", "POST")} className="rounded-lg bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black disabled:opacity-50">Gerar QR Code</button>}
-          {st !== "desconectado" && <button disabled={busy} onClick={() => acao("/whatsapp/disconnect", "POST")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37] disabled:opacity-50">Desconectar</button>}
+          {st === "desconectado" && <button disabled={busy} onClick={() => acao("/whatsapp/connect", "POST")} className="rounded-lg bg-[#D6BB6C] px-3 py-2 text-xs font-bold text-black disabled:opacity-50">Gerar QR Code</button>}
+          {st !== "desconectado" && <button disabled={busy} onClick={() => acao("/whatsapp/disconnect", "POST")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs text-[#D6BB6C] disabled:opacity-50">Desconectar</button>}
           <button disabled={busy} onClick={() => acao("/whatsapp/status")} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300 disabled:opacity-50">Atualizar status</button>
         </div>
-        {hook && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#EAB308]">Seu endereço exclusivo de aviso</p><p className="mt-1 break-all text-xs text-gray-200">{hook}</p><div className="mt-2"><CopyBtn texto={hook} label="Copiar endereço" /></div><p className="mt-2 text-[11px] text-gray-500">Este endereço pertence somente à sua conta. Não o compartilhe.</p></div>}
+        {hook && <div className="mt-4 rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-[11px] font-extrabold uppercase tracking-wider text-[#DAC16D]">Seu endereço exclusivo de aviso</p><p className="mt-1 break-all text-xs text-gray-200">{hook}</p><div className="mt-2"><CopyBtn texto={hook} label="Copiar endereço" /></div><p className="mt-2 text-[11px] text-gray-500">Este endereço pertence somente à sua conta. Não o compartilhe.</p></div>}
         <button onClick={() => setOpen(false)} className="mt-4 w-full rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Fechar</button>
       </Modal>}
     </>
@@ -19798,25 +19839,25 @@ function LeadsTemperatura({ leads, inbox }) {
   const canais = ["todos", ...Array.from(new Set(todos.map(x => x.canal)))];
   const nomeC = (c) => c === "todos" ? "Todos os canais" : c === "manual" ? "Manual" : (CANAIS.find(x => x[0] === c) || [0, c])[1];
   const lista = todos.filter(x => (ft === "todos" || x.temp === ft) && (fc === "todos" || x.canal === fc)).slice(0, 20);
-  const chip = (on) => "rounded-full border px-3 py-1 text-xs " + (on ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308]" : "border-[#27272a] text-gray-400");
-  const corT = { Quente: "text-[#EAB308] border-[#D4AF37]/60", Morno: "text-amber-300 border-amber-400/50", Novo: "text-gray-300 border-[#3f3f46]", Frio: "text-red-300 border-red-400/40", Social: "text-gray-400 border-[#3f3f46]" };
+  const chip = (on) => "rounded-full border px-3 py-1 text-xs " + (on ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#27272a] text-gray-400");
+  const corT = { Quente: "text-[#DAC16D] border-[#D6BB6C]/60", Morno: "text-amber-300 border-amber-400/50", Novo: "text-gray-300 border-[#3f3f46]", Frio: "text-red-300 border-red-400/40", Social: "text-gray-400 border-[#3f3f46]" };
   return (
-    <details className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">🌡️ Temperatura dos Leads · Quentes {cont("Quente")} · Mornos {cont("Morno")} · Novos {cont("Novo")} · Frios {cont("Frio")} · Sociais {cont("Social")}</summary>
+    <details className="mt-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <summary className="cursor-pointer text-sm font-extrabold text-[#D6BB6C]">🌡️ Temperatura dos Leads · Quentes {cont("Quente")} · Mornos {cont("Morno")} · Novos {cont("Novo")} · Frios {cont("Frio")} · Sociais {cont("Social")}</summary>
       <p className="mt-2 text-xs text-gray-400">Classificação automática pela intenção da última mensagem: quente é quem perguntou preço, prazo ou quer agendar. Mensagem social, como oração ou bom dia, fica como contato social e não recebe oferta de venda. Cada cartão mostra o motivo da temperatura.</p>
       <div className="mt-3 flex flex-wrap gap-2">{["todos", "Quente", "Morno", "Novo", "Frio", "Social"].map(t => <button key={t} onClick={() => setFt(t)} className={chip(ft === t)}>{t === "todos" ? "Todas as temperaturas" : t + " (" + cont(t) + ")"}</button>)}</div>
       <div className="mt-2 flex flex-wrap gap-2">{canais.map(c => <button key={c} onClick={() => setFc(c)} className={chip(fc === c)}>{nomeC(c)}</button>)}</div>
       {lista.length === 0 ? <p className="mt-3 text-xs text-gray-500">Nenhum lead aberto neste filtro.</p> : <div className="mt-3 grid gap-3">{lista.map(x => { const zap = zapDe(x.l.tel); return (
-        <div key={x.l.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div key={x.l.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-gray-100">{x.l.nome}</p><span className={"rounded-full border px-2 py-0.5 text-[11px] font-bold " + corT[x.temp]}>{x.temp}</span><span className="rounded-full border border-[#27272a] px-2 py-0.5 text-[11px] text-gray-400">{nomeC(x.canal)}</span></div>
           <p className="mt-1.5 text-xs text-gray-300">{x.diag}</p>
           {x.texto && <p className="mt-1 text-xs text-gray-500">Última mensagem: “{x.texto.length > 120 ? x.texto.slice(0, 120) + "…" : x.texto}”</p>}
           {x.temp === "Social"
             ? <p className="mt-1 text-xs text-gray-300"><b className="text-gray-200">Contato social:</b> responda com cordialidade, sem oferta de venda e sem insistência.</p>
-            : <p className="mt-1 text-xs text-gray-300"><b className="text-[#EAB308]">Prazo ideal: </b>{x.prazo}</p>}
+            : <p className="mt-1 text-xs text-gray-300"><b className="text-[#DAC16D]">Prazo ideal: </b>{x.prazo}</p>}
           <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-gray-500">{x.temp === "Social" ? "Resposta cordial (sem oferta)" : "Mensagem sugerida"}</p>
           <p className="mt-1 rounded-lg border border-[#27272a] p-2 text-xs text-gray-200">{x.msg}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2"><CopyBtn texto={x.msg} label="Copiar mensagem" />{zap && <a href={zap + "?text=" + encodeURIComponent(x.msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#EAB308]">Abrir WhatsApp</a>}</div>
+          <div className="mt-2 flex flex-wrap items-center gap-2"><CopyBtn texto={x.msg} label="Copiar mensagem" />{zap && <a href={zap + "?text=" + encodeURIComponent(x.msg)} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DAC16D]">Abrir WhatsApp</a>}</div>
         </div>); })}</div>}
     </details>
   );
@@ -19844,18 +19885,18 @@ function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
   const zapLink = (c) => { const dg = String(c || "").replace(/\D/g, ""); return dg.length >= 10 ? "https://wa.me/" + (dg.length <= 11 ? "55" + dg : dg) : ""; };
   
   const painel = (k, nome, desc, extra) => { const on = integ[k] === "demo"; return (
-    <div key={k} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-      <div className="flex items-center justify-between gap-2"><p className="font-bold text-gray-100">{nome}</p><span className={"shrink-0 rounded-full border px-2.5 py-1 text-[11px] " + (on ? "border-[#D4AF37]/60 text-[#EAB308]" : "border-[#27272a] text-gray-500")}>{on ? "Exemplo ativo" : "Caixa de entrada ativa"}</span></div>
+    <div key={k} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+      <div className="flex items-center justify-between gap-2"><p className="font-bold text-gray-100">{nome}</p><span className={"shrink-0 rounded-full border px-2.5 py-1 text-[11px] " + (on ? "border-[#D6BB6C]/60 text-[#DAC16D]" : "border-[#27272a] text-gray-500")}>{on ? "Exemplo ativo" : "Caixa de entrada ativa"}</span></div>
       <p className="mt-2 text-xs text-gray-400">{desc}</p>
       {extra}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={() => setI(k, on ? "" : "demo")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-2 text-xs text-[#D4AF37]">{on ? "Ocultar exemplo" : "Conhecer o fluxo"}</button>
-        <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Cai na caixa de leads</span>
+        <button onClick={() => setI(k, on ? "" : "demo")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-2 text-xs text-[#D6BB6C]">{on ? "Ocultar exemplo" : "Conhecer o fluxo"}</button>
+        <span className="rounded-full bg-[#D6BB6C]/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Cai na caixa de leads</span>
       </div>
     </div>); };
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Integrações</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Integrações</h2>
       <p className="text-xs text-gray-500 mb-3">Reúna as mensagens dos seus canais e envie cada contato ao CRM com a tag de origem. Nada aqui altera vendas, metas ou o controle financeiro.</p>
       <AvisoEscopo hoje={["Caixa de entrada: adicionar mensagens manualmente", "Importar mensagens por JSON (via n8n, Make ou Zapier)", "Envio de cada contato ao CRM com tag de origem", "Conhecer o fluxo completo com mensagens de exemplo"]} externo={["Conexão automática dos canais, com as mensagens caindo direto na caixa de entrada", "Enquanto isso, a caixa de entrada já organiza tudo e envia ao CRM"]} />
       {!rec && <CaixaLeads d={{ perfil: perfil || {} }} setD={setD} />}
@@ -19869,52 +19910,52 @@ function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
         {painel("meta", "Meta (Instagram e Facebook)", "Quem preenche o formulário do seu anúncio cai direto na caixa de leads acima, com aviso no celular. Conecte a página em O que está ligado. Mensagens também entram manualmente ou por JSON.")}
         {painel("google", "Google Meu Negócio", "Avaliação nova do perfil conectado cai na caixa de leads e avisa no celular. Contatos também entram manualmente ou por JSON.")}
       </div>}
-      {!rec && <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">Chega como benefício</p>
+      {!rec && <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">Chega como benefício</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {[["Campanhas para a sua base com aprovação", "Mensagens personalizadas por nome e histórico, sempre com a sua aprovação antes de enviar."], ["Retomada automática de contatos", "Conversas paradas voltam para a sua fila com a mensagem pronta para aprovar."]].map(([t, dsc]) => (
-            <div key={t} className="flex items-center gap-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-              <span className="min-w-0"><span className="block text-sm font-semibold text-gray-200">{t} <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></span><span className="block text-xs text-gray-500">{dsc}</span></span>
+            <div key={t} className="flex items-center gap-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+              <span className="min-w-0"><span className="block text-sm font-semibold text-gray-200">{t} <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span></span><span className="block text-xs text-gray-500">{dsc}</span></span>
             </div>))}
         </div>
       </div>}
-      <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="mr-auto font-bold text-gray-100">Caixa de Entrada Omnichannel{naoLidas > 0 && <span className="ml-2 rounded-full bg-[#D4AF37] px-2 py-0.5 text-[11px] font-extrabold text-black">{naoLidas}</span>}</p>
-          {!rec && <label className="flex items-center gap-2 text-xs text-gray-400 cursor-pointer"><input type="checkbox" className="accent-[#D4AF37]" checked={auto} onChange={e => setI("auto", e.target.checked)} />Enviar ao CRM automaticamente</label>}
+          <p className="mr-auto font-bold text-gray-100">Caixa de Entrada Omnichannel{naoLidas > 0 && <span className="ml-2 rounded-full bg-[#D6BB6C] px-2 py-0.5 text-[11px] font-extrabold text-black">{naoLidas}</span>}</p>
+          {!rec && <label className="flex items-center gap-2 text-xs text-gray-400 cursor-pointer"><input type="checkbox" className="accent-[#D6BB6C]" checked={auto} onChange={e => setI("auto", e.target.checked)} />Enviar ao CRM automaticamente</label>}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          {[["todos", "Todos"], ...CANAIS.filter(c => c[0] !== "outro").map(c => [c[0], c[1]])].map(([k, n]) => <button key={k} onClick={() => setFiltro(k)} className={"rounded-full border px-3 py-1 text-xs " + (filtro === k ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308]" : "border-[#27272a] text-gray-400")}>{n}</button>)}
+          {[["todos", "Todos"], ...CANAIS.filter(c => c[0] !== "outro").map(c => [c[0], c[1]])].map(([k, n]) => <button key={k} onClick={() => setFiltro(k)} className={"rounded-full border px-3 py-1 text-xs " + (filtro === k ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#27272a] text-gray-400")}>{n}</button>)}
         </div>
-        <details className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-          <summary className="cursor-pointer text-xs font-semibold text-[#D4AF37]">Adicionar mensagem ou importar JSON</summary>
+        <details className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+          <summary className="cursor-pointer text-xs font-semibold text-[#D6BB6C]">Adicionar mensagem ou importar JSON</summary>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <select className={field} value={f.canal} onChange={e => setF({ ...f, canal: e.target.value })}>{CANAIS.map(c => <option key={c[0]} value={c[0]}>{c[1]}</option>)}</select>
             <input className={field} placeholder="Nome" value={f.nome} onChange={e => setF({ ...f, nome: e.target.value })} />
             <input className={field} placeholder="Telefone, @perfil ou e-mail" value={f.contato} onChange={e => setF({ ...f, contato: e.target.value })} />
             <CampoTexto className={field} placeholder="Mensagem recebida" value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} />
           </div>
-          <button onClick={add} className="mt-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar à caixa de entrada</button>
+          <button onClick={add} className="mt-2 rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] px-5 py-2.5 text-xs font-extrabold text-black">Adicionar à caixa de entrada</button>
           <p className="mt-4 text-[11px] text-gray-500">Webhook leve: esta página não recebe chamadas externas sozinha. Use uma automação (n8n, Make ou Zapier), copie o JSON e cole abaixo. Formato:</p>
           <pre className="mt-1 overflow-x-auto rounded-lg bg-black/40 p-2 text-[11px] text-gray-400">{EXEMPLO_JSON}</pre>
           <CampoLongo rows={3} className={field + " mt-2"} placeholder="Cole o JSON aqui" value={js} onChange={e => setJs(e.target.value)} />
-          <button onClick={importar} className="mt-2 rounded-xl border border-[#D4AF37]/50 px-5 py-2.5 text-xs text-[#D4AF37]">Importar JSON</button>
+          <button onClick={importar} className="mt-2 rounded-xl border border-[#D6BB6C]/50 px-5 py-2.5 text-xs text-[#D6BB6C]">Importar JSON</button>
           {!rec && <div className="mt-3 flex flex-wrap gap-2"><button onClick={demo} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-300">Carregar mensagens de demonstração</button>{inbox.some(i => i.demo) && <button onClick={limparDemo} className="rounded-lg border border-[#27272a] px-3 py-2 text-xs text-gray-400">Remover demonstrações</button>}</div>}
         </details>
-        {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+        {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           {lista.length === 0 && <p className="text-sm text-gray-500">Nenhuma mensagem por aqui ainda.</p>}
           {lista.map(i => { const cor = (CANAIS.find(c => c[0] === i.canal) || CANAIS[4])[2], zl = i.canal === "whatsapp" ? zapLink(i.contato) : ""; return (
-            <div key={i.id} className={"min-w-0 rounded-xl border p-3 " + (i.lido ? "border-[#27272a]" : "border-[#D4AF37]/50")}>
+            <div key={i.id} className={"min-w-0 rounded-xl border p-3 " + (i.lido ? "border-[#27272a]" : "border-[#D6BB6C]/50")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0"><p className="truncate font-semibold text-gray-100">{i.nome || i.contato || "Contato sem nome"}</p><p className="truncate text-[11px] text-gray-500">{[i.contato, new Date(i.quando).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")}</p></div>
                 <span className="shrink-0 rounded-full border px-2 py-0.5 text-[11px]" style={{ borderColor: cor, color: cor }}>{nomeCanal(i.canal)}</span>
               </div>
               {i.texto && <p className="mt-2 text-sm text-gray-300 whitespace-pre-line break-words">{i.texto}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                {i.demo && <span className="rounded-full border border-[#D4AF37]/50 px-2 py-0.5 text-[10px] text-[#EAB308]">DEMO</span>}
+                {i.demo && <span className="rounded-full border border-[#D6BB6C]/50 px-2 py-0.5 text-[10px] text-[#DAC16D]">DEMO</span>}
                 {i.leadId && <span className="rounded-full border border-[#34d399]/50 px-2 py-0.5 text-[10px]" style={{ color: VERDE_OK }}>No CRM</span>}
-                {!i.demo && !i.leadId && <button onClick={() => enviarCRM(i)} className="rounded-lg border border-[#D4AF37]/50 px-2.5 py-1.5 text-xs text-[#D4AF37]">Enviar ao CRM</button>}
+                {!i.demo && !i.leadId && <button onClick={() => enviarCRM(i)} className="rounded-lg border border-[#D6BB6C]/50 px-2.5 py-1.5 text-xs text-[#D6BB6C]">Enviar ao CRM</button>}
                 {zl && <a href={zl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-300">Responder no WhatsApp</a>}
                 {!i.lido && <button onClick={() => marcar(i.id)} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-400">Marcar como lida</button>}
                 <button onClick={() => excluir(i.id)} className="rounded-lg border border-[#27272a] px-2.5 py-1.5 text-xs text-gray-400 hover:text-red-400">Excluir</button>
@@ -19928,7 +19969,7 @@ function Integracoes({ inbox, integ, leads, setD, rec, email, perfil }) {
 }
 
 const STATUS_AG = ["Agendado", "Concluído", "Cancelado", "Faltou"];
-const stAg = { "Agendado": "bg-[#D4AF37]/15 text-[#EAB308] border-[#D4AF37]/50", "Concluído": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", "Cancelado": "bg-[#27272a] text-gray-400 border-[#27272a]", "Faltou": "bg-red-500/10 text-red-300 border-red-500/30" };
+const stAg = { "Agendado": "bg-[#D6BB6C]/15 text-[#DAC16D] border-[#D6BB6C]/50", "Concluído": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", "Cancelado": "bg-[#27272a] text-gray-400 border-[#27272a]", "Faltou": "bg-red-500/10 text-red-300 border-red-500/30" };
 const isoDe = (dt) => dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
 const semanaDe = () => { const h = new Date(); const dow = (h.getDay() + 6) % 7; const ini = new Date(h.getFullYear(), h.getMonth(), h.getDate() - dow); const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 6); return [isoDe(ini), isoDe(fim)]; };
 const diaSemDe = (iso) => { const t = String(iso || ""); if (!/^\d{4}-\d{2}-\d{2}/.test(t)) return -1; const [y, m, d] = t.slice(0, 10).split("-").map(Number); const dia = new Date(y, m - 1, d).getDay(); return Number.isNaN(dia) ? -1 : dia; };
@@ -20020,23 +20061,23 @@ function Agenda({ agenda: agendaBruta, setAgenda, perfil, email }) {
   };
   const editar = (a) => { setF({ nome: a.nome, serv: a.servico, data: a.data, hora: a.hora, status: a.status, obs: a.obs }); setEditId(a.id); setErr(""); setAviso(""); setConf(null); };
   const mudar = (id, status) => setAgenda(agenda.map(a => a.id === id ? { ...a, status } : a));
-  const chip = (k, t, n) => <button key={k} onClick={() => setPer(k)} className={"rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold " + (per === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}{n != null ? " (" + n + ")" : ""}</button>;
+  const chip = (k, t, n) => <button key={k} onClick={() => setPer(k)} className={"rounded-xl border px-4 py-2 text-xs sm:text-sm font-semibold " + (per === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}{n != null ? " (" + n + ")" : ""}</button>;
   return (
     <section id="sec-agenda">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Agenda Comercial & {rot.clientes}</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Agenda Comercial & {rot.clientes}</h2>
       <p className="text-xs text-gray-500 mb-4">Cadastre, edite e conclua agendamentos. Tudo é salvo na hora neste aparelho.</p>
-      <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-bold text-gray-100">Google Agenda (sincronizar)</p>
         <p className="mt-1 text-xs text-gray-400">Conecte a agenda Google da sua empresa para buscar os compromissos e enviar os agendamentos daqui para lá. A conexão é gratuita via OAuth e não precisa de aprovação como a do Google Business. Cada login conecta só a própria agenda. {gConn.oauth ? "Conta Google conectada" + (gConn.oauthEmail ? ": " + gConn.oauthEmail : "") + ". A sincronização usa essa conta." : "Conta Google não conectada aqui. Conecte na seção Avaliações do Google (Conteúdo), com um clique e sem colar chave."}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           
           <div><label className={lbl}>ID do calendário</label><input className={field} placeholder="primary" value={gConn.calendarId || ""} onChange={e => guardarGConn({ ...gConn, calendarId: e.target.value })} /></div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2"><button onClick={buscarGoogleAgenda} disabled={gBusy} className="rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-bold text-black hover:bg-[#EAB308] disabled:opacity-50">{gBusy ? "Buscando..." : "Buscar compromissos do Google"}</button></div>
+        <div className="mt-3 flex flex-wrap gap-2"><button onClick={buscarGoogleAgenda} disabled={gBusy} className="rounded-xl bg-[#D6BB6C] px-4 py-2 text-sm font-bold text-black hover:bg-[#DAC16D] disabled:opacity-50">{gBusy ? "Buscando..." : "Buscar compromissos do Google"}</button></div>
         <p className="mt-3 text-[11px] text-gray-500">Passo a passo: 1. Conecte a conta Google na seção Avaliações do Google. 2. Toque em Buscar compromissos do Google. Sem conexão, a agenda local continua funcionando. Para enviar um agendamento daqui para o Google, toque em "Enviar p/ Google" no cartão do compromisso.</p>
-        {gMsg && <p className="mt-2 text-xs text-[#EAB308]">{gMsg}</p>}
+        {gMsg && <p className="mt-2 text-xs text-[#DAC16D]">{gMsg}</p>}
       </div>
-      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className={lbl}>{editId ? "Editar " + rot.sessao.toLowerCase() : rot.novo}</p>
         <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="min-w-0"><label className={lbl}>{rot.cliente}</label><input className={field} placeholder={"Nome do " + rot.cliente.toLowerCase()} value={f.nome} onChange={up("nome")} /></div>
@@ -20050,19 +20091,19 @@ function Agenda({ agenda: agendaBruta, setAgenda, perfil, email }) {
         </div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">O cliente respondeu com uma data?</p>
             <p className="mt-1 text-[11px] text-gray-500">Cole a resposta dele e o sistema preenche a data e o horário no formulário, sem marcar dois compromissos no mesmo horário (o conflito continua sendo avisado ao salvar).</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <input className={field + " !flex-1 min-w-[180px]"} placeholder="Ex.: quinta às 14h pode ser" value={txtCliente} onChange={e => setTxtCliente(e.target.value)} />
-              <button onClick={interpretarCliente} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Preencher data e horário</button>
+              <button onClick={interpretarCliente} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Preencher data e horário</button>
             </div>
-            {msgCliente && <p className="mt-2 text-xs text-[#EAB308]">{msgCliente}</p>}
+            {msgCliente && <p className="mt-2 text-xs text-[#DAC16D]">{msgCliente}</p>}
           </div>
           <button onClick={salvar} className="rounded-xl px-5 py-2.5 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>{editId ? "Salvar alterações" : vocabNicho(perfil).agendarBtn}</button>
           {editId && <button onClick={limpa} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm text-gray-300">Cancelar edição</button>}
         </div>
-        {aviso && <p className="mt-2 text-xs text-[#EAB308]">{aviso}</p>}
+        {aviso && <p className="mt-2 text-xs text-[#DAC16D]">{aviso}</p>}
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {chip("hoje", "Hoje", nHoje)}{chip("semana", "Semana", nSem)}{chip("todos", "Todos", null)}
@@ -20071,7 +20112,7 @@ function Agenda({ agenda: agendaBruta, setAgenda, perfil, email }) {
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {lista.length === 0 && <p className="text-sm text-gray-500">Nenhum compromisso neste filtro.</p>}
         {lista.map(a => { const atras = a.status === "Agendado" && a.data && (a.data + " " + a.hora) < agora; const _m = a.data === hoje && a.status === "Agendado" && /^\d{2}:\d{2}$/.test(a.hora) ? (parseInt(a.hora.slice(0, 2), 10) * 60 + parseInt(a.hora.slice(3), 10)) - (new Date().getHours() * 60 + new Date().getMinutes()) : -1; return (
-          <div key={a.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+          <div key={a.id} className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="font-semibold text-gray-100 break-words">{a.nome}</p><p className="text-xs text-gray-500 break-words">{a.servico || "Serviço não informado"}</p></div>
               <div className="shrink-0 text-right"><p className="text-base font-extrabold" style={{ color: VERDE_OK }}>{a.hora}</p><p className="text-[11px] text-gray-500">{DIAS[diaSemDe(a.data)] || ""} {a.data ? fmtData(a.data).slice(0, 5) : "sem data"}</p></div>
@@ -20080,7 +20121,7 @@ function Agenda({ agenda: agendaBruta, setAgenda, perfil, email }) {
             {a.obs && <p className="mt-2 text-sm text-gray-300 break-words">{a.obs}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {a.status === "Agendado" ? <button onClick={() => mudar(a.id, "Concluído")} className="rounded-lg px-3 py-1.5 text-xs font-bold text-black" style={{ background: VERDE_OK }}>Concluir</button> : <button onClick={() => mudar(a.id, "Agendado")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Reabrir</button>}
-              <button onClick={() => editar(a)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Editar</button>
+              <button onClick={() => editar(a)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Editar</button>
               {a.status === "Agendado" && !a.googleId && <button onClick={() => enviarGoogleAgenda(a)} disabled={gBusy} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 disabled:opacity-50">Enviar p/ Google</button>}
               {a.googleId && <span className="rounded-full border border-[#34d399]/40 px-2.5 py-0.5 text-[11px] text-[#34d399]">No Google</span>}
               {a.status === "Agendado" && <button onClick={() => mudar(a.id, "Cancelado")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400">Cancelar</button>}
@@ -20273,25 +20314,25 @@ function Lembretes({ d, onPerfil }) {
   const ativos = p.avisos !== false;
   const pedir = async () => { try { setPerm(await Notification.requestPermission()); } catch (e) {} };
   return (
-    <div className="mb-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+    <div className="mb-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#D4AF37] mr-auto"><Icon d={I.bell} size={14} />Lembretes{al.length > 0 ? " (" + al.length + ")" : ""}</span>
+        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#D6BB6C] mr-auto"><Icon d={I.bell} size={14} />Lembretes{al.length > 0 ? " (" + al.length + ")" : ""}</span>
         <label className="flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer"><input type="checkbox" className="accent-[#34d399]" checked={ativos} onChange={e => onPerfil({ avisos: e.target.checked })} />Ativos</label>
         <select className={field + " !w-auto !py-1.5 text-xs"} value={p.somAviso || "sino"} onChange={e => onPerfil({ somAviso: e.target.value })} aria-label="Som de aviso">{SONS_AVISO.map(([k, t]) => <option key={k} value={k}>Som: {t}</option>)}</select>
-        <button onClick={() => tocarAviso(p.somAviso || "sino")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Testar som</button>
-        {perm === "default" && <button onClick={pedir} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Ativar notificações do aparelho</button>}
+        <button onClick={() => tocarAviso(p.somAviso || "sino")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Testar som</button>
+        {perm === "default" && <button onClick={pedir} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Ativar notificações do aparelho</button>}
       </div>
       {!exp && <p className="mt-2 text-xs text-gray-500">Lembretes pausados: fora do expediente configurado.</p>}
       {exp && al.length === 0 && extras.length === 0 && <p className="mt-2 text-xs text-gray-500">Nenhum lembrete agora. Atendimentos próximos e follow-ups vencidos aparecem aqui.</p>}
-      {al.length > 0 && <div className="mt-2 grid gap-2">{al.map(a => <p key={a.key} className={"rounded-xl border px-3 py-2 text-sm break-words " + (a.tipo === "atraso" ? "border-red-500/40 bg-red-500/10 text-red-300" : a.tipo === "lead" ? "border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#EAB308]" : "border-[#34d399]/40 bg-[#34d399]/5 text-[#34d399]")}>{a.texto}</p>)}</div>}
-      {extras.length > 0 && <div className="mt-2 grid gap-2">{extras.map(a => <p key={a.key} className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-2 text-sm break-words text-[#EAB308]">{a.texto}</p>)}</div>}
-      <div className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">🗓️ Rotina de revisão · domingo à noite</p>
+      {al.length > 0 && <div className="mt-2 grid gap-2">{al.map(a => <p key={a.key} className={"rounded-xl border px-3 py-2 text-sm break-words " + (a.tipo === "atraso" ? "border-red-500/40 bg-red-500/10 text-red-300" : a.tipo === "lead" ? "border-[#D6BB6C]/40 bg-[#D6BB6C]/10 text-[#DAC16D]" : "border-[#34d399]/40 bg-[#34d399]/5 text-[#34d399]")}>{a.texto}</p>)}</div>}
+      {extras.length > 0 && <div className="mt-2 grid gap-2">{extras.map(a => <p key={a.key} className="rounded-xl border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 px-3 py-2 text-sm break-words text-[#DAC16D]">{a.texto}</p>)}</div>}
+      <div className="mt-3 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">🗓️ Rotina de revisão · domingo à noite</p>
         <p className="mt-1 text-xs text-gray-300">Revise a agenda da semana, reative os leads frios e defina as 3 prioridades de segunda.</p>
         <p className="mt-2 text-[11px] text-gray-500">Alertas na tela bloqueada do celular, fora do navegador, dependem de um lembrete nativo do aparelho (app Lembretes ou Alarme) ou de configuração externa. Com a página fechada, o painel não envia aviso sozinho.</p>
       </div>
-      <div className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-3">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#EAB308]">Regras de follow-up</p>
+      <div className="mt-3 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-3">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#DAC16D]">Regras de follow-up</p>
         <p className="mt-1 text-xs text-gray-300">No máximo 3 follow-ups por lead: 2 dias, mais 2 dias, mais 4 dias. O follow-up para no primeiro não, quando a reunião é marcada ou depois de 30 dias. Fim de semana vai para segunda.</p>
       </div>
     </div>
@@ -20332,10 +20373,10 @@ function ProLabore({ pf, setPf, vendas, perfil }) {
     limpa();
   };
   const editar = (x) => { setF({ tipo: x.tipo, cat: x.cat, valor: String(x.valor).replace(".", ","), data: x.data, desc: x.desc || "" }); setEditId(x.id); setErr(""); setConf(null); };
-  const card = (t, v, c) => (<div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="mt-1 text-lg sm:text-xl font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>);
+  const card = (t, v, c) => (<div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4"><p className="text-[11px] uppercase tracking-wider text-gray-400">{t}</p><p className="mt-1 text-lg sm:text-xl font-extrabold break-words" style={{ color: c || "#fff" }}>{v}</p></div>);
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Pró-Labore & Finanças Pessoais</h2>
       <p className="text-xs text-gray-500 mb-4">Controle pessoal do empresário, separado do caixa da empresa. Fica salvo neste aparelho e só quem tem a senha de governança acessa.</p>
       <div className="mb-4 max-w-xs"><label className={lbl}>Mês</label>
         <select className={field} value={mes} onChange={e => setMes(e.target.value)}>{meses.map(m => <option key={m} value={m === atual ? "atual" : m}>{nomeMes(m)}{m === atual ? " (atual)" : ""}</option>)}</select>
@@ -20344,9 +20385,9 @@ function ProLabore({ pf, setPf, vendas, perfil }) {
         {card("Entradas", brl(ent), VERDE_OK)}{card("Saídas", brl(sai))}{card("Saldo do mês", brl(saldo), saldo < 0 ? "#f87171" : VERDE_OK)}
       </div>
       {(lucroEmp !== 0 || retirado > 0) && <p className="mt-3 text-xs text-gray-400 break-words">Retirado da empresa em {nomeMes(mesSel)}: <b className="text-gray-200">{brl(retirado)}</b> | Lucro operacional real da empresa no mês: <b className="text-gray-200">{brl(lucroEmp)}</b>.</p>}
-      <div className="mt-5 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+      <div className="mt-5 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
         <p className={lbl}>{editId ? "Editar lançamento" : "Novo lançamento"}</p>
-        <div className="grid grid-cols-2 gap-2 mb-3">{[["entrada", "Entrada"], ["saida", "Saída"]].map(([k, t]) => <button key={k} onClick={() => trocaTipo(k)} className={"rounded-xl border py-2.5 text-sm font-semibold " + (f.tipo === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
+        <div className="grid grid-cols-2 gap-2 mb-3">{[["entrada", "Entrada"], ["saida", "Saída"]].map(([k, t]) => <button key={k} onClick={() => trocaTipo(k)} className={"rounded-xl border py-2.5 text-sm font-semibold " + (f.tipo === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
         <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="min-w-0"><label className={lbl}>Categoria</label><select className={field} value={f.cat} onChange={e => setF({ ...f, cat: e.target.value })}>{cats.map(c => <option key={c}>{c}</option>)}</select></div>
           <div className="min-w-0"><label className={lbl}>Valor (R$)</label><input className={field} inputMode="decimal" placeholder="Ex: 3500,00" value={f.valor} onChange={e => setF({ ...f, valor: e.target.value })} /></div>
@@ -20359,20 +20400,20 @@ function ProLabore({ pf, setPf, vendas, perfil }) {
           {editId && <button onClick={limpa} className="rounded-xl border border-[#27272a] px-4 py-2.5 text-sm text-gray-300">Cancelar edição</button>}
         </div>
       </div>
-      {porCat.length > 0 && <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      {porCat.length > 0 && <div className="mt-5 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className={lbl}>Saídas por categoria</p>
-        <div className="grid gap-3">{porCat.map(([c, v]) => <div key={c}><div className="flex justify-between text-xs text-gray-300"><span>{c}</span><span>{brl(v)} ({(v / sai * 100).toFixed(0)}%)</span></div><div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: (v / sai * 100) + "%", background: c === "Investimentos" ? VERDE_OK : "#D4AF37" }} /></div></div>)}</div>
+        <div className="grid gap-3">{porCat.map(([c, v]) => <div key={c}><div className="flex justify-between text-xs text-gray-300"><span>{c}</span><span>{brl(v)} ({(v / sai * 100).toFixed(0)}%)</span></div><div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#27272a]"><div className="h-full rounded-full" style={{ width: (v / sai * 100) + "%", background: c === "Investimentos" ? VERDE_OK : "#D6BB6C" }} /></div></div>)}</div>
       </div>}
       <div className="mt-5 grid gap-2 lg:grid-cols-2">
         {doMes.length === 0 && <p className="text-sm text-gray-500">Nenhum lançamento em {nomeMes(mesSel)}.</p>}
         {[...doMes].sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id).map(x => (
-          <div key={x.id} className="min-w-0 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+          <div key={x.id} className="min-w-0 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="text-sm font-semibold text-gray-100 break-words">{x.cat}</p><p className="text-xs text-gray-500 break-words">{fmtData(x.data).slice(0, 5)}{x.desc ? " · " + x.desc : ""}</p></div>
               <p className="shrink-0 text-base font-extrabold" style={{ color: x.tipo === "entrada" ? VERDE_OK : "#e5e7eb" }}>{x.tipo === "entrada" ? "+" : "-"} {brl(x.valor)}</p>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button onClick={() => editar(x)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs text-[#D4AF37]">Editar</button>
+              <button onClick={() => editar(x)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs text-[#D6BB6C]">Editar</button>
               {conf === x.id
                 ? <><button onClick={() => { setPf(pf.filter(y => y.id !== x.id)); setConf(null); }} className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-bold text-black">Confirmar exclusão</button><button onClick={() => setConf(null)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Voltar</button></>
                 : <button onClick={() => setConf(x.id)} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-400 hover:text-red-400">Excluir</button>}
@@ -20411,10 +20452,10 @@ function InstallModal({ onClose, onNativo }) {
   const abas = [["android", "Android"], ["ios", "iPhone / iOS"], ["pc", "Computador"]];
   return (
     <Modal onClose={onClose} wide>
-      <p className="text-sm font-bold text-[#D4AF37]">Instalar o Elite 360 System AI na tela principal</p>
+      <p className="text-sm font-bold text-[#D6BB6C]">Instalar o Elite 360 System AI na tela principal</p>
       <p className="mt-1 text-xs text-gray-400">Instalado, ele abre com um toque, em tela cheia, como um aplicativo, e fica mais rápido para lançar vendas e receber lembretes.</p>
       {onNativo && <button onClick={onNativo} className="mt-3 w-full rounded-xl py-3 text-sm font-extrabold text-black" style={{ background: VERDE_OK }}>Instalar agora</button>}
-      <div className="mt-4 grid grid-cols-3 gap-2">{abas.map(([k, t]) => <button key={k} onClick={() => setAba(k)} className={"rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold " + (aba === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
+      <div className="mt-4 grid grid-cols-3 gap-2">{abas.map(([k, t]) => <button key={k} onClick={() => setAba(k)} className={"rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold " + (aba === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}</button>)}</div>
       <ol className="mt-4 grid gap-3">{PASSOS[aba].map((t, i) => <li key={i} className="flex gap-3 min-w-0"><span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-black" style={{ background: VERDE_OK }}>{i + 1}</span><span className="min-w-0 text-sm text-gray-200 break-words">{t}</span></li>)}</ol>
       <p className="mt-4 text-[11px] text-gray-500">O botão do navegador pode variar conforme a versão. O Elite 360 System AI precisa estar aberto pelo endereço oficial (https) para a instalação aparecer.</p>
       <button onClick={onClose} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
@@ -20440,19 +20481,19 @@ function ConcModal({ perfil, onClose }) {
   const checklist = "ANÁLISE DE CONCORRENTES | " + base + "\n\nPara cada concorrente, anote:\n• Posicionamento: para quem ele fala e qual promessa faz\n• Oferta e preço: o que inclui, formas de pagamento, garantias\n• Prova social: avaliações, depoimentos, casos reais\n• Canais: Instagram, site, anúncios, WhatsApp\n• Atendimento: tempo de resposta e forma de abordar\n• Diferencial: o que ele faz melhor que você\n• Brecha: o que ele não faz e você pode fazer\n\nConclusão: 3 ações para se diferenciar esta semana.";
   return (
     <Modal onClose={onClose} wide>
-      <p className="text-sm font-bold text-[#D4AF37]">Análise de Concorrentes</p>
+      <p className="text-sm font-bold text-[#D6BB6C]">Análise de Concorrentes</p>
       <p className="mt-1 text-xs text-gray-400">Gere a análise estratégica do seu nicho em 1 clique e, mais abaixo, abra as buscas prontas no Google para ver quem são os principais concorrentes.</p>
-      <div className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#09090b] p-3"><AnaliseEstrategica perfil={perfil} /></div>
+      <div className="mt-3 rounded-xl border border-[#D6BB6C]/30 bg-[#000000] p-3"><AnaliseEstrategica perfil={perfil} /></div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="min-w-0"><label className={lbl}>Termo de busca (do seu nicho)</label><input className={field} value={termo} onChange={e => setTermo(e.target.value)} placeholder="Ex: clínica de estética" /></div>
         <div className="min-w-0"><label className={lbl}>Cidade ou região (opcional)</label><input className={field} value={cidade} onChange={e => setCidade(e.target.value)} placeholder="Ex: Campinas SP" /></div>
       </div>
-      {!termo.trim() ? <p className="mt-3 text-xs text-[#EAB308]">Digite o termo de busca para gerar as pesquisas.</p> : (
+      {!termo.trim() ? <p className="mt-3 text-xs text-[#DAC16D]">Digite o termo de busca para gerar as pesquisas.</p> : (
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {buscas.map(([t, d, u]) => <a key={t} href={u} target="_blank" rel="noopener noreferrer" className="block min-w-0 rounded-xl border border-[#D4AF37]/40 bg-[#18181b] p-3 hover:border-[#D4AF37]"><p className="text-sm font-semibold text-[#D4AF37]">{t}</p><p className="mt-0.5 text-xs text-gray-400 break-words">{d}</p><p className="mt-1 text-[11px] text-gray-600 break-all">{decodeURIComponent(u.split("=").slice(1).join("=") || u.split("/search/")[1] || "")}</p></a>)}
+          {buscas.map(([t, d, u]) => <a key={t} href={u} target="_blank" rel="noopener noreferrer" className="block min-w-0 rounded-xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-3 hover:border-[#D6BB6C]"><p className="text-sm font-semibold text-[#D6BB6C]">{t}</p><p className="mt-0.5 text-xs text-gray-400 break-words">{d}</p><p className="mt-1 text-[11px] text-gray-600 break-all">{decodeURIComponent(u.split("=").slice(1).join("=") || u.split("/search/")[1] || "")}</p></a>)}
         </div>)}
-      <div className="mt-4 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">Roteiro para analisar cada concorrente</p><CopyBtn texto={checklist} label="Copiar roteiro" /></div>
+      <div className="mt-4 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C]">Roteiro para analisar cada concorrente</p><CopyBtn texto={checklist} label="Copiar roteiro" /></div>
         <p className="mt-2 whitespace-pre-line text-xs text-gray-300">{checklist.split("\n\n")[1]}</p>
       </div>
       <p className="mt-3 text-[11px] text-gray-500">O Google não permite que um aplicativo leia os resultados sozinho (isso exige uma API paga). Por isso o Elite 360 System AI monta as buscas certas para o seu nicho e abre direto no Google, e você analisa os concorrentes que aparecerem.</p>
@@ -20478,8 +20519,8 @@ const lerAbasBloq = (email) => { try { const a = JSON.parse(localStorage.getItem
 function AbaBloqueada({ titulo, onGov }) {
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">{titulo}</h2>
-      <div className="mt-3 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/5 p-4"><p className="text-sm text-gray-300">Área estratégica protegida pela senha de governança.</p>{onGov && <button onClick={onGov} className="mt-3 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black hover:bg-[#EAB308]">Liberar com a senha</button>}</div>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">{titulo}</h2>
+      <div className="mt-3 rounded-xl border border-[#D6BB6C]/30 bg-[#D6BB6C]/5 p-4"><p className="text-sm text-gray-300">Área estratégica protegida pela senha de governança.</p>{onGov && <button onClick={onGov} className="mt-3 rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black hover:bg-[#DAC16D]">Liberar com a senha</button>}</div>
     </section>
   );
 }
@@ -20487,11 +20528,11 @@ function GovAbas({ sel, setSel }) {
   const alterna = (k) => setSel(a => a.includes(k) ? a.filter(x => x !== k) : [...a, k]);
   return (
     <div>
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Páginas protegidas pela senha</p>
+      <p className="text-xs font-extrabold uppercase tracking-wider text-[#D6BB6C]">Páginas protegidas pela senha</p>
       <p className="mt-1 text-xs text-gray-400">Marque o que só você pode ver, como folha de pagamento e números. O que ficar desmarcado a equipe pode usar, por exemplo na recepção.</p>
       <div className="mt-2 grid grid-cols-2 gap-2">{ABAS_GOV.map(([k, n]) => { const on = sel.includes(k); return (
-        <button key={k} type="button" aria-pressed={on} onClick={() => alterna(k)} className={"flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs " + (on ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308]" : "border-[#27272a] bg-[#09090b] text-gray-300")}>
-          <span className={"flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-extrabold " + (on ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-[#52525b]")}>{on ? "✓" : ""}</span>{n}
+        <button key={k} type="button" aria-pressed={on} onClick={() => alterna(k)} className={"flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs " + (on ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#27272a] bg-[#000000] text-gray-300")}>
+          <span className={"flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-extrabold " + (on ? "border-[#D6BB6C] bg-[#D6BB6C] text-black" : "border-[#52525b]")}>{on ? "✓" : ""}</span>{n}
         </button>); })}</div>
     </div>
   );
@@ -20514,11 +20555,11 @@ function GovModal({ email, temGov, gerente, abas, onAbas, onUnlock, onLock, onDe
   const redefinir = () => run(async () => { if (!(await contaOk(email, c))) { setMsg("Senha da conta incorreta."); return; } if (!novaOk()) return; await govSet(email, a); onDefined(); });
   const alterar = () => run(async () => { if (!(await govOk(email, c))) { setMsg("Senha de governança atual incorreta."); return; } if (!novaOk()) return; await govSet(email, a); onDefined(); });
   const pw = (v, f, ph) => <input type="password" className={field} placeholder={ph} value={v} onChange={e => f(e.target.value)} />;
-  const btn = (t, f) => <button disabled={busy} onClick={f} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-2.5 text-sm font-extrabold text-black disabled:opacity-60">{t}</button>;
-  const link = (t, m) => <button onClick={() => { setModo(m); setMsg(""); setA(""); setB(""); setC(""); }} className="text-xs text-gray-400 hover:text-[#D4AF37] text-left">{t}</button>;
+  const btn = (t, f) => <button disabled={busy} onClick={f} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-2.5 text-sm font-extrabold text-black disabled:opacity-60">{t}</button>;
+  const link = (t, m) => <button onClick={() => { setModo(m); setMsg(""); setA(""); setB(""); setC(""); }} className="text-xs text-gray-400 hover:text-[#D6BB6C] text-left">{t}</button>;
   return (
     <Modal onClose={onClose} wide>
-      <p className="flex items-center gap-2 text-sm font-bold text-[#D4AF37]"><Icon d={I.lock} size={16} />Senha de Governança</p>
+      <p className="flex items-center gap-2 text-sm font-bold text-[#D6BB6C]"><Icon d={I.lock} size={16} />Senha de Governança</p>
       {!temGov && <div className="mt-3 grid gap-3">
         <p className="text-xs text-gray-400">Defina a senha de acesso da equipe (diferente da sua senha de login) e marque as páginas que só você pode ver. O resto fica liberado para os funcionários usarem no mesmo painel, por exemplo na recepção.</p>
         {pw(a, setA, "Nova senha de governança")}{pw(b, setB, "Repita a senha")}<GovAbas sel={sel} setSel={setSel} />{btn("Ativar proteção", definir)}
@@ -20533,9 +20574,9 @@ function GovModal({ email, temGov, gerente, abas, onAbas, onUnlock, onLock, onDe
       </div>}
       {temGov && gerente && modo === "main" && <div className="mt-3 grid gap-3">
         <p className="text-xs" style={{ color: VERDE_OK }}>Acesso completo ativo. O painel volta sozinho ao modo protegido após 10 minutos sem uso.</p>
-        <button onClick={onLock} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Proteger agora</button>
+        <button onClick={onLock} className="rounded-xl border border-[#D6BB6C]/60 py-2.5 text-sm font-bold text-[#D6BB6C]">Proteger agora</button>
         <GovAbas sel={sel} setSel={(f) => { setSalvo(false); setSel(f); }} />
-        <button onClick={() => { gravarValoresGov(email, sel.includes("valores")); onAbas && onAbas(sel); setSalvo(true); }} className="rounded-xl border border-[#D4AF37]/60 py-2.5 text-sm font-bold text-[#D4AF37]">Salvar páginas protegidas</button>
+        <button onClick={() => { gravarValoresGov(email, sel.includes("valores")); onAbas && onAbas(sel); setSalvo(true); }} className="rounded-xl border border-[#D6BB6C]/60 py-2.5 text-sm font-bold text-[#D6BB6C]">Salvar páginas protegidas</button>
         {salvo && <p className="text-xs" style={{ color: VERDE_OK }}>Páginas protegidas atualizadas.</p>}
         {link("Alterar senha de governança", "change")}
       </div>}
@@ -20571,7 +20612,7 @@ const EcoCard = ({ href, rotulo, titulo }) => (
 );
 function RodapeTitulo({ t, d }) {
   return (
-    <div className="mt-8 mb-3 text-center"><div className="flex items-center gap-3"><span className="h-px flex-1 bg-[#27272a]" /><p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#D4AF37]">{t}</p><span className="h-px flex-1 bg-[#27272a]" /></div><p className="mt-1.5 text-xs text-gray-500">{d}</p></div>
+    <div className="mt-8 mb-3 text-center"><div className="flex items-center gap-3"><span className="h-px flex-1 bg-[#27272a]" /><p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#D6BB6C]">{t}</p><span className="h-px flex-1 bg-[#27272a]" /></div><p className="mt-1.5 text-xs text-gray-500">{d}</p></div>
   );
 }
 const waElite = (m) => "https://wa.me/5519998936621?text=" + encodeURIComponent(m);
@@ -20590,13 +20631,13 @@ function ContratarServicos() {
     <>
       <button onClick={() => setOpen(true)} className="btn-principal mt-3 w-full rounded-xl px-6 py-4 text-sm sm:text-base font-extrabold hover:brightness-110">Contratar Serviços Elite</button>
       {open && <Modal onClose={() => setOpen(false)}>
-        <p className="text-base font-extrabold text-[#D4AF37]">Contratar Serviços</p>
+        <p className="text-base font-extrabold text-[#D6BB6C]">Contratar Serviços</p>
         <p className="mt-1 text-xs text-gray-400">Marque o que te interessa. Alinhamos os detalhes na conversa do WhatsApp.</p>
         <div className="mt-3 grid gap-2">{SERV_OPCOES.map(s => { const on = sel.includes(s); return (
-          <button key={s} onClick={() => alterna(s)} aria-pressed={on} className={"flex items-center gap-3 rounded-xl border p-3 text-left text-sm " + (on ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308]" : "border-[#27272a] bg-[#09090b] text-gray-300")}>
-            <span className={"flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-extrabold " + (on ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-[#52525b]")}>{on ? "✓" : ""}</span>{s}
+          <button key={s} onClick={() => alterna(s)} aria-pressed={on} className={"flex items-center gap-3 rounded-xl border p-3 text-left text-sm " + (on ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D]" : "border-[#27272a] bg-[#000000] text-gray-300")}>
+            <span className={"flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-extrabold " + (on ? "border-[#D6BB6C] bg-[#D6BB6C] text-black" : "border-[#52525b]")}>{on ? "✓" : ""}</span>{s}
           </button>); })}</div>
-        <button onClick={enviar} disabled={!sel.length} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black disabled:opacity-40">{sel.length ? "Enviar no WhatsApp (" + sel.length + ")" : "Selecione ao menos um serviço"}</button>
+        <button onClick={enviar} disabled={!sel.length} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black disabled:opacity-40">{sel.length ? "Enviar no WhatsApp (" + sel.length + ")" : "Selecione ao menos um serviço"}</button>
         <button onClick={() => setOpen(false)} className="mt-2 w-full rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Agora não</button>
       </Modal>}
     </>
@@ -20665,13 +20706,13 @@ function Auditoria({ d, onClose }) {
   const url = "https://wa.me/5519998936621?text=" + encodeURIComponent("Olá! Vou colar aqui o relatório executivo do meu Elite 360 System AI para análise da equipe Elite.");
   return (
     <Modal onClose={onClose} wide>
-      <p className="text-sm font-bold text-[#D4AF37]">Relatório Executivo Completo para Análise da Elite</p>
+      <p className="text-sm font-bold text-[#D6BB6C]">Relatório Executivo Completo para Análise da Elite</p>
       <p className="mt-1 text-xs text-gray-500">Toque em Copiar, abra o WhatsApp da equipe e cole a mensagem. O texto não contém senha nem e-mail.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <CopyBtn texto={texto} label="Copiar relatório" />
         <a href={url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-[#34d399]/60 px-3 py-1.5 text-xs font-bold" style={{ color: VERDE_OK }}>Abrir WhatsApp da equipe</a>
       </div>
-      <pre className="mt-3 max-h-80 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-xs text-gray-300 font-sans">{texto}</pre>
+      <pre className="mt-3 max-h-80 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-[#27272a] bg-[#000000] p-3 text-xs text-gray-300 font-sans">{texto}</pre>
       <button onClick={onClose} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
     </Modal>
   );
@@ -20774,7 +20815,7 @@ function registrarUsoLocalIA(setD, custoUSD) {
   });
 }
 function SeloEmBreveP3() {
-  return <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span>;
+  return <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span>;
 }
 function FaixaCustoIA({ tarefa, sistema, usuario }) {
   const [faixa, setFaixa] = useState(() => faixaCustoGeracao({ tarefa, sistema, usuario, reaproveitou: true }));
@@ -20783,7 +20824,7 @@ function FaixaCustoIA({ tarefa, sistema, usuario }) {
     estimarGeracaoIA({ sistema, usuario, tarefa }).then(r => { if (vivo && r && r.faixa) setFaixa(r.faixa); });
     return () => { vivo = false; };
   }, [tarefa, sistema, usuario]);
-  return <p className="mt-2 rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2 text-[11px] text-gray-400">Custo declarado antes de gerar: {faixa}. O custo realizado aparece depois da geração, no painel de custo.</p>;
+  return <p className="mt-2 rounded-lg border border-[#27272a] bg-[#000000] px-3 py-2 text-[11px] text-gray-400">Custo declarado antes de gerar: {faixa}. O custo realizado aparece depois da geração, no painel de custo.</p>;
 }
 function PecaAoSistema({ d, setD, irParaSec }) {
   const [pedido, setPedido] = useState("");
@@ -20804,53 +20845,53 @@ function PecaAoSistema({ d, setD, irParaSec }) {
   };
   return (
     <section id="sec-pedir" data-guia-nome="Peça ao sistema" data-guia-chave="pedir" data-desc="Peça em linguagem natural: o sistema declara o departamento e a habilidade antes de agir, diz quando o pedido não cabe e mostra as recomendações de configuração dos seus dados reais." className="scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Peça ao sistema</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Peça ao sistema</h2>
       <p className="text-xs text-gray-500 mb-4">Escreva o que você quer em linguagem natural. Antes de agir, o sistema declara o departamento e a habilidade responsáveis. Se o pedido não couber, ele diz na hora e mostra o caminho certo. Nada é enviado ou publicado sem a sua aprovação.</p>
       <label className={lbl}>O que você quer fazer?</label>
       <CampoLongo rows={3} className={field} placeholder="Ex.: quero um site novo para a empresa, ou preciso responder as avaliações do Google" value={pedido} onChange={e => setPedido(e.target.value)} />
       <div className="mt-2 flex flex-wrap gap-2">
-        <button onClick={analisar} disabled={!pedido.trim()} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Analisar o pedido</button>
+        <button onClick={analisar} disabled={!pedido.trim()} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Analisar o pedido</button>
         <BotaoDitar onTexto={t => setPedido(p => (p ? p + " " : "") + t)} rotulo="Ditar o pedido" />
       </div>
       {rota && (rota.encaixa ? (
-        <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+        <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
           <p className="text-sm font-extrabold text-gray-100">{rota.departamento} · {rota.skill}</p>
           <p className="mt-1 text-xs text-gray-400">Por quê: {rota.motivo}.</p>
           <p className="mt-1 text-xs text-gray-400">Próximo passo: {rota.proximoPasso}.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button onClick={() => irParaSec(rota.tab, rota.sec)} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Abrir a ferramenta</button>
-            <button onClick={gerarRascunho} disabled={busy} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{busy ? "Gerando..." : "Gerar o primeiro rascunho aqui"}</button>
+            <button onClick={() => irParaSec(rota.tab, rota.sec)} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Abrir a ferramenta</button>
+            <button onClick={gerarRascunho} disabled={busy} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{busy ? "Gerando..." : "Gerar o primeiro rascunho aqui"}</button>
           </div>
           <FaixaCustoIA tarefa={rota.id} sistema={sistemaBase} usuario={pedido} />
         </div>
       ) : (
-        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <p className="text-sm font-extrabold text-gray-100">Esse pedido não cabe no sistema sozinho</p>
           <p className="mt-1 text-xs text-gray-400">{rota.alternativa}</p>
         </div>
       ))}
       {rascunho && (
-        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-extrabold text-gray-100">Rascunho</p><span className="text-[11px] text-gray-500">{seloIA(rascunho.origem, rascunho.provedor)}{rascunho.origem === "ia" ? " · custo realizado: " + fmtUSD(rascunho.custoUSD) : ""}</span></div>
-          {rascunho.aviso && <p className="mt-1 text-[11px] text-[#EAB308]">{rascunho.aviso}</p>}
+          {rascunho.aviso && <p className="mt-1 text-[11px] text-[#DAC16D]">{rascunho.aviso}</p>}
           <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{limpar(rascunho.texto)}</p>
           <div className="mt-2"><CopyBtn texto={limpar(rascunho.texto)} label="Copiar rascunho" /></div>
         </div>
       )}
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Recomendações de configuração para o seu negócio</p>
         <p className="mt-1 text-[11px] text-gray-500">Tiradas dos seus dados reais, na ordem do impacto.</p>
         {recs.length ? recs.map(r => (
-          <div key={r.id} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div key={r.id} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <div className="min-w-0 flex-1"><p className="text-xs font-bold text-gray-100">{r.titulo}</p><p className="text-[11px] text-gray-400">{r.motivo}</p></div>
-            <button onClick={() => irParaSec(r.tab, r.sec)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir</button>
+            <button onClick={() => irParaSec(r.tab, r.sec)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir</button>
           </div>
         )) : <p className="mt-2 text-xs text-gray-400">Tudo configurado por aqui. Continue pedindo pelo campo acima.</p>}
       </div>
-      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Atalhos dos especialistas</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {ROTAS_PEDIDO.map(r => <button key={r.id} onClick={() => irParaSec(r.tab, r.sec)} className="rounded-full border border-[#27272a] px-3 py-1.5 text-[11px] font-bold text-gray-300 hover:border-[#D4AF37]/60">{r.departamento} · {r.skill}</button>)}
+          {ROTAS_PEDIDO.map(r => <button key={r.id} onClick={() => irParaSec(r.tab, r.sec)} className="rounded-full border border-[#27272a] px-3 py-1.5 text-[11px] font-bold text-gray-300 hover:border-[#D6BB6C]/60">{r.departamento} · {r.skill}</button>)}
         </div>
       </div>
     </section>
@@ -20925,28 +20966,28 @@ function PainelIA({ d, setD }) {
   };
   return (
     <section id="sec-ia" data-guia-nome="Cérebro de IA e custo" data-guia-chave="ia" data-desc="Provedores de IA, cota do plano, custo por geração e batalha de modelos com evidência: o vencedor da sua tarefa vira a rota." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Cérebro de IA e custo</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Cérebro de IA e custo</h2>
       <p className="text-xs text-gray-500 mb-4">Vários provedores trabalhando para você, com o custo declarado antes de gerar e o custo realizado depois. Tarefas de classificação e triagem usam o modelo econômico; estratégia e roteiros longos usam o modelo forte.</p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {PROVEDORES_IA_FRONT.map(p => (
-          <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div key={p.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-gray-100">{p.nome}</p>{ligadoProv(p.id) ? <span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: VERDE_OK }}>LIGADO</span> : <SeloEmBreveP3 />}</div>
             <p className="mt-1 text-xs text-gray-400">Forte em {p.forteEm}.</p>
           </div>
         ))}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Uso de IA neste mês</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{cota.usado}</p><p className="text-[10px] text-gray-500">ações de IA usadas</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{cota.restante}</p><p className="text-[10px] text-gray-500">ações restantes do plano</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{fmtUSD(resumo ? resumo.custoUSD : (d.iaUso ? d.iaUso.custoUSD : 0))}</p><p className="text-[10px] text-gray-500">custo realizado no mês</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{cota.usado}</p><p className="text-[10px] text-gray-500">ações de IA usadas</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{cota.restante}</p><p className="text-[10px] text-gray-500">ações restantes do plano</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-xl font-extrabold text-gray-100">{fmtUSD(resumo ? resumo.custoUSD : (d.iaUso ? d.iaUso.custoUSD : 0))}</p><p className="text-[10px] text-gray-500">custo realizado no mês</p></div>
         </div>
         {resumo && (resumo.porProvedor || []).length ? <p className="mt-2 text-[11px] text-gray-400">Por provedor: {resumo.porProvedor.map(p => ((PROVEDORES_IA_FRONT.find(x => x.id === p.provedor) || {}).nome || p.provedor) + " (" + p.acoes + " ações, " + fmtUSD(p.custoUSD) + ")").join(" · ")}.</p> : <p className="mt-2 text-[11px] text-gray-500">O detalhamento por provedor e por tarefa aparece aqui conforme você gera com IA.</p>}
         {resumo && (resumo.porTarefa || []).length ? <p className="mt-1 text-[11px] text-gray-400">Por tarefa: {resumo.porTarefa.slice(0, 5).map(t => t.tarefa + " (" + t.acoes + ")").join(" · ")}.</p> : null}
         {Object.keys(rotas).length ? <p className="mt-1 text-[11px] text-gray-400">Rotas aprendidas nas batalhas: {Object.keys(rotas).map(t => t + " vai para " + ((PROVEDORES_IA_FRONT.find(x => x.id === rotas[t]) || {}).nome || rotas[t])).join(" · ")}.</p> : null}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Batalha de modelos na sua tarefa</p>
         <p className="mt-1 text-xs text-gray-400">A mesma tarefa roda em todos os provedores ligados. Você compara resultado, tempo e custo, escolhe o vencedor e ele vira a rota daquela tarefa. Cada provedor que responde conta uma ação da cota.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-[180px_1fr]">
@@ -20965,15 +21006,15 @@ function PainelIA({ d, setD }) {
           </div>
         </div>
         <FaixaCustoIA tarefa={tarefaBatalha} sistema="contexto do negócio" usuario={promptBatalha} />
-        <button onClick={rodarBatalha} disabled={busy || !promptBatalha.trim()} className="mt-3 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Rodando a batalha..." : "Rodar a batalha"}</button>
+        <button onClick={rodarBatalha} disabled={busy || !promptBatalha.trim()} className="mt-3 rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Rodando a batalha..." : "Rodar a batalha"}</button>
         {resultados && resultados.map(r => (
-          <div key={r.provedor} className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div key={r.provedor} className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-bold text-gray-100">{(PROVEDORES_IA_FRONT.find(x => x.id === r.provedor) || {}).nome || r.provedor}</p><span className="text-[11px] text-gray-500">{r.texto ? Math.round((r.ms || 0) / 100) / 10 + "s · " + fmtUSD(r.custoUSD) + " · nota " + qualidadeTexto(r.texto).nota + "/10" : (r.erro || "sem resposta")}</span></div>
-            {r.texto && <><p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{limpar(r.texto)}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => escolherVencedor(r.provedor)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Este venceu</button><CopyBtn texto={limpar(r.texto)} label="Copiar" /></div></>}
+            {r.texto && <><p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{limpar(r.texto)}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => escolherVencedor(r.provedor)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Este venceu</button><CopyBtn texto={limpar(r.texto)} label="Copiar" /></div></>}
           </div>
         ))}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Sua própria chave (opcional)</p>
         <p className="mt-1 text-xs text-gray-400">Se você já tem uma chave de IA, pode usá-la aqui: as gerações passam a usar a sua chave e não consomem a cota do plano. A chave fica guardada só no servidor e nunca volta para a tela.</p>
         {chaveStatus && chaveStatus.configurada ? (
@@ -20987,17 +21028,17 @@ function PainelIA({ d, setD }) {
               <option value="groq">Groq</option>
             </select>
             <input type="password" className={field} placeholder="Cole a sua chave" value={chaveTxt} onChange={e => setChaveTxt(e.target.value)} />
-            <button onClick={salvarChave} disabled={busy || !chaveTxt.trim()} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Guardar no servidor</button>
+            <button onClick={salvarChave} disabled={busy || !chaveTxt.trim()} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Guardar no servidor</button>
           </div>
         )}
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
 function ListaChecks({ titulo, checks }) {
   return (
-    <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+    <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
       <p className="text-xs font-bold text-gray-100">{titulo}</p>
       {(checks || []).map(c => <p key={c.id} className="mt-1 text-[11px] text-gray-400">{c.ok ? "✓" : "✗"} {c.nome}{c.detalhe ? " (" + c.detalhe + ")" : ""}</p>)}
     </div>
@@ -21132,21 +21173,21 @@ function ConstrutorSite({ d, setD }) {
   };
   return (
     <section id="sec-site" data-guia-nome="Construtor de site" data-guia-chave="site" data-desc="Site da empresa em um arquivo só, com auditoria de busca, de busca por IA e de conversão, leitura do site atual e páginas por cidade." className="scroll-mt-24">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Construtor de site</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Construtor de site</h2>
       <p className="text-xs text-gray-500 mb-4">A página nasce dos dados reais do seu perfil: promessa, serviços, perguntas frequentes e cores da marca. Um arquivo só, pronto para publicar, com as auditorias na tela antes de aceitar.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <div><label className={lbl}>Cidade principal (para a busca local)</label><input className={field} placeholder="Ex.: Indaiatuba" value={cidade} onChange={e => setCidade(e.target.value)} /></div>
         <div><label className={lbl}>Cidades atendidas (páginas locais, uma por linha)</label><CampoLongo rows={2} className={field} placeholder={"Indaiatuba\nCampinas"} value={cidadesTxt} onChange={e => setCidadesTxt(e.target.value)} /></div>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Modelar uma referência</p>
         <p className="mt-1 text-xs text-gray-400">Viu um site com a cara que você quer? Cole o endereço: o sistema lê a estrutura (ordem das seções, chamadas, paleta e fontes) e remonta o seu site seguindo esse caminho, com a sua marca e textos originais. Nada é copiado da referência.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <input className={field + " flex-1 min-w-[220px]"} placeholder="https://site-que-voce-admira.com.br" value={urlRef} onChange={e => setUrlRef(e.target.value)} />
-          <button onClick={modelarReferencia} disabled={busyPro === "referencia" || !urlRef.trim()} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "referencia" ? "Lendo a referência..." : "Modelar esta estrutura"}</button>
+          <button onClick={modelarReferencia} disabled={busyPro === "referencia" || !urlRef.trim()} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "referencia" ? "Lendo a referência..." : "Modelar esta estrutura"}</button>
         </div>
         {briefRef && (
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Estrutura lida da referência</p>
             <p className="mt-1 text-[11px] text-gray-400">{briefRef.resumo}</p>
             <p className="mt-1 text-[11px] text-gray-400">Seções: {briefRef.rotulos.join(" → ")}</p>
@@ -21157,22 +21198,22 @@ function ConstrutorSite({ d, setD }) {
         <p className="mt-3 text-xs font-bold text-gray-100">Ou escolha um estilo de referência do seu nicho</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {(verTodosEstilos ? ESTILOS_REFERENCIA : estilosReferenciaDoNicho(d.perfil)).map(e => (
-            <button key={e.id} onClick={() => escolherEstiloRef(e.id)} className={"rounded-xl border p-3 text-left " + (estiloRefId === e.id && !receitaRef ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
+            <button key={e.id} onClick={() => escolherEstiloRef(e.id)} className={"rounded-xl border p-3 text-left " + (estiloRefId === e.id && !receitaRef ? "border-[#D6BB6C] bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#000000]")}>
               <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full border border-black/20" style={{ background: e.paleta[0] }} /><span className="inline-block h-3 w-3 rounded-full border border-black/20" style={{ background: e.paleta[1] }} /><span className="text-xs font-extrabold text-gray-100">{e.nome}</span></span>
               <span className="mt-1 block text-[11px] text-gray-400">{e.descricao}</span>
-              <span className="mt-1 block text-[11px] text-[#D4AF37]">{e.receita.map(t => ROTULOS_SECAO_PRO[t] || t).join(" → ")}</span>
+              <span className="mt-1 block text-[11px] text-[#D6BB6C]">{e.receita.map(t => ROTULOS_SECAO_PRO[t] || t).join(" → ")}</span>
             </button>
           ))}
         </div>
-        <button onClick={() => setVerTodosEstilos(!verTodosEstilos)} className="mt-2 text-[11px] font-bold text-[#D4AF37]">{verTodosEstilos ? "Mostrar só os do meu nicho" : "Ver todos os estilos"}</button>
+        <button onClick={() => setVerTodosEstilos(!verTodosEstilos)} className="mt-2 text-[11px] font-bold text-[#D6BB6C]">{verTodosEstilos ? "Mostrar só os do meu nicho" : "Ver todos os estilos"}</button>
         {receitaRef && <p className="mt-1 text-[11px] text-gray-400">Estrutura em uso: a da referência modelada. Escolher um estilo acima volta para a receita do estilo.</p>}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Biblioteca de estilos</p>
         <p className="mt-1 text-xs text-gray-400">Estilos curados de cores, fonte e cantos. As cores da sua marca mandam quando estão salvas; o estilo cuida do resto e vale para o site e para a proposta em slides.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {ESTILOS_SITE.map(e => (
-            <button key={e.id} onClick={() => escolherEstilo(e.id)} className={"flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold " + (estiloId === e.id ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>
+            <button key={e.id} onClick={() => escolherEstilo(e.id)} className={"flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold " + (estiloId === e.id ? "bg-[#D6BB6C] text-black" : "border border-[#27272a] text-gray-300")}>
               <span className="inline-block h-3 w-3 rounded-full border border-black/20" style={{ background: e.cores[0] }} />
               <span className="inline-block h-3 w-3 rounded-full border border-black/20" style={{ background: e.cores[1] }} />
               {e.nome}
@@ -21181,42 +21222,42 @@ function ConstrutorSite({ d, setD }) {
         </div>
         <p className="mt-2 text-[11px] text-gray-500">Estilo em uso: {spec.estilo.nome} · fonte {spec.estilo.fonte.split(",")[0]} · cores {spec.cores.join(", ")}.</p>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Especificação em seis blocos</p>
         <p className="mt-1 text-xs text-gray-400">{BLOCOS_SITE.map(b => b.nome).join(" · ")}</p>
         <p className="mt-2 text-xs text-gray-300">Título: {spec.titulo || "defina empresa e nicho no perfil"}</p>
         <p className="mt-1 text-xs text-gray-300">Descrição: {spec.descricao}</p>
         <p className="mt-1 text-xs text-gray-300">Serviços: {spec.servicos.length ? spec.servicos.join(", ") : "nenhum cadastrado"} · Perguntas frequentes: {spec.faq.length}</p>
-        {spec.faltam.length ? <p className="mt-1 text-[11px] text-[#EAB308]">Para o site ficar completo, falta: {spec.faltam.join(", ")}.</p> : null}
+        {spec.faltam.length ? <p className="mt-1 text-[11px] text-[#DAC16D]">Para o site ficar completo, falta: {spec.faltam.join(", ")}.</p> : null}
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <ListaChecks titulo={"Busca (SEO) · nota " + seo.nota + "/10"} checks={seo.checks} />
           <ListaChecks titulo={"Busca por IA · nota " + buscaIA.nota + "/10"} checks={buscaIA.checks} />
           <ListaChecks titulo={"Conversão (CRO) · nota " + cro.nota + "/10"} checks={cro.checks} />
         </div>
-        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold text-gray-100">Portão anti-amador · nota {antiAmador.nota}/10 {antiAmador.liberado ? "(liberado)" : "(ainda não passa)"}</p>
           <p className="mt-1 text-[11px] text-gray-500">Hierarquia, contraste, celular, chamada clara e velocidade conferidos antes de entregar. Site amador não passa daqui.</p>
-          {antiAmador.checks.map(c => <p key={c.id} className={"mt-1 text-[11px] " + (c.ok ? "text-gray-400" : "text-[#EAB308]")}>{c.ok ? "✓" : "✗"} {c.nome}{c.detalhe ? " · " + c.detalhe : ""}{!c.ok && c.correcao ? " · correção: " + c.correcao : ""}</p>)}
+          {antiAmador.checks.map(c => <p key={c.id} className={"mt-1 text-[11px] " + (c.ok ? "text-gray-400" : "text-[#DAC16D]")}>{c.ok ? "✓" : "✗"} {c.nome}{c.detalhe ? " · " + c.detalhe : ""}{!c.ok && c.correcao ? " · correção: " + c.correcao : ""}</p>)}
         </div>
-        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold text-gray-100">Teste visual do site gerado</p>
           <p className="mt-1 text-[11px] text-gray-500">Prévia ao vivo do arquivo que será baixado, com as checagens automáticas acima. Confira no celular e no computador antes de aceitar.</p>
           <iframe title="Prévia do site gerado" srcDoc={html} sandbox="" className="mt-2 h-80 w-full rounded-lg border border-[#27272a] bg-white" />
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={() => baixarArquivo(slugEmpresa(spec.empresa) + "-site.html", html, "text/html;charset=utf-8")} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Baixar o site (arquivo único)</button>
-          <button onClick={() => baixarArquivo("llms.txt", gerarLlmsTxt(spec), "text/plain;charset=utf-8")} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Baixar o resumo para IAs (llms.txt)</button>
+          <button onClick={() => baixarArquivo(slugEmpresa(spec.empresa) + "-site.html", html, "text/html;charset=utf-8")} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Baixar o site (arquivo único)</button>
+          <button onClick={() => baixarArquivo("llms.txt", gerarLlmsTxt(spec), "text/plain;charset=utf-8")} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C]">Baixar o resumo para IAs (llms.txt)</button>
           <button onClick={aceitar} disabled={!aceit.liberado || !antiAmador.liberado} className="rounded-lg border border-[#27272a] px-4 py-2 text-xs font-bold text-gray-200 disabled:opacity-50">Aceitar o site</button>
         </div>
-        {!aceit.liberado && <p className="mt-2 text-[11px] text-[#EAB308]">Portão de aceitação: ainda falta {aceit.faltam.join(", ")}. Corrija no perfil e o portão abre.</p>}
-        {aceit.liberado && !antiAmador.liberado && <p className="mt-2 text-[11px] text-[#EAB308]">Portão anti-amador: {antiAmador.criticos.length ? "corrija " + antiAmador.criticos.join(", ") : "suba a nota para 7 ou mais com as correções acima"}.</p>}
+        {!aceit.liberado && <p className="mt-2 text-[11px] text-[#DAC16D]">Portão de aceitação: ainda falta {aceit.faltam.join(", ")}. Corrija no perfil e o portão abre.</p>}
+        {aceit.liberado && !antiAmador.liberado && <p className="mt-2 text-[11px] text-[#DAC16D]">Portão anti-amador: {antiAmador.criticos.length ? "corrija " + antiAmador.criticos.join(", ") : "suba a nota para 7 ou mais com as correções acima"}.</p>}
         {d.site && d.site.aceitoEm && <p className="mt-2 text-[11px] text-gray-400">Site aceito em {fmtData(d.site.aceitoEm)}: {d.site.titulo}</p>}
       </div>
       {locais.length ? (
-        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <p className="text-sm font-extrabold text-gray-100">Páginas locais por cidade</p>
           {locais.map(p => (
-            <div key={p.slug} className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={p.slug} className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <p className="text-xs font-bold text-gray-100">{p.titulo}</p>
               <p className="mt-1 text-[11px] text-gray-400">{p.intro}</p>
               <div className="mt-2"><CopyBtn texto={p.titulo + "\n" + p.descricao + "\n" + p.intro} label="Copiar a página" /></div>
@@ -21224,48 +21265,48 @@ function ConstrutorSite({ d, setD }) {
           ))}
         </div>
       ) : null}
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Ler o seu site atual</p>
         <p className="mt-1 text-xs text-gray-400">Informe o endereço e o sistema lê a página pública e aponta os problemas de estrutura e de texto.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <input className={field + " flex-1 min-w-[220px]"} placeholder="https://seusite.com.br" value={urlLer} onChange={e => setUrlLer(e.target.value)} />
-          <button onClick={lerSite} disabled={busy || !urlLer.trim()} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Lendo..." : "Ler o site"}</button>
+          <button onClick={lerSite} disabled={busy || !urlLer.trim()} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Lendo..." : "Ler o site"}</button>
         </div>
         {leitura && (
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">{leitura.url} · lido em {fmtData(leitura.lidoEm)} · nota {leitura.analise.nota}/10</p>
             {leitura.analise.acertos.map((a, i) => <p key={"a" + i} className="mt-1 text-[11px] text-gray-400">✓ {a}</p>)}
-            {leitura.analise.problemas.map((p, i) => <p key={"p" + i} className="mt-1 text-[11px] text-[#EAB308]">✗ {p}</p>)}
+            {leitura.analise.problemas.map((p, i) => <p key={"p" + i} className="mt-1 text-[11px] text-[#DAC16D]">✗ {p}</p>)}
           </div>
         )}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Verificador de texto com cara de automático</p>
         <CampoLongo rows={3} className={field + " mt-2"} placeholder="Cole um texto para verificar (vazio usa a promessa e a descrição do site)" value={antiTxt} onChange={e => setAntiTxt(e.target.value)} />
         <p className="mt-2 text-xs text-gray-300">Nota: {anti.nota}/10 {anti.ok ? "(passa)" : "(precisa de ajuste)"}</p>
-        {anti.problemas.map((p, i) => <p key={i} className="mt-1 text-[11px] text-[#EAB308]">✗ {p}</p>)}
+        {anti.problemas.map((p, i) => <p key={i} className="mt-1 text-[11px] text-[#DAC16D]">✗ {p}</p>)}
         {anti.ajustes.map((a, i) => <p key={"aj" + i} className="mt-1 text-[11px] text-gray-400">Ajuste: {a}</p>)}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Domínio do seu site</p>
         <p className="mt-1 text-xs text-gray-400">Busque o endereço da sua empresa com disponibilidade e preço reais. A compra só acontece na tela de confirmação, com o domínio e o valor exatos aprovados por você. O domínio fica no seu nome.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <input className={field + " flex-1 min-w-[220px]"} placeholder={"Ex.: " + (spec.empresa || "suaempresa")} value={termoDominio} onChange={e => setTermoDominio(e.target.value)} />
-          <button onClick={buscarDominios} disabled={busyPro === "dominios"} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "dominios" ? "Buscando..." : "Buscar domínios"}</button>
+          <button onClick={buscarDominios} disabled={busyPro === "dominios"} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "dominios" ? "Buscando..." : "Buscar domínios"}</button>
         </div>
         {ofertas.length ? (
           <div className="mt-3 grid gap-2">
             {ofertas.map(o => (
-              <button key={o.dominio} onClick={() => { setOfertaSel(o); setAprovouCompra(false); setCompraRes(null); }} disabled={!o.disponivel} className={"flex flex-wrap items-center gap-2 rounded-xl border p-3 text-left disabled:opacity-50 " + (ofertaSel && ofertaSel.dominio === o.dominio ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#27272a] bg-[#09090b]")}>
+              <button key={o.dominio} onClick={() => { setOfertaSel(o); setAprovouCompra(false); setCompraRes(null); }} disabled={!o.disponivel} className={"flex flex-wrap items-center gap-2 rounded-xl border p-3 text-left disabled:opacity-50 " + (ofertaSel && ofertaSel.dominio === o.dominio ? "border-[#D6BB6C] bg-[#D6BB6C]/10" : "border-[#27272a] bg-[#000000]")}>
                 <span className="min-w-0 flex-1"><span className="block text-xs font-extrabold text-gray-100">{o.dominio}</span><span className="block text-[11px] text-gray-400">{o.disponivel ? "Disponível" : "Indisponível"}{o.nota ? " · " + o.nota : ""}</span></span>
-                <span className="text-xs font-bold text-[#D4AF37]">{o.disponivel ? fmtPrecoDominio(o) + " no 1º ano" : ""}</span>
+                <span className="text-xs font-bold text-[#D6BB6C]">{o.disponivel ? fmtPrecoDominio(o) + " no 1º ano" : ""}</span>
                 {o.disponivel && o.renovacao !== null && o.renovacao !== undefined ? <span className="text-[11px] text-gray-400">renova {(o.moeda === "BRL" ? "R$ " : "US$ ") + Number(o.renovacao).toFixed(2).replace(".", ",")}/ano</span> : null}
               </button>
             ))}
           </div>
         ) : null}
         {ofertaSel && ofertaSel.disponivel && !compraRes && (
-          <div className="mt-3 rounded-xl border border-[#D4AF37]/50 bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#D6BB6C]/50 bg-[#000000] p-3">
             <p className="text-xs font-extrabold text-gray-100">Confirmar a compra</p>
             <p className="mt-1 text-[11px] text-gray-400">Domínio: <b className="text-gray-100">{ofertaSel.dominio}</b> · Valor: <b className="text-gray-100">{fmtPrecoDominio(ofertaSel)}</b>{ofertaSel.renovacao !== null && ofertaSel.renovacao !== undefined ? " no primeiro ano, renovação de " + (ofertaSel.moeda === "BRL" ? "R$ " : "US$ ") + Number(ofertaSel.renovacao).toFixed(2).replace(".", ",") + " por ano" : ""}. Registrado no nome da sua empresa.</p>
             <label className="mt-2 flex items-center gap-2 text-[11px] text-gray-300">Período
@@ -21277,59 +21318,59 @@ function ConstrutorSite({ d, setD }) {
               <input type="checkbox" checked={aprovouCompra} onChange={e => setAprovouCompra(e.target.checked)} className="mt-0.5" />
               <span>Aprovo a compra de <b className="text-gray-100">{ofertaSel.dominio}</b> por <b className="text-gray-100">{fmtPrecoDominio(ofertaSel)}</b> por {anosDominio} ano{anosDominio > 1 ? "s" : ""}. Nada é cobrado sem esta aprovação.</span>
             </label>
-            <button onClick={comprarDominio} disabled={!aprovouCompra || busyPro === "compra"} className="mt-3 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "compra" ? "Registrando..." : "Aprovar e comprar o domínio"}</button>
+            <button onClick={comprarDominio} disabled={!aprovouCompra || busyPro === "compra"} className="mt-3 rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "compra" ? "Registrando..." : "Aprovar e comprar o domínio"}</button>
           </div>
         )}
         {compraRes && compraRes.modo === "guiado" && (
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Conclua a compra no checkout</p>
             <p className="mt-1 text-[11px] text-gray-400">{compraRes.mensagem}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {(compraRes.checkout || []).map(c => <a key={c.nome} href={c.url} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Comprar na {c.nome}</a>)}
-              <button onClick={jaComprei} disabled={busyPro === "verificar"} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50">{busyPro === "verificar" ? "Conferindo..." : "Já comprei, conferir"}</button>
+              {(compraRes.checkout || []).map(c => <a key={c.nome} href={c.url} target="_blank" rel="noreferrer" className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Comprar na {c.nome}</a>)}
+              <button onClick={jaComprei} disabled={busyPro === "verificar"} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50">{busyPro === "verificar" ? "Conferindo..." : "Já comprei, conferir"}</button>
             </div>
           </div>
         )}
         {compraRes && compraRes.modo === "automatico" && <p className="mt-2 text-xs text-[#34d399]">✓ {compraRes.mensagem}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <input className={field + " flex-1 min-w-[220px]"} placeholder="Já tem domínio? seusite.com.br" value={dominio} onChange={e => setDominio(e.target.value)} />
-          <button onClick={jaComprei} disabled={busyPro === "verificar" || !dominio.trim()} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{busyPro === "verificar" ? "Verificando..." : "Verificar o domínio"}</button>
+          <button onClick={jaComprei} disabled={busyPro === "verificar" || !dominio.trim()} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{busyPro === "verificar" ? "Verificando..." : "Verificar o domínio"}</button>
         </div>
         {(d.site || {}).dominioStatus === "verificado" && <p className="mt-2 text-xs text-[#34d399]">✓ Domínio verificado: https://{(d.site || {}).dominio} está no ar com o seu site.</p>}
         {(d.site || {}).dominioStatus === "aguardando-dns" && <p className="mt-2 text-xs text-gray-400">Domínio registrado ou aguardando a propagação do DNS. Publique o site e verifique de novo.</p>}
         {(d.site || {}).dominioStatus === "comprado" && <p className="mt-2 text-xs text-[#34d399]">✓ Domínio comprado e no seu nome. Agora publique o site aqui embaixo.</p>}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Publicar o site</p>
         <p className="mt-1 text-xs text-gray-400">Um toque e o site entra no ar já conectado ao domínio, com a conferência ao vivo no final. Nada é publicado sem você tocar no botão.</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button onClick={publicarSite} disabled={busyPro === "publicar" || !antiAmador.liberado} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "publicar" ? "Publicando..." : "Publicar o site agora"}</button>
+          <button onClick={publicarSite} disabled={busyPro === "publicar" || !antiAmador.liberado} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busyPro === "publicar" ? "Publicando..." : "Publicar o site agora"}</button>
           <button onClick={() => baixarArquivo(slugEmpresa(spec.empresa) + "-site.html", html, "text/html;charset=utf-8")} className="rounded-lg border border-[#27272a] px-4 py-2 text-xs font-bold text-gray-200">Baixar o pacote do site</button>
         </div>
-        {!antiAmador.liberado && <p className="mt-2 text-[11px] text-[#EAB308]">O portão anti-amador ainda não liberou: corrija os pontos acima para publicar um site de alto padrão.</p>}
+        {!antiAmador.liberado && <p className="mt-2 text-[11px] text-[#DAC16D]">O portão anti-amador ainda não liberou: corrija os pontos acima para publicar um site de alto padrão.</p>}
         {pubRes && pubRes.url && <p className="mt-2 text-xs text-[#34d399]">✓ No ar: <a href={pubRes.url} target="_blank" rel="noreferrer" className="underline">{pubRes.url}</a>{pubRes.aoVivo ? " (conferido ao vivo)" : ""}</p>}
         {pubRes && pubRes.registros && pubRes.registros.length ? (
-          <div className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Registros de DNS do domínio</p>
             {pubRes.registros.map((r, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{r.tipo} · nome {r.nome} · valor {r.valor} · TTL {r.ttl}</p>)}
             <p className="mt-1 text-[11px] text-gray-500">{pubRes.dnsConfigurado ? "DNS já apontado automaticamente. A propagação pode levar algumas horas." : "Se o DNS não foi apontado automaticamente, crie esses dois registros na área de DNS do seu registrador."}</p>
           </div>
         ) : null}
         {passosDominioProprio(dominio.trim() || (d.site || {}).dominio).map(p => (
-          <div key={p.passo} className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div key={p.passo} className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Passo {p.passo}: {p.titulo}</p>
             <p className="mt-1 text-[11px] text-gray-400">{p.detalhe}</p>
-            <p className="mt-1 text-[11px] text-[#D4AF37]">Onde: {p.onde}.</p>
+            <p className="mt-1 text-[11px] text-[#D6BB6C]">Onde: {p.onde}.</p>
           </div>
         ))}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Vídeo de sobrevoo do site (modelo guiado)</p>
         {fly.cenas.map(c => <p key={c.cena} className="mt-1 text-[11px] text-gray-400">Cena {c.cena} ({c.tempo}): {c.visual}. Texto na tela: {c.textoTela}</p>)}
         <div className="mt-2"><CopyBtn texto={fly.promptBase} label="Copiar o prompt do sobrevoo" /></div>
         <p className="mt-2 text-[11px] text-gray-500">Gere no Estúdio de vídeo, com os portões de aprovação: roteiro, prévia, imagem e cena a cena.</p>
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -21352,9 +21393,9 @@ function OfertaFinancas({ d, setD }) {
   };
   return (
     <section id="sec-oferta" data-guia-nome="Oferta e finanças" data-guia-chave="oferta" data-desc="Oferta com piso de preço calculado, teste do comprador simulado, checklist de psicologia honesta e a calculadora de governança financeira." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Oferta e finanças</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Oferta e finanças</h2>
       <p className="text-xs text-gray-500 mb-4">O preço nasce do seu custo, não do chute: o piso mostra o mínimo para não perder dinheiro, e você decide o preço final. A oferta só promete o que você declarou.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Calculadora de piso de preço</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           {campoPiso("custoDireto", "Custo direto por venda")}
@@ -21364,9 +21405,9 @@ function OfertaFinancas({ d, setD }) {
           {campoPiso("impostosPct", "Impostos (%)")}
           {campoPiso("taxaPct", "Taxas de pagamento (%)")}
         </div>
-        {piso.ok ? <p className="mt-3 rounded-xl border border-[#D4AF37]/40 bg-[#09090b] p-3 text-sm text-gray-100">Piso de preço: <strong>{brl(piso.piso)}</strong>. <span className="text-xs text-gray-400">{piso.detalhe}.</span></p> : <p className="mt-3 text-xs text-[#EAB308]">{piso.erro}</p>}
+        {piso.ok ? <p className="mt-3 rounded-xl border border-[#D6BB6C]/40 bg-[#000000] p-3 text-sm text-gray-100">Piso de preço: <strong>{brl(piso.piso)}</strong>. <span className="text-xs text-gray-400">{piso.detalhe}.</span></p> : <p className="mt-3 text-xs text-[#DAC16D]">{piso.erro}</p>}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Montar a oferta</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <div><label className={lbl}>Nome da oferta</label><input className={field} value={of.nome} onChange={e => setOf({ ...of, nome: e.target.value })} /></div>
@@ -21377,19 +21418,19 @@ function OfertaFinancas({ d, setD }) {
           <div><label className={lbl}>Garantia que você cumpre</label><input className={field} value={of.garantia} onChange={e => setOf({ ...of, garantia: e.target.value })} /></div>
           <div><label className={lbl}>Prova real (depoimento, número seu, bastidor)</label><input className={field} value={of.provas} onChange={e => setOf({ ...of, provas: e.target.value })} /></div>
         </div>
-        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="whitespace-pre-wrap text-sm text-gray-200">{limpar(oferta.texto)}</p>
-          {oferta.faltam.length ? <p className="mt-2 text-[11px] text-[#EAB308]">Ainda falta: {oferta.faltam.join(", ")}.</p> : null}
-          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={limpar(oferta.texto)} label="Copiar a oferta" /><button onClick={salvar} disabled={!oferta.nome} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Salvar a oferta</button></div>
+          {oferta.faltam.length ? <p className="mt-2 text-[11px] text-[#DAC16D]">Ainda falta: {oferta.faltam.join(", ")}.</p> : null}
+          <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={limpar(oferta.texto)} label="Copiar a oferta" /><button onClick={salvar} disabled={!oferta.nome} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">Salvar a oferta</button></div>
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Teste do comprador simulado</p>
             <p className="mt-1 text-[11px] text-gray-300">{teste.veredito}</p>
             {teste.objecoes.map((o, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{o.respondida ? "✓" : "✗"} {o.objecao}</p>)}
-            {teste.ajustes.map((a, i) => <p key={"aj" + i} className="mt-1 text-[11px] text-[#EAB308]">Ajuste: {a}</p>)}
+            {teste.ajustes.map((a, i) => <p key={"aj" + i} className="mt-1 text-[11px] text-[#DAC16D]">Ajuste: {a}</p>)}
           </div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Psicologia honesta</p>
             {psico.itens.map(i => <p key={i.id} className="mt-1 text-[11px] text-gray-400">{i.ok ? "✓" : "✗"} {i.nome}: {i.detalhe}</p>)}
             <div className="mt-2 grid gap-2">
@@ -21401,7 +21442,7 @@ function OfertaFinancas({ d, setD }) {
         </div>
         {(d.ofertas || []).length ? <p className="mt-3 text-[11px] text-gray-400">Ofertas salvas: {(d.ofertas || []).map(o => o.nome).join(" · ")}</p> : null}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Proposta comercial em slides</p>
         <p className="mt-1 text-xs text-gray-400">A oferta acima vira uma apresentação em um arquivo só, com o tema da sua marca: capa, problema, solução, o que está incluso, investimento e próximos passos. O que faltar aparece marcado para preencher, sem inventar nada.</p>
         {(() => {
@@ -21410,32 +21451,32 @@ function OfertaFinancas({ d, setD }) {
             <>
               <div className="mt-2 grid gap-2 sm:grid-cols-3">
                 {proposta.slides.map(s => (
-                  <div key={s.id} className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+                  <div key={s.id} className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
                     <p className="text-xs font-bold text-gray-100">{s.titulo}</p>
                     {s.linhas.slice(0, 3).map((l, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{l}</p>)}
                   </div>
                 ))}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => baixarArquivo("proposta-" + slugEmpresa(proposta.empresa) + ".html", gerarPropostaHTML(proposta), "text/html;charset=utf-8")} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Baixar a proposta em slides</button>
+                <button onClick={() => baixarArquivo("proposta-" + slugEmpresa(proposta.empresa) + ".html", gerarPropostaHTML(proposta), "text/html;charset=utf-8")} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Baixar a proposta em slides</button>
                 <CopyBtn texto={proposta.slides.map(s => s.titulo + "\n" + s.linhas.join("\n")).join("\n\n")} label="Copiar o texto dos slides" />
               </div>
             </>
           );
         })()}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Governança financeira do mês</p>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{brl(fin.receita)}</p><p className="text-[10px] text-gray-500">receita do mês</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{fin.margemPct}%</p><p className="text-[10px] text-gray-500">margem</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{fin.pontoEquilibrio > 0 ? brl(fin.pontoEquilibrio) : "sem dados"}</p><p className="text-[10px] text-gray-500">ponto de equilíbrio</p></div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{fin.meta > 0 ? brl(fin.ritmoDia) : "sem meta"}</p><p className="text-[10px] text-gray-500">ritmo por dia para a meta</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{brl(fin.receita)}</p><p className="text-[10px] text-gray-500">receita do mês</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{fin.margemPct}%</p><p className="text-[10px] text-gray-500">margem</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{fin.pontoEquilibrio > 0 ? brl(fin.pontoEquilibrio) : "sem dados"}</p><p className="text-[10px] text-gray-500">ponto de equilíbrio</p></div>
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3 text-center"><p className="text-lg font-extrabold text-gray-100">{fin.meta > 0 ? brl(fin.ritmoDia) : "sem meta"}</p><p className="text-[10px] text-gray-500">ritmo por dia para a meta</p></div>
         </div>
         <p className="mt-2 text-[11px] text-gray-400">Custos fixos do mês: {brl(fin.fixos)} (despesas e folha do perfil). Caixa pessoal registrado: {brl(fin.caixa)}.</p>
-        {fin.faltam.length ? <p className="mt-1 text-[11px] text-[#EAB308]">Para o cálculo ficar completo, falta: {fin.faltam.join(", ")}.</p> : null}
+        {fin.faltam.length ? <p className="mt-1 text-[11px] text-[#DAC16D]">Para o cálculo ficar completo, falta: {fin.faltam.join(", ")}.</p> : null}
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -21467,18 +21508,18 @@ function PesquisaBI({ d, setD, irParaSec }) {
   const gerarDoc = (tipo) => setDoc(documentoDoSistema(tipo, d));
   return (
     <section id="sec-pesquisa" data-guia-nome="Pesquisa e inteligência do negócio" data-guia-chave="pesquisa" data-desc="Pesquisa com fontes citadas e verificáveis, mapa do negócio com números reais, auditoria ranqueada e documentos e planilhas gerados dos seus dados." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pesquisa e inteligência do negócio</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Pesquisa e inteligência do negócio</h2>
       <p className="text-xs text-gray-500 mb-4">Afirmação só entra com fonte citada: endereço e data da leitura. Número sem fonte vira hipótese, nunca fato.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <label className={lbl}>Tema da pesquisa</label>
         <input className={field} placeholder="Ex.: preço de mercado do meu serviço" value={tema} onChange={e => setTema(e.target.value)} />
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Perguntas que a pesquisa responde</p>
             {plano.perguntas.map((p, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{i + 1}. {p}</p>)}
             <p className="mt-2 text-[11px] text-gray-500">Critério de prova: {plano.criterioProva}.</p>
           </div>
-          <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Buscas sugeridas</p>
             {plano.queries.map((q, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{q}</p>)}
             <p className="mt-2 text-[11px] text-gray-500">Fontes que valem: {plano.fontesSugeridas.join(", ")}.</p>
@@ -21487,58 +21528,58 @@ function PesquisaBI({ d, setD, irParaSec }) {
         <label className={lbl + " mt-3"}>Endereços das fontes (até 3)</label>
         {urls.map((u, i) => <input key={i} className={field + " mt-2"} placeholder={"https://fonte-" + (i + 1) + ".com.br/pagina"} value={u} onChange={e => { const nova = urls.slice(); nova[i] = e.target.value; setUrls(nova); }} />)}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={lerFontes} disabled={busy} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Lendo as fontes..." : "Ler as fontes"}</button>
-          {fontes && <button onClick={salvarPesquisa} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37]">Salvar a pesquisa</button>}
+          <button onClick={lerFontes} disabled={busy} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Lendo as fontes..." : "Ler as fontes"}</button>
+          {fontes && <button onClick={salvarPesquisa} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C]">Salvar a pesquisa</button>}
         </div>
         {fontes && fontes.map((f, i) => {
           const av = avaliarFonte({ url: f.url, titulo: f.titulo, data: f.lidoEm, primaria: /\.(gov|org|edu)(\.|$)/i.test(f.url) });
           return (
-            <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+            <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
               <p className="text-xs font-bold text-gray-100">{f.titulo || f.url}</p>
               <p className="mt-1 text-[11px] text-gray-500">Fonte: {f.url} · lida em {fmtData(f.lidoEm)} · confiança {av.nota}/10 ({av.motivos.join(", ")})</p>
-              {f.erro ? <p className="mt-1 text-[11px] text-[#EAB308]">{f.erro}</p> : <p className="mt-1 text-[11px] text-gray-300">{f.trecho}</p>}
+              {f.erro ? <p className="mt-1 text-[11px] text-[#DAC16D]">{f.erro}</p> : <p className="mt-1 text-[11px] text-gray-300">{f.trecho}</p>}
             </div>
           );
         })}
         {(d.pesquisas || []).length ? <p className="mt-3 text-[11px] text-gray-400">Pesquisas salvas: {(d.pesquisas || []).map(p => p.tema).join(" · ")}</p> : null}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Mapa do negócio</p>
         <p className="mt-1 text-xs text-gray-400">{resumoGrafo(grafo)}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {grafo.nos.map(n => <span key={n.id} className="rounded-full border border-[#27272a] bg-[#09090b] px-3 py-1.5 text-[11px] text-gray-300">{n.tipo}: {n.nome}{n.qtd ? " (" + n.qtd + ")" : ""}</span>)}
+          {grafo.nos.map(n => <span key={n.id} className="rounded-full border border-[#27272a] bg-[#000000] px-3 py-1.5 text-[11px] text-gray-300">{n.tipo}: {n.nome}{n.qtd ? " (" + n.qtd + ")" : ""}</span>)}
         </div>
         {grafo.arestas.slice(0, 8).map((a, i) => <p key={i} className="mt-1 text-[11px] text-gray-500">{(grafo.nos.find(n => n.id === a.de) || {}).nome || a.de} → {(grafo.nos.find(n => n.id === a.para) || {}).nome || a.para}: {a.rotulo}</p>)}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Auditoria do negócio inteiro, por impacto</p>
         {auditoria.length ? auditoria.map((a, i) => (
-          <div key={i} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-            <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">{a.impacto}</span>
+          <div key={i} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+            <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D6BB6C]">{a.impacto}</span>
             <div className="min-w-0 flex-1"><p className="text-xs font-bold text-gray-100">{a.area}: {a.titulo}</p><p className="text-[11px] text-gray-400">{a.evidencia}. Ação: {a.acao}.</p></div>
-            <button onClick={() => irParaSec(a.tab, a.sec)} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir</button>
+            <button onClick={() => irParaSec(a.tab, a.sec)} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir</button>
           </div>
         )) : <p className="mt-2 text-xs text-gray-400">Nenhum gargalo encontrado nos dados atuais. Continue registrando vendas, leads e avaliações.</p>}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Documentos e planilhas dos seus dados</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button onClick={() => gerarDoc("relatorio")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Relatório de governança</button>
-          <button onClick={() => gerarDoc("oferta")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Documento da oferta</button>
-          <button onClick={() => gerarDoc("pop")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Procedimentos (POPs)</button>
+          <button onClick={() => gerarDoc("relatorio")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Relatório de governança</button>
+          <button onClick={() => gerarDoc("oferta")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Documento da oferta</button>
+          <button onClick={() => gerarDoc("pop")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Procedimentos (POPs)</button>
           <button onClick={() => { const p = planilhaDoSistema("vendas", d); baixarArquivo(p.nome, p.csv, "text/csv;charset=utf-8"); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Planilha de vendas</button>
           <button onClick={() => { const p = planilhaDoSistema("leads", d); baixarArquivo(p.nome, p.csv, "text/csv;charset=utf-8"); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Planilha de leads</button>
           <button onClick={() => { const p = planilhaDoSistema("financeiro", d); baixarArquivo(p.nome, p.csv, "text/csv;charset=utf-8"); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Planilha financeira</button>
         </div>
         {doc && (
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">{doc.titulo}</p>
             <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">{limpar(doc.texto)}</p>
             <div className="mt-2 flex flex-wrap gap-2"><CopyBtn texto={limpar(doc.texto)} label="Copiar o documento" /><button onClick={() => baixarArquivo(slugEmpresa(doc.titulo) + ".txt", doc.texto, "text/plain;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300">Baixar o documento</button></div>
           </div>
         )}
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -21564,14 +21605,14 @@ function EstudioCanal({ d, setD }) {
       const ctx = cv.getContext("2d");
       ctx.fillStyle = thumb.cores[0] || "#111111";
       ctx.fillRect(0, 0, 1280, 720);
-      ctx.fillStyle = thumb.cores[1] || "#D4AF37";
+      ctx.fillStyle = thumb.cores[1] || "#D6BB6C";
       ctx.fillRect(0, 560, 1280, 14);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "900 110px Arial, sans-serif";
       const palavras = thumb.textoSobreposto.split(" ");
       palavras.slice(0, 4).forEach((p, i) => ctx.fillText(p, 70, 200 + i * 120));
       ctx.font = "600 34px Arial, sans-serif";
-      ctx.fillStyle = thumb.cores[1] || "#D4AF37";
+      ctx.fillStyle = thumb.cores[1] || "#D6BB6C";
       ctx.fillText(dossie.nomeCanal.slice(0, 40), 70, 640);
     } catch (e) {}
   }, [tituloThumb, form.nome]);
@@ -21591,10 +21632,10 @@ function EstudioCanal({ d, setD }) {
   };
   return (
     <section id="sec-canal" data-guia-nome="Estúdio de canal sem aparecer" data-guia-chave="canal" data-desc="Canal sem aparecer: dossiê, pesquisa do nicho com dados verificáveis, vídeos que estouraram em relação à média do próprio canal, laboratório de thumbnail e plano de produção com portões." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Estúdio de canal sem aparecer</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Estúdio de canal sem aparecer</h2>
       <p className="text-xs text-gray-500 mb-4">Roteiro, narração, cenas e thumbnail com os portões de originalidade e de checagem de fatos. A thumbnail promete só o que o vídeo entrega.</p>
       <RetencaoCanal />
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Dossiê do canal</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <div><label className={lbl}>Nome do canal</label><input className={field} value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} /></div>
@@ -21602,16 +21643,16 @@ function EstudioCanal({ d, setD }) {
           <div><label className={lbl}>Cadência</label><input className={field} placeholder="Ex.: 1 vídeo por semana" value={form.cadencia} onChange={e => setForm({ ...form, cadencia: e.target.value })} /></div>
         </div>
         <p className="mt-2 text-xs text-gray-300">Nicho: {dossie.nicho || "defina no perfil"} · Público: {dossie.publico || "defina no perfil"} · Pilares: {dossie.pilares.join(", ")} · Formato: {dossie.formato} · Cadência: {dossie.cadencia}.</p>
-        <button onClick={salvar} className="mt-3 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Salvar o dossiê</button>
+        <button onClick={salvar} className="mt-3 rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Salvar o dossiê</button>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Pesquisa do nicho (verificável)</p>
         <label className={lbl + " mt-2"}>Termos para pesquisar (separados por vírgula)</label>
         <input className={field} placeholder="Ex.: como precificar, erros de iniciante" value={termos} onChange={e => setTermos(e.target.value)} />
         {pesquisa.ficha.map((f, i) => <p key={i} className="mt-2 text-[11px] text-gray-400">Busque "{pesquisa.queries[i]}" e anote: {f.anotar.join(", ")}.</p>)}
         <p className="mt-2 text-[11px] text-gray-500">{pesquisa.criterio}.</p>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Vídeos que estouraram (em relação à média do canal)</p>
         <p className="mt-1 text-xs text-gray-400">Cole os vídeos no formato título;visualizações;canal, um por linha. A comparação é contra a mediana do próprio canal, não contra canais gigantes.</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -21621,28 +21662,28 @@ function EstudioCanal({ d, setD }) {
         {outliers.mediana > 0 && <p className="mt-2 text-[11px] text-gray-400">Mediana do canal: {outliers.mediana} visualizações.</p>}
         {outliers.avaliados.map((v, i) => <p key={i} className="mt-1 text-[11px] text-gray-300">{v.relativo ? "★ estourou" : "· normal"} {v.titulo}: {v.views} visualizações ({v.nota}x a mediana){v.canal ? " · " + v.canal : ""}</p>)}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Laboratório de thumbnail 16:9</p>
         <label className={lbl + " mt-2"}>Título do vídeo</label>
         <input className={field} placeholder="Ex.: 5 erros que travam suas vendas" value={tituloThumb} onChange={e => setTituloThumb(e.target.value)} />
         <canvas ref={canvasRef} width={1280} height={720} className="mt-3 w-full max-w-xl rounded-lg border border-[#27272a]" />
         <p className="mt-2 text-[11px] text-gray-400">Texto sobreposto: "{thumb.textoSobreposto}" · {thumb.contraste} · {thumb.safeZone}. {thumb.regra}.</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button onClick={baixarThumb} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Baixar a thumbnail (PNG)</button>
+          <button onClick={baixarThumb} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Baixar a thumbnail (PNG)</button>
           <CopyBtn texto={thumb.fundoPrompt} label="Copiar o prompt do fundo (sem texto)" />
         </div>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Plano de produção ({plano.cadencia})</p>
         {plano.passos.map((p, i) => (
-          <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">{i + 1}. {p.passo}</p>
             <p className="mt-1 text-[11px] text-gray-400">{p.detalhe}</p>
-            <p className="mt-1 text-[11px] text-[#D4AF37]">Portão: {p.portao}</p>
+            <p className="mt-1 text-[11px] text-[#D6BB6C]">Portão: {p.portao}</p>
           </div>
         ))}
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -21657,27 +21698,27 @@ function LeadsPro({ d, setD }) {
   };
   return (
     <section id="sec-leadspro" data-guia-nome="Leads Pro" data-guia-chave="leadspro" data-desc="Fluxo completo de captação: público ideal, isca, página de captura, qualificação, pontuação, acompanhamento e entrega para o agendamento." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Leads Pro</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Leads Pro</h2>
       <p className="text-xs text-gray-500 mb-4">Um fluxo só, do público ideal até o agendamento: isca, página de captura, qualificação, pontuação e acompanhamento, com os seus leads reais pontuados.</p>
       <label className={lbl}>Isca (o material que o lead recebe)</label>
       <input className={field} placeholder="Ex.: Guia rápido: como escolher sem errar" value={isca} onChange={e => setIsca(e.target.value)} />
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Público ideal</p><p className="mt-1 text-[11px] text-gray-400">{fluxo.audiencia}</p><p className="mt-2 text-xs font-bold text-gray-100">Isca</p><p className="mt-1 text-[11px] text-gray-400">{fluxo.isca.titulo} ({fluxo.isca.formato}). {fluxo.isca.entrega}.</p></div>
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Página de captura</p><p className="mt-1 text-[11px] text-gray-400">{fluxo.pagina.titulo}. {fluxo.pagina.promessa}. Campos: {fluxo.pagina.campos.join(", ")}. Chamada: {fluxo.pagina.chamada}.</p></div>
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Qualificação</p>{fluxo.qualificacao.map((q, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{i + 1}. {q}</p>)}</div>
-        <div className="rounded-xl border border-[#27272a] bg-[#09090b] p-3"><p className="text-xs font-bold text-gray-100">Pontuação e acompanhamento</p><p className="mt-1 text-[11px] text-gray-400">Critérios: {fluxo.scoring.criterios.join(", ")}. {fluxo.scoring.faixa}.</p>{fluxo.followUp.map((f, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">Toque {i + 1}: {f}</p>)}<p className="mt-1 text-[11px] text-gray-400">Entrega: {fluxo.handoff}.</p></div>
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Público ideal</p><p className="mt-1 text-[11px] text-gray-400">{fluxo.audiencia}</p><p className="mt-2 text-xs font-bold text-gray-100">Isca</p><p className="mt-1 text-[11px] text-gray-400">{fluxo.isca.titulo} ({fluxo.isca.formato}). {fluxo.isca.entrega}.</p></div>
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Página de captura</p><p className="mt-1 text-[11px] text-gray-400">{fluxo.pagina.titulo}. {fluxo.pagina.promessa}. Campos: {fluxo.pagina.campos.join(", ")}. Chamada: {fluxo.pagina.chamada}.</p></div>
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Qualificação</p>{fluxo.qualificacao.map((q, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">{i + 1}. {q}</p>)}</div>
+        <div className="rounded-xl border border-[#27272a] bg-[#000000] p-3"><p className="text-xs font-bold text-gray-100">Pontuação e acompanhamento</p><p className="mt-1 text-[11px] text-gray-400">Critérios: {fluxo.scoring.criterios.join(", ")}. {fluxo.scoring.faixa}.</p>{fluxo.followUp.map((f, i) => <p key={i} className="mt-1 text-[11px] text-gray-400">Toque {i + 1}: {f}</p>)}<p className="mt-1 text-[11px] text-gray-400">Entrega: {fluxo.handoff}.</p></div>
       </div>
-      <button onClick={salvar} className="mt-3 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Salvar o fluxo</button>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <button onClick={salvar} className="mt-3 rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Salvar o fluxo</button>
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Seus leads abertos, pontuados</p>
         {pontuados.length ? pontuados.map((x, i) => (
-          <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
-            <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-bold text-gray-100">{x.lead.nome || "Lead"}</p><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: x.pontos.nota >= 70 ? VERDE_OK : x.pontos.nota >= 40 ? "#EAB308" : "#a1a1aa" }}>{x.pontos.nota}/100 · {x.pontos.faixa}</span></div>
+          <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
+            <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-bold text-gray-100">{x.lead.nome || "Lead"}</p><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: x.pontos.nota >= 70 ? VERDE_OK : x.pontos.nota >= 40 ? "#DAC16D" : "#a1a1aa" }}>{x.pontos.nota}/100 · {x.pontos.faixa}</span></div>
             <p className="mt-1 text-[11px] text-gray-400">{x.pontos.motivos.join(" · ")}</p>
           </div>
         )) : <p className="mt-2 text-xs text-gray-400">Nenhum lead aberto ainda. Quando os leads chegarem, eles aparecem aqui pontuados.</p>}
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -21691,36 +21732,36 @@ function AuditorAutomacoes({ d, setD }) {
   };
   return (
     <section id="sec-auditor" data-guia-nome="Auditor de automações" data-guia-chave="auditor" data-desc="Encontra as tarefas repetidas nos seus dados e propõe automações ordenadas pelo tempo que economizam por semana." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Auditor de automações</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Auditor de automações</h2>
       <p className="text-xs text-gray-500 mb-4">As propostas nascem dos seus dados reais e vêm ordenadas pelo tempo estimado que economizam. Ativar cria a automação em modo rascunho: você aprova antes de qualquer envio.</p>
       {propostas.length ? propostas.map(p => (
-        <div key={p.id} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
-          <span className="rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D4AF37]">~{p.minutosSemana} min/semana</span>
+        <div key={p.id} className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
+          <span className="rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#D6BB6C]">~{p.minutosSemana} min/semana</span>
           <div className="min-w-0 flex-1"><p className="text-xs font-bold text-gray-100">{p.titulo}</p><p className="text-[11px] text-gray-400">Evidência: {p.evidencia}.</p></div>
-          <button onClick={() => ativar(p)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Ativar</button>
+          <button onClick={() => ativar(p)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Ativar</button>
         </div>
       )) : <p className="text-xs text-gray-400">Nenhuma tarefa repetida encontrada agora. Conforme leads, avaliações e cobranças entrarem, as propostas aparecem aqui.</p>}
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
 function RegrasAds({ d, email, irParaSec }) {
   const [rows] = useState(() => { try { const bruto = JSON.parse(localStorage.getItem(chaveContaAnuncios(email)) || "[]"); return Array.isArray(bruto) ? bruto : []; } catch (e) { return []; } });
   const decisoes = regrasDecisaoAds(rows);
-  const cor = { pausar: "#f87171", escalar: VERDE_OK, renovar: "#EAB308", manter: "#a1a1aa" };
+  const cor = { pausar: "#f87171", escalar: VERDE_OK, renovar: "#DAC16D", manter: "#a1a1aa" };
   return (
     <section id="sec-regras-ads" data-guia-nome="Regras de decisão de anúncios" data-guia-chave="regras-ads" data-desc="Pausar, escalar, renovar ou manter: cada anúncio recebe uma decisão com a evidência dos números reais da conta." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Regras de decisão de anúncios</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Regras de decisão de anúncios</h2>
       <p className="text-xs text-gray-500 mb-4">Pausar quando gasta sem resultado, escalar quando o custo está abaixo da média com fôlego, renovar quando o público cansou. Cada decisão mostra a evidência, e você executa no Gerenciador: o sistema não mexe na sua conta.</p>
       {decisoes.length ? decisoes.map((r, i) => (
-        <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+        <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
           <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-bold text-gray-100">{r.nome}</p><span className="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-black" style={{ background: cor[r.decisao] || "#a1a1aa" }}>{r.decisao.toUpperCase()}</span></div>
           <p className="mt-1 text-[11px] text-gray-400">Evidência: {r.evidencia}. Gasto: {brl(r.gasto)} · Resultados: {r.resultados}.</p>
         </div>
       )) : (
-        <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+        <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
           <p className="text-xs text-gray-400">Ainda não há dados da conta de anúncios nesta conta. Cole os números na leitura da conta, na aba Conteúdo, e as decisões aparecem aqui.</p>
-          <button onClick={() => irParaSec("conteudo", "sec-conta-anuncios")} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir a leitura da conta</button>
+          <button onClick={() => irParaSec("conteudo", "sec-conta-anuncios")} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir a leitura da conta</button>
         </div>
       )}
     </section>
@@ -21741,22 +21782,22 @@ function PresetTimeMarketing({ d, setD }) {
   };
   return (
     <section id="sec-preset" data-guia-nome="Time de Marketing" data-guia-chave="preset" data-desc="Pacote do seu nicho em um toque: agentes indicados e sequências prontas, sempre em modo rascunho e com desfazer." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Time de Marketing do seu nicho</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Time de Marketing do seu nicho</h2>
       <p className="text-xs text-gray-500 mb-4">{preset.descricao}.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-xs font-bold text-gray-100">Agentes indicados para {preset.nichoTipo}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {preset.agentes.map(id => { const ag = agentePorId(id); return <span key={id} className="rounded-full border border-[#27272a] bg-[#09090b] px-3 py-1.5 text-[11px] text-gray-300">{ag ? (ag.nome || ag.cargo || id) : id}</span>; })}
+          {preset.agentes.map(id => { const ag = agentePorId(id); return <span key={id} className="rounded-full border border-[#27272a] bg-[#000000] px-3 py-1.5 text-[11px] text-gray-300">{ag ? (ag.nome || ag.cargo || id) : id}</span>; })}
         </div>
         <p className="mt-3 text-xs font-bold text-gray-100">Sequências que entram</p>
         <p className="mt-1 text-[11px] text-gray-400">{PRESETS_SEQUENCIA.map(p => p.nome).join(" · ")}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={aplicar} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Aplicar o Time de Marketing</button>
+          <button onClick={aplicar} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Aplicar o Time de Marketing</button>
           {aplicado && <button onClick={desfazer} className="rounded-lg border border-[#27272a] px-4 py-2 text-xs font-bold text-gray-200">Desfazer o pacote</button>}
         </div>
         {aplicado && <p className="mt-2 text-[11px] text-gray-400">Pacote aplicado em {fmtData(d.presetTime.aplicadoEm)} com {(d.presetTime.aplicadasIds || []).length} automação(ões).</p>}
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -21772,16 +21813,16 @@ function MarcaKit({ d, setD }) {
   };
   return (
     <section id="sec-marca" data-guia-nome="Marca e logo" data-guia-chave="marca" data-desc="Extraia as cores e o estilo da sua marca dos materiais que você já tem e gere o kit de logo em SVG, pronto para baixar." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Marca e logo</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Marca e logo</h2>
       <p className="text-xs text-gray-500 mb-4">Cole os códigos de cor e as descrições dos seus materiais: o sistema extrai a marca e monta o logo em três versões, com o nome da sua empresa.</p>
       <label className={lbl}>Materiais da marca (cores, estilo, referências)</label>
-      <CampoLongo rows={3} className={field} placeholder="Ex.: fundo #0A0A0A, dourado #C5AD72, fonte serifada clássica" value={materiais} onChange={e => setMateriais(e.target.value)} />
+      <CampoLongo rows={3} className={field} placeholder="Ex.: fundo #0A0A0A, dourado #D6BB6C, fonte serifada clássica" value={materiais} onChange={e => setMateriais(e.target.value)} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {(cores.length ? cores : ["#111111", "#D4AF37"]).map(c => <span key={c} className="flex items-center gap-1 rounded-full border border-[#27272a] px-2 py-1 text-[11px] text-gray-300"><span className="inline-block h-3 w-3 rounded-full border border-[#3f3f46]" style={{ background: c }} />{c}</span>)}
+        {(cores.length ? cores : ["#111111", "#D6BB6C"]).map(c => <span key={c} className="flex items-center gap-1 rounded-full border border-[#27272a] px-2 py-1 text-[11px] text-gray-300"><span className="inline-block h-3 w-3 rounded-full border border-[#3f3f46]" style={{ background: c }} />{c}</span>)}
         <span className="text-[11px] text-gray-400">Fonte: {marca.fonte} · Iniciais: {marca.iniciais}</span>
-        <button onClick={salvar} className="rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Salvar a marca</button>
+        <button onClick={salvar} className="rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Salvar a marca</button>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         {(() => {
           const tema = temaDaMarca(d.perfil, { ...(d.marca || {}), cores: cores.length ? cores : (d.marca || {}).cores, fonte: marca.fonte });
           return (
@@ -21802,7 +21843,7 @@ function MarcaKit({ d, setD }) {
           </div>
         ))}
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -21928,18 +21969,18 @@ function EditoresPro({ d, setD }) {
     setMsg(r.via === "premium" ? "Narrando com voz natural premium." : "Narrando com a voz mais natural do seu aparelho.");
   };
   return (
-    <div id="sec-editores-pro" className="mt-4 rounded-2xl border border-[#D4AF37]/30 bg-white/[0.03] p-4">
-      <p className="text-sm font-extrabold text-[#D4AF37]">Editores profissionais grátis + voz natural</p>
+    <div id="sec-editores-pro" className="mt-4 rounded-2xl border border-[#D6BB6C]/30 bg-white/[0.03] p-4">
+      <p className="text-sm font-extrabold text-[#D6BB6C]">Editores profissionais grátis + voz natural</p>
       <p className="mt-1 text-xs leading-5 text-zinc-300">Foto em padrão de estúdio no editor profissional gratuito (Photopea, no navegador, sem instalar nada) e vídeo editado automaticamente aqui dentro por comando de voz: silêncios fora, cortes automáticos, efeitos, legendas e música, com acabamento polido. Se preferir terminar no CapCut ou no Edits, o pacote sai pronto em um toque.</p>
-      {msg ? <p className="mt-2 rounded-xl bg-[#D4AF37]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
+      {msg ? <p className="mt-2 rounded-xl bg-[#D6BB6C]/10 p-3 text-xs leading-5 text-zinc-100">{msg}</p> : null}
       {erroEditor && (
         <div className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-5 text-amber-100">
           <b>{erroEditor.titulo}</b>
           {(erroEditor.passos || []).map((p, i) => <p key={i} className="mt-0.5">{i + 1}. {p}</p>)}
           <div className="mt-2 flex flex-wrap gap-2">
-            {erroEditor.opcoes.includes("tentar-de-novo") && ultimaOp && <button onClick={() => photoshopOp(ultimaOp)} className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-black">Tentar de novo</button>}
-            {erroEditor.opcoes.includes("abrir-editor-com-foto") && <button onClick={abrirPhotopea} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o editor com a foto</button>}
-            {erroEditor.opcoes.includes("abrir-editor-vazio") && <button onClick={abrirPhotopea} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Abrir o editor vazio</button>}
+            {erroEditor.opcoes.includes("tentar-de-novo") && ultimaOp && <button onClick={() => photoshopOp(ultimaOp)} className="rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-bold text-black">Tentar de novo</button>}
+            {erroEditor.opcoes.includes("abrir-editor-com-foto") && <button onClick={abrirPhotopea} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir o editor com a foto</button>}
+            {erroEditor.opcoes.includes("abrir-editor-vazio") && <button onClick={abrirPhotopea} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Abrir o editor vazio</button>}
             {erroEditor.opcoes.includes("mandar-sofia") && <button onClick={mandarParaSofiaEditor} className="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-bold text-zinc-100">Mandar para a Sofia (Design)</button>}
           </div>
         </div>
@@ -21948,11 +21989,11 @@ function EditoresPro({ d, setD }) {
         <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
           <p className="text-xs font-extrabold text-white">Foto profissional (Photopea)</p>
           <p className="mt-1 text-[11px] leading-4 text-zinc-400">Cole o endereço da foto ou abra o editor e carregue do aparelho. O arquivo fica com você até exportar.</p>
-          <label className="mt-2 inline-block cursor-pointer rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">{ocupadoEditor === "foto" ? "Carregando..." : "Enviar foto do aparelho"}<input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; enviarFotoAparelho(f); e.target.value = ""; }} /></label>
+          <label className="mt-2 inline-block cursor-pointer rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black">{ocupadoEditor === "foto" ? "Carregando..." : "Enviar foto do aparelho"}<input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files && e.target.files[0]; enviarFotoAparelho(f); e.target.value = ""; }} /></label>
           {imagemUrl && imagemUrl.startsWith("data:image/") && <img src={imagemUrl} alt="Foto carregada para editar" className="mt-2 max-h-44 rounded-lg border border-white/10" />}
           <input value={imagemUrl.startsWith("data:image/") ? "" : imagemUrl} onChange={e => setImagemUrl(e.target.value)} placeholder="ou cole o endereço https da foto" className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
           <div className="mt-2 flex flex-wrap gap-2">
-            <button onClick={abrirPhotopea} className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">Abrir o editor profissional</button>
+            <button onClick={abrirPhotopea} className="rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black">Abrir o editor profissional</button>
             <button onClick={() => photoshopOp("remover-fundo")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Remover fundo</button>
             <button onClick={() => photoshopOp("recorte-inteligente")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Recorte 4:5</button>
             <button onClick={() => photoshopOp("exportacao-lote")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Exportar em lote</button>
@@ -21963,9 +22004,9 @@ function EditoresPro({ d, setD }) {
           <p className="text-xs font-extrabold text-white">Voz natural</p>
           <p className="mt-1 text-[11px] leading-4 text-zinc-400">Narração com voz humana, sem som de robô. Escolha o estilo e ouça o texto do vídeo.</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {PRESETS_VOZ_FRONT.map(p => <button key={p.id} onClick={() => setD(x => ({ ...x, midiaPro: { ...normMidiaPro(x.midiaPro), vozPreset: p.id } }))} className={"rounded-xl px-3 py-2 text-xs font-bold " + (midiaPro.vozPreset === p.id ? "bg-[#D4AF37] text-black" : "border border-white/15 text-zinc-100")}>{p.nome}</button>)}
+            {PRESETS_VOZ_FRONT.map(p => <button key={p.id} onClick={() => setD(x => ({ ...x, midiaPro: { ...normMidiaPro(x.midiaPro), vozPreset: p.id } }))} className={"rounded-xl px-3 py-2 text-xs font-bold " + (midiaPro.vozPreset === p.id ? "bg-[#D6BB6C] text-black" : "border border-white/15 text-zinc-100")}>{p.nome}</button>)}
           </div>
-          <button onClick={ouvirTexto} className="mt-2 rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">Ouvir com voz natural</button>
+          <button onClick={ouvirTexto} className="mt-2 rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black">Ouvir com voz natural</button>
         </div>
       </div>
       <div className="mt-3 rounded-2xl border border-white/10 bg-black/30 p-3">
@@ -21980,7 +22021,7 @@ function EditoresPro({ d, setD }) {
         <div className="mt-2 flex flex-wrap gap-2">
           <CampoTexto value={comando} onChange={e => setComando(e.target.value)} placeholder="Comando: tira os silêncios, coloca legenda, coloca música..." className="min-w-56 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" />
           <button onClick={ouvirComando} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Falar comando</button>
-          <button onClick={executarComando} className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">Executar</button>
+          <button onClick={executarComando} className="rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black">Executar</button>
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           <button onClick={validar} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Validar spec profissional</button>
@@ -21988,7 +22029,7 @@ function EditoresPro({ d, setD }) {
           <button onClick={baixarSrt} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-zinc-100">Baixar legendas (.srt)</button>
         </div>
         {resultado ? <div className="mt-2 rounded-xl bg-white/[0.03] p-3 text-xs leading-5 text-zinc-200"><p><b>Spec:</b> {resultado.spec.templateId} · {resultado.spec.formato} · {resultado.spec.duracaoSeg}s · {resultado.spec.cenas.length} cena(s)</p>{resultado.local.avisos.length ? <p>Avisos: {resultado.local.avisos.join("; ")}</p> : null}{resultado.plano ? <p><b>Renderização:</b> {resultado.plano.motivo}. Etapas: {resultado.plano.etapas.join(" → ")}.</p> : null}</div> : null}
-        {handoff ? <div className="mt-2 rounded-xl bg-white/[0.03] p-3 text-xs leading-5 text-zinc-200"><p className="font-bold text-white">Pacote pronto</p><p>Arquivos: {handoff.arquivos.join(", ")}.</p><ol className="mt-1 list-decimal space-y-1 pl-4">{handoff.passos.map((p, i) => <li key={i}>{p}</li>)}</ol><div className="mt-2 flex flex-wrap gap-2">{handoff.links.map(l => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">{l.nome}</a>)}</div><p className="mt-2 text-[11px] text-zinc-400">{handoff.aviso}</p></div> : null}
+        {handoff ? <div className="mt-2 rounded-xl bg-white/[0.03] p-3 text-xs leading-5 text-zinc-200"><p className="font-bold text-white">Pacote pronto</p><p>Arquivos: {handoff.arquivos.join(", ")}.</p><ol className="mt-1 list-decimal space-y-1 pl-4">{handoff.passos.map((p, i) => <li key={i}>{p}</li>)}</ol><div className="mt-2 flex flex-wrap gap-2">{handoff.links.map(l => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black">{l.nome}</a>)}</div><p className="mt-2 text-[11px] text-zinc-400">{handoff.aviso}</p></div> : null}
         <div className="mt-3 rounded-xl border border-white/10 bg-black/40 p-3">
           <p className="text-xs font-extrabold text-white">Trouxe o vídeo final de volta?</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-4">
@@ -21997,7 +22038,7 @@ function EditoresPro({ d, setD }) {
             <label className="text-[11px] text-zinc-300">Altura<input value={importado.altura} onChange={e => setImportado(x => ({ ...x, altura: e.target.value }))} className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white" /></label>
             <label className="flex items-end gap-2 text-[11px] text-zinc-300"><input type="checkbox" checked={importado.temLegenda} onChange={e => setImportado(x => ({ ...x, temLegenda: e.target.checked }))} />Tem legenda</label>
           </div>
-          <button onClick={conferir} className="mt-2 rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-extrabold text-black">Conferir antes de postar</button>
+          <button onClick={conferir} className="mt-2 rounded-xl bg-[#D6BB6C] px-3 py-2 text-xs font-extrabold text-black">Conferir antes de postar</button>
           {confImportado ? <div className="mt-2 text-xs leading-5 text-zinc-200">{confImportado.ok ? <p className="text-emerald-300">Pronto para postar: formato e duração conferidos.</p> : <p className="text-amber-300">Ajuste antes de postar: {confImportado.problemas.join("; ")}.</p>}{confImportado.avisos.length ? <p>Avisos: {confImportado.avisos.join("; ")}.</p> : null}</div> : null}
         </div>
       </div>
@@ -22087,11 +22128,11 @@ function VideoEstudio({ d, setD }) {
   );
   return (
     <section id="sec-video" data-guia-nome="Estúdio de vídeo" data-guia-chave="video" data-desc="Vídeo com portões de aprovação: roteiro e fatos, prévia, imagem de partida e cena a cena, com modelos prontos e os provedores fal.ai e Runway." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Estúdio de vídeo</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Estúdio de vídeo</h2>
       <p className="text-xs text-gray-500 mb-4">Nada gera direto: roteiro e fatos aprovados, prévia aprovada, imagem de partida aprovada e cena a cena. O provedor principal é o fal.ai; o Runway é o secundário; o Higgsfield entra no modo guiado, com prompt pronto.</p>
       <CortadorVideo d={d} setD={setD} />
       <div className="flex flex-wrap gap-2">
-        {Object.keys(templates).map(id => <button key={id} onClick={() => setTplId(id)} className={"rounded-full px-3 py-1.5 text-[11px] font-bold " + (tplId === id ? "bg-[#D4AF37] text-black" : "border border-[#27272a] text-gray-300")}>{templates[id].nome}</button>)}
+        {Object.keys(templates).map(id => <button key={id} onClick={() => setTplId(id)} className={"rounded-full px-3 py-1.5 text-[11px] font-bold " + (tplId === id ? "bg-[#D6BB6C] text-black" : "border border-[#27272a] text-gray-300")}>{templates[id].nome}</button>)}
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <div><label className={lbl}>Tema (quadro branco e palitos)</label><input className={field} value={tema} onChange={e => setTema(e.target.value)} /></div>
@@ -22100,15 +22141,15 @@ function VideoEstudio({ d, setD }) {
         <div><label className={lbl}>Cenário (e se?)</label><input className={field} value={cenario} onChange={e => setCenario(e.target.value)} /></div>
         <div className="sm:col-span-2"><label className={lbl}>Passos do processo (passos em órbita, um por linha)</label><CampoLongo rows={2} className={field} value={processo} onChange={e => setProcesso(e.target.value)} /></div>
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">{tpl.nome}</p>
         <p className="mt-1 text-xs text-gray-400">{tpl.descricao}</p>
         <p className="mt-1 text-[11px] text-gray-500">Dados usados: {tpl.dadosUsados.join(", ")}.</p>
-        {tpl.faltam.length ? <p className="mt-1 text-[11px] text-[#EAB308]">Para ficar completo, falta: {tpl.faltam.join(", ")}.</p> : null}
+        {tpl.faltam.length ? <p className="mt-1 text-[11px] text-[#DAC16D]">Para ficar completo, falta: {tpl.faltam.join(", ")}.</p> : null}
         {tpl.cenas.map((c, i) => {
           const cenaSpec = specEditavel.cenas[i] || { tempo: c.tempo, textoTela: c.textoTela, prompt: c.prompt };
           return (
-          <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div key={i} className="mt-2 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-[11px] font-bold text-gray-100">Cena {i + 1} · {cenaSpec.tempo}</p>
             <p className="mt-1 text-[11px] text-gray-400">{c.visual}</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-[140px_1fr]">
@@ -22121,12 +22162,12 @@ function VideoEstudio({ d, setD }) {
         })}
         <div className="mt-2 flex flex-wrap gap-2">
           <CopyBtn texto={tpl.promptBase} label="Copiar o prompt base" />
-          <button onClick={() => baixarArquivo("video-" + tplId + "-spec.json", JSON.stringify(specEditavel, null, 2), "application/json;charset=utf-8")} className="rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Baixar a spec editável (JSON)</button>
+          <button onClick={() => baixarArquivo("video-" + tplId + "-spec.json", JSON.stringify(specEditavel, null, 2), "application/json;charset=utf-8")} className="rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Baixar a spec editável (JSON)</button>
         </div>
         <p className="mt-2 text-[11px] text-gray-500">Rascunho editável: ajuste texto e tempo de cada cena aqui e gere de novo quando quiser. A spec fica guardada no projeto, ao lado do vídeo final.</p>
-        {tpl.somCodigo && <button onClick={tocarSom} className="mt-2 rounded-lg border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-bold text-[#D4AF37]">Ouvir o som de código</button>}
+        {tpl.somCodigo && <button onClick={tocarSom} className="mt-2 rounded-lg border border-[#D6BB6C]/50 px-3 py-1.5 text-xs font-bold text-[#D6BB6C]">Ouvir o som de código</button>}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Portões de aprovação</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {portao("roteiroAprovado", "Roteiro aprovado")}
@@ -22135,7 +22176,7 @@ function VideoEstudio({ d, setD }) {
           {portao("stillAprovado", "Imagem de partida aprovada")}
         </div>
         <p className="mt-2 text-[11px] text-gray-400">Etapa atual: {fluxo.etapa}. {fluxo.liberadoFinal ? "Tudo aprovado: pode gerar o vídeo final." : "Para liberar a geração final, falta: " + fluxo.faltam.join(", ") + "."}</p>
-        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+        <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
           <p className="text-xs font-bold text-gray-100">Prévia (previz)</p>
           {previz.cenas.map(c => <p key={c.cena} className="mt-1 text-[11px] text-gray-400">Cena {c.cena} ({c.tempo}): {c.camera}; {c.enquadramento}; texto: {c.textoTela}</p>)}
           <p className="mt-1 text-[11px] text-gray-500">{previz.regra}.</p>
@@ -22147,16 +22188,16 @@ function VideoEstudio({ d, setD }) {
             </select>
           </div>
           <div><label className={lbl}>Imagem de partida (link, opcional)</label><input className={field} placeholder="https://... (a imagem aprovada)" value={imageUrl} onChange={e => setImageUrl(e.target.value)} /></div>
-          <button onClick={() => gerar(promptDaSpec(specEditavel), imageUrl.trim())} disabled={busy || !fluxo.liberadoFinal || provedor === "higgsfield"} className="self-end rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Gerando..." : "Gerar o vídeo final"}</button>
+          <button onClick={() => gerar(promptDaSpec(specEditavel), imageUrl.trim())} disabled={busy || !fluxo.liberadoFinal || provedor === "higgsfield"} className="self-end rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{busy ? "Gerando..." : "Gerar o vídeo final"}</button>
         </div>
         {provedor === "higgsfield" && (
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#09090b] p-3">
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#000000] p-3">
             <p className="text-xs font-bold text-gray-100">Higgsfield no modo guiado <SeloEmBreveP3 /></p>
             <p className="mt-1 text-[11px] text-gray-400">Use o prompt base e os prompts das cenas na ferramenta, na ordem dos portões: roteiro, prévia, imagem e cena a cena. Depois baixe o vídeo e publique com a sua aprovação.</p>
             <div className="mt-2"><CopyBtn texto={tpl.promptBase} label="Copiar o prompt para o Higgsfield" /></div>
           </div>
         )}
-        {video && video.pendente && <button onClick={verificar} disabled={busy} className="mt-3 rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">Verificar o vídeo</button>}
+        {video && video.pendente && <button onClick={verificar} disabled={busy} className="mt-3 rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">Verificar o vídeo</button>}
         {video && video.url && (
           <div className="mt-3">
             <video controls src={video.url} className="w-full max-w-md rounded-xl border border-[#27272a]" />
@@ -22164,7 +22205,7 @@ function VideoEstudio({ d, setD }) {
           </div>
         )}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Animar a foto do produto</p>
         <p className="mt-1 text-xs text-gray-400">{foto.regra}. Câmera: {foto.camera}.</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -22173,10 +22214,10 @@ function VideoEstudio({ d, setD }) {
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           <CopyBtn texto={foto.prompt} label="Copiar o prompt da animação" />
-          <button onClick={() => gerar(foto.prompt, imageUrl.trim())} disabled={busy || !imageUrl.trim()} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">Animar a foto</button>
+          <button onClick={() => gerar(foto.prompt, imageUrl.trim())} disabled={busy || !imageUrl.trim()} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">Animar a foto</button>
         </div>
       </div>
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </section>
   );
 }
@@ -22203,9 +22244,9 @@ function PonteAutomacao({ d, setD }) {
   };
   return (
     <section id="sec-ponte" data-guia-nome="Ponte de automação" data-guia-chave="ponte" data-desc="Eventos do sistema disparam os seus fluxos no n8n, Make ou Zapier: você declara o que dispara, testa antes e vê cada disparo no histórico." className="scroll-mt-24 mt-6">
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Ponte de automação</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Ponte de automação</h2>
       <p className="text-xs text-gray-500 mb-4">Ligue o sistema aos seus fluxos externos (n8n, Make, Zapier): você declara quais eventos disparam, testa antes de ligar e cada disparo fica registrado aqui. Nada sai em silêncio e nada dispara sem a ponte ligada.</p>
-      <div className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <label className={lbl}>Endereço do seu fluxo (começa com https)</label>
         <input className={field} placeholder="https://seu-fluxo.exemplo.com/aviso" value={url} onChange={e => setUrl(e.target.value)} />
         <label className={lbl + " mt-3"}>Eventos que disparam</label>
@@ -22216,14 +22257,14 @@ function PonteAutomacao({ d, setD }) {
           </label>
         ))}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button onClick={testar} disabled={busy || !url.trim()} className="rounded-lg border border-[#D4AF37]/50 px-4 py-2 text-xs font-bold text-[#D4AF37] disabled:opacity-50">{busy ? "Testando..." : "Disparar o teste"}</button>
-          <button onClick={() => salvar({ url: url.trim(), ativo: !ponte.ativo })} className={"rounded-lg px-4 py-2 text-xs font-bold " + (ponte.ativo ? "border border-[#27272a] text-gray-200" : "bg-[#D4AF37] text-black")}>{ponte.ativo ? "Desligar a ponte" : "Ligar a ponte"}</button>
+          <button onClick={testar} disabled={busy || !url.trim()} className="rounded-lg border border-[#D6BB6C]/50 px-4 py-2 text-xs font-bold text-[#D6BB6C] disabled:opacity-50">{busy ? "Testando..." : "Disparar o teste"}</button>
+          <button onClick={() => salvar({ url: url.trim(), ativo: !ponte.ativo })} className={"rounded-lg px-4 py-2 text-xs font-bold " + (ponte.ativo ? "border border-[#27272a] text-gray-200" : "bg-[#D6BB6C] text-black")}>{ponte.ativo ? "Desligar a ponte" : "Ligar a ponte"}</button>
           <span className="text-[11px] text-gray-400">{ponte.ativo ? "Ponte ligada: os eventos declarados disparam quando acontecem." : "Ponte desligada: nada dispara."}</span>
         </div>
-        {!pronta.pronta && <p className="mt-2 text-[11px] text-[#EAB308]">Para a ponte ficar pronta, falta: {pronta.faltam.join(", ")}.</p>}
-        {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+        {!pronta.pronta && <p className="mt-2 text-[11px] text-[#DAC16D]">Para a ponte ficar pronta, falta: {pronta.faltam.join(", ")}.</p>}
+        {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
       </div>
-      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">Histórico de disparos</p>
         <p className="mt-1 text-[11px] text-gray-400">{resumo.total} disparo(s): {resumo.ok} entregue(s), {resumo.falhas} falha(s).</p>
         {(ponte.log || []).length ? (ponte.log || []).map((l, i) => <p key={i} className="mt-1 text-[11px] text-gray-300">{l.ok ? "✓" : "✗"} {l.evento} em {fmtData(l.data)}: {l.detalhe}</p>) : <p className="mt-1 text-[11px] text-gray-500">Nenhum disparo ainda. Dispare o teste para conferir o seu fluxo.</p>}
@@ -22371,9 +22412,9 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     <AlertaResgate leads={d.leads} perfil={d.perfil} setLeads={setLeads} />
     {DIAG && <NuvemChip st={nuvem.st} onClick={() => setNuvemOpen(true)} />}
     {demo && conviteOpen && <Modal onClose={() => setConviteOpen(false)}>
-      <p className="text-sm font-bold text-[#D4AF37]">Crie sua conta para salvar e usar de verdade</p>
+      <p className="text-sm font-bold text-[#D6BB6C]">Crie sua conta para salvar e usar de verdade</p>
       <p className="mt-3 text-sm text-gray-300">Você está explorando com dados de exemplo. Para cadastrar seus leads, salvar suas configurações e exportar seus dados, crie a sua conta: assinatura mensal com garantia de 7 dias, cancele quando quiser.</p>
-      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-center text-sm font-extrabold text-black">Ver a oferta e criar minha conta</a>
+      <a href="https://elite-ai-vendas.vercel.app" target="_blank" rel="noreferrer" className="mt-4 block rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-center text-sm font-extrabold text-black">Ver a oferta e criar minha conta</a>
       <button onClick={() => setConviteOpen(false)} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Continuar explorando</button>
     </Modal>}
     {modalLivre && !demo && nuvem.st.fase === "deslogado" && reaut && <ReautNuvem email={email} onClose={() => setReaut(false)} onOk={() => nuvem.sync()} />}
@@ -22385,8 +22426,8 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
       <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
       <SalaDoTime d={d} setD={setD} irPara={irPara} compacto />
-      <details className="mb-4 rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-        <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">Mais do seu dia (mercado, números, saúde e fechamento)</summary>
+      <details className="mb-4 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+        <summary className="cursor-pointer text-sm font-extrabold text-[#D6BB6C]">Mais do seu dia (mercado, números, saúde e fechamento)</summary>
         <div className="mt-3">
           <MercadoDoDia d={d} setD={setD} email={email} irParaSec={irParaSec} />
           <ContextoMarketing d={d} setD={setD} />
@@ -22404,7 +22445,7 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
       <LeadsQuentesFrios d={d} irPara={irPara} />
       <PainelHoje d={d} rec={rec} irPara={irPara} setD={setD} />
       <ChatElite d={d} setD={setD} email={email} irPara={irPara} irParaSec={irParaSec} diag={{ voz: true }} />
-      <button onClick={() => setConcOpen(true)} className="mb-5 w-full rounded-2xl border border-[#D4AF37]/50 bg-[#18181b] py-3 text-sm font-bold text-[#D4AF37] hover:border-[#D4AF37]">Análise de Concorrentes</button>
+      <button onClick={() => setConcOpen(true)} className="mb-5 w-full rounded-2xl border border-[#D6BB6C]/50 bg-[#0a0a0a] py-3 text-sm font-bold text-[#D6BB6C] hover:border-[#D6BB6C]">Análise de Concorrentes</button>
     </>}
     {tabs}
     <div id="elite-aba-foco" tabIndex={-1} aria-label="Conteúdo da aba" className="scroll-mt-24 outline-none" />
@@ -22416,30 +22457,31 @@ function Dados({ email, tab: tabReal, setTab, tabs, children, perfilOpen, setPer
     {tab === "equipe" && (rec ? <Protegida titulo="Painel de Indicadores Pessoais" /> : <Indicadores time={d.time} setD={setD} />)}
     {tab === "guia" && <Guia onTour={() => setTourOn(true)} />}
     {tab === "mercado" && <Mercado perfil={d.perfil} onConc={() => setConcOpen(true)} />}
-    {tab === "conquistas" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Conquistas</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section> : <Conquistas vendas={d.vendas} perfil={d.perfil} />)}
+    {tab === "conquistas" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Conquistas</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4 text-sm text-gray-400">Área protegida pela governança.</p></section> : <Conquistas vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "integ" && <Integracoes inbox={d.inbox} integ={d.integ} leads={d.leads} setD={setD} rec={rec} email={email} perfil={d.perfil} />}
     {tab === "agentes" && (rec ? <Protegida titulo="Agentes & Automações" /> : <><SalaDoTime d={d} setD={setD} irPara={irPara} /><EquipeAgentes d={d} setD={setD} email={email} irPara={irPara} /></>)}
     {tab === "leads" && <Leads leads={d.leads} setLeads={setLeads} rows={d.vendas} setRows={setRows} onVenda={() => celebrar(som)} inbox={d.inbox} origemFiltro={origemFiltro} aoLimparOrigem={() => setOrigemFiltro("")} />}
     {tab === "notas" && <><Notas notas={d.notas} setNotas={setNotas} /><NotasReuniao d={d} setD={setD} /></>}
     {tab === "agenda" && <><HubAgendas d={d} setD={setD} /><AgendamentoPublicoCard d={d} setD={setD} /><Agenda agenda={d.agenda} setAgenda={setAgenda} perfil={d.perfil} email={email} /></>}
+    {tab === "explorar" && demo && <DemoGuia d={d} irPara={irPara} />}
     {tab === "conexoes" && <LimiteSecao titulo="O que está ligado"><ConexoesLigado d={d} setD={setD} noviEmail={noviEmail} alternarNoviEmail={alternarNoviEmail} email={email} irPara={irPara} assinInfo={assinInfo} demo={demo} /></LimiteSecao>}
-    {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
+    {tab === "pf" && (rec ? <section><h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Pró-Labore & Finanças Pessoais</h2><p className="mt-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-4 text-sm text-gray-400">Área protegida pela governança. Use o botão Governança para abrir.</p></section> : <ProLabore pf={d.pf} setPf={setPf} vendas={d.vendas} perfil={d.perfil} />)}
     {tab === "pedir" && <><PainelIA d={d} setD={setD} /></>}
     {tab === "crescer" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CRESCIMENTO} /><ConstrutorSite d={d} setD={setD} /><OfertaFinancas d={d} setD={setD} /><PesquisaBI d={d} setD={setD} irParaSec={irParaSec} /><EstudioCanal d={d} setD={setD} /><LeadsPro d={d} setD={setD} /><AuditorAutomacoes d={d} setD={setD} /><RegrasAds d={d} email={email} irParaSec={irParaSec} /><PresetTimeMarketing d={d} setD={setD} /><MarcaKit d={d} setD={setD} /><VideoEstudio d={d} setD={setD} /><EditoresPro d={d} setD={setD} /><PonteAutomacao d={d} setD={setD} /></>}
     {tab === "conteudo" && <><IndiceRotina titulo="O que você quer fazer?" subtitulo="Ache a ferramenta pelo nome do trabalho. Toque e o sistema leva você direto a ela, sem caçar na tela." grupos={ROTINA_CONTEUDO} /><Conteudo perfil={d.perfil} rec={rec} onPerfil={() => setPerfilOpen(true)} /><RespostasInteligentes perfil={d.perfil} /><BibliotecaAnuncios perfil={d.perfil} email={email} /><ProspeccaoAtiva perfil={d.perfil} email={email} /><BriefingPreReuniao perfil={d.perfil} email={email} /><PropostaComercial perfil={d.perfil} email={email} /><ContratoServico perfil={d.perfil} email={email} /><RetomarNegociacao perfil={d.perfil} email={email} /><CoachObjecao perfil={d.perfil} /><VozIA perfil={d.perfil} /><EstudioVozVideo d={d} setD={setD} email={email} irParaSec={irParaSec} /><ConstrutorUGC d={d} setD={setD} email={email} irParaSec={irParaSec} /><FunilPalavraChave d={d} setD={setD} irParaSec={irParaSec} /><AuditoriaCaraIA d={d} /><TribunalIdeias perfil={d.perfil} /><ContaAnuncios perfil={d.perfil} email={email} /><VideosViralizaram perfil={d.perfil} email={email} /><ConteudoViral perfil={d.perfil} d={d} setD={setD} email={email} /><BuscaPorDor perfil={d.perfil} email={email} /><RespostasAvaliacoes perfil={d.perfil} email={email} /><PlanejadorConteudo perfil={d.perfil} d={d} setD={setD} email={email} onPerfil={() => setPerfilOpen(true)} /><GuiaCrescimento perfil={d.perfil} irPara={irPara} /><PlaybookNicho perfil={d.perfil} irPara={irPara} /><ChecklistsOperacao leads={d.leads} vendas={d.vendas} irPara={irPara} /><TranscricaoReunioes perfil={d.perfil} email={email} /><EmBreve /></>}
     {!rec && tab === "leads" && <Crm rows={d.vendas} setRows={setRows} onFechada={() => celebrar(som)} />}
     {aviso && <p className="mt-4 text-xs text-red-400">{aviso}</p>}
-    {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 min-w-0">
+    {!rec && <div className="mt-6 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 min-w-0">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37] mr-auto">Backup dos dados</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#D6BB6C] mr-auto">Backup dos dados</p>
         <CopyBtn texto={gerarBackupTexto(d)} label="Copiar backup" onCopiar={() => { try { localStorage.setItem("elite_ultimo_backup", new Date().toISOString()); } catch (e) {} setMsg("Backup copiado. Guarde esse texto fora do navegador."); }} />
-        <button onClick={() => { setBk(!bk); setMsg(""); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Restaurar backup</button>
-        <button onClick={() => baixarArquivo("elite360-vendas.csv", vendasParaCSV(d), "text/csv;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar CSV de vendas</button>
-        <button onClick={() => baixarArquivo("elite360-clientes.csv", leadsParaCSV(d), "text/csv;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar CSV de clientes</button>
-        <button onClick={() => baixarArquivo("elite360-backup.json", JSON.stringify(d), "application/json;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D4AF37]/60">Baixar JSON completo</button>
+        <button onClick={() => { setBk(!bk); setMsg(""); }} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Restaurar backup</button>
+        <button onClick={() => baixarArquivo("elite360-vendas.csv", vendasParaCSV(d), "text/csv;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Baixar CSV de vendas</button>
+        <button onClick={() => baixarArquivo("elite360-clientes.csv", leadsParaCSV(d), "text/csv;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Baixar CSV de clientes</button>
+        <button onClick={() => baixarArquivo("elite360-backup.json", JSON.stringify(d), "application/json;charset=utf-8")} className="rounded-lg border border-[#27272a] px-3 py-1.5 text-xs text-gray-300 hover:border-[#D6BB6C]/60">Baixar JSON completo</button>
       </div>
-      {bk && <div className="mt-3"><CampoLongo rows={3} className={field} placeholder="Cole aqui o backup copiado" value={txt} onChange={e => setTxt(e.target.value)} /><button onClick={restaurar} className="mt-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-black">Restaurar (substitui vendas e leads atuais)</button></div>}
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
+      {bk && <div className="mt-3"><CampoLongo rows={3} className={field} placeholder="Cole aqui o backup copiado" value={txt} onChange={e => setTxt(e.target.value)} /><button onClick={restaurar} className="mt-2 rounded-lg bg-[#D6BB6C] px-4 py-2 text-xs font-bold text-black">Restaurar (substitui vendas e leads atuais)</button></div>}
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
     </div>}
     {vm && <VendaModal rec={rec} perfil={d.perfil} onClose={() => setVm(false)} onSave={(v, sv) => { setD(x => ({ ...x, vendas: [...x.vendas, v], perfil: sv ? { ...x.perfil, servicos: [...x.perfil.servicos, sv] } : x.perfil })); setVm(false); registrarNotificacao("Nova venda registrada", v.nome + " · " + brl(v.valor)); celebrar(som); }} />}
     {nichoOpen && !rec && <NichoModal perfil={d.perfil} onClose={() => setNichoOpen(false)} onSave={(pf) => { setD(x => ({ ...x, perfil: { ...x.perfil, ...pf } })); setNichoOpen(false); }} />}
@@ -22629,7 +22671,7 @@ function CopyBtn({ texto, label = "Copiar Texto", onCopiar }) {
     setOk(true); if (onCopiar) { try { onCopiar(); } catch (e) {} } setTimeout(() => setOk(false), 2000);
   };
   return (
-    <button onClick={copy} className={"shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition " + (ok ? "bg-emerald-500 text-black" : "bg-[#D4AF37] text-black hover:bg-[#EAB308]")}>
+    <button onClick={copy} className={"shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition " + (ok ? "bg-emerald-500 text-black" : "bg-[#D6BB6C] text-black hover:bg-[#DAC16D]")}>
       <Icon d={ok ? I.check : I.copy} size={14} />{ok ? "Copiado!" : label}
     </button>
   );
@@ -22637,9 +22679,9 @@ function CopyBtn({ texto, label = "Copiar Texto", onCopiar }) {
 
 function Bloco({ titulo, texto, extra, children }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-5">
+    <div className="min-w-0 rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <p className="text-sm font-semibold text-[#D4AF37]">{titulo}</p>
+        <p className="text-sm font-semibold text-[#D6BB6C]">{titulo}</p>
         <CopyBtn texto={texto} />
       </div>
       {children}
@@ -22661,10 +22703,10 @@ function Criativos() {
   const [r, setR] = useState(null);
   const [notas, setNotas] = useState(null);
   const titulo = tituloCampanha(camp, obj, seg, fmt);
-  const abaBtn = (k, t) => <button key={k} onClick={() => setAba(k)} className={"flex-1 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold " + (aba === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300")}>{t}</button>;
+  const abaBtn = (k, t) => <button key={k} onClick={() => setAba(k)} className={"flex-1 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold " + (aba === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300")}>{t}</button>;
   return (
     <section>
-      <h2 className="text-lg sm:text-xl font-extrabold text-[#D4AF37]">Gerador de Criativos e Roteiros</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-[#D6BB6C]">Gerador de Criativos e Roteiros</h2>
       <p className="text-xs text-gray-500 mb-3">Estrutura pronta de Reels, Stories e Carrossel, e notas para o balão do Instagram. Ajuste o texto à sua realidade antes de publicar.</p>
       <div className="mb-4 rounded-2xl border border-[#34d399]/50 bg-[#34d399]/5 p-4">
         <p className="text-[11px] uppercase tracking-wider text-gray-400">Campanha ativa</p>
@@ -22672,7 +22714,7 @@ function Criativos() {
         {icp && <p className="mt-1 text-xs text-gray-400 break-words">Cliente ideal considerado: {icp}</p>}
       </div>
       <div className="mb-4 flex gap-2">{abaBtn("roteiro", "Roteiro & Legenda")}{abaBtn("notas", "Notas do Instagram (Balão)")}</div>
-      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#27272a] bg-[#18181b] p-4 sm:p-6 grid gap-4 sm:grid-cols-2">
+      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4 sm:p-6 grid gap-4 sm:grid-cols-2">
         <div className="min-w-0"><label className={lbl}>Segmento</label><select className={field} value={seg} onChange={e => setSeg(e.target.value)}>{Object.entries(CSEG).map(([k, v]) => <option key={k} value={k}>{v.n}</option>)}</select></div>
         <div className="min-w-0"><label className={lbl}>Objetivo da Campanha</label><select className={field} value={obj} onChange={e => setObj(e.target.value)}>{COBJ.map(o => <option key={o}>{o}</option>)}</select></div>
         {aba === "roteiro" && <div className="min-w-0"><label className={lbl}>Formato do Conteúdo</label><select className={field} value={fmt} onChange={e => setFmt(e.target.value)}>{CFMT.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>}
@@ -22680,8 +22722,8 @@ function Criativos() {
         <div className="min-w-0 sm:col-span-2"><label className={lbl}>Produto / Serviço</label><input className={field} placeholder="Ex: Limpeza de pele, Clareamento dental, Apartamentos na planta" value={prod} onChange={e => setProd(e.target.value)} /></div>
         <div className="min-w-0 sm:col-span-2"><label className={lbl}>Nome da campanha (opcional)</label><input className={field} placeholder="Ex: Campanha de Natal" value={camp} onChange={e => setCamp(e.target.value)} /></div>
         {aba === "roteiro"
-          ? <button onClick={() => setR(montar(seg, obj, fmt, tom, prod, icp, camp))} className="sm:col-span-2 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-4 text-sm sm:text-base font-extrabold text-black flex items-center justify-center gap-2 hover:brightness-110 active:scale-[.99] transition"><Icon d={I.zap} size={20} />Gerar Roteiro e Estrutura de Criativo</button>
-          : <button onClick={() => setNotas(gerarNotas(seg, obj, tom, prod, icp, 8))} className="sm:col-span-2 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-4 text-sm sm:text-base font-extrabold text-black flex items-center justify-center gap-2 hover:brightness-110 active:scale-[.99] transition"><Icon d={I.zap} size={20} />Gerar notas magnéticas</button>}
+          ? <button onClick={() => setR(montar(seg, obj, fmt, tom, prod, icp, camp))} className="sm:col-span-2 rounded-2xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-4 text-sm sm:text-base font-extrabold text-black flex items-center justify-center gap-2 hover:brightness-110 active:scale-[.99] transition"><Icon d={I.zap} size={20} />Gerar Roteiro e Estrutura de Criativo</button>
+          : <button onClick={() => setNotas(gerarNotas(seg, obj, tom, prod, icp, 8))} className="sm:col-span-2 rounded-2xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-4 text-sm sm:text-base font-extrabold text-black flex items-center justify-center gap-2 hover:brightness-110 active:scale-[.99] transition"><Icon d={I.zap} size={20} />Gerar notas magnéticas</button>}
       </div>
       {aba === "roteiro" && r && (
         <div className="mt-5 grid gap-4">
@@ -22690,7 +22732,7 @@ function Criativos() {
             <div className="grid gap-3">
               {r.roteiro.map(b => (
                 <div key={b.t + b.b} className="flex gap-3 min-w-0">
-                  <span className="shrink-0 h-fit rounded-md border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-1 text-[11px] font-bold text-[#EAB308]">{b.t}</span>
+                  <span className="shrink-0 h-fit rounded-md border border-[#D6BB6C]/40 bg-[#D6BB6C]/10 px-2 py-1 text-[11px] font-bold text-[#DAC16D]">{b.t}</span>
                   <div className="min-w-0"><p className="text-xs uppercase tracking-wider text-gray-500">{b.b}</p><p className="text-sm text-gray-200 break-words">{b.x}</p></div>
                 </div>
               ))}
@@ -22718,11 +22760,11 @@ function ReautNuvem({ email, onClose, onOk }) {
   const ir = async () => { if (!senha) return; setBusy(true); setMsg(""); try { const r = await nuvemEntrar(email, senha); if (r.ok) { onOk(); onClose(); } else setMsg(/confirm/i.test(r.msg || "") ? "Confirme o seu e-mail pelo link que enviamos e tente de novo." : "A senha não confere. Use a mesma senha do seu acesso."); } catch (e) { setMsg("Sem conexão no momento. Tente novamente mais tarde."); } setBusy(false); };
   return (
     <Modal onClose={onClose}>
-      <p className="text-base font-extrabold text-[#D4AF37]">Proteger seus dados</p>
+      <p className="text-base font-extrabold text-[#D6BB6C]">Proteger seus dados</p>
       <p className="mt-2 text-sm text-gray-300">Confirme a sua senha para manter seus registros protegidos e sincronizados entre os seus aparelhos.</p>
       <input type="password" autoComplete="current-password" className={field + " mt-3"} placeholder="Sua senha" value={senha} onChange={e => setSenha(e.target.value)} onKeyDown={e => { if (e.key === "Enter") ir(); }} />
-      {msg && <p className="mt-2 text-xs text-[#EAB308]">{msg}</p>}
-      <div className="mt-4 grid grid-cols-2 gap-2"><button onClick={onClose} className="rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Agora não</button><button onClick={ir} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-2.5 text-sm font-extrabold text-black disabled:opacity-60">{busy ? "Aguarde..." : "Confirmar"}</button></div>
+      {msg && <p className="mt-2 text-xs text-[#DAC16D]">{msg}</p>}
+      <div className="mt-4 grid grid-cols-2 gap-2"><button onClick={onClose} className="rounded-xl border border-[#27272a] py-2.5 text-sm text-gray-300">Agora não</button><button onClick={ir} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-2.5 text-sm font-extrabold text-black disabled:opacity-60">{busy ? "Aguarde..." : "Confirmar"}</button></div>
     </Modal>
   );
 }
@@ -22750,18 +22792,18 @@ function RedefinirSenha({ onFim }) {
   };
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#27272a] bg-[#18181b] p-6 sm:p-8">
-        <div className="text-center mb-6"><Icon d={I.cpu} size={30} className="mx-auto text-[#D4AF37] mb-2" /><h1 className="text-xl font-extrabold text-[#D4AF37] tracking-wide">ELITE 360 SYSTEM AI</h1><p className="text-xs text-gray-500">Criar nova senha</p></div>
+      <div className="w-full max-w-md rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-6 sm:p-8">
+        <div className="text-center mb-6"><Icon d={I.cpu} size={30} className="mx-auto text-[#D6BB6C] mb-2" /><h1 className="text-xl font-extrabold text-[#D6BB6C] tracking-wide">ELITE 360 SYSTEM AI</h1><p className="text-xs text-gray-500">Criar nova senha</p></div>
         {fase === "checando" && <p className="text-center text-sm text-gray-400">Validando o seu link...</p>}
-        {fase === "invalido" && <div className="grid gap-3"><p className="text-sm text-gray-300">Este link é inválido ou expirou. Peça um novo link em "Esqueci minha senha".</p><button onClick={sair} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black">Voltar para o login</button></div>}
+        {fase === "invalido" && <div className="grid gap-3"><p className="text-sm text-gray-300">Este link é inválido ou expirou. Peça um novo link em "Esqueci minha senha".</p><button onClick={sair} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black">Voltar para o login</button></div>}
         {fase === "form" && <div className="grid gap-4">
           <p className="text-sm text-gray-300">Conta: <b>{emailRec}</b></p>
           <div><label className={lbl}>Nova senha</label><input type="password" autoComplete="new-password" className={field} placeholder="Mínimo 6 caracteres" value={senha} onChange={e => setSenha(e.target.value)} /></div>
           <div><label className={lbl}>Repita a nova senha</label><input type="password" autoComplete="new-password" className={field} value={conf} onChange={e => setConf(e.target.value)} onKeyDown={e => { if (e.key === "Enter") salvar(); }} /></div>
           {err && <p className="text-xs text-red-400">{err}</p>}
-          <button onClick={salvar} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black disabled:opacity-60">{busy ? "Aguarde..." : "Salvar nova senha"}</button>
+          <button onClick={salvar} disabled={busy} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black disabled:opacity-60">{busy ? "Aguarde..." : "Salvar nova senha"}</button>
         </div>}
-        {fase === "feito" && <div className="grid gap-3"><p className="text-sm" style={{ color: VERDE_OK }}>Senha atualizada com sucesso. Seus registros foram mantidos.</p><button onClick={sair} className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#EAB308] py-3 text-sm font-extrabold text-black">Entrar com a nova senha</button></div>}
+        {fase === "feito" && <div className="grid gap-3"><p className="text-sm" style={{ color: VERDE_OK }}>Senha atualizada com sucesso. Seus registros foram mantidos.</p><button onClick={sair} className="rounded-xl bg-gradient-to-r from-[#DAC16D] to-[#C9A959] py-3 text-sm font-extrabold text-black">Entrar com a nova senha</button></div>}
       </div>
     </div>
   );
@@ -22776,10 +22818,10 @@ class LimiteSecao extends React.Component {
   render() {
     if (!this.state.falhou) return <React.Fragment key={this.state.rodada}>{this.props.children}</React.Fragment>;
     return (
-      <div className="mt-3 rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-4">
+      <div className="mt-3 rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-4">
         <p className="text-sm font-extrabold text-gray-100">{this.props.titulo || "Esta parte não carregou agora"}</p>
         <p className="mt-1 text-xs text-gray-400">Seus dados estão salvos e o restante da tela continua funcionando. Toque para tentar de novo.</p>
-        <button onClick={() => this.setState(s => ({ falhou: false, rodada: s.rodada + 1 }))} className="mt-2 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Tentar de novo</button>
+        <button onClick={() => this.setState(s => ({ falhou: false, rodada: s.rodada + 1 }))} className="mt-2 rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Tentar de novo</button>
       </div>
     );
   }
@@ -22795,10 +22837,10 @@ class LimiteErro extends React.Component {
     const voltarEntrada = () => { try { localStorage.removeItem(SESS); sessionStorage.removeItem(SESS); } catch (e) {} try { window.location.reload(); } catch (e) {} };
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-6 text-center">
-          <p className="text-lg font-extrabold text-[#D4AF37]">Algo travou nesta tela</p>
+        <div className="w-full max-w-md rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-6 text-center">
+          <p className="text-lg font-extrabold text-[#D6BB6C]">Algo travou nesta tela</p>
           <p className="mt-2 text-sm text-gray-300">Seus dados estão salvos e nada foi perdido. Recarregue para continuar de onde parou. Se continuar travando, volte para a entrada e entre de novo.</p>
-          <button onClick={() => { try { window.location.reload(); } catch (e) {} }} className="mt-4 block w-full rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-bold text-black hover:bg-[#EAB308]">Recarregar</button>
+          <button onClick={() => { try { window.location.reload(); } catch (e) {} }} className="mt-4 block w-full rounded-xl bg-[#D6BB6C] px-4 py-3 text-sm font-bold text-black hover:bg-[#DAC16D]">Recarregar</button>
           <button onClick={voltarEntrada} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Voltar para a entrada</button>
         </div>
       </div>
@@ -22836,7 +22878,7 @@ function RootApp() {
 // Link de renovação da assinatura (checkout da assinatura mensal).
 const LINK_RENOVACAO = "https://pay.cakto.com.br/33wmmrr_1417136";
 function App({ email, onLogout, demo }) {
-  const [tab, setTab] = useState("hoje");
+  const [tab, setTab] = useState(demo ? "explorar" : "hoje");
   const [maisAbas, setMaisAbas] = useState(false);
   const [dp, setDp] = useState(null);
   const [dica, setDica] = useState(false);
@@ -22976,11 +23018,10 @@ function App({ email, onLogout, demo }) {
     })();
   }, []);
   // Trava de acesso por assinatura: consulta o servidor com a sessão da nuvem.
-  // Sem registro, sem sessão ou com qualquer erro, o acesso continua liberado:
-  // só bloqueia quando existe um registro explícito de cancelamento/expiração
-  // com o período pago já encerrado, ou quando o teste de 30 dias venceu.
-  // Quem tem plano vitalício entra sempre. Sem sessão na nuvem, vale o teste
-  // local guardado neste aparelho, se houver.
+  // Conta sem assinatura paga e sem teste de convite ativo fica travada na
+  // tela de ativação: cadastro público nunca libera o sistema de graça.
+  // Quem tem plano vitalício entra sempre. Só erro de rede mantém o acesso
+  // (assinante não fica trancado por falha momentânea do servidor).
   const verificarAssinatura = React.useCallback(async () => {
     try {
       const sb = await nuvemClient();
@@ -22994,20 +23035,16 @@ function App({ email, onLogout, demo }) {
           setAssinBloq(null);
           if (j && j.sem_registro) {
             const t = lerTrialLocal(email);
-            if (t && t.expira_em) {
-              if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
-              else setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
-            }
+            if (t && t.expira_em && !trialExpirado(t.expira_em)) setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
+            else setAssinBloq({ bloqueado: true, plano: "pendente", status: "sem_assinatura" });
           }
           return;
         }
       }
       const t = lerTrialLocal(email);
-      if (t && t.expira_em) {
-        setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em });
-        if (trialExpirado(t.expira_em)) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
-        else setAssinBloq(null);
-      }
+      if (t && t.expira_em && !trialExpirado(t.expira_em)) { setAssinInfo({ bloqueado: false, plano: "trial", status: "ativa", expira_em: t.expira_em }); setAssinBloq(null); }
+      else if (t && t.expira_em) setAssinBloq({ bloqueado: true, plano: "trial", status: "expirada", expira_em: t.expira_em });
+      else if (!demo) setAssinBloq({ bloqueado: true, plano: "pendente", status: "sem_assinatura" });
     } catch (e) {}
   }, [email]);
   React.useEffect(() => { verificarAssinatura(); }, [verificarAssinatura]);
@@ -23046,17 +23083,18 @@ function App({ email, onLogout, demo }) {
   const instalarNativo = async () => { if (dp) { dp.prompt(); try { await dp.userChoice; } catch (e) {} setDp(null); setInstOpen(false); } };
   const modalTopo = modalPrioritario({ reaut: false, novi: noviOpen, notif: notifOpen, seg: segOpen, func: funcOpen, inst: instOpen });
   const tb = (k, t, ic) => (
-    <button data-tab={k} onClick={() => setTab(k)} className={"shrink-0 whitespace-nowrap sm:flex-none flex items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold border transition " + (tab === k ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300 hover:border-[#D4AF37]/60")}><Icon d={ic} />{t}</button>
+    <button data-tab={k} onClick={() => setTab(k)} className={"shrink-0 whitespace-nowrap sm:flex-none flex items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold border transition " + (tab === k ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300 hover:border-[#D6BB6C]/60")}><Icon d={ic} />{t}</button>
   );
-  if (assinBloq) {
+  if (assinBloq && !demo) {
     const eTrial = assinBloq.plano === "trial";
+    const ePendente = assinBloq.plano === "pendente";
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#D4AF37]/40 bg-[#18181b] p-6 text-center">
-          <p className="text-lg font-extrabold text-[#D4AF37]">{eTrial ? "Seu teste terminou" : "Assinatura inativa"}</p>
-          <p className="mt-2 text-sm text-gray-300">{eTrial ? "Seu teste de 30 dias terminou. Para continuar usando o sistema e não perder seus dados, renove sua assinatura." : "Sua assinatura foi encerrada e o período pago já terminou. Para continuar usando o sistema, renove sua assinatura."}</p>
-          <a href={LINK_RENOVACAO} className="mt-4 block rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-bold text-black hover:bg-[#EAB308]">Renovar assinatura</a>
-          <button onClick={() => verificarAssinatura()} className="mt-3 w-full rounded-xl border border-[#D4AF37]/60 py-2 text-sm font-bold text-[#D4AF37]">Já renovei, verificar de novo</button>
+        <div className="w-full max-w-md rounded-2xl border border-[#D6BB6C]/40 bg-[#0a0a0a] p-6 text-center">
+          <p className="text-lg font-extrabold text-[#D6BB6C]">{ePendente ? "Falta ativar a sua assinatura" : eTrial ? "Seu teste terminou" : "Assinatura inativa"}</p>
+          <p className="mt-2 text-sm text-gray-300">{ePendente ? "Sua conta foi criada. Para liberar o sistema completo, com os seus dados e o seu time de agentes, ative a assinatura mensal com garantia de 7 dias. Cancele quando quiser." : eTrial ? "Seu teste de 30 dias terminou. Para continuar usando o sistema e não perder seus dados, renove sua assinatura." : "Sua assinatura foi encerrada e o período pago já terminou. Para continuar usando o sistema, renove sua assinatura."}</p>
+          <a href={LINK_RENOVACAO} className="mt-4 block rounded-xl bg-[#D6BB6C] px-4 py-3 text-sm font-bold text-black hover:bg-[#DAC16D]">{ePendente ? "Ativar minha assinatura" : "Renovar assinatura"}</a>
+          <button onClick={() => verificarAssinatura()} className="mt-3 w-full rounded-xl border border-[#D6BB6C]/60 py-2 text-sm font-bold text-[#D6BB6C]">Já assinei, verificar de novo</button>
           <button onClick={onLogout} className="mt-3 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Sair</button>
           <p className="mt-3 text-[11px] text-gray-500">Seus dados continuam guardados. Assim que o pagamento é confirmado, o acesso volta sozinho: toque em verificar de novo.</p>
         </div>
@@ -23065,52 +23103,52 @@ function App({ email, onLogout, demo }) {
   }
   return (
     <div className="min-h-screen">
-      {demo && <div className="border-b border-[#D4AF37]/50 bg-[#D4AF37]/10 px-4 py-2.5"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><p className="text-xs font-bold text-[#EAB308]">Modo de demonstração</p><p className="text-xs text-gray-300">Dados de exemplo para você conhecer o sistema. Nada sai do seu aparelho e nenhuma ação externa é executada.</p><button onClick={onLogout} className="ml-auto rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-extrabold text-black">Criar minha conta</button></div></div>}
-      <header className="border-b border-[#27272a] bg-[#09090b]/90 sticky top-0 z-10 backdrop-blur">
+      {demo && <div className="border-b border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-4 py-2.5"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><p className="text-xs font-bold text-[#DAC16D]">Você está conhecendo o sistema</p><p className="text-xs text-gray-300">Na demonstração, você navega e testa com dados de exemplo. O sistema completo, com a sua conta e os seus dados, libera ao assinar.</p><button onClick={onLogout} className="ml-auto rounded-lg bg-[#D6BB6C] px-3 py-1.5 text-xs font-extrabold text-black">Criar minha conta</button></div></div>}
+      <header className="border-b border-[#27272a] bg-[#000000]/90 sticky top-0 z-10 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h1 className="text-lg sm:text-xl font-extrabold tracking-wide flex flex-wrap items-center gap-x-2"><Icon d={I.cpu} size={22} className="text-[#D4AF37]" /><span className="text-[#D4AF37]">ELITE 360 SYSTEM AI</span></h1>
+            <h1 className="text-lg sm:text-xl font-extrabold tracking-wide flex flex-wrap items-center gap-x-2"><Icon d={I.cpu} size={22} className="text-[#D6BB6C]" /><span className="text-[#D6BB6C]">ELITE 360 SYSTEM AI</span></h1>
             <p className="text-xs text-gray-500 mt-1 tracking-wide">Governança e vendas</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1 text-xs font-semibold text-[#D4AF37] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Sistema ativo</span>
-            {trialDias != null && trialDias > 0 && <span className="rounded-full border border-[#EAB308]/50 bg-[#EAB308]/10 px-3 py-1 text-xs font-semibold text-[#EAB308]">Teste: {trialDias} {trialDias === 1 ? "dia" : "dias"} restantes</span>}
-            {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#D4AF37,#EAB308)" }}>📱 Instalar App</button>}
-            <button onClick={abrirNovi} aria-label="Novidades e avisos" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D4AF37]/60"><Icon d={I.bell} size={16} className={(naoLidas + naoLidasNotif) > 0 ? "text-[#34d399] animate-pulse" : ""} />{(naoLidas + naoLidasNotif) > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>{naoLidas + naoLidasNotif}</span>}</button>
-            <button onClick={() => setFuncOpen(true)} aria-label="Funcionalidades" className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs font-bold text-[#D4AF37] hover:bg-[#D4AF37]/10">Funcionalidades</button>
-            <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]">Segurança</button>
-            <button onClick={() => setGovOpen(true)} aria-label="Acesso de governança" className={"rounded-full border px-3.5 py-1.5 text-xs font-extrabold flex items-center gap-1.5 shadow-[0_0_12px_rgba(212,175,55,0.25)] " + (rec || !temGov ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#EAB308] hover:bg-[#D4AF37]/25" : "border-[#34d399]/70 bg-[#34d399]/10 text-[#34d399]")}><Icon d={I.lock} size={14} />{rec || !temGov ? "Governança" : "Governança ativa"}</button>
-            {!rec && <button onClick={() => setPerfilOpen(true)} className="rounded-full border border-[#D4AF37]/50 px-3 py-1 text-xs text-[#D4AF37] hover:bg-[#D4AF37]/10">Perfil / Configurações</button>}
-            <button onClick={onLogout} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D4AF37]" title={email}>Sair</button>
+            <span className="rounded-full border border-[#D6BB6C]/50 bg-[#D6BB6C]/10 px-3 py-1 text-xs font-semibold text-[#D6BB6C] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse2"></span>Sistema ativo</span>
+            {trialDias != null && trialDias > 0 && <span className="rounded-full border border-[#DAC16D]/50 bg-[#DAC16D]/10 px-3 py-1 text-xs font-semibold text-[#DAC16D]">Teste: {trialDias} {trialDias === 1 ? "dia" : "dias"} restantes</span>}
+            {!standalone && <button onClick={instalar} className="rounded-full px-3 py-1 text-xs font-extrabold text-black" style={{ background: "linear-gradient(90deg,#DAC16D,#C9A959)" }}>📱 Instalar App</button>}
+            <button onClick={abrirNovi} aria-label="Novidades e avisos" className="relative rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-300 hover:border-[#D6BB6C]/60"><Icon d={I.bell} size={16} className={(naoLidas + naoLidasNotif) > 0 ? "text-[#34d399] animate-pulse" : ""} />{(naoLidas + naoLidasNotif) > 0 && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>{naoLidas + naoLidasNotif}</span>}</button>
+            <button onClick={() => setFuncOpen(true)} aria-label="Funcionalidades" className="rounded-full border border-[#D6BB6C]/50 px-3 py-1 text-xs font-bold text-[#D6BB6C] hover:bg-[#D6BB6C]/10">Funcionalidades</button>
+            <button onClick={() => setSegOpen(true)} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D6BB6C]">Segurança</button>
+            <button onClick={() => setGovOpen(true)} aria-label="Acesso de governança" className={"rounded-full border px-3.5 py-1.5 text-xs font-extrabold flex items-center gap-1.5 shadow-[0_0_12px_rgba(214,187,108,0.25)] " + (rec || !temGov ? "border-[#D6BB6C] bg-[#D6BB6C]/15 text-[#DAC16D] hover:bg-[#D6BB6C]/25" : "border-[#34d399]/70 bg-[#34d399]/10 text-[#34d399]")}><Icon d={I.lock} size={14} />{rec || !temGov ? "Governança" : "Governança ativa"}</button>
+            {!rec && <button onClick={() => setPerfilOpen(true)} className="rounded-full border border-[#D6BB6C]/50 px-3 py-1 text-xs text-[#D6BB6C] hover:bg-[#D6BB6C]/10">Perfil / Configurações</button>}
+            <button onClick={onLogout} className="rounded-full border border-[#27272a] px-3 py-1 text-xs text-gray-400 hover:text-[#D6BB6C]" title={email}>Sair</button>
           </div>
         </div>
       </header>
       <Banner />
-      {trialDias != null && trialDias > 0 && trialDias <= 5 && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#EAB308]/40 bg-[#EAB308]/5 px-4 py-2 text-xs text-gray-200"><span>Seu teste vence em {trialDias} {trialDias === 1 ? "dia" : "dias"}. Renove para não perder seus dados.</span><a href={LINK_RENOVACAO} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: VERDE_OK }}>Renovar</a></div>}
-      {(novaVersao || avisoUp) && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#C5AD72]/40 bg-[#C5AD72]/5 px-4 py-2 text-xs text-gray-200">
+      {trialDias != null && trialDias > 0 && trialDias <= 5 && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#DAC16D]/40 bg-[#DAC16D]/5 px-4 py-2 text-xs text-gray-200"><span>Seu teste vence em {trialDias} {trialDias === 1 ? "dia" : "dias"}. Renove para não perder seus dados.</span><a href={LINK_RENOVACAO} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: VERDE_OK }}>Renovar</a></div>}
+      {(novaVersao || avisoUp) && <div className="flex flex-wrap items-center justify-center gap-3 border-b border-[#D6BB6C]/40 bg-[#D6BB6C]/5 px-4 py-2 text-xs text-gray-200">
         {avisoUp === "atualizado" && !novaVersao
           ? <><span>✨ O Elite 360 System AI foi atualizado com novas melhorias.</span><button onClick={() => { setAvisoUp(null); abrirNovi(); }} className="rounded-lg px-3 py-1 font-bold text-black" style={{ background: VERDE_OK }}>Ver novidades</button><button onClick={() => setAvisoUp(null)} className="rounded-lg border border-[#27272a] px-3 py-1 text-gray-300">Fechar</button></>
-          : <><span>Nova versão do Elite 360 System AI disponível.</span><button onClick={aplicarAtualizacao} disabled={atualizandoUI} aria-live="polite" className="inline-flex items-center gap-2 rounded-lg px-3 py-1 font-bold text-black disabled:opacity-80" style={{ background: "linear-gradient(90deg,#C5AD72,#E2C97A)" }}>{atualizandoUI ? <><span className="girando" aria-hidden="true"></span>Atualizando...</> : "Atualizar agora"}</button></>}
+          : <><span>Nova versão do Elite 360 System AI disponível.</span><button onClick={aplicarAtualizacao} disabled={atualizandoUI} aria-live="polite" className="inline-flex items-center gap-2 rounded-lg px-3 py-1 font-bold text-black disabled:opacity-80" style={{ background: "linear-gradient(90deg,#D6BB6C,#DAC16D)" }}>{atualizandoUI ? <><span className="girando" aria-hidden="true"></span>Atualizando...</> : "Atualizar agora"}</button></>}
       </div>}
       {govOpen && <GovModal email={email} temGov={temGov} gerente={gerente} abas={abasBloq} onAbas={setAbasBloq} onClose={() => setGovOpen(false)} onUnlock={() => { setGerente(true); setGovOpen(false); }} onLock={() => { setGerente(false); setGovOpen(false); }} onDefined={() => { setTemGov(true); setGerente(true); setGovOpen(false); }} />}
       {modalTopo === "inst" && <InstallModal onClose={() => setInstOpen(false)} onNativo={dp ? instalarNativo : null} />}
       {modalTopo === "seg" && <SegModal email={email} demo={demo} onClose={() => setSegOpen(false)} />}
       {modalTopo === "novi" && (
         <Modal onClose={() => fecharNovi()}>
-          <p className="text-sm font-bold text-[#D4AF37]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
+          <p className="text-sm font-bold text-[#D6BB6C]">{noviDestaque ? "O que há de novo nesta versão" : "Novidades e atualizações"}</p>
           {!demo && <p className="mt-1 text-[11px] text-gray-500">Versão atual: {APP_VERSAO} · {Math.max(...NOVIDADES.map(n => n.id))} atualizações registradas · a mais recente é a nº {Math.max(...NOVIDADES.map(n => n.id))}</p>}
           {demo && <p className="mt-1 text-[11px] text-gray-500">Uma seleção do que o sistema já faz por você. Na sua conta, cada novidade chega com o benefício explicado.</p>}
-          <div className="mt-3 grid gap-3">{(demo ? NOVIDADES.slice(0, 5) : (noviDestaque || NOVIDADES)).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
-          <p className="mt-4 text-sm font-bold text-[#D4AF37]">Avisos do seu negócio</p>
+          <div className="mt-3 grid gap-3">{(demo ? NOVIDADES.slice(0, 5) : (noviDestaque || NOVIDADES)).map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm font-semibold text-gray-100">{n.t}</p><p className="mt-1 text-xs text-gray-400">{n.x}</p></div>)}</div>
+          <p className="mt-4 text-sm font-bold text-[#D6BB6C]">Avisos do seu negócio</p>
           <p className="mt-1 text-[11px] text-gray-500">Vendas registradas, lembretes e alertas do painel, guardados na sua conta.</p>
-          {notifs.length === 0 ? <p className="mt-2 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-2 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
-          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#18181b] p-3">
+          {notifs.length === 0 ? <p className="mt-2 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-2 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
+          <div className="mt-3 rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3">
             <div className="flex flex-wrap items-center gap-3">
               <button onClick={alternarNoviEmail} role="switch" aria-checked={noviEmail} aria-label="Receber novidades por e-mail" className={"relative h-8 w-14 shrink-0 rounded-full border transition " + (noviEmail ? "border-[#34d399]/60 bg-[#34d399]/25" : "border-[#f87171]/50 bg-[#f87171]/15")}>
                 <span className="absolute top-0.5 h-6 w-6 rounded-full transition-all" style={{ left: noviEmail ? "26px" : "3px", background: noviEmail ? VERDE_OK : "#f87171" }} />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-gray-100">Receber novidades por e-mail <span className={"ml-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (noviEmail ? "text-black" : "border border-[#f87171]/50 text-[#f87171]")} style={noviEmail ? { background: VERDE_OK } : {}}>{noviEmail ? "Ligado" : "Desligado"}</span> <span className="ml-1 rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D4AF37]">Em breve</span></p>
+                <p className="text-sm font-bold text-gray-100">Receber novidades por e-mail <span className={"ml-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold " + (noviEmail ? "text-black" : "border border-[#f87171]/50 text-[#f87171]")} style={noviEmail ? { background: VERDE_OK } : {}}>{noviEmail ? "Ligado" : "Desligado"}</span> <span className="ml-1 rounded-full bg-[#D6BB6C]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#D6BB6C]">Em breve</span></p>
                 <p className="mt-0.5 text-xs text-gray-400">Quando sair uma novidade importante, avisamos no seu e-mail de cadastro ({email}). Sua escolha fica guardada na sua conta e vale em todos os aparelhos. Enquanto isso, o sino aqui dentro já mostra tudo.</p>
               </div>
             </div>
@@ -23120,17 +23158,17 @@ function App({ email, onLogout, demo }) {
       )}
       {modalTopo === "notif" && (
         <Modal onClose={() => setNotifOpen(false)}>
-          <p className="text-sm font-bold text-[#D4AF37]">Avisos</p>
+          <p className="text-sm font-bold text-[#D6BB6C]">Avisos</p>
           <p className="mt-1 text-xs text-gray-500">Vendas registradas, lembretes e alertas do painel, guardados na sua conta. Abrir esta lista marca tudo como lido.</p>
-          {notifs.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-3 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
+          {notifs.length === 0 ? <p className="mt-3 text-sm text-gray-400">Nenhum aviso ainda. Vendas registradas e lembretes aparecem aqui.</p> : <div className="mt-3 grid gap-3">{notifs.map(n => <div key={n.id} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3"><p className="text-sm font-semibold text-gray-100">{n.titulo}{!n.lida && <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ background: VERDE_OK }}>novo</span>}</p><p className="mt-1 text-xs text-gray-400">{n.texto}</p><p className="mt-1 text-[11px] text-gray-500">{new Date(n.data).toLocaleString("pt-BR")}</p></div>)}</div>}
           <div className="mt-4 flex gap-2"><button onClick={lerTodasNotif} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Marcar todas como lidas</button><button onClick={() => setNotifOpen(false)} className="flex-1 rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button></div>
         </Modal>
       )}
       {modalTopo === "func" && (
         <Modal onClose={() => setFuncOpen(false)}>
-          <p className="text-sm font-bold text-[#D4AF37]">Funcionalidades</p>
+          <p className="text-sm font-bold text-[#D6BB6C]">Funcionalidades</p>
           <p className="mt-1 text-xs text-gray-500">Tudo que o sistema faz, com atalho direto para cada parte. Toque para ir.</p>
-          <div className="mt-3 grid gap-2">{ITENS_FUNC.map(([t, k, sec, acao]) => <button key={t} onClick={() => irParaSecao(k, sec, acao)} className="rounded-xl border border-[#27272a] bg-[#18181b] p-3 text-left text-sm font-semibold text-gray-100 hover:border-[#D4AF37]/60">{t}<span className="float-right text-[#D4AF37]">→</span></button>)}</div>
+          <div className="mt-3 grid gap-2">{ITENS_FUNC.map(([t, k, sec, acao]) => <button key={t} onClick={() => irParaSecao(k, sec, acao)} className="rounded-xl border border-[#27272a] bg-[#0a0a0a] p-3 text-left text-sm font-semibold text-gray-100 hover:border-[#D6BB6C]/60">{t}<span className="float-right text-[#D6BB6C]">→</span></button>)}</div>
           <button onClick={() => setFuncOpen(false)} className="mt-4 w-full rounded-xl border border-[#27272a] py-2 text-sm text-gray-300">Fechar</button>
         </Modal>
       )}
@@ -23144,7 +23182,7 @@ function App({ email, onLogout, demo }) {
               <div className="mb-6">
                 <nav aria-label="Áreas do sistema" className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
                   {NAV_GRUPOS_FRONT.map(g => (
-                    <button key={g.id} data-grupo={g.id} onClick={() => setTab(g.abas[0][0])} className={"shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold border transition " + (grupoAtual === g.id ? "bg-[#D4AF37] text-black border-[#D4AF37]" : "border-[#27272a] text-gray-300 hover:border-[#D4AF37]/60")}>{g.nome}</button>
+                    <button key={g.id} data-grupo={g.id} onClick={() => setTab(g.abas[0][0])} className={"shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold border transition " + (grupoAtual === g.id ? "bg-[#D6BB6C] text-black border-[#D6BB6C]" : "border-[#27272a] text-gray-300 hover:border-[#D6BB6C]/60")}>{g.nome}</button>
                   ))}
                 </nav>
                 <div className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
@@ -23162,8 +23200,8 @@ function App({ email, onLogout, demo }) {
       </main>
       <footer className="border-t border-[#27272a] mt-8">
         <div className="max-w-6xl mx-auto px-4 py-10">
-          <details className="rounded-2xl border border-[#27272a] bg-[#18181b] p-4">
-            <summary className="cursor-pointer text-sm font-extrabold text-[#D4AF37]">Ajuda, suporte e ofertas da agência</summary>
+          <details className="rounded-2xl border border-[#27272a] bg-[#0a0a0a] p-4">
+            <summary className="cursor-pointer text-sm font-extrabold text-[#D6BB6C]">Ajuda, suporte e ofertas da agência</summary>
             <div className="mt-4">
           <div className="card-holo p-6 sm:p-8 text-center">
             <p className="relative text-base sm:text-lg font-semibold max-w-2xl mx-auto">Quer que a nossa equipe automatize 100% da sua captação de clientes e IA de atendimento?</p>
@@ -23174,7 +23212,7 @@ function App({ email, onLogout, demo }) {
             <EcoCard href={"https://wa.me/5519998936621?text=" + encodeURIComponent("Olá, tudo bem? Comprei a ferramenta, a IA da Elite Estratégia, e gostaria de suporte.")} rotulo="Operações Elite" titulo="💬 Falar com Especialista de Suporte" />
           <p className="mt-6 text-center text-[11px] text-gray-500">Elite 360 System AI · versão {APP_VERSAO}</p>
           <a href="https://chat.whatsapp.com/CATFVjam3NrH0cRmGMpOzT" target="_blank" rel="noopener noreferrer" className="btn-rodape card-holo block p-5 text-center">
-            <div className="relative text-base sm:text-lg font-extrabold text-[#EAB308]">🎁 BÔNUS: Acessar Grupo de Encontros Semanais & Networking</div>
+            <div className="relative text-base sm:text-lg font-extrabold text-[#DAC16D]">🎁 BÔNUS: Acessar Grupo de Encontros Semanais & Networking</div>
             <div className="relative mt-1 text-xs text-gray-300">Benefício incluso na sua compra, sem nenhuma cobrança extra.</div>
           </a>
           </div>
@@ -23183,7 +23221,7 @@ function App({ email, onLogout, demo }) {
             {[["Aula Magna YouTube", "Assista à nossa Aula Magna no YouTube", "https://linktw.in/ppitgm"],
               ["Instagram Agência", "@elite.estrategia", "https://www.instagram.com/elite.estrategia?exln=N3NneGQwMTVqMDhi"],
               ["Instagram Fundador", "@netoestrategia", "https://www.instagram.com/netoestrategia?exln=OHFkazI1bmo3YzVr"]].map(([a, b, h]) => (
-              <a key={h} href={h} target="_blank" rel="noopener noreferrer" className="btn-rodape card-holo p-4"><div className="relative text-xs text-gray-500 mb-1">{a}</div><div className="relative text-[#D4AF37] font-semibold">{b}</div></a>
+              <a key={h} href={h} target="_blank" rel="noopener noreferrer" className="btn-rodape card-holo p-4"><div className="relative text-xs text-gray-500 mb-1">{a}</div><div className="relative text-[#D6BB6C] font-semibold">{b}</div></a>
             ))}
           </div>
           <RodapeTitulo t="Serviços e expansão Elite" d="Frentes opcionais, contratadas à parte do painel. Condições alinhadas na conversa, sem valores no sistema." />
