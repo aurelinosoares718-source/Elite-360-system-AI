@@ -119,7 +119,7 @@ ok(soFalavel(r.sujo), "texto sujo vira so palavra falavel");
 ok(r.sujo.includes("implante") && r.sujo.includes("dezenove reais e noventa centavos") && r.sujo.includes("vinte por cento"), "saneador mantem conteudo e valores por extenso");
 ok(!/[#^~*&<>😀—…]/.test(r.sujo), "sem simbolo que a voz soletra");
 ok(r.soSimbolos === "", "so simbolos vira vazio (nada para soletrar)");
-ok(soFalavel(r.tour0) ok(soFalavel(r.tour0) && r.tour0.includes("Elite trezentos e sessenta System ei ai"), "boas-vindas do tour fala limpo");ok(soFalavel(r.tour0) && r.tour0.includes("Elite trezentos e sessenta System ei ai"), "boas-vindas do tour fala limpo"); r.tour0.includes("quanto falta vender para a meta"), "boas-vindas do tour fala limpo");
+ok(soFalavel(r.tour0) && r.tour0.includes("quanto falta vender para a meta"), "boas-vindas do tour fala limpo");
 ok(r.bibClinica.length >= 4, "biblioteca com 4 prompts do nicho");
 ok(r.bibClinica.every(b => b.blocos.produto && b.blocos.publico && b.blocos.cena && b.blocos.falas.length >= 1 && b.blocos.legendas.length === 4 && b.blocos.cta), "todo prompt tem os 6 blocos");
 ok(r.bibClinica[0].promptTexto.includes("PRODUTO:") && r.bibClinica[0].promptTexto.includes("PÚBLICO:") && r.bibClinica[0].promptTexto.includes("CENA:") && r.bibClinica[0].promptTexto.includes("FALAS") && r.bibClinica[0].promptTexto.includes("LEGENDAS DE GANCHO") && r.bibClinica[0].promptTexto.includes("CTA:"), "prompt estruturado com blocos rotulados");
