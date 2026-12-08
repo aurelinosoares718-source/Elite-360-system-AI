@@ -252,3 +252,5 @@ Não faça:
 Marca oficial: E dourado dentro de anel aberto dourado com o ponto da meta no topo, sobre preto puro. Símbolo quadrado para favicon, ícone do app, cabeçalho, nova senha e relatórios; versão horizontal (símbolo + ELITE 360 / SYSTEM AI) para login e abertura. Fontes: ~/workspace/elite-ai-vendas/logo-oficial-assets/. A mesma marca vale para sistema, página de vendas e Instagram.
 
 - 8400 (2026-12-08): abertura paciente no iPhone. O sinal de montagem vai no efeito de layout, o sistema avisa cada passo da abertura e o vigia espera com folga havendo progresso; recuperacao automatica no maximo duas vezes por versao, com saida "Abrir mesmo assim" que desliga o vigia. Corrige o loop de abertura em aparelho lento apos atualizar.
+
+Registro 8400: recuperacao da abertura limitada a duas tentativas automaticas por versao.
